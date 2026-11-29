@@ -1,0 +1,1169 @@
+Index: Backend/src/main/java/org/example/backend/service/notification/NotificationService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.service.notification;\r\n\r\nimport lombok.AccessLevel;\r\nimport lombok.RequiredArgsConstructor;\r\nimport lombok.experimental.FieldDefaults;\r\nimport org.example.backend.dto.response.notification.NotificationListResponse;\r\nimport org.example.backend.dto.response.notification.NotificationResponse;\r\nimport org.example.backend.entity.Notification;\r\nimport org.example.backend.entity.User.User;\r\nimport org.example.backend.enums.NotificationType;\r\nimport org.example.backend.exception.AppException;\r\nimport org.example.backend.exception.ErrorCode;\r\nimport org.example.backend.repository.notification.NotificationRepository;\r\nimport org.example.backend.service.auth.AuthenticationService;\r\nimport org.springframework.stereotype.Service;\r\nimport org.springframework.transaction.annotation.Transactional;\r\n\r\nimport java.time.LocalDateTime;\r\nimport java.util.List;\r\n\r\n/**\r\n * Service quản lý toàn bộ thao tác truy vấn và cập nhật thông báo của người dùng.\r\n */\r\n@Service\r\n@RequiredArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)\r\npublic class NotificationService {\r\n    NotificationRepository notificationRepository;\r\n    AuthenticationService authenticationService;\r\n\r\n    /**\r\n     * Lấy danh sách thông báo và số lượng tin nhắn chưa đọc của người dùng đang đăng nhập.\r\n     */\r\n    public NotificationListResponse getMyNotifications() {\r\n        User user = authenticationService.getUserByContext();\r\n\r\n        // Lấy danh sách thông báo sắp xếp mới nhất lên đầu\r\n        List<Notification> notifications = notificationRepository.findByUserIdOrderByCreatedAtDesc(user.getId());\r\n\r\n        // Đếm tổng số thông báo chưa đọc (is_read = false) để hiển thị badge đỏ trên quả chuông\r\n        long unreadCount = notificationRepository.countByUserIdAndIsReadFalse(user.getId());\r\n\r\n        List<NotificationResponse> dtoList = notifications.stream()\r\n                .map(this::mapToResponse)\r\n                .toList();\r\n\r\n        return NotificationListResponse.builder()\r\n                .notifications(dtoList)\r\n                .unreadCount(unreadCount)\r\n                .build();\r\n    }\r\n\r\n    /**\r\n     * Đánh dấu một thông báo cụ thể là đã đọc (is_read = true).\r\n     */\r\n    @Transactional\r\n    public void markAsRead(String notificationId) {\r\n        User user = authenticationService.getUserByContext();\r\n\r\n        Notification notification = notificationRepository.findByIdAndUserId(notificationId, user.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));\r\n\r\n        notification.setIsRead(true);\r\n        notificationRepository.save(notification);\r\n    }\r\n\r\n    /**\r\n     * Đánh dấu toàn bộ thông báo của người dùng là đã đọc.\r\n     */\r\n    @Transactional\r\n    public void markAllAsRead() {\r\n        User user = authenticationService.getUserByContext();\r\n        notificationRepository.markAllAsRead(user.getId());\r\n    }\r\n\r\n    /**\r\n     * Tạo và lưu một bản ghi thông báo mới vào cơ sở dữ liệu.\r\n     * Gán luôn thời điểm hiện tại để trả về ngay cho WebSocket mà không phải đợi Hibernate flush.\r\n     */\r\n    @Transactional\r\n    public Notification createNotification(User user, String title, String message, NotificationType type, String actionUrl) {\r\n        LocalDateTime now = LocalDateTime.now();\r\n        Notification notification = Notification.builder()\r\n                .user(user)\r\n                .title(title)\r\n                .message(message)\r\n                .type(type)\r\n                .actionUrl(actionUrl)\r\n                .isRead(false)\r\n                .createdAt(now) // Gán thời gian tạo tức thì\r\n                .build();\r\n        return notificationRepository.save(notification);\r\n    }\r\n\r\n    /**\r\n     * Chuyển đổi từ Entity Notification sang DTO NotificationResponse.\r\n     */\r\n    private NotificationResponse mapToResponse(Notification n) {\r\n        return NotificationResponse.builder()\r\n                .id(n.getId())\r\n                .title(n.getTitle())\r\n                .message(n.getMessage())\r\n                .type(n.getType())\r\n                .isRead(n.getIsRead())\r\n                .actionUrl(n.getActionUrl())\r\n                .createdAt(n.getCreatedAt())\r\n                .build();\r\n    }\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/service/notification/NotificationService.java b/Backend/src/main/java/org/example/backend/service/notification/NotificationService.java
+--- a/Backend/src/main/java/org/example/backend/service/notification/NotificationService.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/service/notification/NotificationService.java	(date 1794589794672)
+@@ -7,9 +7,11 @@
+ import org.example.backend.dto.response.notification.NotificationResponse;
+ import org.example.backend.entity.Notification;
+ import org.example.backend.entity.User.User;
++import org.example.backend.enums.DebtRepaymentStatus;
+ import org.example.backend.enums.NotificationType;
+ import org.example.backend.exception.AppException;
+ import org.example.backend.exception.ErrorCode;
++import org.example.backend.repository.debt.DebtRepaymentRepository;
+ import org.example.backend.repository.notification.NotificationRepository;
+ import org.example.backend.service.auth.AuthenticationService;
+ import org.springframework.stereotype.Service;
+@@ -27,6 +29,7 @@
+ public class NotificationService {
+     NotificationRepository notificationRepository;
+     AuthenticationService authenticationService;
++    DebtRepaymentRepository debtRepaymentRepository;
+ 
+     /**
+      * Lấy danh sách thông báo và số lượng tin nhắn chưa đọc của người dùng đang đăng nhập.
+@@ -37,6 +40,34 @@
+         // Lấy danh sách thông báo sắp xếp mới nhất lên đầu
+         List<Notification> notifications = notificationRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
+ 
++        for(Notification n : notifications){
++            if(n.getType() == NotificationType.DEBT_CONFIRMATION_REQUEST && n.getActionUrl() != null){
++                String actionUrl = n.getActionUrl();
++
++                int idx = actionUrl.indexOf("confirmRepaymentId=");
++
++                if(idx != -1){
++                    String repId = actionUrl.substring(idx + "confrimRepaymentId=".length());
++                    int amp = repId.indexOf("&");
++                    if(amp != -1){
++                        debtRepaymentRepository.findById(repId).ifPresent(rep -> {
++                            if(rep.getStatus() != DebtRepaymentStatus.PENDING){
++                                n.setType(NotificationType.SYSTEM);
++                                n.setActionUrl("/debts");
++                                if(rep.getStatus() == DebtRepaymentStatus.CONFIRMED){
++                                    n.setTitle("Đã xác nhận nhận tiền");
++                                }else {
++                                    n.setTitle("Đã từ chối nhận tiền");
++                                }
++                                notificationRepository.save(n);
++                            }
++                        });
++                    }
++                }
++            }
++
++        }
++
+         // Đếm tổng số thông báo chưa đọc (is_read = false) để hiển thị badge đỏ trên quả chuông
+         long unreadCount = notificationRepository.countByUserIdAndIsReadFalse(user.getId());
+ 
+Index: Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.service.debt;\r\n\r\n\r\nimport lombok.AccessLevel;\r\nimport lombok.RequiredArgsConstructor;\r\nimport lombok.experimental.FieldDefaults;\r\nimport lombok.extern.slf4j.Slf4j;\r\nimport org.example.backend.dto.request.debt.DebtLoanRequest;\r\nimport org.example.backend.dto.request.debt.DebtLoanUpdateRequest;\r\nimport org.example.backend.dto.request.debt.DebtRepaymentRequest;\r\nimport org.example.backend.dto.response.debt.DebtLoanDetailResponse;\r\nimport org.example.backend.dto.response.debt.DebtLoanResponse;\r\nimport org.example.backend.dto.response.debt.DebtLoanSummaryResponse;\r\nimport org.example.backend.dto.response.debt.DebtRepaymentResponse;\r\nimport org.example.backend.entity.Category;\r\nimport org.example.backend.entity.Transaction;\r\nimport org.example.backend.entity.User.User;\r\nimport org.example.backend.entity.Wallet;\r\nimport org.example.backend.entity.debt.DebtLoan;\r\nimport org.example.backend.entity.debt.DebtRepayment;\r\nimport org.example.backend.enums.DebtLoanStatus;\r\nimport org.example.backend.enums.DebtLoanType;\r\nimport org.example.backend.enums.TransactionType;\r\nimport org.example.backend.event.createEvent.DebtLoanEvent;\r\nimport org.example.backend.exception.AppException;\r\nimport org.example.backend.exception.ErrorCode;\r\nimport org.example.backend.mapper.debt.DebtLoanMapper;\r\nimport org.example.backend.repository.auth.UserRepository;\r\nimport org.example.backend.repository.categories.CategoryRepository;\r\nimport org.example.backend.repository.debt.DebtLoanRepository;\r\nimport org.example.backend.repository.debt.DebtRepaymentRepository;\r\nimport org.example.backend.repository.transaction.TransactionRepository;\r\nimport org.example.backend.repository.wallet.WalletRepository;\r\nimport org.example.backend.service.auth.AuthenticationService;\r\nimport org.springframework.context.ApplicationEventPublisher;\r\nimport org.springframework.stereotype.Service;\r\nimport org.springframework.transaction.annotation.Transactional;\r\n\r\nimport java.math.BigDecimal;\r\nimport java.net.URLEncoder;\r\nimport java.nio.charset.StandardCharsets;\r\nimport java.time.LocalDate;\r\nimport java.time.LocalDateTime;\r\nimport java.util.List;\r\n\r\n@Service\r\n@Slf4j\r\n@RequiredArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)\r\npublic class DebtLoanService {\r\n\r\n    DebtLoanRepository debtLoanRepository;\r\n    UserRepository userRepository;\r\n    AuthenticationService authenticationService;\r\n    DebtRepaymentRepository debtRepaymentRepository;\r\n    DebtLoanMapper debtLoanMapper;\r\n    ApplicationEventPublisher eventPublisher;\r\n    WalletRepository walletRepository;\r\n    CategoryRepository categoryRepository;\r\n    TransactionRepository transactionRepository;\r\n\r\n    @Transactional\r\n    public DebtLoanResponse createDebtLoan(DebtLoanRequest request) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n\r\n        // CHỐT CHẶN 1: Nếu gán cho đối tác có app, kiểm tra xem có khoản nợ nào đang chờ duyệt không\r\n        if (request.getPartnerUserId() != null) {\r\n            boolean hasPending = debtLoanRepository.existsByUserIdAndPartnerUserIdAndStatusAndIsActiveTrue(\r\n                    currentUser.getId(), request.getPartnerUserId(), DebtLoanStatus.PENDING_CONFIRMATION\r\n            );\r\n            if (hasPending) {\r\n                throw new AppException(ErrorCode.PENDING_DEBT_EXISTS);\r\n            }\r\n        }\r\n        List<DebtLoan> recentDebts = debtLoanRepository.findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(currentUser.getId());\r\n        if (!recentDebts.isEmpty()) {\r\n            LocalDateTime lastCreatedAt = recentDebts.getFirst().getCreatedAt();\r\n            if (lastCreatedAt != null && lastCreatedAt.plusSeconds(5).isAfter(LocalDateTime.now())) {\r\n                throw new AppException(ErrorCode.CREATION_TOO_FREQUENT);\r\n            }\r\n        }\r\n        User partnerUser = null;\r\n        if (request.getPartnerUserId() != null) {\r\n            if (request.getPartnerUserId().equals(currentUser.getId())) {\r\n                throw new AppException(ErrorCode.CANNOT_ASSIGN_DEBT_TO_SELF);\r\n            }\r\n            partnerUser = userRepository.findById(request.getPartnerUserId())\r\n                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));\r\n        }\r\n\r\n        DebtLoan debtLoan = debtLoanMapper.toDebtLoan(request);\r\n        debtLoan.setUser(currentUser);\r\n        debtLoan.setPartnerUser(partnerUser);\r\n        debtLoan.setRemainingAmount(request.getAmount()); // Khởi tạo số tiền nợ còn lại = nợ gốc\r\n        debtLoan.setStatus(DebtLoanStatus.ACTIVE);       // Trạng thái ban đầu luôn là ACTIVE\r\n\r\n        if (partnerUser == null) {\r\n            debtLoan.setStatus(DebtLoanStatus.ACTIVE);\r\n        } else {\r\n            debtLoan.setStatus(DebtLoanStatus.PENDING_CONFIRMATION);\r\n        }\r\n\r\n        DebtLoan saveDebt = debtLoanRepository.save(debtLoan);\r\n\r\n        if (partnerUser != null) {\r\n            eventPublisher.publishEvent(new DebtLoanEvent(saveDebt, currentUser, DebtLoanEvent.DebtLoanAction.REQUEST_CONFIRMATION));\r\n        }\r\n        return debtLoanMapper.toDebtLoanResponse(debtLoan);\r\n    }\r\n\r\n    @Transactional\r\n    public DebtLoanResponse confirmDebtLoan(String id){\r\n        ConfirmationContext result = confirm(id);\r\n        DebtLoan originalDebt = result.originalDebt();\r\n        User currentUser = result.currentUser();\r\n\r\n        originalDebt.setStatus(DebtLoanStatus.ACTIVE);\r\n\r\n        User creator = originalDebt.getUser();\r\n        String  creatorName = (creator.getFull_name() != null && !creator.getFull_name().isBlank())\r\n                ? creator.getFull_name() : creator.getUsername();\r\n\r\n        DebtLoanType mirrorType = (originalDebt.getType() == DebtLoanType.LOAN)\r\n                ? DebtLoanType.DEBT\r\n                : DebtLoanType.LOAN;\r\n\r\n        DebtLoan mirrorDebt = DebtLoan.builder()\r\n                .user(currentUser)\r\n                .personName(creatorName)\r\n                .phone(creator.getPhone())\r\n                .partnerUser(creator)\r\n                .amount(originalDebt.getAmount())\r\n                .remainingAmount(originalDebt.getRemainingAmount())\r\n                .type(mirrorType)\r\n                .status(DebtLoanStatus.ACTIVE)\r\n                .dueDate(originalDebt.getDueDate())\r\n                .note(originalDebt.getNote())\r\n                .linkedDebtLoanId(originalDebt.getId())\r\n                .isActive(true)\r\n                .build();\r\n\r\n        DebtLoan savedMirror = debtLoanRepository.save(mirrorDebt);\r\n\r\n        originalDebt.setLinkedDebtLoanId(savedMirror.getId());\r\n        debtLoanRepository.save(originalDebt);\r\n\r\n        eventPublisher.publishEvent(new DebtLoanEvent(originalDebt, currentUser, DebtLoanEvent.DebtLoanAction.CONFIRMED));\r\n        return debtLoanMapper.toDebtLoanResponse(savedMirror);\r\n    }\r\n    @Transactional\r\n    public void rejectDebtLoan(String id){\r\n        ConfirmationContext result = confirm(id);\r\n        DebtLoan originalDebt = result.originalDebt();\r\n        User currentUser = result.currentUser();\r\n\r\n        originalDebt.setStatus(DebtLoanStatus.REJECTED);\r\n        debtLoanRepository.save(originalDebt);\r\n        eventPublisher.publishEvent(new DebtLoanEvent(originalDebt, currentUser, DebtLoanEvent.DebtLoanAction.REJECTED));\r\n\r\n    }\r\n    public List<DebtLoanResponse> getPendingRequests() {\r\n        User currentUser = authenticationService.getUserByContext();\r\n        return debtLoanRepository.findByPartnerUserIdAndStatusAndIsActiveTrueOrderByCreatedAtDesc(\r\n                        currentUser.getId(), DebtLoanStatus.PENDING_CONFIRMATION)\r\n                .stream()\r\n                .map(debtLoanMapper::toDebtLoanResponse)\r\n                .toList();\r\n    }\r\n    @Transactional\r\n    public DebtRepaymentResponse recordRepayment(String debtLoanId, DebtRepaymentRequest request) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n\r\n        DebtLoan debtLoan = debtLoanRepository.findByIdAndUserIdForUpdate(debtLoanId, currentUser.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n\r\n        if (debtLoan.getStatus() == DebtLoanStatus.PAID) {\r\n            throw new AppException(ErrorCode.DEBT_LOAN_ALREADY_PAID);\r\n        }\r\n        BigDecimal payAmount = request.getAmount();\r\n\r\n        if (payAmount.compareTo(debtLoan.getRemainingAmount()) > 0) {\r\n            throw new AppException(ErrorCode.INVALID_REPAYMENT_AMOUNT);\r\n        }\r\n\r\n        BigDecimal newRemaining = debtLoan.getRemainingAmount().subtract(payAmount);\r\n        debtLoan.setRemainingAmount(newRemaining);\r\n\r\n        if (newRemaining.compareTo(BigDecimal.ZERO) == 0) {\r\n            debtLoan.setStatus(DebtLoanStatus.PAID);\r\n        }\r\n\r\n        String method = (request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank())\r\n                ? request.getPaymentMethod()\r\n                : \"CASH\";\r\n        LocalDateTime repDate = request.getRepaymentDate() != null ? request.getRepaymentDate() : LocalDateTime.now();\r\n        if(request.getWalletId() != null && !request.getWalletId().isBlank()) {\r\n            Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getWalletId(), currentUser.getId())\r\n                    .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));\r\n\r\n            TransactionType txType = null;\r\n            String categoryName = \"\";\r\n            String defaultNote = \"\";\r\n\r\n            if(debtLoan.getType() == DebtLoanType.DEBT) {\r\n                txType = TransactionType.EXPENSE;\r\n                categoryName = \"Trả nợ\";\r\n                defaultNote = \"Trả nợ cho: \" + debtLoan.getPersonName();\r\n                wallet.debit(payAmount);\r\n            }else if (debtLoan.getType() == DebtLoanType.LOAN) {\r\n                txType = TransactionType.INCOME;\r\n                categoryName = \"Thu hồi nợ\";\r\n                defaultNote = \"Thu hồi nợ từ: \" + debtLoan.getPersonName();\r\n                wallet.credit(payAmount);\r\n            }\r\n            walletRepository.save(wallet);\r\n\r\n            Category category = categoryRepository.findByNameAndIsDefaultTrue(categoryName).orElse(null);\r\n\r\n            Transaction transaction = Transaction.builder()\r\n                    .user(currentUser)\r\n                    .wallet(wallet)\r\n                    .category(category)\r\n                    .amount(payAmount)\r\n                    .type(txType)\r\n                    .transactionDate(repDate)\r\n                    .note(request.getNote() != null && !request.getNote().isBlank() ? request.getNote() : defaultNote)\r\n                    .balanceAfter(wallet.getBalance())\r\n                    .build();\r\n            transactionRepository.save(transaction);\r\n        }\r\n        DebtRepayment repayment = DebtRepayment.builder()\r\n                .debtLoan(debtLoan)\r\n                .amount(payAmount)\r\n                .repaymentDate(repDate)\r\n                .paymentMethod(method)\r\n                .note(request.getNote())\r\n                .build();\r\n\r\n        DebtRepayment savedRepayment = debtRepaymentRepository.save(repayment);\r\n        debtLoanRepository.save(debtLoan);\r\n        if(debtLoan.getLinkedDebtLoanId() != null) {\r\n            debtLoanRepository.findById(debtLoan.getLinkedDebtLoanId()).ifPresent(linkedDebt -> {\r\n                if(!linkedDebt.getIsActive()){\r\n                    // Đối tác đã xóa mềm nợ bên họ ➔ tự động gỡ liên kết để người hiện tại vẫn trả nợ bình thường\r\n                    debtLoan.setLinkedDebtLoanId(null);\r\n                    debtLoanRepository.save(debtLoan);\r\n                    return;\r\n                }\r\n                BigDecimal linkedNewRemaining = linkedDebt.getRemainingAmount().subtract(payAmount);\r\n                if(linkedNewRemaining.compareTo(BigDecimal.ZERO) < 0){\r\n                    linkedNewRemaining = BigDecimal.ZERO;\r\n                }\r\n                linkedDebt.setRemainingAmount(linkedNewRemaining);\r\n                if(linkedNewRemaining.compareTo(BigDecimal.ZERO) == 0){\r\n                    linkedDebt.setStatus(DebtLoanStatus.PAID);\r\n                }\r\n                debtLoanRepository.save(linkedDebt);\r\n                DebtRepayment linkedRepayment = DebtRepayment.builder()\r\n                        .debtLoan(linkedDebt)\r\n                        .amount(payAmount)\r\n                        .repaymentDate(repDate)\r\n                        .paymentMethod(method)\r\n                        .note(\"Đồng bộ thanh toán từ đối tác: \" + (currentUser.getFull_name() != null\r\n                                ? currentUser.getFull_name() : currentUser.getUsername()))\r\n                        .build();\r\n                debtRepaymentRepository.save(linkedRepayment);\r\n            });\r\n        }\r\n\r\n        return DebtRepaymentResponse.builder()\r\n                .id(savedRepayment.getId())\r\n                .debtLoanId(debtLoan.getId())\r\n                .amount(savedRepayment.getAmount())\r\n                .remainingAmountAfter(newRemaining)\r\n                .paymentMethod(savedRepayment.getPaymentMethod())\r\n                .repaymentDate(savedRepayment.getRepaymentDate())\r\n                .note(savedRepayment.getNote())\r\n                .createdAt(savedRepayment.getCreatedAt())\r\n                .build();\r\n\r\n    }\r\n\r\n    public DebtLoanSummaryResponse getDebtLoanSummary() {\r\n        User currentUser = authenticationService.getUserByContext();\r\n\r\n        List<DebtLoan> debtLoanList = debtLoanRepository.findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(currentUser.getId());\r\n\r\n        BigDecimal totalLent = BigDecimal.ZERO;\r\n        BigDecimal remainingLent = BigDecimal.ZERO;\r\n        BigDecimal totalBorrowed = BigDecimal.ZERO;\r\n        BigDecimal remainingBorrowed = BigDecimal.ZERO;\r\n\r\n        long overdueCount = 0;\r\n        LocalDate today = LocalDate.now();\r\n\r\n        for (DebtLoan d : debtLoanList) {\r\n            if(d.getStatus() == DebtLoanStatus.REJECTED || d.getStatus() == DebtLoanStatus.PENDING_CONFIRMATION){\r\n                continue;\r\n            }\r\n            boolean isOverdue = d.getDueDate() != null && today.isAfter(d.getDueDate()) && d.getStatus() != DebtLoanStatus.PAID;\r\n            if (isOverdue) {\r\n                overdueCount++;\r\n            }\r\n            if (d.getType() == DebtLoanType.LOAN) {\r\n                totalLent = totalLent.add(d.getAmount());\r\n                remainingLent = remainingLent.add(d.getRemainingAmount());\r\n            } else if (d.getType() == DebtLoanType.DEBT) {\r\n                totalBorrowed = totalBorrowed.add(d.getAmount());\r\n                remainingBorrowed = remainingBorrowed.add(d.getRemainingAmount());\r\n            }\r\n        }\r\n\r\n        BigDecimal netBalance = remainingLent.subtract(remainingBorrowed);\r\n\r\n        return DebtLoanSummaryResponse.builder()\r\n                .totalLent(totalLent)\r\n                .remainingLent(remainingLent)\r\n                .totalBorrowed(totalBorrowed)\r\n                .remainingBorrowed(remainingBorrowed)\r\n                .netBalance(netBalance)\r\n                .overdueCount(overdueCount)\r\n                .build();\r\n\r\n    }\r\n\r\n    public List<DebtLoanResponse> getMyDebtLoans(DebtLoanType type, DebtLoanStatus status, String search) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n        List<DebtLoan> debtLoanList = debtLoanRepository.findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(currentUser.getId());\r\n\r\n        LocalDate today = LocalDate.now();\r\n\r\n        return debtLoanList.stream()\r\n                .filter(d -> type == null || d.getType() == type)\r\n                .filter(d -> {\r\n                    if (status == null) return true;\r\n                    boolean isOverdue = d.getDueDate() != null && today.isAfter(d.getDueDate())\r\n                            && d.getStatus() != DebtLoanStatus.PAID;\r\n                    DebtLoanStatus actualStatus = isOverdue ? DebtLoanStatus.OVERDUE : d.getStatus();\r\n                    return actualStatus == status;\r\n                })\r\n                .filter(d -> {\r\n                    if (search == null || search.isBlank()) return true;\r\n                    return d.getPersonName().toLowerCase().contains(search.toLowerCase());\r\n                })\r\n                .map(debtLoanMapper::toDebtLoanResponse)\r\n                .toList();\r\n    }\r\n\r\n    public DebtLoanDetailResponse getDebtLoanDetail(String id) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n        DebtLoan debt = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, currentUser.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n\r\n        List<DebtRepaymentResponse> repayments = debtRepaymentRepository.findByDebtLoanIdOrderByRepaymentDateDesc(id)\r\n                .stream()\r\n                .map(r -> DebtRepaymentResponse.builder()\r\n                        .id(r.getId())\r\n                        .debtLoanId(debt.getId())\r\n                        .amount(r.getAmount())\r\n                        .paymentMethod(r.getPaymentMethod())\r\n                        .repaymentDate(r.getRepaymentDate())\r\n                        .note(r.getNote())\r\n                        .createdAt(r.getCreatedAt())\r\n                        .build())\r\n                .toList();\r\n        String vietQrUrl = null;\r\n        if (debt.getBankName() != null && !debt.getBankName().isBlank() &&\r\n                debt.getBankAccount() != null && !debt.getBankAccount().isBlank()\r\n                && debt.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {\r\n\r\n            String noteText;\r\n            if (debt.getType() == DebtLoanType.LOAN) {\r\n                // Người khác trả cho mình: \"Nam tra no [Tên mình]\"\r\n                noteText = debt.getPersonName() + \" tra no \" + currentUser.getFull_name();\r\n            } else {\r\n                // Mình trả cho chủ nợ: \"[Tên mình] tra no Bác Ba\"\r\n                noteText = currentUser.getFull_name() + \" tra no \" + debt.getPersonName();\r\n            }\r\n            String encodedNote = URLEncoder.encode(noteText, StandardCharsets.UTF_8);\r\n            String encodedName = debt.getBankAccountName() != null ? URLEncoder.encode(debt.getBankAccountName(), StandardCharsets.UTF_8) : \"\";\r\n\r\n            vietQrUrl = String.format(\"https://img.vietqr.io/image/%s-%s-compact2.png?amount=%s&addInfo=%s&accountName=%s\",\r\n                    debt.getBankName().trim(),\r\n                    debt.getBankAccount().trim(),\r\n                    debt.getRemainingAmount().toBigInteger().toString(),\r\n                    encodedNote,\r\n                    encodedName);\r\n\r\n\r\n        }\r\n        return DebtLoanDetailResponse.builder()\r\n                .debtLoanResponse(debtLoanMapper.toDebtLoanResponse(debt))\r\n                .repayments(repayments)\r\n                .vietQrUrl(vietQrUrl)\r\n                .build();\r\n    }\r\n\r\n    @Transactional\r\n    public DebtLoanResponse updateDebtLoan(String id, DebtLoanUpdateRequest request) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n        DebtLoan debtLoan = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, currentUser.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n\r\n        if (request.getPersonName() != null && !request.getPersonName().isBlank()) {\r\n            debtLoan.setPersonName(request.getPersonName());\r\n        }\r\n        if (request.getPhone() != null) {\r\n            debtLoan.setPhone(request.getPhone());\r\n        }\r\n        if (request.getDueDate() != null) {\r\n            debtLoan.setDueDate(request.getDueDate());\r\n        }\r\n        if (request.getNote() != null) {\r\n            debtLoan.setNote(request.getNote());\r\n        }\r\n        // Cho phép bổ sung/sửa đổi thông tin ngân hàng bất cứ lúc nào\r\n        if (request.getBankName() != null) {\r\n            debtLoan.setBankName(request.getBankName());\r\n        }\r\n        if (request.getBankAccount() != null) {\r\n            debtLoan.setBankAccount(request.getBankAccount());\r\n        }\r\n        if (request.getBankAccountName() != null) {\r\n            debtLoan.setBankAccountName(request.getBankAccountName());\r\n        }\r\n        DebtLoan saved = debtLoanRepository.save(debtLoan);\r\n        return debtLoanMapper.toDebtLoanResponse(saved);\r\n    }\r\n\r\n    @Transactional\r\n    public void deleteDebtLoan(String id) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n        DebtLoan debt = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, currentUser.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n\r\n        debt.setIsActive(false);\r\n        debtLoanRepository.save(debt);\r\n    }\r\n\r\n    @Transactional\r\n    public void remindDebt(String id) {\r\n        User currentUser = authenticationService.getUserByContext();\r\n\r\n        DebtLoan debt = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, currentUser.getId())\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n        if (debt.getLastRemindedAt() != null && debt.getLastRemindedAt().plusHours(24).isAfter(LocalDateTime.now())) {\r\n            throw new AppException(ErrorCode.DEBT_REMINDER_COOLDOWN);\r\n        }\r\n        if (debt.getPartnerUser() == null) {\r\n            throw new AppException(ErrorCode.PARTNER_NOT_REGISTERED);\r\n        }\r\n        if (debt.getType() != DebtLoanType.LOAN) {\r\n            throw new AppException(ErrorCode.INVALID_TRANSACTION_TYPE);\r\n        }\r\n        if (debt.getStatus() != DebtLoanStatus.ACTIVE) {\r\n            throw new AppException(ErrorCode.CANNOT_REMIND_UNCONFIRMED_DEBT);\r\n        }\r\n        User debtor = debt.getPartnerUser();\r\n        eventPublisher.publishEvent(new DebtLoanEvent(debt, currentUser, DebtLoanEvent.DebtLoanAction.REMINDED));\r\n        debt.setLastRemindedAt(LocalDateTime.now());\r\n        debtLoanRepository.save(debt);\r\n        log.info(\"Đã gửi thông báo nhắc nợ tới User: {}\", debtor.getUsername());\r\n\r\n    }\r\n    private ConfirmationContext confirm(String id){\r\n        User currentUser = authenticationService.getUserByContext();\r\n        DebtLoan originalDebt = debtLoanRepository.findByIdForUpdate(id)\r\n                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));\r\n\r\n        if(!originalDebt.getIsActive()){\r\n            throw new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND);\r\n        }\r\n        if(originalDebt.getPartnerUser() == null || !originalDebt.getPartnerUser().getId().equals(currentUser.getId())){\r\n            throw new AppException(ErrorCode.UNAUTHORIZED_DEBT_ACTION);\r\n        }\r\n        if(originalDebt.getStatus() != DebtLoanStatus.PENDING_CONFIRMATION){\r\n            throw new AppException(ErrorCode.DEBT_NOT_PENDING_CONFIRMATION);\r\n        }\r\n\r\n        return new ConfirmationContext(originalDebt, currentUser);\r\n    }\r\n    private record ConfirmationContext(DebtLoan originalDebt, User currentUser) {}\r\n}
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java b/Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java
+--- a/Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java	(date 1794589250528)
+@@ -5,6 +5,7 @@
+ import lombok.RequiredArgsConstructor;
+ import lombok.experimental.FieldDefaults;
+ import lombok.extern.slf4j.Slf4j;
++import org.example.backend.dto.request.debt.ConfirmRepaymentRequest;
+ import org.example.backend.dto.request.debt.DebtLoanRequest;
+ import org.example.backend.dto.request.debt.DebtLoanUpdateRequest;
+ import org.example.backend.dto.request.debt.DebtRepaymentRequest;
+@@ -13,14 +14,13 @@
+ import org.example.backend.dto.response.debt.DebtLoanSummaryResponse;
+ import org.example.backend.dto.response.debt.DebtRepaymentResponse;
+ import org.example.backend.entity.Category;
++import org.example.backend.entity.Notification;
+ import org.example.backend.entity.Transaction;
+ import org.example.backend.entity.User.User;
+ import org.example.backend.entity.Wallet;
+ import org.example.backend.entity.debt.DebtLoan;
+ import org.example.backend.entity.debt.DebtRepayment;
+-import org.example.backend.enums.DebtLoanStatus;
+-import org.example.backend.enums.DebtLoanType;
+-import org.example.backend.enums.TransactionType;
++import org.example.backend.enums.*;
+ import org.example.backend.event.createEvent.DebtLoanEvent;
+ import org.example.backend.exception.AppException;
+ import org.example.backend.exception.ErrorCode;
+@@ -29,6 +29,7 @@
+ import org.example.backend.repository.categories.CategoryRepository;
+ import org.example.backend.repository.debt.DebtLoanRepository;
+ import org.example.backend.repository.debt.DebtRepaymentRepository;
++import org.example.backend.repository.notification.NotificationRepository;
+ import org.example.backend.repository.transaction.TransactionRepository;
+ import org.example.backend.repository.wallet.WalletRepository;
+ import org.example.backend.service.auth.AuthenticationService;
+@@ -39,9 +40,11 @@
+ import java.math.BigDecimal;
+ import java.net.URLEncoder;
+ import java.nio.charset.StandardCharsets;
++import java.text.NumberFormat;
+ import java.time.LocalDate;
+ import java.time.LocalDateTime;
+ import java.util.List;
++import java.util.Locale;
+ 
+ @Service
+ @Slf4j
+@@ -58,6 +61,7 @@
+     WalletRepository walletRepository;
+     CategoryRepository categoryRepository;
+     TransactionRepository transactionRepository;
++    NotificationRepository notificationRepository;
+ 
+     @Transactional
+     public DebtLoanResponse createDebtLoan(DebtLoanRequest request) {
+@@ -109,7 +113,7 @@
+     }
+ 
+     @Transactional
+-    public DebtLoanResponse confirmDebtLoan(String id){
++    public DebtLoanResponse confirmDebtLoan(String id) {
+         ConfirmationContext result = confirm(id);
+         DebtLoan originalDebt = result.originalDebt();
+         User currentUser = result.currentUser();
+@@ -117,7 +121,7 @@
+         originalDebt.setStatus(DebtLoanStatus.ACTIVE);
+ 
+         User creator = originalDebt.getUser();
+-        String  creatorName = (creator.getFull_name() != null && !creator.getFull_name().isBlank())
++        String creatorName = (creator.getFull_name() != null && !creator.getFull_name().isBlank())
+                 ? creator.getFull_name() : creator.getUsername();
+ 
+         DebtLoanType mirrorType = (originalDebt.getType() == DebtLoanType.LOAN)
+@@ -147,8 +151,9 @@
+         eventPublisher.publishEvent(new DebtLoanEvent(originalDebt, currentUser, DebtLoanEvent.DebtLoanAction.CONFIRMED));
+         return debtLoanMapper.toDebtLoanResponse(savedMirror);
+     }
++
+     @Transactional
+-    public void rejectDebtLoan(String id){
++    public void rejectDebtLoan(String id) {
+         ConfirmationContext result = confirm(id);
+         DebtLoan originalDebt = result.originalDebt();
+         User currentUser = result.currentUser();
+@@ -158,6 +163,7 @@
+         eventPublisher.publishEvent(new DebtLoanEvent(originalDebt, currentUser, DebtLoanEvent.DebtLoanAction.REJECTED));
+ 
+     }
++
+     public List<DebtLoanResponse> getPendingRequests() {
+         User currentUser = authenticationService.getUserByContext();
+         return debtLoanRepository.findByPartnerUserIdAndStatusAndIsActiveTrueOrderByCreatedAtDesc(
+@@ -166,6 +172,7 @@
+                 .map(debtLoanMapper::toDebtLoanResponse)
+                 .toList();
+     }
++
+     @Transactional
+     public DebtRepaymentResponse recordRepayment(String debtLoanId, DebtRepaymentRequest request) {
+         User currentUser = authenticationService.getUserByContext();
+@@ -181,8 +188,16 @@
+         if (payAmount.compareTo(debtLoan.getRemainingAmount()) > 0) {
+             throw new AppException(ErrorCode.INVALID_REPAYMENT_AMOUNT);
+         }
++        boolean isLinkedDebtorRepay = (debtLoan.getType() == DebtLoanType.DEBT && debtLoan.getLinkedDebtLoanId() != null);
++        BigDecimal newRemaining = debtLoan.getRemainingAmount();
+ 
+-        BigDecimal newRemaining = debtLoan.getRemainingAmount().subtract(payAmount);
++        if (!isLinkedDebtorRepay) {
++            newRemaining = debtLoan.getRemainingAmount().subtract(newRemaining);
++            debtLoan.setRemainingAmount(newRemaining);
++            if (newRemaining.compareTo(BigDecimal.ZERO) == 0) {
++                debtLoan.setStatus(DebtLoanStatus.PAID);
++            }
++        }
+         debtLoan.setRemainingAmount(newRemaining);
+ 
+         if (newRemaining.compareTo(BigDecimal.ZERO) == 0) {
+@@ -193,7 +208,7 @@
+                 ? request.getPaymentMethod()
+                 : "CASH";
+         LocalDateTime repDate = request.getRepaymentDate() != null ? request.getRepaymentDate() : LocalDateTime.now();
+-        if(request.getWalletId() != null && !request.getWalletId().isBlank()) {
++        if (request.getWalletId() != null && !request.getWalletId().isBlank()) {
+             Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getWalletId(), currentUser.getId())
+                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+ 
+@@ -201,12 +216,12 @@
+             String categoryName = "";
+             String defaultNote = "";
+ 
+-            if(debtLoan.getType() == DebtLoanType.DEBT) {
++            if (debtLoan.getType() == DebtLoanType.DEBT) {
+                 txType = TransactionType.EXPENSE;
+                 categoryName = "Trả nợ";
+                 defaultNote = "Trả nợ cho: " + debtLoan.getPersonName();
+                 wallet.debit(payAmount);
+-            }else if (debtLoan.getType() == DebtLoanType.LOAN) {
++            } else if (debtLoan.getType() == DebtLoanType.LOAN) {
+                 txType = TransactionType.INCOME;
+                 categoryName = "Thu hồi nợ";
+                 defaultNote = "Thu hồi nợ từ: " + debtLoan.getPersonName();
+@@ -238,35 +253,63 @@
+ 
+         DebtRepayment savedRepayment = debtRepaymentRepository.save(repayment);
+         debtLoanRepository.save(debtLoan);
+-        if(debtLoan.getLinkedDebtLoanId() != null) {
++        if (debtLoan.getLinkedDebtLoanId() != null) {
+             debtLoanRepository.findById(debtLoan.getLinkedDebtLoanId()).ifPresent(linkedDebt -> {
+-                if(!linkedDebt.getIsActive()){
++                if (!linkedDebt.getIsActive()) {
+                     // Đối tác đã xóa mềm nợ bên họ ➔ tự động gỡ liên kết để người hiện tại vẫn trả nợ bình thường
+                     debtLoan.setLinkedDebtLoanId(null);
+                     debtLoanRepository.save(debtLoan);
+                     return;
+                 }
+-                BigDecimal linkedNewRemaining = linkedDebt.getRemainingAmount().subtract(payAmount);
+-                if(linkedNewRemaining.compareTo(BigDecimal.ZERO) < 0){
+-                    linkedNewRemaining = BigDecimal.ZERO;
+-                }
+-                linkedDebt.setRemainingAmount(linkedNewRemaining);
+-                if(linkedNewRemaining.compareTo(BigDecimal.ZERO) == 0){
+-                    linkedDebt.setStatus(DebtLoanStatus.PAID);
+-                }
+-                debtLoanRepository.save(linkedDebt);
+-                DebtRepayment linkedRepayment = DebtRepayment.builder()
+-                        .debtLoan(linkedDebt)
+-                        .amount(payAmount)
+-                        .repaymentDate(repDate)
+-                        .paymentMethod(method)
+-                        .note("Đồng bộ thanh toán từ đối tác: " + (currentUser.getFull_name() != null
+-                                ? currentUser.getFull_name() : currentUser.getUsername()))
+-                        .build();
+-                debtRepaymentRepository.save(linkedRepayment);
++                if (debtLoan.getType() == DebtLoanType.DEBT) {
++                    DebtRepayment pendingRepayment = DebtRepayment.builder()
++                            .debtLoan(linkedDebt)
++                            .amount(payAmount)
++                            .repaymentDate(repDate)
++                            .paymentMethod(method)
++                            .status(DebtRepaymentStatus.PENDING)
++                            .sourceWalletId(request.getWalletId() != null ? request.getWalletId() : null)
++                            .note("Chờ xác nhận thanh toán từ " + (currentUser.getFull_name() != null
++                                    ? currentUser.getFull_name() : currentUser.getUsername()))
++                            .build();
++                    DebtRepayment savedPending = debtRepaymentRepository.save(pendingRepayment);
++                    // Bắn sự kiện REPAYMENT_REQUEST kèm repaymentId để Chủ nợ nhận thông báo có nút bấm
++                    eventPublisher.publishEvent(new DebtLoanEvent(
++                            linkedDebt,
++                            currentUser,
++                            DebtLoanEvent.DebtLoanAction.REPAYMENT_REQUEST,
++                            payAmount,
++                            savedPending.getId()
++                    ));
++                } else {
++                    BigDecimal linkedNewRemaining = linkedDebt.getRemainingAmount().subtract(payAmount);
++                    if (linkedNewRemaining.compareTo(BigDecimal.ZERO) < 0) {
++                        linkedNewRemaining = BigDecimal.ZERO;
++                    }
++                    linkedDebt.setRemainingAmount(linkedNewRemaining);
++                    if (linkedNewRemaining.compareTo(BigDecimal.ZERO) < 0) {
++                        linkedDebt.setStatus(DebtLoanStatus.PAID);
++                    }
++                    debtLoanRepository.save(linkedDebt);
++                    DebtRepayment linkedRepayment = DebtRepayment.builder()
++                            .debtLoan(linkedDebt)
++                            .amount(payAmount)
++                            .repaymentDate(repDate)
++                            .paymentMethod(method)
++                            .status(DebtRepaymentStatus.CONFIRMED)
++                            .note("Đồng bộ thanh toán từ đối tác: " + (currentUser.getFull_name() != null
++                                    ? currentUser.getFull_name() : currentUser.getUsername()))
++                            .build();
++                    debtRepaymentRepository.save(linkedRepayment);
++                    eventPublisher.publishEvent(new DebtLoanEvent(
++                            debtLoan,
++                            currentUser,
++                            DebtLoanEvent.DebtLoanAction.REPAID,
++                            payAmount
++                    ));
++                }
+             });
+         }
+-
+         return DebtRepaymentResponse.builder()
+                 .id(savedRepayment.getId())
+                 .debtLoanId(debtLoan.getId())
+@@ -280,6 +323,119 @@
+ 
+     }
+ 
++    @Transactional
++    public DebtRepaymentResponse confirmRepayment(String repaymentId, ConfirmRepaymentRequest request) {
++        User currentUser = authenticationService.getUserByContext();
++
++        DebtRepayment repayment = debtRepaymentRepository.findByIdForUpdate(repaymentId)
++                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
++
++        DebtLoan creditorDebt = repayment.getDebtLoan();
++        if (!creditorDebt.getUser().getId().equals(currentUser.getId())) {
++            throw new AppException(ErrorCode.UNAUTHORIZED_DEBT_ACTION);
++        }
++        if (repayment.getStatus() != DebtRepaymentStatus.PENDING) {
++            throw new AppException(ErrorCode.DEBT_NOT_PENDING_CONFIRMATION);
++        }
++        Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getWalletId(), currentUser.getId())
++                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
++
++        wallet.credit(repayment.getAmount());
++        walletRepository.save(wallet);
++
++        Category category = categoryRepository.findByNameAndIsDefaultTrue("Thu hồi nợ").orElse(null);
++
++        Transaction tx = Transaction.builder()
++                .user(currentUser)
++                .wallet(wallet)
++                .category(category)
++                .amount(repayment.getAmount())
++                .type(TransactionType.INCOME)
++                .transactionDate(LocalDateTime.now())
++                .note("Thu hồi nợ từ: " + creditorDebt.getPersonName())
++                .balanceAfter(wallet.getBalance())
++                .build();
++
++        transactionRepository.save(tx);
++
++        BigDecimal newRemaining = creditorDebt.getRemainingAmount().subtract(repayment.getAmount());
++        if (newRemaining.compareTo(BigDecimal.ZERO) <= 0) {
++            newRemaining = BigDecimal.ZERO;
++            creditorDebt.setStatus(DebtLoanStatus.PAID);
++        }
++        creditorDebt.setRemainingAmount(newRemaining);
++        debtLoanRepository.save(creditorDebt);
++
++        if (creditorDebt.getLinkedDebtLoanId() != null) {
++            debtLoanRepository.findByIdForUpdate(creditorDebt.getLinkedDebtLoanId()).ifPresent(debtorDebt -> {
++                BigDecimal debtorRemaining = debtorDebt.getRemainingAmount().subtract(repayment.getAmount());
++                if (debtorRemaining.compareTo(BigDecimal.ZERO) <= 0) {
++                    debtorRemaining = BigDecimal.ZERO;
++                    debtorDebt.setStatus(DebtLoanStatus.PAID);
++                }
++                debtorDebt.setRemainingAmount(debtorRemaining);
++                debtLoanRepository.save(debtorDebt);
++            });
++        }
++
++        repayment.setStatus(DebtRepaymentStatus.CONFIRMED);
++        debtRepaymentRepository.save(repayment);
++
++        String formattedAmount = NumberFormat.getInstance(Locale.of("vi", "VN")).format(repayment.getAmount());
++
++        List<Notification> notifs = notificationRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId());
++
++        fixMessage(notifs, "Đã xác nhận nhận tiền", "Bạn đã xác nhận nhận " + formattedAmount + " ₫ vào ví thành công.", repaymentId);
++
++        eventPublisher.publishEvent(new DebtLoanEvent(
++                creditorDebt,
++                currentUser,
++                DebtLoanEvent.DebtLoanAction.REPAYMENT_CONFIRMED,
++                repayment.getAmount()
++        ));
++
++        return DebtRepaymentResponse.builder()
++                .id(repayment.getId())
++                .debtLoanId(creditorDebt.getId())
++                .amount(repayment.getAmount())
++                .remainingAmountAfter(newRemaining)
++                .build();
++    }
++
++    @Transactional
++    public void rejectRepayment(String repaymentId) {
++        User currentUser = authenticationService.getUserByContext();
++        DebtRepayment repayment = debtRepaymentRepository.findByIdForUpdate(repaymentId)
++                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
++
++        DebtLoan creditorDebt = repayment.getDebtLoan();
++
++        if (!creditorDebt.getUser().getId().equals(currentUser.getId())) {
++            throw new AppException(ErrorCode.UNAUTHORIZED_DEBT_ACTION);
++        }
++        if (repayment.getStatus() != DebtRepaymentStatus.PENDING) {
++            throw new AppException(ErrorCode.DEBT_NOT_PENDING_CONFIRMATION);
++        }
++        repayment.setStatus(DebtRepaymentStatus.REJECTED);
++        debtRepaymentRepository.save(repayment);
++        String formattedAmount = NumberFormat.getInstance(Locale.of("vi", "VN")).format(repayment.getAmount());
++        List<Notification> notifs = notificationRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId());
++        fixMessage(notifs, "Đã xác nhận nhận tiền", "Bạn đã xác nhận nhận " + formattedAmount + " ₫ vào ví thành công.", repaymentId);
++        if (repayment.getSourceWalletId() != null && creditorDebt.getPartnerUser() != null) {
++            walletRepository.findByIdAndUserIdAndIsActiveTrue(repayment.getSourceWalletId(), creditorDebt.getPartnerUser().getId())
++                    .ifPresent(debtorWallet -> {
++                        debtorWallet.credit(repayment.getAmount());
++                        walletRepository.save(debtorWallet);
++                    });
++        }
++        eventPublisher.publishEvent(new DebtLoanEvent(
++                creditorDebt,
++                currentUser,
++                DebtLoanEvent.DebtLoanAction.REPAYMENT_REJECTED,
++                repayment.getAmount()
++        ));
++    }
++
+     public DebtLoanSummaryResponse getDebtLoanSummary() {
+         User currentUser = authenticationService.getUserByContext();
+ 
+@@ -294,7 +450,7 @@
+         LocalDate today = LocalDate.now();
+ 
+         for (DebtLoan d : debtLoanList) {
+-            if(d.getStatus() == DebtLoanStatus.REJECTED || d.getStatus() == DebtLoanStatus.PENDING_CONFIRMATION){
++            if (d.getStatus() == DebtLoanStatus.REJECTED || d.getStatus() == DebtLoanStatus.PENDING_CONFIRMATION) {
+                 continue;
+             }
+             boolean isOverdue = d.getDueDate() != null && today.isAfter(d.getDueDate()) && d.getStatus() != DebtLoanStatus.PAID;
+@@ -462,22 +618,38 @@
+         log.info("Đã gửi thông báo nhắc nợ tới User: {}", debtor.getUsername());
+ 
+     }
+-    private ConfirmationContext confirm(String id){
++
++    private ConfirmationContext confirm(String id) {
+         User currentUser = authenticationService.getUserByContext();
+         DebtLoan originalDebt = debtLoanRepository.findByIdForUpdate(id)
+                 .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
+ 
+-        if(!originalDebt.getIsActive()){
++        if (!originalDebt.getIsActive()) {
+             throw new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND);
+         }
+-        if(originalDebt.getPartnerUser() == null || !originalDebt.getPartnerUser().getId().equals(currentUser.getId())){
++        if (originalDebt.getPartnerUser() == null || !originalDebt.getPartnerUser().getId().equals(currentUser.getId())) {
+             throw new AppException(ErrorCode.UNAUTHORIZED_DEBT_ACTION);
+         }
+-        if(originalDebt.getStatus() != DebtLoanStatus.PENDING_CONFIRMATION){
++        if (originalDebt.getStatus() != DebtLoanStatus.PENDING_CONFIRMATION) {
+             throw new AppException(ErrorCode.DEBT_NOT_PENDING_CONFIRMATION);
+         }
+ 
+         return new ConfirmationContext(originalDebt, currentUser);
+     }
+-    private record ConfirmationContext(DebtLoan originalDebt, User currentUser) {}
++
++    private record ConfirmationContext(DebtLoan originalDebt, User currentUser) {
++    }
++
++    private void fixMessage(List<Notification> notifs, String title, String message, String repaymentId) {
++        for (Notification n : notifs) {
++            if (n.getActionUrl() != null && n.getActionUrl().contains(repaymentId)) {
++                n.setType(NotificationType.SYSTEM);
++                n.setTitle(title);
++                n.setActionUrl("/debts");
++                n.setMessage(message);
++                n.setIsRead(true);
++                notificationRepository.save(n);
++            }
++        }
++    }
+ }
+\ No newline at end of file
+Index: Backend/src/main/java/org/example/backend/enums/NotificationType.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.enums;\r\n\r\npublic enum NotificationType {\r\n    BUDGET_WARNING,      // Cảnh báo ngân sách chạm mốc 80% (Màu cam)\r\n    BUDGET_EXCEEDED,     // Báo động ngân sách vượt 100% (Màu đỏ)\r\n    FRIEND_REQUEST,      // Lời mời kết bạn\r\n    GROUP_INVITATION,    // Lời mời vào nhóm chia tiền\r\n    GROUP_EXPENSE_ADDED, // Có khoản chi tiêu chung mới trong nhóm\r\n    SETTLEMENT_REMINDER, // Nhắc thanh toán nợ cuộc vui / tiền trọ\r\n    CHAT_MESSAGE,        // Tin nhắn mới trong nhóm\r\n    SYSTEM,               // Thông báo hệ thống (Màu xanh)\r\n    DEBT_CONFIRMATION_REQUEST // Yêu cầu xác nhận công nợ từ người khác\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/enums/NotificationType.java b/Backend/src/main/java/org/example/backend/enums/NotificationType.java
+--- a/Backend/src/main/java/org/example/backend/enums/NotificationType.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/enums/NotificationType.java	(date 1794473023543)
+@@ -9,5 +9,6 @@
+     SETTLEMENT_REMINDER, // Nhắc thanh toán nợ cuộc vui / tiền trọ
+     CHAT_MESSAGE,        // Tin nhắn mới trong nhóm
+     SYSTEM,               // Thông báo hệ thống (Màu xanh)
+-    DEBT_CONFIRMATION_REQUEST // Yêu cầu xác nhận công nợ từ người khác
++    DEBT_CONFIRMATION_REQUEST, // Yêu cầu xác nhận công nợ từ người khác
++    DEBT_REPAYMENT_REQUEST    // Yêu cầu xác nhận nhận tiền trả nợ từ đối tác
+ }
+Index: Frontend/src/components/layout/NotificationDropdown.tsx
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import React, { useState, useRef, useEffect } from \"react\"\r\nimport {\r\n  Bell,\r\n  CheckCheck,\r\n  AlertTriangle,\r\n  AlertOctagon,\r\n  Users,\r\n  MessageSquare,\r\n  Receipt,\r\n  Info,\r\n  Clock,\r\n} from \"lucide-react\"\r\nimport { useNavigate } from \"react-router\"\r\nimport { useNotificationStore } from \"@/stores/useNotificationStore\"\r\nimport type { NotificationType } from \"@/types/notification\"\r\n\r\n/**\r\n * Dropdown thông báo thời gian thực gắn trên Header Dashboard.\r\n * Hiển thị số lượng chưa đọc dạng badge đỏ, danh sách thông báo và tự động cập nhật khi WebSocket bắn tin.\r\n */\r\nexport function NotificationDropdown() {\r\n  const [isOpen, setIsOpen] = useState(false); // Quản lý mở/đóng popover\r\n  const dropdownRef = useRef<HTMLDivElement>(null); // Ref tham chiếu để bắt sự kiện click outside\r\n  const navigate = useNavigate();\r\n\r\n  // Lấy dữ liệu và các hàm thao tác từ Zustand store\r\n  const { notifications, unreadCount, fetchNotifications, markAsRead, markAllAsRead } = useNotificationStore();\r\n\r\n  // Tải danh sách thông báo ban đầu khi component được render\r\n  useEffect(() => {\r\n    fetchNotifications()\r\n  }, [fetchNotifications])\r\n\r\n  // Lắng nghe sự kiện click chuột bên ngoài dropdown để tự động đóng menu\r\n  useEffect(() => {\r\n    const handleClickOutside = (event: MouseEvent) => {\r\n      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {\r\n        setIsOpen(false)\r\n      }\r\n    }\r\n    document.addEventListener(\"mousedown\", handleClickOutside)\r\n    return () => document.removeEventListener(\"mousedown\", handleClickOutside);\r\n  }, [])\r\n\r\n  // Xử lý khi nhấn vào 1 thông báo: Đánh dấu đã đọc và chuyển hướng đến trang liên quan\r\n  const handleItemClick = (id: string, actionUrl?: string) => {\r\n    markAsRead(id)\r\n    setIsOpen(false)\r\n    if (actionUrl) {\r\n      navigate(actionUrl)\r\n    }\r\n  }\r\n\r\n  // Đánh dấu tất cả thông báo là đã đọc\r\n  const handleMarkAllAsRead = () => {\r\n    markAllAsRead();\r\n    setIsOpen(false)\r\n  }\r\n\r\n  // Render icon và màu sắc phù hợp cho từng loại thông báo\r\n  const renderIcon = (type: NotificationType) => {\r\n    switch (type) {\r\n      case \"BUDGET_WARNING\":\r\n        return (\r\n          <div className=\"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100\">\r\n            <AlertTriangle className=\"h-4 w-4\" />\r\n          </div>\r\n        )\r\n      case \"BUDGET_EXCEEDED\":\r\n        return (\r\n          <div className=\"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100\">\r\n            <AlertOctagon className=\"h-4 w-4\" />\r\n          </div>\r\n        )\r\n      case \"GROUP_EXPENSE_ADDED\":\r\n      case \"SETTLEMENT_REMINDER\":\r\n        return (\r\n          <div className=\"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100\">\r\n            <Receipt className=\"h-4 w-4\" />\r\n          </div>\r\n        )\r\n      case \"CHAT_MESSAGE\":\r\n        return (\r\n          <div className=\"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 ring-1 ring-purple-100\">\r\n            <MessageSquare className=\"h-4 w-4\" />\r\n          </div>\r\n        )\r\n      default:\r\n        return (\r\n          <div className=\"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100\">\r\n            <Info className=\"h-4 w-4\" />\r\n          </div>\r\n        )\r\n    }\r\n  }\r\n\r\n  // Định dạng thời gian hiển thị thân thiện (giờ:phút ngày-tháng, fallback \"Vừa xong\")\r\n  const formatTime = (isoString?: string) => {\r\n    if (!isoString) return \"Vừa xong\"\r\n    try {\r\n      const date = new Date(isoString)\r\n      return date.toLocaleTimeString(\"vi-VN\", {\r\n        hour: \"2-digit\",\r\n        minute: \"2-digit\",\r\n        day: \"2-digit\",\r\n        month: \"2-digit\",\r\n      })\r\n    } catch {\r\n      return \"Vừa xong\"\r\n    }\r\n  }\r\n\r\n  return (\r\n    <div className=\"relative\" ref={dropdownRef}>\r\n      {/* Nút Chuông có Badge đếm số */}\r\n      <button\r\n        type=\"button\"\r\n        onClick={() => setIsOpen(!isOpen)}\r\n        className=\"relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs cursor-pointer focus:outline-none\"\r\n        aria-label=\"Thông báo\"\r\n      >\r\n        <Bell className=\"h-4 w-4\" />\r\n        {unreadCount > 0 && (\r\n          <span className=\"absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white ring-2 ring-white animate-pulse\">\r\n            {unreadCount}\r\n          </span>\r\n        )}\r\n      </button>\r\n\r\n      {/* Popover Danh Sách Thông Báo chuẩn shadcn/ui */}\r\n      {isOpen && (\r\n        <div className=\"absolute right-0 mt-2.5 w-84 sm:w-96 rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/5 z-50 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150\">\r\n          {/* Header */}\r\n          <div className=\"flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-slate-50/70\">\r\n            <div className=\"flex items-center gap-2\">\r\n              <span className=\"text-sm font-bold text-slate-900\">Thông báo</span>\r\n              {unreadCount > 0 && (\r\n                <span className=\"px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100\">\r\n                  {unreadCount} chưa đọc\r\n                </span>\r\n              )}\r\n            </div>\r\n\r\n            {unreadCount > 0 && (\r\n              <button\r\n                type=\"button\"\r\n                onClick={handleMarkAllAsRead}\r\n                className=\"flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer transition\"\r\n              >\r\n                <CheckCheck className=\"h-3.5 w-3.5\" />\r\n                <span>Đọc tất cả</span>\r\n              </button>\r\n            )}\r\n          </div>\r\n\r\n          {/* Danh sách thông báo */}\r\n          <div className=\"max-h-95 overflow-y-auto divide-y divide-slate-100\">\r\n            {notifications.length === 0 ? (\r\n              <div className=\"py-12 flex flex-col items-center justify-center text-slate-400 gap-2\">\r\n                <Bell className=\"h-8 w-8 stroke-[1.2] text-slate-300\" />\r\n                <span className=\"text-xs font-medium\">Bạn chưa có thông báo nào</span>\r\n              </div>\r\n            ) : (\r\n              notifications.map((item) => (\r\n                <div\r\n                  key={item.id}\r\n                  onClick={() => handleItemClick(item.id, item.actionUrl)}\r\n                  className={`flex items-start gap-3 p-3.5 text-left transition cursor-pointer hover:bg-slate-50/80 ${\r\n                    !item.isRead ? \"bg-blue-50/30\" : \"bg-white\"\r\n                  }`}\r\n                >\r\n                  {renderIcon(item.type)}\r\n\r\n                  <div className=\"flex-1 min-w-0\">\r\n                    <div className=\"flex items-center justify-between gap-1\">\r\n                      <span className=\"text-xs font-bold text-slate-900 truncate\">\r\n                        {item.title}\r\n                      </span>\r\n                      <div className=\"flex items-center gap-1 text-[10px] text-slate-400 shrink-0\">\r\n                        <Clock className=\"h-2.5 w-2.5\" />\r\n                        <span>{formatTime(item.createdAt)}</span>\r\n                      </div>\r\n                    </div>\r\n                    <p className=\"text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed font-normal\">\r\n                      {item.message}\r\n                    </p>\r\n                  </div>\r\n\r\n                  {/* Chấm tròn xanh báo hiệu chưa đọc */}\r\n                  {!item.isRead && (\r\n                    <span className=\"h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1.5\" />\r\n                  )}\r\n                </div>\r\n              ))\r\n            )}\r\n          </div>\r\n\r\n          {/* Footer */}\r\n          <div className=\"p-2 border-t border-slate-100 bg-slate-50/40 text-center\">\r\n            <span className=\"text-[10px] font-medium text-slate-400\">\r\n              Nhấn vào thông báo để chuyển đến nội dung\r\n            </span>\r\n          </div>\r\n        </div>\r\n      )}\r\n    </div>\r\n  )\r\n}\r\n
+===================================================================
+diff --git a/Frontend/src/components/layout/NotificationDropdown.tsx b/Frontend/src/components/layout/NotificationDropdown.tsx
+--- a/Frontend/src/components/layout/NotificationDropdown.tsx	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Frontend/src/components/layout/NotificationDropdown.tsx	(date 1794587280919)
+@@ -1,4 +1,4 @@
+-import React, { useState, useRef, useEffect } from "react"
++import React, { useState, useRef, useEffect } from "react";
+ import {
+   Bell,
+   CheckCheck,
+@@ -9,10 +9,16 @@
+   Receipt,
+   Info,
+   Clock,
+-} from "lucide-react"
+-import { useNavigate } from "react-router"
+-import { useNotificationStore } from "@/stores/useNotificationStore"
+-import type { NotificationType } from "@/types/notification"
++  CheckCircle2,
++  XCircle,
++} from "lucide-react";
++import { useNavigate } from "react-router";
++import { useNotificationStore } from "@/stores/useNotificationStore";
++import type { NotificationType } from "@/types/notification";
++import ConfirmRepaymentModal from "../debt/ConfirmRepaymentModal";
++import { debtService } from "@/services/debtService";
++import { toast } from "sonner";
++import { getErrorMessage } from "@/lib/errorHandler";
+ 
+ /**
+  * Dropdown thông báo thời gian thực gắn trên Header Dashboard.
+@@ -24,38 +30,87 @@
+   const navigate = useNavigate();
+ 
+   // Lấy dữ liệu và các hàm thao tác từ Zustand store
+-  const { notifications, unreadCount, fetchNotifications, markAsRead, markAllAsRead } = useNotificationStore();
++  const {
++    notifications,
++    unreadCount,
++    fetchNotifications,
++    markAsRead,
++    markAllAsRead,
++  } = useNotificationStore();
++
++  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
++  const [selectedRepaymentId, setSelectedRepaymentId] = useState<string | null>(
++    null,
++  );
++  const [selectedMessage, setSelectedMessage] = useState<string>("");
++  const [isRejecting, setIsRejecting] = useState(false);
++  const [handledRepaymentIds, setHandledRepaymentIds] = useState<Set<string>>(new Set());
+ 
+   // Tải danh sách thông báo ban đầu khi component được render
+   useEffect(() => {
+-    fetchNotifications()
+-  }, [fetchNotifications])
++    fetchNotifications();
++  }, [fetchNotifications]);
+ 
+   // Lắng nghe sự kiện click chuột bên ngoài dropdown để tự động đóng menu
+   useEffect(() => {
+     const handleClickOutside = (event: MouseEvent) => {
+-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+-        setIsOpen(false)
++      if (
++        dropdownRef.current &&
++        !dropdownRef.current.contains(event.target as Node)
++      ) {
++        setIsOpen(false);
+       }
+-    }
+-    document.addEventListener("mousedown", handleClickOutside)
++    };
++    document.addEventListener("mousedown", handleClickOutside);
+     return () => document.removeEventListener("mousedown", handleClickOutside);
+-  }, [])
++  }, []);
+ 
+   // Xử lý khi nhấn vào 1 thông báo: Đánh dấu đã đọc và chuyển hướng đến trang liên quan
+   const handleItemClick = (id: string, actionUrl?: string) => {
+-    markAsRead(id)
+-    setIsOpen(false)
++    markAsRead(id);
++    setIsOpen(false);
+     if (actionUrl) {
+-      navigate(actionUrl)
++      navigate(actionUrl);
+     }
+-  }
++  };
+ 
+   // Đánh dấu tất cả thông báo là đã đọc
+   const handleMarkAllAsRead = () => {
+     markAllAsRead();
+-    setIsOpen(false)
+-  }
++    setIsOpen(false);
++  };
++
++  const getRepaymentId = (actionUrl?: string) => {
++    if (!actionUrl || !actionUrl.includes("?")) return null;
++    const searchParams = new URLSearchParams(actionUrl.split("?")[1]);
++    return (
++      searchParams.get("confirmRepaymentId") || searchParams.get("repaymentId")
++    );
++  };
++  const handleRejectRepayment = async (repaymentId: string) => {
++    if (
++      window.confirm(
++        "Bạn có chắc chắn muốn từ chối yêu cầu trả nợ này vì chưa nhận được tiền?",
++      )
++    ) {
++      try {
++        setIsRejecting(true);
++        setHandledRepaymentIds((prev) => new Set(prev).add(repaymentId));
++        await debtService.rejectRepayment(repaymentId);
++        toast.info("Đã từ chối xác nhận trả nợ  ");
++        await fetchNotifications();
++      } catch (error) {
++        setHandledRepaymentIds((prev) => {
++          const next = new Set(prev);
++          next.delete(repaymentId);
++          return next;
++        })
++        toast.error(getErrorMessage(error, "Không thể từ chối"));
++      } finally {
++        setIsRejecting(false);
++      }
++    }
++  };
+ 
+   // Render icon và màu sắc phù hợp cho từng loại thông báo
+   const renderIcon = (type: NotificationType) => {
+@@ -65,50 +120,56 @@
+           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
+             <AlertTriangle className="h-4 w-4" />
+           </div>
+-        )
++        );
+       case "BUDGET_EXCEEDED":
+         return (
+           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+             <AlertOctagon className="h-4 w-4" />
+           </div>
+-        )
++        );
++      case "DEBT_REPAYMENT_REQUEST":
++        return (
++          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
++            <Receipt className="h-4 w-4" />
++          </div>
++        );
+       case "GROUP_EXPENSE_ADDED":
+       case "SETTLEMENT_REMINDER":
+         return (
+           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+             <Receipt className="h-4 w-4" />
+           </div>
+-        )
++        );
+       case "CHAT_MESSAGE":
+         return (
+           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 ring-1 ring-purple-100">
+             <MessageSquare className="h-4 w-4" />
+           </div>
+-        )
++        );
+       default:
+         return (
+           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+             <Info className="h-4 w-4" />
+           </div>
+-        )
++        );
+     }
+-  }
++  };
+ 
+   // Định dạng thời gian hiển thị thân thiện (giờ:phút ngày-tháng, fallback "Vừa xong")
+   const formatTime = (isoString?: string) => {
+-    if (!isoString) return "Vừa xong"
++    if (!isoString) return "Vừa xong";
+     try {
+-      const date = new Date(isoString)
++      const date = new Date(isoString);
+       return date.toLocaleTimeString("vi-VN", {
+         hour: "2-digit",
+         minute: "2-digit",
+         day: "2-digit",
+         month: "2-digit",
+-      })
++      });
+     } catch {
+-      return "Vừa xong"
++      return "Vừa xong";
+     }
+-  }
++  };
+ 
+   return (
+     <div className="relative" ref={dropdownRef}>
+@@ -126,21 +187,20 @@
+           </span>
+         )}
+       </button>
+-
+-      {/* Popover Danh Sách Thông Báo chuẩn shadcn/ui */}
++      {/* Popover Danh Sách Thông Báo */}
+       {isOpen && (
+         <div className="absolute right-0 mt-2.5 w-84 sm:w-96 rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/5 z-50 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150">
+-          {/* Header */}
+           <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-slate-50/70">
+             <div className="flex items-center gap-2">
+-              <span className="text-sm font-bold text-slate-900">Thông báo</span>
++              <span className="text-sm font-bold text-slate-900">
++                Thông báo
++              </span>
+               {unreadCount > 0 && (
+                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">
+                   {unreadCount} chưa đọc
+                 </span>
+               )}
+             </div>
+-
+             {unreadCount > 0 && (
+               <button
+                 type="button"
+@@ -152,50 +212,80 @@
+               </button>
+             )}
+           </div>
+-
+-          {/* Danh sách thông báo */}
+           <div className="max-h-95 overflow-y-auto divide-y divide-slate-100">
+             {notifications.length === 0 ? (
+               <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+                 <Bell className="h-8 w-8 stroke-[1.2] text-slate-300" />
+-                <span className="text-xs font-medium">Bạn chưa có thông báo nào</span>
++                <span className="text-xs font-medium">
++                  Bạn chưa có thông báo nào
++                </span>
+               </div>
+             ) : (
+-              notifications.map((item) => (
+-                <div
+-                  key={item.id}
+-                  onClick={() => handleItemClick(item.id, item.actionUrl)}
+-                  className={`flex items-start gap-3 p-3.5 text-left transition cursor-pointer hover:bg-slate-50/80 ${
+-                    !item.isRead ? "bg-blue-50/30" : "bg-white"
+-                  }`}
+-                >
+-                  {renderIcon(item.type)}
+-
+-                  <div className="flex-1 min-w-0">
+-                    <div className="flex items-center justify-between gap-1">
+-                      <span className="text-xs font-bold text-slate-900 truncate">
+-                        {item.title}
+-                      </span>
+-                      <div className="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
+-                        <Clock className="h-2.5 w-2.5" />
+-                        <span>{formatTime(item.createdAt)}</span>
+-                      </div>
+-                    </div>
+-                    <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed font-normal">
+-                      {item.message}
+-                    </p>
+-                  </div>
+-
+-                  {/* Chấm tròn xanh báo hiệu chưa đọc */}
+-                  {!item.isRead && (
+-                    <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1.5" />
+-                  )}
+-                </div>
+-              ))
++              notifications.map((item) => {
++                const repId = getRepaymentId(item.actionUrl);
++                const isRepaymentRequest =
++                  item.type === "DEBT_REPAYMENT_REQUEST" && !!repId && !handledRepaymentIds.has(repId);
++                return (
++                  <div
++                    key={item.id}
++                    onClick={() => handleItemClick(item.id, item.actionUrl)}
++                    className={`flex items-start gap-3 p-3.5 text-left transition cursor-pointer hover:bg-slate-50/80 ${
++                      !item.isRead ? "bg-blue-50/30" : "bg-white"
++                    }`}
++                  >
++                    {renderIcon(item.type)}
++                    <div className="flex-1 min-w-0">
++                      <div className="flex items-center justify-between gap-1">
++                        <span className="text-xs font-bold text-slate-900 truncate">
++                          {item.title}
++                        </span>
++                        <div className="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
++                          <Clock className="h-2.5 w-2.5" />
++                          <span>{formatTime(item.createdAt)}</span>
++                        </div>
++                      </div>
++                      <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed font-normal">
++                        {item.message}
++                      </p>
++                      {/* NÚT THAO TÁC TRỰC TIẾP TRÊN THÔNG BÁO */}
++                      {isRepaymentRequest && (
++                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
++                          <button
++                            type="button"
++                            onClick={(e) => {
++                              e.stopPropagation();
++                              setSelectedRepaymentId(repId);
++                              setSelectedMessage(item.message);
++                              setConfirmModalOpen(true);
++                            }}
++                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 transition shadow-2xs cursor-pointer"
++                          >
++                            <CheckCircle2 className="size-3" />
++                            <span>Xác nhận nhận tiền</span>
++                          </button>
++                          <button
++                            type="button"
++                            disabled={isRejecting}
++                            onClick={(e) => {
++                              e.stopPropagation();
++                              handleRejectRepayment(repId);
++                            }}
++                            className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
++                          >
++                            <XCircle className="size-3 text-rose-500" />
++                            <span>Chưa nhận được</span>
++                          </button>
++                        </div>
++                      )}
++                    </div>
++                    {!item.isRead && (
++                      <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1.5" />
++                    )}
++                  </div>
++                );
++              })
+             )}
+           </div>
+-
+-          {/* Footer */}
+           <div className="p-2 border-t border-slate-100 bg-slate-50/40 text-center">
+             <span className="text-[10px] font-medium text-slate-400">
+               Nhấn vào thông báo để chuyển đến nội dung
+@@ -203,6 +293,20 @@
+           </div>
+         </div>
+       )}
++      {/* Modal Popup chọn ví để nhận tiền */}
++      <ConfirmRepaymentModal
++        open={confirmModalOpen}
++        onOpenChange={setConfirmModalOpen}
++        repaymentId={selectedRepaymentId}
++        message={selectedMessage}
++        onSuccess={() => {
++          if(selectedRepaymentId){
++            setHandledRepaymentIds((prev) => new Set(prev).add(selectedRepaymentId));
++          }
++          fetchNotifications();
++          setIsOpen(false);
++        }}
++      />
+     </div>
+-  )
++  );
+ }
+Index: Frontend/src/types/notification.ts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>export type NotificationType =\r\n  | \"BUDGET_WARNING\"      // Cảnh báo ngân sách chạm 80% (Màu cam)\r\n  | \"BUDGET_EXCEEDED\"     // Báo động ngân sách vượt 100% (Màu đỏ)\r\n  | \"FRIEND_REQUEST\"      // Lời mời kết bạn\r\n  | \"GROUP_INVITATION\"    // Lời mời vào nhóm chia tiền\r\n  | \"GROUP_EXPENSE_ADDED\" // Có chi tiêu chung mới trong nhóm\r\n  | \"SETTLEMENT_REMINDER\" // Nhắc thanh toán nợ\r\n  | \"CHAT_MESSAGE\"        // Tin nhắn mới\r\n  | \"SYSTEM\";             // Hệ thống\r\n\r\nexport interface NotificationResponse {\r\n  id: string;\r\n  title: string;\r\n  message: string;\r\n  type: NotificationType;\r\n  isRead: boolean;\r\n  actionUrl?: string;\r\n  createdAt: string;\r\n}\r\n\r\nexport interface NotificationListResponse {\r\n  notifications: NotificationResponse[];\r\n  unreadCount: number;\r\n}
+===================================================================
+diff --git a/Frontend/src/types/notification.ts b/Frontend/src/types/notification.ts
+--- a/Frontend/src/types/notification.ts	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Frontend/src/types/notification.ts	(date 1794476669118)
+@@ -6,7 +6,9 @@
+   | "GROUP_EXPENSE_ADDED" // Có chi tiêu chung mới trong nhóm
+   | "SETTLEMENT_REMINDER" // Nhắc thanh toán nợ
+   | "CHAT_MESSAGE"        // Tin nhắn mới
+-  | "SYSTEM";             // Hệ thống
++  | "SYSTEM"          // Hệ thống
++  | "DEBT_CONFIRMATION_REQUEST" // Yêu cầu xác nhận công nợ mới
++  | "DEBT_REPAYMENT_REQUEST";   // Yêu cầu xác nhận nhận tiền trả nợ
+ 
+ export interface NotificationResponse {
+   id: string;
+Index: Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.controller.debt;\r\n\r\nimport io.swagger.v3.oas.annotations.Operation;\r\nimport io.swagger.v3.oas.annotations.tags.Tag;\r\nimport jakarta.validation.Valid;\r\nimport lombok.AccessLevel;\r\nimport lombok.RequiredArgsConstructor;\r\nimport lombok.experimental.FieldDefaults;\r\nimport lombok.extern.slf4j.Slf4j;\r\nimport org.example.backend.dto.ApiResponse;\r\nimport org.example.backend.dto.request.debt.DebtLoanRequest;\r\nimport org.example.backend.dto.request.debt.DebtLoanUpdateRequest;\r\nimport org.example.backend.dto.request.debt.DebtRepaymentRequest;\r\nimport org.example.backend.dto.response.debt.DebtLoanDetailResponse;\r\nimport org.example.backend.dto.response.debt.DebtLoanResponse;\r\nimport org.example.backend.dto.response.debt.DebtLoanSummaryResponse;\r\nimport org.example.backend.dto.response.debt.DebtRepaymentResponse;\r\nimport org.example.backend.enums.DebtLoanStatus;\r\nimport org.example.backend.enums.DebtLoanType;\r\nimport org.example.backend.service.debt.DebtLoanService;\r\nimport org.springframework.http.HttpStatus;\r\nimport org.springframework.web.bind.annotation.*;\r\n\r\nimport java.util.List;\r\n\r\n@Slf4j\r\n@RestController\r\n@RequestMapping(\"/debtLoan\")\r\n@RequiredArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)\r\n@Tag(name = \"Debt & Loan Management\", description = \"Các API quản lý sổ nợ, cho vay, xác nhận 2 chiều P2P, trả nợ từng phần và VietQR\")\r\npublic class DebtLoanController {\r\n\r\n    DebtLoanService debtLoanService;\r\n\r\n    @PostMapping\r\n    @ResponseStatus(HttpStatus.CREATED)\r\n    @Operation(summary = \"Tạo khoản nợ / cho vay mới\",\r\n            description = \"Tạo bản ghi công nợ mới (LOAN: Cho vay, DEBT: Đi vay). Nếu đối tác có tài khoản trên app thì chuyển sang trạng thái chờ xác nhận.\")\r\n    public ApiResponse<DebtLoanResponse> createDebtLoan(@RequestBody @Valid DebtLoanRequest request) {\r\n        return ApiResponse.<DebtLoanResponse>builder()\r\n                .code(HttpStatus.CREATED.value())\r\n                .message(\"Tạo khoản công nợ thành công\")\r\n                .result(debtLoanService.createDebtLoan(request))\r\n                .build();\r\n    }\r\n\r\n    @GetMapping(\"/summary\")\r\n    @Operation(summary = \"Lấy 4 chỉ số vàng tổng quan công nợ\",\r\n            description = \"Tính toán tổng tiền đã cho vay, tiền còn phải thu, tiền đã đi vay, tiền còn phải trả, công nợ ròng và số khoản nợ quá hạn.\")\r\n    public ApiResponse<DebtLoanSummaryResponse> getDebtLoanSummary() {\r\n        return ApiResponse.<DebtLoanSummaryResponse>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(debtLoanService.getDebtLoanSummary())\r\n                .build();\r\n    }\r\n\r\n    @GetMapping(\"/pending-requests\")\r\n    @Operation(summary = \"Danh sách yêu cầu công nợ chờ duyệt\",\r\n            description = \"Lấy danh sách các khoản nợ do người khác tạo và gán cho tài khoản hiện tại để duyệt.\")\r\n    public ApiResponse<List<DebtLoanResponse>> getPendingRequests() {\r\n        return ApiResponse.<List<DebtLoanResponse>>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(debtLoanService.getPendingRequests())\r\n                .build();\r\n    }\r\n\r\n    @GetMapping\r\n    @Operation(summary = \"Lấy danh sách sổ nợ của tôi\",\r\n            description = \"Lấy danh sách công nợ có hỗ trợ bộ lọc theo loại (LOAN/DEBT), trạng thái (ACTIVE/PAID/OVERDUE) và tìm kiếm theo tên.\")\r\n    public ApiResponse<List<DebtLoanResponse>> getMyDebtLoans(\r\n            @RequestParam(required = false) DebtLoanType type,\r\n            @RequestParam(required = false) DebtLoanStatus status,\r\n            @RequestParam(required = false) String search) {\r\n        return ApiResponse.<List<DebtLoanResponse>>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(debtLoanService.getMyDebtLoans(type, status, search))\r\n                .build();\r\n    }\r\n\r\n    @GetMapping(\"/{id}\")\r\n    @Operation(summary = \"Xem chi tiết khoản nợ\",\r\n            description = \"Xem thông tin chi tiết khoản nợ, toàn bộ lịch sử các đợt trả nợ từng phần và đường dẫn mã VietQR Napas 247.\")\r\n    public ApiResponse<DebtLoanDetailResponse> getDebtLoanById(@PathVariable String id) {\r\n        return ApiResponse.<DebtLoanDetailResponse>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(debtLoanService.getDebtLoanDetail(id))\r\n                .build();\r\n    }\r\n\r\n    @PutMapping(\"/{id}\")\r\n    @Operation(summary = \"Cập nhật thông tin khoản nợ\",\r\n            description = \"Cập nhật ngày hẹn trả nợ, ghi chú, số điện thoại hoặc bổ sung số tài khoản ngân hàng để sinh mã VietQR.\")\r\n    public ApiResponse<DebtLoanResponse> updateDebtLoan(\r\n            @PathVariable String id,\r\n            @RequestBody @Valid DebtLoanUpdateRequest request) {\r\n        return ApiResponse.<DebtLoanResponse>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .message(\"Cập nhật khoản nợ thành công\")\r\n                .result(debtLoanService.updateDebtLoan(id, request))\r\n                .build();\r\n    }\r\n\r\n    @PostMapping(\"/{id}/confirm\")\r\n    @Operation(summary = \"Xác nhận yêu cầu công nợ\",\r\n            description = \"Đối tác bấm xác nhận khoản nợ. Hệ thống kích hoạt trạng thái ACTIVE và tự động sinh bản ghi nợ đối ứng.\")\r\n    public ApiResponse<DebtLoanResponse> confirmDebtLoan(@PathVariable String id) {\r\n        return ApiResponse.<DebtLoanResponse>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .message(\"Xác nhận khoản nợ thành công\")\r\n                .result(debtLoanService.confirmDebtLoan(id))\r\n                .build();\r\n    }\r\n\r\n    @PostMapping(\"/{id}/reject\")\r\n    @Operation(summary = \"Từ chối yêu cầu công nợ\",\r\n            description = \"Đối tác từ chối khoản nợ được gán. Trạng thái chuyển thành REJECTED và thông báo tới người tạo.\")\r\n    public ApiResponse<String> rejectDebtLoan(@PathVariable String id) {\r\n        debtLoanService.rejectDebtLoan(id);\r\n        return ApiResponse.<String>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(\"Đã từ chối yêu cầu công nợ thành công\")\r\n                .build();\r\n    }\r\n\r\n    @PostMapping(\"/{id}/repayments\")\r\n    @ResponseStatus(HttpStatus.CREATED)\r\n    @Operation(summary = \"Ghi nhận trả nợ từng phần / tất toán\",\r\n            description = \"Ghi nhận một đợt trả nợ, giảm trừ số nợ còn lại, lưu phương thức thanh toán và tự động đồng bộ sang sổ nợ của đối tác.\")\r\n    public ApiResponse<DebtRepaymentResponse> recordRepayment(\r\n            @PathVariable String id,\r\n            @RequestBody @Valid DebtRepaymentRequest request) {\r\n        return ApiResponse.<DebtRepaymentResponse>builder()\r\n                .code(HttpStatus.CREATED.value())\r\n                .message(\"Ghi nhận trả nợ thành công\")\r\n                .result(debtLoanService.recordRepayment(id, request))\r\n                .build();\r\n    }\r\n\r\n    @PostMapping(\"/{id}/remind\")\r\n    @Operation(summary = \"Nhắc nợ đối tác qua WebSocket\",\r\n            description = \"Gửi thông báo realtime nhắc nợ tới tài khoản đối tác (có Cooldown 24h chống spam).\")\r\n    public ApiResponse<String> remindDebt(@PathVariable String id) {\r\n        debtLoanService.remindDebt(id);\r\n        return ApiResponse.<String>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .result(\"Đã gửi lời nhắc nợ thành công\")\r\n                .build();\r\n    }\r\n\r\n    @DeleteMapping(\"/{id}\")\r\n    @Operation(summary = \"Xóa mềm khoản nợ\",\r\n            description = \"Ẩn khoản nợ khỏi danh sách (isActive = false) nhưng vẫn bảo toàn lịch sử thanh toán đối soát.\")\r\n    public ApiResponse<Void> deleteDebt(@PathVariable String id) {\r\n        debtLoanService.deleteDebtLoan(id);\r\n        return ApiResponse.<Void>builder()\r\n                .code(HttpStatus.OK.value())\r\n                .message(\"Xóa khoản nợ thành công\")\r\n                .build();\r\n    }\r\n}
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java b/Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java
+--- a/Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java	(date 1794475203904)
+@@ -8,6 +8,7 @@
+ import lombok.experimental.FieldDefaults;
+ import lombok.extern.slf4j.Slf4j;
+ import org.example.backend.dto.ApiResponse;
++import org.example.backend.dto.request.debt.ConfirmRepaymentRequest;
+ import org.example.backend.dto.request.debt.DebtLoanRequest;
+ import org.example.backend.dto.request.debt.DebtLoanUpdateRequest;
+ import org.example.backend.dto.request.debt.DebtRepaymentRequest;
+@@ -158,4 +159,25 @@
+                 .message("Xóa khoản nợ thành công")
+                 .build();
+     }
++    @PostMapping("/repayments/{repaymentId}/confirm")
++    @Operation(summary = "Chủ nợ xác nhận nhận tiền & chọn ví nhận tiền")
++    public ApiResponse<DebtRepaymentResponse> confirmRepayment(
++            @PathVariable String repaymentId,
++            @RequestBody @Valid ConfirmRepaymentRequest request) {
++        return ApiResponse.<DebtRepaymentResponse>builder()
++                .code(HttpStatus.OK.value())
++                .message("Xác nhận nhận tiền và cộng vào ví thành công")
++                .result(debtLoanService.confirmRepayment(repaymentId, request))
++                .build();
++    }
++
++    @PostMapping("/repayments/{repaymentId}/reject")
++    @Operation(summary = "Chủ nợ từ chối yêu cầu trả nợ (chưa nhận được tiền)")
++    public ApiResponse<String> rejectRepayment(@PathVariable String repaymentId) {
++        debtLoanService.rejectRepayment(repaymentId);
++        return ApiResponse.<String>builder()
++                .code(HttpStatus.OK.value())
++                .result("Đã từ chối xác nhận trả nợ")
++                .build();
++    }
+ }
+\ No newline at end of file
+Index: Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.repository.debt;\r\n\r\nimport org.example.backend.entity.debt.DebtRepayment;\r\nimport org.springframework.data.jpa.repository.JpaRepository;\r\nimport org.springframework.stereotype.Repository;\r\n\r\nimport java.util.List;\r\n\r\n@Repository\r\npublic interface DebtRepaymentRepository extends JpaRepository<DebtRepayment, String> {\r\n    List<DebtRepayment> findByDebtLoanIdOrderByRepaymentDateDesc(String debtLoanId);\r\n}
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java b/Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java
+--- a/Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java	(date 1794473660630)
+@@ -1,12 +1,21 @@
+ package org.example.backend.repository.debt;
+ 
++import jakarta.persistence.LockModeType;
+ import org.example.backend.entity.debt.DebtRepayment;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Lock;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
+ import org.springframework.stereotype.Repository;
+ 
+ import java.util.List;
++import java.util.Optional;
+ 
+ @Repository
+ public interface DebtRepaymentRepository extends JpaRepository<DebtRepayment, String> {
+     List<DebtRepayment> findByDebtLoanIdOrderByRepaymentDateDesc(String debtLoanId);
++    // Lấy đợt thanh toán có khóa dòng chống race-condition khi duyệt
++    @Lock(LockModeType.PESSIMISTIC_WRITE)
++    @Query("SELECT r FROM DebtRepayment r WHERE r.id = :id")
++    Optional<DebtRepayment> findByIdForUpdate(@Param("id") String id);
+ }
+\ No newline at end of file
+Index: Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.entity.debt;\r\n\r\nimport jakarta.persistence.*;\r\nimport lombok.*;\r\nimport lombok.experimental.FieldDefaults;\r\nimport org.hibernate.annotations.CreationTimestamp;\r\nimport java.math.BigDecimal;\r\nimport java.time.LocalDateTime;\r\n\r\n@Entity\r\n@Table(name = \"debt_repayments\", indexes = {\r\n        @Index(name = \"idx_repayment_debt_id\", columnList = \"debt_loan_id\")\r\n})\r\n@Getter\r\n@Setter\r\n@Builder\r\n@NoArgsConstructor\r\n@AllArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE)\r\npublic class DebtRepayment {\r\n    @Id\r\n    @GeneratedValue(strategy = GenerationType.UUID)\r\n    String id;\r\n    // Khoản nợ được thanh toán\r\n    @ManyToOne(fetch = FetchType.LAZY)\r\n    @JoinColumn(name = \"debt_loan_id\", nullable = false)\r\n    DebtLoan debtLoan;\r\n    // Số tiền thanh toán đợt này\r\n    @Column(nullable = false, precision = 19, scale = 4)\r\n    BigDecimal amount;\r\n    // Thời điểm thanh toán\r\n    @Column(name = \"repayment_date\", nullable = false)\r\n    LocalDateTime repaymentDate;\r\n    // Hình thức thanh toán: \"CASH\" (Tiền mặt), \"BANK_TRANSFER\" (Chuyển khoản), v.v.\r\n    @Column(name = \"payment_method\", length = 50)\r\n    String paymentMethod;\r\n    // Ghi chú (ví dụ: \"Chuyển khoản đợt 1\", \"Đưa tiền mặt\")\r\n    @Column(columnDefinition = \"TEXT\")\r\n    String note;\r\n    @CreationTimestamp\r\n    @Column(name = \"created_at\", updatable = false)\r\n    LocalDateTime createdAt;\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java b/Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java
+--- a/Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java	(date 1794474727868)
+@@ -3,6 +3,7 @@
+ import jakarta.persistence.*;
+ import lombok.*;
+ import lombok.experimental.FieldDefaults;
++import org.example.backend.enums.DebtRepaymentStatus;
+ import org.hibernate.annotations.CreationTimestamp;
+ import java.math.BigDecimal;
+ import java.time.LocalDateTime;
+@@ -37,6 +38,14 @@
+     // Ghi chú (ví dụ: "Chuyển khoản đợt 1", "Đưa tiền mặt")
+     @Column(columnDefinition = "TEXT")
+     String note;
++    // Trạng thái đợt thanh toán: PENDING, CONFIRMED, REJECTED
++    @Enumerated(EnumType.STRING)
++    @Column(name = "status", length = 30)
++    @Builder.Default
++    DebtRepaymentStatus status = DebtRepaymentStatus.CONFIRMED;
++    // ID ví con nợ đã dùng để trả (dùng để hoàn tiền lại nếu chủ nợ từ chối)
++    @Column(name = "source_wallet_id")
++    String sourceWalletId;
+     @CreationTimestamp
+     @Column(name = "created_at", updatable = false)
+     LocalDateTime createdAt;
+Index: Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.repository.notification;\r\n\r\nimport org.example.backend.entity.Notification;\r\nimport org.springframework.data.jpa.repository.JpaRepository;\r\nimport org.springframework.data.jpa.repository.Modifying;\r\nimport org.springframework.data.jpa.repository.Query;\r\nimport org.springframework.data.repository.query.Param;\r\nimport org.springframework.stereotype.Repository;\r\n\r\nimport java.util.List;\r\nimport java.util.Optional;\r\n\r\n@Repository\r\npublic interface NotificationRepository extends JpaRepository<Notification, String> {\r\n    List<Notification> findByUserIdOrderByCreatedAtDesc(String userId);\r\n\r\n    long countByUserIdAndIsReadFalse(String userId);\r\n\r\n    Optional<Notification> findByIdAndUserId(String id, String userId);\r\n\r\n    @Modifying\r\n    @Query(\"UPDATE Notification n SET n.isRead = true WHERE n.user.id = :userId AND n.isRead = false\")\r\n    void markAllAsRead(@Param(\"userId\") String userId);\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java b/Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java
+--- a/Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java	(date 1794485091223)
+@@ -1,6 +1,7 @@
+ package org.example.backend.repository.notification;
+ 
+ import org.example.backend.entity.Notification;
++import org.example.backend.enums.NotificationType;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ import org.springframework.data.jpa.repository.Modifying;
+ import org.springframework.data.jpa.repository.Query;
+@@ -21,4 +22,15 @@
+     @Modifying
+     @Query("UPDATE Notification n SET n.isRead = true WHERE n.user.id = :userId AND n.isRead = false")
+     void markAllAsRead(@Param("userId") String userId);
++    @Modifying
++    @Query("UPDATE Notification n SET n.type = :type, n.actionUrl = :actionUrl, n.title = :title, n.message = :message, n.isRead = true " +
++            "WHERE n.user.id = :userId AND n.actionUrl LIKE CONCAT('%', :repaymentId, '%')")
++    void updateRepaymentNotification(
++            @Param("userId") String userId,
++            @Param("repaymentId") String repaymentId,
++            @Param("type") NotificationType type,
++            @Param("actionUrl") String actionUrl,
++            @Param("title") String title,
++            @Param("message") String message
++    );
+ }
+Index: Backend/src/main/java/org/example/backend/event/listener/DebtLoanNotificationListener.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.event.listener;\r\n\r\nimport lombok.AccessLevel;\r\nimport lombok.RequiredArgsConstructor;\r\nimport lombok.experimental.FieldDefaults;\r\nimport lombok.extern.slf4j.Slf4j;\r\nimport org.example.backend.dto.response.notification.NotificationResponse;\r\nimport org.example.backend.entity.Notification;\r\nimport org.example.backend.entity.User.User;\r\nimport org.example.backend.entity.debt.DebtLoan;\r\nimport org.example.backend.enums.DebtLoanType;\r\nimport org.example.backend.enums.NotificationType;\r\nimport org.example.backend.event.createEvent.DebtLoanEvent;\r\nimport org.example.backend.service.notification.NotificationService;\r\nimport org.springframework.messaging.simp.SimpMessagingTemplate;\r\nimport org.springframework.stereotype.Component;\r\nimport org.springframework.transaction.annotation.Propagation;\r\nimport org.springframework.transaction.annotation.Transactional;\r\nimport org.springframework.transaction.event.TransactionPhase;\r\nimport org.springframework.transaction.event.TransactionalEventListener;\r\n\r\nimport java.text.NumberFormat;\r\nimport java.time.LocalDateTime;\r\nimport java.util.Locale;\r\n\r\n/**\r\n * Lắng nghe các sự kiện công nợ để lưu thông báo vào DB và bắn WebSocket STOMP.\r\n * - AFTER_COMMIT: Đảm bảo dữ liệu nợ đã commit DB thành công mới bắn thông báo.\r\n * - REQUIRES_NEW: Mở transaction mới độc lập để lưu notification.\r\n */\r\n@Slf4j\r\n@Component\r\n@RequiredArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)\r\npublic class DebtLoanNotificationListener {\r\n    NotificationService notificationService;\r\n    SimpMessagingTemplate simpMessagingTemplate;\r\n\r\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\r\n    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)\r\n    public void handleDebtLoanEvent(DebtLoanEvent event) {\r\n        DebtLoan debt = event.getDebtLoan();\r\n        User actor = event.getActor();\r\n        DebtLoanEvent.DebtLoanAction action = event.getAction();\r\n\r\n        String actorName = (actor.getFull_name() != null && !actor.getFull_name().isBlank())\r\n                ? actor.getFull_name() : actor.getUsername();\r\n        String formattedAmount = NumberFormat.getInstance(Locale.of(\"vi\", \"VN\")).format(debt.getAmount());\r\n\r\n        switch (action) {\r\n            case REQUEST_CONFIRMATION -> {\r\n                // Người nhận: Đối tác (partnerUser)\r\n                User recipient = debt.getPartnerUser();\r\n                if (recipient == null) return;\r\n                String actionType = (debt.getType() == DebtLoanType.LOAN) ? \"cho bạn vay\" : \"mượn bạn\";\r\n                String title = \"Yêu cầu xác nhận công nợ từ \" + actorName;\r\n                String message = String.format(\"%s vừa ghi nhận %s %s ₫ (Lý do: %s). Vui lòng xác nhận!\",\r\n                        actorName, actionType, formattedAmount,\r\n                        debt.getNote() != null ? debt.getNote() : \"Khoản vay cá nhân\");\r\n                sendNotification(recipient, title, message, NotificationType.DEBT_CONFIRMATION_REQUEST);\r\n            }\r\n            case CONFIRMED -> {\r\n                // Người nhận: Người tạo nợ ban đầu (debt.getUser())\r\n                User recipient = debt.getUser();\r\n                String title = \"Khoản nợ đã được xác nhận\";\r\n                String message = String.format(\"%s đã xác nhận khoản nợ %s ₫ của bạn!\", actorName, formattedAmount);\r\n                sendNotification(recipient, title, message, NotificationType.SYSTEM);\r\n            }\r\n            case REJECTED -> {\r\n                // Người nhận: Người tạo nợ ban đầu (debt.getUser())\r\n                User recipient = debt.getUser();\r\n                String title = \"Yêu cầu công nợ bị từ chối\";\r\n                String message = String.format(\"%s đã từ chối xác nhận khoản nợ %s ₫ của bạn.\", actorName, formattedAmount);\r\n                sendNotification(recipient, title, message, NotificationType.SYSTEM);\r\n            }\r\n            case REMINDED -> {\r\n                // Người nhận: Người nợ (partnerUser)\r\n                User recipient = debt.getPartnerUser();\r\n                if (recipient == null) return;\r\n                String remainingStr = NumberFormat.getInstance(Locale.of(\"vi\", \"VN\")).format(debt.getRemainingAmount());\r\n                String title = \"Nhắc thanh toán nợ từ \" + actorName;\r\n                String message = String.format(\"Bạn có khoản nợ %s ₫ cho '%s' chưa hoàn tất. Vui lòng kiểm tra và thanh toán sớm!\",\r\n                        remainingStr,\r\n                        debt.getNote() != null ? debt.getNote() : \"Khoản vay cá nhân\");\r\n                sendNotification(recipient, title, message, NotificationType.SETTLEMENT_REMINDER);\r\n            }\r\n        }\r\n    }\r\n    private void sendNotification(User recipient, String title, String message, NotificationType type) {\r\n        // 1. Lưu vào MySQL\r\n        Notification notif = notificationService.createNotification(recipient, title, message, type, \"/debts\");\r\n        // 2. Bắn gói tin WebSocket STOMP\r\n        simpMessagingTemplate.convertAndSendToUser(\r\n                recipient.getId(),\r\n                \"/queue/notifications\",\r\n                NotificationResponse.builder()\r\n                        .id(notif.getId())\r\n                        .title(notif.getTitle())\r\n                        .message(notif.getMessage())\r\n                        .type(notif.getType())\r\n                        .isRead(false)\r\n                        .actionUrl(notif.getActionUrl())\r\n                        .createdAt(notif.getCreatedAt() != null ? notif.getCreatedAt() : LocalDateTime.now())\r\n                        .build()\r\n        );\r\n        log.info(\"Đã bắn thông báo công nợ [{}] tới User: {}\", type, recipient.getUsername());\r\n    }\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/event/listener/DebtLoanNotificationListener.java b/Backend/src/main/java/org/example/backend/event/listener/DebtLoanNotificationListener.java
+--- a/Backend/src/main/java/org/example/backend/event/listener/DebtLoanNotificationListener.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/event/listener/DebtLoanNotificationListener.java	(date 1794475202419)
+@@ -47,6 +47,8 @@
+                 ? actor.getFull_name() : actor.getUsername();
+         String formattedAmount = NumberFormat.getInstance(Locale.of("vi", "VN")).format(debt.getAmount());
+ 
++
++
+         switch (action) {
+             case REQUEST_CONFIRMATION -> {
+                 // Người nhận: Đối tác (partnerUser)
+@@ -57,21 +59,21 @@
+                 String message = String.format("%s vừa ghi nhận %s %s ₫ (Lý do: %s). Vui lòng xác nhận!",
+                         actorName, actionType, formattedAmount,
+                         debt.getNote() != null ? debt.getNote() : "Khoản vay cá nhân");
+-                sendNotification(recipient, title, message, NotificationType.DEBT_CONFIRMATION_REQUEST);
++                sendNotification(recipient, title, message, NotificationType.DEBT_CONFIRMATION_REQUEST,"/debts");
+             }
+             case CONFIRMED -> {
+                 // Người nhận: Người tạo nợ ban đầu (debt.getUser())
+                 User recipient = debt.getUser();
+                 String title = "Khoản nợ đã được xác nhận";
+                 String message = String.format("%s đã xác nhận khoản nợ %s ₫ của bạn!", actorName, formattedAmount);
+-                sendNotification(recipient, title, message, NotificationType.SYSTEM);
++                sendNotification(recipient, title, message, NotificationType.SYSTEM,"/debts");
+             }
+             case REJECTED -> {
+                 // Người nhận: Người tạo nợ ban đầu (debt.getUser())
+                 User recipient = debt.getUser();
+                 String title = "Yêu cầu công nợ bị từ chối";
+                 String message = String.format("%s đã từ chối xác nhận khoản nợ %s ₫ của bạn.", actorName, formattedAmount);
+-                sendNotification(recipient, title, message, NotificationType.SYSTEM);
++                sendNotification(recipient, title, message, NotificationType.SYSTEM,"/debts");
+             }
+             case REMINDED -> {
+                 // Người nhận: Người nợ (partnerUser)
+@@ -82,13 +84,64 @@
+                 String message = String.format("Bạn có khoản nợ %s ₫ cho '%s' chưa hoàn tất. Vui lòng kiểm tra và thanh toán sớm!",
+                         remainingStr,
+                         debt.getNote() != null ? debt.getNote() : "Khoản vay cá nhân");
+-                sendNotification(recipient, title, message, NotificationType.SETTLEMENT_REMINDER);
++                sendNotification(recipient, title, message, NotificationType.SETTLEMENT_REMINDER,"/debts");
++            }
++            case REPAYMENT_REQUEST -> {
++                // Người nhận: CHỦ NỢ (debt.getUser())
++                User recipient = debt.getUser();
++                if (recipient == null) return;
++                String title = "Yêu cầu xác nhận nhận tiền";
++                String message = String.format("%s vừa gửi thanh toán %s ₫ cho bạn. Vui lòng bấm để chọn ví nhận tiền!",
++                        actorName, formattedAmount);
++                String actionUrl = "/debts?confirmRepaymentId=" + (event.getRepaymentId() != null ? event.getRepaymentId() : "");
++                sendNotification(recipient, title, message, NotificationType.DEBT_REPAYMENT_REQUEST, actionUrl);
+             }
++            case REPAYMENT_CONFIRMED -> {
++                // Người nhận: CON NỢ (debt.getPartnerUser())
++                User recipient = debt.getPartnerUser();
++                if (recipient == null) return;
++                String title = "Đã xác nhận thanh toán nợ";
++                String message = String.format("%s đã xác nhận đã nhận %s ₫ từ bạn và tiền đã được đối soát.",
++                        actorName, formattedAmount);
++                sendNotification(recipient, title, message, NotificationType.SYSTEM, "/debts");
++            }
++            case REPAYMENT_REJECTED -> {
++                // Người nhận: CON NỢ (debt.getPartnerUser())
++                User recipient = debt.getPartnerUser();
++                if (recipient == null) return;
++                String title = "Yêu cầu thanh toán bị từ chối";
++                String message = String.format("%s báo chưa nhận được số tiền %s ₫ từ bạn.",
++                        actorName, formattedAmount);
++                sendNotification(recipient, title, message, NotificationType.SYSTEM, "/debts");
++            }
++            case REPAID -> {
++                User recipient = debt.getPartnerUser();
++                if (recipient == null) return;
++
++                String payAmountStr = (event.getAmount() != null) ? NumberFormat.getInstance(Locale.of("vi", "VN")).format(event.getAmount()) : formattedAmount;
++
++                if (debt.getType() == DebtLoanType.DEBT) {
++                    String title = "Đối tác đã thanh toán nợ";
++                    String message = String.format("%s vừa ghi nhận trả bạn %s ₫ cho khoản nợ '%s'. Vui lòng kiểm tra tài khoản!",
++                            actorName,
++                            payAmountStr,
++                            debt.getNote() != null ? debt.getNote() : "Khoản vay cá nhân");
++                    sendNotification(recipient, title, message, NotificationType.SYSTEM,"/debts");
++                } else {
++                    // Người bấm là CHỦ NỢ (Thu nợ) -> Bắn cho CON NỢ
++                    String title = "Chủ nợ đã xác nhận thu nợ";
++                    String message = String.format("%s đã xác nhận thu nợ %s ₫ từ bạn.",
++                            actorName,
++                            payAmountStr);
++                    sendNotification(recipient, title, message, NotificationType.SYSTEM,"/debts");
++                }
++            }
+         }
+     }
+-    private void sendNotification(User recipient, String title, String message, NotificationType type) {
++
++    private void sendNotification(User recipient, String title, String message, NotificationType type, String actionUrl) {
+         // 1. Lưu vào MySQL
+-        Notification notif = notificationService.createNotification(recipient, title, message, type, "/debts");
++        Notification notif = notificationService.createNotification(recipient, title, message, type, actionUrl);
+         // 2. Bắn gói tin WebSocket STOMP
+         simpMessagingTemplate.convertAndSendToUser(
+                 recipient.getId(),
+Index: Backend/src/main/java/org/example/backend/event/createEvent/DebtLoanEvent.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.example.backend.event.createEvent;\r\nimport lombok.AccessLevel;\r\nimport lombok.AllArgsConstructor;\r\nimport lombok.Getter;\r\nimport lombok.experimental.FieldDefaults;\r\nimport org.example.backend.entity.User.User;\r\nimport org.example.backend.entity.debt.DebtLoan;\r\n/**\r\n * Sự kiện phát sinh khi có tương tác công nợ giữa 2 người dùng.\r\n */\r\n@Getter\r\n@AllArgsConstructor\r\n@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)\r\npublic class DebtLoanEvent {\r\n    DebtLoan debtLoan;       // Khoản nợ phát sinh sự kiện\r\n    User actor;              // Người thực hiện hành động (Người tạo / Người duyệt / Người nhắc)\r\n    DebtLoanAction action;   // Loại hành động\r\n\r\n    public enum DebtLoanAction {\r\n        REQUEST_CONFIRMATION, // A tạo nợ -> Yêu cầu B xác nhận\r\n        CONFIRMED,            // B bấm xác nhận -> Báo cho A\r\n        REJECTED,             // B bấm từ chối -> Báo cho A\r\n        REMINDED              // A bấm nhắc nợ -> Báo cho B\r\n    }\r\n\r\n\r\n}\r\n
+===================================================================
+diff --git a/Backend/src/main/java/org/example/backend/event/createEvent/DebtLoanEvent.java b/Backend/src/main/java/org/example/backend/event/createEvent/DebtLoanEvent.java
+--- a/Backend/src/main/java/org/example/backend/event/createEvent/DebtLoanEvent.java	(revision fd568c872c27eae614109bd699489769af1e452b)
++++ b/Backend/src/main/java/org/example/backend/event/createEvent/DebtLoanEvent.java	(date 1794473621940)
+@@ -5,6 +5,9 @@
+ import lombok.experimental.FieldDefaults;
+ import org.example.backend.entity.User.User;
+ import org.example.backend.entity.debt.DebtLoan;
++
++import java.math.BigDecimal;
++
+ /**
+  * Sự kiện phát sinh khi có tương tác công nợ giữa 2 người dùng.
+  */
+@@ -15,13 +18,25 @@
+     DebtLoan debtLoan;       // Khoản nợ phát sinh sự kiện
+     User actor;              // Người thực hiện hành động (Người tạo / Người duyệt / Người nhắc)
+     DebtLoanAction action;   // Loại hành động
++    BigDecimal amount;
++    String repaymentId;
++
++    public DebtLoanEvent(DebtLoan debtLoan, User actor, DebtLoanAction action) {
++        this(debtLoan, actor, action, null);
++    }
++
++    public DebtLoanEvent(DebtLoan debtLoan, User actor, DebtLoanAction action, BigDecimal amount) {
++        this(debtLoan, actor, action,amount, null);
++    }
+ 
+     public enum DebtLoanAction {
+         REQUEST_CONFIRMATION, // A tạo nợ -> Yêu cầu B xác nhận
+         CONFIRMED,            // B bấm xác nhận -> Báo cho A
+         REJECTED,             // B bấm từ chối -> Báo cho A
+-        REMINDED              // A bấm nhắc nợ -> Báo cho B
++        REMINDED,              // A bấm nhắc nợ -> Báo cho B
++        REPAYMENT_REQUEST,    // Con nợ gửi yêu cầu -> Chủ nợ nhận thông báo chọn ví
++        REPAYMENT_CONFIRMED,  // Chủ nợ xác nhận nhận tiền -> Báo con nợ
++        REPAYMENT_REJECTED,   // Chủ nợ từ chối -> Báo con nợ & hoàn tiền ví con nợ
++        REPAID                  // Có giao dịch thanh toán báo cho đối tác
+     }
+-
+-
+ }
