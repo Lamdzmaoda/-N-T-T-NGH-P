@@ -4,29 +4,42 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.example.backend.client.GoogleIdentityClient;
 import org.example.backend.constrant.PredefinedRole;
 import org.example.backend.dto.request.auth.ChangePasswordRequest;
 import org.example.backend.dto.request.auth.UserRequest;
 import org.example.backend.dto.request.auth.UserUpdateRequest;
+import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.UserResponse;
 import org.example.backend.entity.RBAC.Role;
+import org.example.backend.entity.User.EmailVerification;
 import org.example.backend.entity.User.ProfileUser;
 import org.example.backend.entity.User.User;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.auth.UserMapper;
+import org.example.backend.repository.auth.EmailVerificationRepository;
 import org.example.backend.repository.auth.RoleRepository;
 import org.example.backend.repository.auth.UserRepository;
+import org.example.backend.service.email.EmailService;
+import org.example.backend.service.upload.CloudinaryService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 
-import java.util.HashSet;
-import java.util.List;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
 @Service // Đánh dấu là tầng Service, nơi xử lý logic nghiệp vụ
 @RequiredArgsConstructor // Tự động Inject các Repository, Mapper, Encoder qua Constructor
@@ -37,6 +50,10 @@ public class UserService {
     UserMapper userMapper;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
+    EmailService emailService;
+    EmailVerificationRepository emailVerificationRepository;
+    CloudinaryService cloudinaryService;
+
     private final AuthenticationService authenticationService;
 
 
@@ -44,7 +61,9 @@ public class UserService {
         if(userRepository.existsByUsername(userRequest.getUsername())){
             throw new AppException(ErrorCode.USER_EXISTED);
         }
-
+        if (userRepository.existsByEmail(userRequest.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
         User user = userMapper.toUser(userRequest);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
@@ -64,6 +83,19 @@ public class UserService {
 
         // ✅ Lưu lại lần nữa để cascade ProfileUser lưu vào database
         user = userRepository.save(user);
+
+        String otp = String.format("%06d", new Random().nextInt(999999));
+        EmailVerification verification = EmailVerification.builder()
+                .email(user.getEmail())
+                .otp(otp)
+                .expiryTime(LocalDateTime.now().plusMinutes(60))
+                .createdAt(LocalDateTime.now())
+                .isUsed(false)
+                .build();
+
+        emailVerificationRepository.save(verification);
+
+        emailService.sendOtpEmail(user.getEmail(), otp);
 
         return userMapper.toUserResponse(user);
     }
@@ -95,15 +127,30 @@ public class UserService {
         if(profileUser == null){
             profileUser = ProfileUser.builder().user(user).build();
         }
-        if(request.getAvatarUrl() != null){
-            profileUser.setAvatar_url(request.getAvatarUrl());
-        }
         if(request.getBio() != null){
             profileUser.setBio(request.getBio());
         }
         user.setProfile(profileUser);
         return userMapper.toUserResponse(userRepository.save(user));
     }
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public UserResponse uploadAvatar(MultipartFile file) {
+        User user = authenticationService.getUserByContext();
+
+        String publicId = "avatar_" + user.getId();
+        String avatarUrl = cloudinaryService.uploadFile(file, "avatars", publicId);
+
+        ProfileUser profile = user.getProfile();
+        if(profile == null){
+            profile = ProfileUser.builder().user(user).build();
+        }
+        profile.setAvatar_url(avatarUrl);
+        user.setProfile(profile);
+
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    @PostAuthorize("returnObject.username == authentication.name")
     public void updatePassword(ChangePasswordRequest request){
         var user = authenticationService.getUserByContext();
 
@@ -119,29 +166,39 @@ public class UserService {
         userRepository.save(user);
     }
 
+
+
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(String userId) {
-        log.info("đã xóa thành công");
-        userRepository.deleteById(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        user.setIsActive(false);
+        userRepository.save(user);
     }
 
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public UserResponse uploadAvatar(MultipartFile file) {
-        var context = SecurityContextHolder.getContext();
-        String name = context.getAuthentication().getName();
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse toggleUserStatus(String userId){
+        User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        User user = userRepository.findByUsername(name)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        boolean currentStatus = user.getIsActive() != null ? user.getIsActive() : true;
 
-
-        ProfileUser profileUser = user.getProfile();
-        if (profileUser == null) {
-            profileUser = ProfileUser.builder()
-                    .user(user)
-                    .build();
-        }
-        user.setProfile(profileUser);
+        user.setIsActive(!currentStatus);
 
         return userMapper.toUserResponse(userRepository.save(user));
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<UserResponse> getUsersWithFilters(
+            String keyword,
+            String role,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable
+    ){
+        LocalDateTime start = startDate != null ? startDate.atStartOfDay() : null;
+        LocalDateTime end = endDate != null ? endDate.atTime(LocalTime.MAX) : null;
+
+        Page<User> userPage = userRepository.findUsersWithFilters(keyword, role, start, end, pageable);
+
+        return userPage.map(userMapper::toUserResponse);
     }
 }

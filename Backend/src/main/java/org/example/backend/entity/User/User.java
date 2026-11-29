@@ -27,7 +27,7 @@ public class User {
     @Column( unique = true)
     String username;
     @Email
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     String email;
     String password;
     String phone;
@@ -36,10 +36,18 @@ public class User {
     String full_name;
     @ManyToMany
     Set<Role> roles;
+    // Trạng thái tài khoản: true = Đang hoạt động, false = Đã khóa
+    @Builder.Default
+    Boolean isActive = true;
+    // Loại tài khoản: NORMAL (đăng ký bằng mật khẩu) hoặc GOOGLE
+    @Builder.Default
+    String provider = "NORMAL";
     @CreationTimestamp
     LocalDateTime create_at;
     @UpdateTimestamp
     LocalDateTime update_at;
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     ProfileUser profile;
+    @Builder.Default
+    Boolean isEmailVerified = false;
 }

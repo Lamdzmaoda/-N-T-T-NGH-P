@@ -29,7 +29,6 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class WalletService {
     WalletRepository walletRepository;
-    UserRepository userRepository;
     WalletMapper walletMapper;
     AuthenticationService authenticationService;
 
@@ -93,6 +92,19 @@ public class WalletService {
 
         return  walletMapper.toWalletResponse(walletRepository.save(wallet));
     }
+    @Transactional
+    public void transferState(String id){
+        User user = authenticationService.getUserByContext();
+
+        Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+        if(wallet.getIncludeInTotal() != null && wallet.getIncludeInTotal()){
+            wallet.setIncludeInTotal(false);
+        }else {
+            wallet.setIncludeInTotal(true);
+        }
+
+    }
 
     @Transactional
     public void deleteWallet(String id) {
@@ -114,6 +126,24 @@ public class WalletService {
                 .currency("VND")
                 .totalWallets(wallets.size())
                 .build();
+    }
+    @Transactional
+    public void restoreWallet(String id){
+        User user = authenticationService.getUserByContext();
+        Wallet wallet = walletRepository.findById(id)
+                .filter(w -> w.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        wallet.setIsActive(true);
+        walletRepository.save(wallet);
+    }
+    @Transactional
+    public void permanentDeleteWallet(String id) {
+        User user = authenticationService.getUserByContext();
+        Wallet wallet = walletRepository.findById(id)
+                .filter(w -> w.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+        walletRepository.delete(wallet);
     }
 
 }
