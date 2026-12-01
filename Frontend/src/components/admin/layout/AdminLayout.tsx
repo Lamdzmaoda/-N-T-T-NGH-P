@@ -59,12 +59,12 @@ const AdminLayout = () => {
         <div className="h-16 flex items-center justify-between px-5 border-b border-border">
           <div className="flex items-center gap-2">
             <span className="font-black text-lg tracking-wider text-primary">
-              FINFLOW
+              MoniQ
             </span>
             <Badge
               variant="secondary"
               className="text-[10px] uppercase font-bold"
-            >
+>            
               ADMIN
             </Badge>
           </div>

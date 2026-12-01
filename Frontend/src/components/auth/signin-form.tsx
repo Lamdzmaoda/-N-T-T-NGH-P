@@ -130,7 +130,7 @@ export function SigninForm({
                 </div>
                 <div>
                   <h2 className="text-xl font-black tracking-wider text-white leading-none">
-                    PFT
+                    MoniQ
                   </h2>
                   <p className="text-[10px] font-semibold tracking-widest text-blue-200 uppercase mt-0.5">
                     SMART FINANCE
@@ -173,7 +173,7 @@ export function SigninForm({
                 <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-blue-100">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
-                    Trợ lý PFT AI sẵn sàng
+                    Trợ lý MoniQ AI sẵn sàng
                   </span>
                   <span className="font-semibold text-amber-300">Quét hóa đơn 3s</span>
                 </div>

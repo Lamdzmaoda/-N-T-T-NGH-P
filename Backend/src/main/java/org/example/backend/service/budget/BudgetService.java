@@ -55,19 +55,30 @@ public class BudgetService {
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
 
-        if (budgetRepository.existsByUserIdAndCategoryIdAndIsDeletedFalseAndMonthAndYear(
+        // Khóa duy nhất bao gồm cả ngân sách đã xóa mềm.
+        Budget budget = budgetRepository.findByUserIdAndCategoryIdAndMonthAndYear(
                 user.getId(), category.getId(), month, year
-        )) {
-            throw new AppException(ErrorCode.BUDGET_ALREADY_EXISTS);
+        ).orElse(null);
+
+        if (budget == null) {
+            budget = Budget.builder()
+                    .user(user)
+                    .category(category)
+                    .month(month)
+                    .year(year)
+                    .build();
+        } else {
+            if (!Boolean.TRUE.equals(budget.getIsDeleted())) {
+                throw new AppException(ErrorCode.BUDGET_ALREADY_EXISTS);
+            }
+            // Dùng lại bản ghi cũ để áp dụng hạn mức và chu kỳ cảnh báo mới.
+            budget.setIsDeleted(false);
+            budget.setDeletedAt(null);
+            budget.setNotifiedAt80(false);
+            budget.setNotifiedAt100(false);
         }
-        var budget = Budget.builder()
-                .user(user)
-                .category(category)
-                .amount(request.getAmount())
-                .month(month)
-                .year(year)
-                .build();
-        budgetRepository.save(budget);
+        budget.setAmount(request.getAmount());
+        budget = budgetRepository.save(budget);
 
         return calculateProgress(budget, month, year, user.getId());
     }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { useWalletStore } from "@/stores/useWalletStore";
 import { useTransactionStore } from "@/stores/useTransactionStore";
@@ -96,6 +97,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -223,11 +225,11 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           className="w-full"
         >
           <TabsList className="grid w-full grid-cols-3 h-10 p-1 rounded-xl bg-slate-100">
-            <TabsTrigger value="EXPENSE" className="text-xs gap-1.5 rounded-lg">
-              <ArrowDownLeft className="size-3.5 text-rose-500" /> Chi tiêu
-            </TabsTrigger>
             <TabsTrigger value="INCOME" className="text-xs gap-1.5 rounded-lg">
               <ArrowUpRight className="size-3.5 text-emerald-500" /> Thu nhập
+            </TabsTrigger>
+            <TabsTrigger value="EXPENSE" className="text-xs gap-1.5 rounded-lg">
+              <ArrowDownLeft className="size-3.5 text-rose-500" /> Chi tiêu
             </TabsTrigger>
             <TabsTrigger value="TRANSFER" className="text-xs gap-1.5 rounded-lg">
               <ArrowLeftRight className="size-3.5 text-blue-500" /> Chuyển tiền
@@ -244,13 +246,23 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
             <Label htmlFor="add-amount" className="text-xs font-semibold text-slate-700">
               Số tiền (VNĐ) <span className="text-destructive">*</span>
             </Label>
-            <Input
-              id="add-amount"
-              type="number"
-              placeholder="0"
-              className="border-slate-200 focus-visible:ring-blue-600 text-base font-bold"
-              {...register("amount", { valueAsNumber: true })}
-              aria-invalid={!!errors.amount}
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field }) => (
+                <MoneyInput
+                  asNumber
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  onValueChange={field.onChange}
+                              id="add-amount"
+                              placeholder="0"
+                              className="border-slate-200 focus-visible:ring-blue-600 text-base font-bold"
+                              aria-invalid={!!errors.amount}
+                />
+              )}
             />
             {errors.amount && (
               <span className="text-xs text-destructive">{errors.amount.message}</span>

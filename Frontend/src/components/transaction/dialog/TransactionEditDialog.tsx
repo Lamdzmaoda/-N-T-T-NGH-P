@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useWalletStore } from "@/stores/useWalletStore";
@@ -94,6 +95,7 @@ export const TransactionEditDialog = ({
   const isTransfer = transaction?.type === "TRANSFER";
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -204,12 +206,22 @@ export const TransactionEditDialog = ({
             <Label htmlFor="edit-amount" className="text-xs font-semibold text-slate-700">
               Số tiền (VNĐ) <span className="text-destructive">*</span>
             </Label>
-            <Input
-              id="edit-amount"
-              type="number"
-              className="border-slate-200 focus-visible:ring-blue-600 font-bold"
-              {...register("amount", { valueAsNumber: true })}
-              aria-invalid={!!errors.amount}
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field }) => (
+                <MoneyInput
+                  asNumber
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  onValueChange={field.onChange}
+                              id="edit-amount"
+                              className="border-slate-200 focus-visible:ring-blue-600 font-bold"
+                              aria-invalid={!!errors.amount}
+                />
+              )}
             />
             {errors.amount && (
               <span className="text-xs text-destructive">{errors.amount.message}</span>

@@ -75,8 +75,8 @@ export function SignupForm({
 
   const onSubmit = async (data: SignupFormValues) => {
     try {
-      const { full_name, username, email, phone, password } = data;
-      await signUp(username, password, email, phone, full_name);
+      const {email} = data;
+      await signUp(data);
       setPendingEmail(email)
     } catch (error) {
       console.error(error);
@@ -140,7 +140,7 @@ export function SignupForm({
                 </div>
                 <div>
                   <h2 className="text-xl font-black tracking-wider text-white leading-none">
-                    PFT
+                    MoniQ
                   </h2>
                   <p className="text-[10px] font-semibold tracking-widest text-blue-200 uppercase mt-0.5">
                     SMART FINANCE

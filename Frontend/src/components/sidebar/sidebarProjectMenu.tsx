@@ -12,7 +12,7 @@ const projectNavItems = [
   { title: "Ngân sách", url: "/budgets", icon: Target },
   { title: "Tiết kiệm & Sổ nợ", url: "/savings", icon: PiggyBank },
   { title: "Báo cáo", url: "/reports", icon: BarChart3 },
-  { title: "Trợ lý PFT AI", url: "/ai-assistant", icon: Sparkles, badge: "AI" },
+  { title: "Trợ lý MoniQ AI", url: "/ai-assistant", icon: Sparkles, badge: "AI" },
 ]
 const sidebarProjectMenu = () => {
     const location = useLocation()
@@ -81,7 +81,7 @@ const sidebarProjectMenu = () => {
               >
                 <Sparkles className="h-4 w-4 text-purple-600" />
                 <Link to="/ai-assistant" className="flex-1">
-                  Trợ lý PFT AI
+                  Trợ lý MoniQ AI
                 </Link>
                 <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold text-purple-700">
                   AI

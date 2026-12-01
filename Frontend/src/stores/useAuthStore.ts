@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import type { AuthState } from "@/types/store";
 import { getErrorMessage } from "@/lib/errorHandler";
-import type { UserUpdateRequest } from "@/types/User";
+import type { SignUpRequest, UserUpdateRequest } from "@/types/User";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
@@ -18,11 +18,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ token: accessToken });
   },
 
-  signUp: async (username, password, email, phone, full_name) => {
+  signUp: async (data: SignUpRequest) => {
     try {
       set({ loading: true });
 
-      await authService.signUp(username, password, email, phone, full_name);
+      await authService.signUp(data);
 
       toast.success("đăng ký thành công! Bạn sẽ được chuyển sang trang chủ");
     } catch (error) {

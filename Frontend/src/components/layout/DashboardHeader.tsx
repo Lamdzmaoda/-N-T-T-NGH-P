@@ -1,14 +1,19 @@
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { Separator } from "@/components/ui/separator"
-import { Button } from "@/components/ui/button"
-import { Search, Bell, Plus } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ChevronDown, LogOut, Search, Settings, UserRound } from "lucide-react"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { NotificationDropdown } from "./NotificationDropdown"
 import { useNavigate } from "react-router"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 const DashboardHeader = () => {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
+  const { user, signOut } = useAuthStore();
   const displayName = user?.full_name || user?.username || "Người dùng";
   const initials = displayName.charAt(0).toUpperCase();
   return (
@@ -33,27 +38,43 @@ const DashboardHeader = () => {
       {/* 2. Bên phải: Chuông thông báo & User Profile Badge */}
       <div className="flex items-center gap-3 sm:gap-4">
         <NotificationDropdown />
-        {/* User Badge: Bấm vào điều hướng sang /profile */}
-        <button
-          type="button"
-          onClick={() => navigate("/profile")}
-          className="flex items-center gap-2.5 pl-1 sm:border-l sm:border-border sm:pl-3 hover:opacity-80 transition-opacity cursor-pointer text-left"
-        >
-          <Avatar className="h-8 w-8 border border-border">
-            <AvatarImage src={user?.avatarUrl || undefined} alt={displayName} className="object-cover" />
-            <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <div className="hidden md:flex flex-col text-left">
-            <span className="text-xs font-semibold text-foreground leading-tight">
-              {displayName}
-            </span>
-            <span className="text-[10px] font-medium text-muted-foreground">
-              {user?.provider === "GOOGLE" ? "Google Account" : "Tài khoản cá nhân"}
-            </span>
-          </div>
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Menu tài khoản"
+            className="flex cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <Avatar className="size-9 rounded-xl">
+              <AvatarImage src={user?.avatarUrl || undefined} alt="" className="object-cover" />
+              <AvatarFallback className="rounded-xl bg-primary/10 text-xs font-bold text-primary">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            <div className="hidden flex-col md:flex">
+              <span className="text-xs font-semibold leading-tight text-foreground">
+                {displayName}
+              </span>
+              <span className="text-[10px] font-medium text-muted-foreground">
+                {user?.provider === "GOOGLE" ? "Google Account" : "Tài khoản cá nhân"}
+              </span>
+            </div>
+            <ChevronDown className="size-4 text-muted-foreground md:ml-4" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={8} className="w-56 rounded-xl p-2 shadow-lg">
+            <DropdownMenuItem className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => navigate("/profile")}>
+              <UserRound className="size-5" aria-hidden="true" />
+              Hồ sơ cá nhân
+            </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => navigate("/profile#account-settings")}>
+              <Settings className="size-5" aria-hidden="true" />
+              Cài đặt tài khoản
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="mx-1 my-1" />
+            <DropdownMenuItem variant="destructive" className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => void signOut()}>
+              <LogOut className="size-5" aria-hidden="true" />
+              Đăng xuất
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   )

@@ -4,7 +4,7 @@ import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
 import type { NotificationResponse } from "./notification";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "./transaction";
-import type { AdminUserFilterParams, PageResponse, User, UserUpdateRequest } from "./User";
+import type { AdminUserFilterParams, PageResponse, SignUpRequest, User, UserUpdateRequest } from "./User";
 import type { TotalBalanceResponse, Wallet, WalletCreationRequest, WalletUpdateRequest } from "./wallet";
 
 export interface AuthState {
@@ -16,11 +16,7 @@ export interface AuthState {
   clearState: () => void
 
   signUp: (
-    username: string,
-    password: string,
-    email: string,
-    phone: string,
-    full_name: string,
+    data: SignUpRequest
   ) => Promise<void>;
 
   signIn: (
@@ -113,7 +109,7 @@ export interface BudgetState {
   budgets: BudgetProgressResponse[];
   loading: boolean;
   fetchBudgetProgress: (month?: number, year?: number) => Promise<void>;
-  createBudget: (data: BudgetRequest) => Promise<void>;
+  createBudget: (data: BudgetRequest) => Promise<boolean>;
   deleteBudget: (id: string) => Promise<void>;
 }
 

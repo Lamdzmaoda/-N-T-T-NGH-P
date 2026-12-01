@@ -21,6 +21,13 @@ export interface User {
   provider?: string;      // NORMAL hoặc GOOGLE
   create_at?: string;     // Ngày tạo
 }
+export interface SignUpRequest {
+  username: string,
+    password: string,
+    email: string,
+    full_name: string,
+    phone: string,
+}
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;

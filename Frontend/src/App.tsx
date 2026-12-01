@@ -12,6 +12,7 @@ import ProfilePage from "./pages/User/ProfilePage";
 import WalletsPage from "./pages/User/WalletsPage";
 import TransactionsPage from "./pages/User/TransactionsPage";
 import CategoriesPage from "./pages/User/CategoriesPage";
+import BudgetsPage from "./pages/User/BudgetsPage";
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/categories" element={<CategoriesPage />} /> 
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Navigate to="/admin/users" replace />} />
                 <Route path="users" element={<AdminUserListPage />} />

@@ -25,10 +25,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
       set({ loading: true });
       await budgetService.createBudget(data);
       toast.success("Tạo hạn mức thành công");
-      await get().fetchBudgetProgress();
+      return true;
     } catch (error) {
       console.error("Lỗi khi tạo hạn mức:", error);
       toast.error(getErrorMessage(error, "Không thể tạo hạn mức"));
+      return false;
     } finally {
       set({ loading: false });
     }

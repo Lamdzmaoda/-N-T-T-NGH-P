@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { useWalletStore } from "@/stores/useWalletStore";
 import type { WalletType } from "@/types/wallet";
@@ -59,6 +60,7 @@ export const WalletCreateDialog = ({ open, onOpenChange }: WalletCreateDialogPro
   const { createWallet, submitting } = useWalletStore();
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -170,13 +172,23 @@ export const WalletCreateDialog = ({ open, onOpenChange }: WalletCreateDialogPro
             <Label htmlFor="initialBalance" className="text-xs font-semibold text-slate-700">
               Số dư ban đầu (VNĐ)
             </Label>
-            <Input
-              id="initialBalance"
-              type="number"
-              placeholder="0"
-              className="border-slate-200 focus-visible:ring-blue-600"
-              {...register("initialBalance", { valueAsNumber: true })}
-              aria-invalid={!!errors.initialBalance}
+            <Controller
+              control={control}
+              name="initialBalance"
+              render={({ field }) => (
+                <MoneyInput
+                  asNumber
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  onValueChange={field.onChange}
+                              id="initialBalance"
+                              placeholder="0"
+                              className="border-slate-200 focus-visible:ring-blue-600"
+                              aria-invalid={!!errors.initialBalance}
+                />
+              )}
             />
             {errors.initialBalance && (
               <span className="text-xs text-rose-500 font-medium">{errors.initialBalance.message}</span>

@@ -17,7 +17,7 @@ public interface BudgetRepository extends JpaRepository<Budget,String> {
     Optional<Budget> findByIdAndUserIdAndIsDeletedFalse(String id, String UserId);
     Optional<Budget> findByUserIdAndCategoryIdAndIsDeletedFalseAndMonthAndYear(String user_id, String category_Id, Integer month, Integer year);
 
-    boolean existsByUserIdAndCategoryIdAndIsDeletedFalseAndMonthAndYear(String user_id, String category_id, Integer month, Integer year);
+    Optional<Budget> findByUserIdAndCategoryIdAndMonthAndYear(String userId, String categoryId, Integer month, Integer year);
 
     boolean existsByCategoryId(String categoryId);
 

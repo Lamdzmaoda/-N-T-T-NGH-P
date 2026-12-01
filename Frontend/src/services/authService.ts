@@ -1,18 +1,14 @@
 import api from "@/lib/axios";
 import type { ApiResponse } from "@/types/api";
-import type { ChangePasswordRequest, User, UserUpdateRequest } from "@/types/User";
+import type { ChangePasswordRequest, SignUpRequest, User, UserUpdateRequest } from "@/types/User";
+
 
 export const authService = {
-  signUp: async (
-    username: string,
-    password: string,
-    email: string,
-    full_name: string,
-    phone: string,
+  signUp: async ( data: SignUpRequest
   ) => {
     const res = await api.post(
       "/users",
-      { username, password, email, phone, full_name },
+      {data },
       { withCredentials: true },
     );
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Button } from "@/components/ui/button";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useWalletStore } from "@/stores/useWalletStore";
@@ -209,19 +210,17 @@ export const TransactionFilterBar = () => {
             Khoảng tiền (VNĐ):
           </span>
           <div className="flex items-center gap-2 flex-1 max-w-md">
-            <Input
-              type="number"
+            <MoneyInput
               placeholder="Số tiền tối thiểu"
               value={filters.minAmount || ""}
-              onChange={(e) => handleFilterChange("minAmount", e.target.value)}
+              onValueChange={(value) => handleFilterChange("minAmount", value)}
               className="h-8 text-xs border-slate-200"
             />
             <span className="text-slate-400 text-xs">-</span>
-            <Input
-              type="number"
+            <MoneyInput
               placeholder="Số tiền tối đa"
               value={filters.maxAmount || ""}
-              onChange={(e) => handleFilterChange("maxAmount", e.target.value)}
+              onValueChange={(value) => handleFilterChange("maxAmount", value)}
               className="h-8 text-xs border-slate-200"
             />
           </div>

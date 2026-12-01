@@ -5,6 +5,8 @@ import ProfileAvatarCard from "@/components/profile/ProfileAvatarCard";
 import ProfileInfoForm from "@/components/profile/ProfileInfoForm";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router";
 
 
 // 1. Schema validate Thông tin cá nhân
@@ -15,6 +17,14 @@ import { useAuthStore } from "@/stores/useAuthStore";
 const ProfilePage = () => {
   const { user } = useAuthStore();
   const isGoogleAccount = user?.provider === "GOOGLE";
+  const { hash, key } = useLocation();
+  const accountSettingsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (hash === "#account-settings") {
+      accountSettingsRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [hash, key]);
 
   return (
     <SidebarProvider>
@@ -35,7 +45,7 @@ const ProfilePage = () => {
                 <ProfileAvatarCard />
               </div>
               {/* Cột phải: Form thông tin cá nhân & Đổi mật khẩu */}
-              <div className="md:col-span-2 space-y-6">
+              <div id="account-settings" ref={accountSettingsRef} className="md:col-span-2 space-y-6">
                 <ProfileInfoForm />
                 {!isGoogleAccount && <ChangePasswordForm />}
               </div>

@@ -11,7 +11,7 @@ const sidebarBrand = () => {
         </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="text-base font-black tracking-wider text-slate-900 leading-tight">
-              PFT
+              MoniQ
             </span>
             <span className="text-[9px] font-bold text-blue-600 tracking-widest uppercase">
               SMART FINANCE
