@@ -70,7 +70,7 @@ const sidebarProjectMenu = () => {
               </SidebarMenuButton>
             </SidebarMenuItem>
 
-            <SidebarMenuItem>
+            {/* <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={location.pathname === "/ai-assistant"}
                 className={
@@ -87,7 +87,7 @@ const sidebarProjectMenu = () => {
                   AI
                 </span>
               </SidebarMenuButton>
-            </SidebarMenuItem>
+            </SidebarMenuItem> */}
           </SidebarMenu>
         </SidebarGroup>
   )

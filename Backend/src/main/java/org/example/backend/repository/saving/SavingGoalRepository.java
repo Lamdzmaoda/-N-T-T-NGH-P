@@ -15,4 +15,6 @@ public interface SavingGoalRepository extends JpaRepository<SavingGoal, String> 
     Optional<SavingGoal> findByIdAndUserIdAndIsDeletedFalse(String id, String userId);
     // Kiểm tra tên mục tiêu đã tồn tại chưa để tránh tạo trùng
     boolean existsByUserIdAndNameIgnoreCaseAndIsDeletedFalse(String userId, String name);
+
+    boolean existsByWalletIdAndIsDeletedFalse(String walletId);
 }

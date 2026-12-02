@@ -16,11 +16,29 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { useBudgetStore } from "@/stores/useBudgetStore";
 import { useCategoryStore } from "@/stores/useCategoryStore";
 
+const getCurrentMonthPeriod = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
 // Kiểm tra dữ liệu trước khi gửi. Mức tối thiểu khớp với BudgetRequest của backend.
 const budgetSchema = z.object({
   categoryId: z.string().min(1, "Chọn danh mục chi tiêu."),
-  amount: z.number().int("Nhập số tiền nguyên.").min(1000, "Hạn mức tối thiểu là 1.000 ₫."),
-  period: z.string().regex(/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/, "Chọn tháng áp dụng hợp lệ."),
+  amount: z
+    .number({
+      error: (issue) =>
+        issue.input === undefined || Number.isNaN(issue.input)
+          ? "Vui lòng nhập số tiền."
+          : "Vui lòng nhập số hợp lệ.",
+    })
+    .int("Nhập số tiền nguyên.")
+    .min(1000, "Hạn mức tối thiểu là 1.000 ₫."),
+  period: z
+    .string()
+    .regex(/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/, "Chọn tháng áp dụng hợp lệ.")
+    .refine(
+      (value) => value >= getCurrentMonthPeriod(),
+      "Không thể tạo ngân sách cho tháng đã qua.",
+    ),
 });
 
 type BudgetFormValues = z.infer<typeof budgetSchema>;
@@ -36,6 +54,8 @@ export default function BudgetCreateDialog({
   onClose,
   onCreated,
 }: BudgetCreateDialogProps) {
+  const currentMonthPeriod = getCurrentMonthPeriod();
+  const initialPeriod = period >= currentMonthPeriod ? period : currentMonthPeriod;
   const createBudget = useBudgetStore((state) => state.createBudget);
   const { categories, loading, fetchAllCategories } = useCategoryStore();
   const expenseCategories = categories.filter(
@@ -49,7 +69,7 @@ export default function BudgetCreateDialog({
     formState: { errors, isSubmitting },
   } = useForm<BudgetFormValues>({
     resolver: zodResolver(budgetSchema),
-    defaultValues: { categoryId: "", period },
+    defaultValues: { categoryId: "", period: initialPeriod },
   });
 
   useEffect(() => {

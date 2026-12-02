@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentProps } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { cn } from "cn";
 import { Input } from "./input";
 
@@ -30,9 +30,44 @@ function parseExactNumber(raw: string) {
 }
 
 function formatMoney(raw: string) {
-  const [whole, fraction] = raw.split(".");
+  if (!raw) return "";
+  const negative = raw.startsWith("-");
+  const unsigned = negative ? raw.slice(1) : raw;
+  const [whole, fraction] = unsigned.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return fraction === undefined ? grouped : grouped + "," + fraction;
+  const formatted = fraction === undefined ? grouped : grouped + "," + fraction;
+  return negative ? "-" + formatted : formatted;
+}
+
+function formatDraftInput(text: string) {
+  const stripped = text.replaceAll(".", "").replace(/[^\d,-]/g, "");
+  const negative = stripped.startsWith("-");
+  const unsigned = stripped.replaceAll("-", "");
+  const commaIndex = unsigned.indexOf(",");
+  const wholeRaw = commaIndex === -1 ? unsigned : unsigned.slice(0, commaIndex);
+  const fractionRaw = commaIndex === -1 ? undefined : unsigned.slice(commaIndex + 1).replaceAll(",", "");
+  const whole = wholeRaw.replace(/^0+(?=\d)/, "");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const prefix = negative ? "-" : "";
+  return fractionRaw === undefined ? prefix + grouped : prefix + grouped + "," + fractionRaw;
+}
+
+function countCharsBeforeCaret(text: string, caret: number) {
+  return text.slice(0, caret).replace(/[^\d,-]/g, "").length;
+}
+
+function findCaretPosition(formatted: string, targetCount: number) {
+  if (targetCount <= 0) return 0;
+  let seen = 0;
+  for (let i = 0; i < formatted.length; i++) {
+    if (formatted[i] !== ".") {
+      seen++;
+      if (seen === targetCount) {
+        return i + 1;
+      }
+    }
+  }
+  return formatted.length;
 }
 
 type MoneyInputProps = Omit<
@@ -49,24 +84,23 @@ type MoneyInputProps = Omit<
 });
 
 export function MoneyInput(props: MoneyInputProps) {
-  const { value, onValueChange, asNumber, onBlur, onFocus, ...inputProps } = props;
+  const { value, onValueChange, asNumber, onBlur, onFocus, className, ...inputProps } = props;
   const [draft, setDraft] = useState<string>();
-  const [atEnd, setAtEnd] = useState(false);
-  const [compositionActive, setCompositionActive] = useState(false);
   const composing = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pendingCaretChars = useRef<number | null>(null);
+
   const rawValue = asNumber
     ? typeof value === "number" && Number.isFinite(value) ? String(value) : ""
     : value;
   const display = formatMoney(rawValue);
-  const parsedDraft = draft === undefined ? "" : parseMoney(draft);
-  const preview = asNumber && !Number.isFinite(parseExactNumber(parsedDraft))
-    ? ""
-    : formatMoney(parsedDraft);
-  const showFormatted = atEnd && !compositionActive && preview && preview !== draft;
 
-  function trackSelection(input: HTMLInputElement) {
-    setAtEnd(input.selectionStart === input.value.length && input.selectionEnd === input.value.length);
-  }
+  useLayoutEffect(() => {
+    if (pendingCaretChars.current === null || !inputRef.current || draft === undefined) return;
+    const pos = findCaretPosition(draft, pendingCaretChars.current);
+    inputRef.current.setSelectionRange(pos, pos);
+    pendingCaretChars.current = null;
+  }, [draft]);
 
   function updateValue(text: string) {
     const raw = parseMoney(text);
@@ -77,64 +111,56 @@ export function MoneyInput(props: MoneyInputProps) {
     }
   }
 
+  function applyFormattedChange(rawInput: string, caret: number | null) {
+    if (caret !== null) {
+      pendingCaretChars.current = countCharsBeforeCaret(rawInput, caret);
+    }
+    const formatted = formatDraftInput(rawInput);
+    setDraft(formatted);
+    updateValue(formatted);
+  }
+
   return (
-    <div className="relative min-w-0 flex-1">
-      <Input
-        {...inputProps}
-        type="text"
-        inputMode="decimal"
-        className={cn(inputProps.className, "text-right tabular-nums", showFormatted && "text-transparent caret-foreground")}
-        placeholder={draft !== undefined && inputProps.placeholder === "0" ? undefined : inputProps.placeholder}
-        value={draft ?? display}
-        onFocus={(event) => {
-          setDraft(rawValue === "0" ? "" : rawValue.replace(".", ","));
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setCompositionActive(false);
-          if (composing.current) {
-            composing.current = false;
-            updateValue(event.currentTarget.value);
-          }
-          setDraft(undefined);
-          onBlur?.(event);
-        }}
-        onCompositionStart={(event) => {
-          composing.current = true;
-          setCompositionActive(true);
-          inputProps.onCompositionStart?.(event);
-        }}
-        onCompositionEnd={(event) => {
-          setCompositionActive(false);
-          if (composing.current) {
-            composing.current = false;
-            const text = event.currentTarget.value;
-            setDraft(text);
-            trackSelection(event.currentTarget);
-            updateValue(text);
-          }
-          inputProps.onCompositionEnd?.(event);
-        }}
-        onChange={(event) => {
-          const text = event.currentTarget.value;
+    <Input
+      {...inputProps}
+      ref={inputRef}
+      type="text"
+      inputMode="decimal"
+      className={cn(className, "text-left tabular-nums")}
+      placeholder={draft !== undefined && inputProps.placeholder === "0" ? undefined : inputProps.placeholder}
+      value={draft ?? display}
+      onFocus={(event) => {
+        setDraft(rawValue === "0" ? "" : formatMoney(rawValue));
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        if (composing.current) {
+          composing.current = false;
+          updateValue(event.currentTarget.value);
+        }
+        pendingCaretChars.current = null;
+        setDraft(undefined);
+        onBlur?.(event);
+      }}
+      onCompositionStart={(event) => {
+        composing.current = true;
+        inputProps.onCompositionStart?.(event);
+      }}
+      onCompositionEnd={(event) => {
+        if (composing.current) {
+          composing.current = false;
+          applyFormattedChange(event.currentTarget.value, event.currentTarget.selectionStart);
+        }
+        inputProps.onCompositionEnd?.(event);
+      }}
+      onChange={(event) => {
+        const text = event.currentTarget.value;
+        if (composing.current) {
           setDraft(text);
-          trackSelection(event.currentTarget);
-          if (!composing.current) updateValue(text);
-        }}
-        onSelect={(event) => {
-          trackSelection(event.currentTarget);
-          inputProps.onSelect?.(event);
-        }}
-      />
-      {showFormatted && (
-        <Input
-          aria-hidden="true"
-          tabIndex={-1}
-          readOnly
-          value={preview}
-          className={cn(inputProps.className, "pointer-events-none absolute inset-0 border-transparent bg-transparent text-right tabular-nums dark:bg-transparent")}
-        />
-      )}
-    </div>
+          return;
+        }
+        applyFormattedChange(text, event.currentTarget.selectionStart);
+      }}
+    />
   );
 }

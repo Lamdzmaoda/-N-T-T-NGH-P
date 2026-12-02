@@ -58,25 +58,30 @@ public class GlobalExceptionHandle {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public  ResponseEntity<ApiResponse> handlingMethodArgumentNotValidException(MethodArgumentNotValidException ex)
     {
-        String enumKey = ex.getFieldError().getDefaultMessage();
+        String enumKey = ex.getFieldError() != null ? ex.getFieldError().getDefaultMessage() : ErrorCode.INVALID_KEY.getMessage();
         ErrorCode errorCode = ErrorCode.INVALID_KEY;
-        Map<String,Object> attributes = null;
+        Map attributes = null;
+        String finalMessage = enumKey;
         try{
             errorCode = ErrorCode.valueOf(enumKey);
 
             var constraintViolations = ex.getBindingResult().getFieldErrors().getFirst().unwrap(ConstraintViolation.class);
             attributes = constraintViolations.getConstraintDescriptor().getAttributes();
+            finalMessage = (Objects.nonNull(attributes) && attributes.containsKey(MIN_ATTRIBUTE)) ? mapAttribute(errorCode.getMessage(), attributes) : errorCode.getMessage();
         }catch (IllegalArgumentException e){
 
         }
         ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
         apiResponse.setCode(errorCode.getCode());
-        apiResponse.setMessage(Objects.nonNull(attributes) ? mapAttribute(errorCode.getMessage(), attributes) : errorCode.getMessage());
+        apiResponse.setMessage(finalMessage);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiResponse);
     }
     private String mapAttribute(String message, Map<String, Object> attribute) {
-        String minValue = attribute.get(MIN_ATTRIBUTE).toString();
+        Object minObj = attribute.get(MIN_ATTRIBUTE);
+        if (minObj == null) {
+            return message;
+        }
 
-        return message.replace("{" + MIN_ATTRIBUTE + "}", minValue);
+        return message.replace("{" + MIN_ATTRIBUTE + "}", minObj.toString());
     }
 }

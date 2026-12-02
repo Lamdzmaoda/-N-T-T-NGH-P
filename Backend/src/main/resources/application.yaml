@@ -1,6 +1,10 @@
 spring:
   application:
     name: personal_finance
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:Backend/.env[.properties]
 
   # ==================== DATABASE ====================
   datasource:
@@ -21,17 +25,30 @@ spring:
 
   ai:
     retry:
-      max-attempts: 5
-      initial-interval: 3000ms
-      max-interval: 8000ms
-      multiplier: 1.5
+      max-attempts: 3
+      backoff:
+        initial-interval: 1000ms
+        max-interval: 2000ms
+        multiplier: 2
     google:
       genai:
         api-key: ${GEMINI_API_KEY}
         chat:
-          model: gemini-3.5-flash
+          model: gemini-3.5-flash-lite
           temperature: 0.7
+          thinking-level: LOW
           google-search-retrieval: false
+          max-output-tokens: 1200
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            model: gemini-embedding-001
+    vectorstore:
+      qdrant:
+        host: localhost
+        port: 6334
+        collection-name: finflow_knowledge
+        initialize-schema: true
 
   # ==================== DOCKER COMPOSE (chỉ dùng khi dev local) ====================
   docker:
@@ -71,9 +88,9 @@ server:
 
 # ==================== JWT ====================
 jwt:
-  signerKey: "nH89dXg8G9QRuCdU8whHzp2F5fclyBtWyzfxTSaqMbsW6bqf4GUd3sBfNWP3/EW9O1gPMqJGBhn+tSrPdvdH6A=="
-  access-token-expiration: 900       # 15 phút (ms)
-  refresh-token-expiration: 604800   # 7 ngày (ms)
+  signerKey: "${JWT_SIGNER_KEY}"
+  access-token-expiration: 900000        # 15 phút (ms)
+  refresh-token-expiration: 604800000    # 7 ngày (ms)
 
 # ==================== CORS ====================
 cors:
@@ -96,12 +113,13 @@ logging:
   level:
     root: INFO
     org.hibernate.SQL: DEBUG
-    com.travelplanner: DEBUG
+    org.example.backend.service.ai: DEBUG
+    org.springframework.ai: DEBUG
 
   # ==================== OAUTH2 GOOGLE ====================
 outbound:
   identity:
     google:
-      client-id: ${GOOGLE_CLIENT_ID:439501246780-4ivum8o87k04h63qciepbec81p12ljn8.apps.googleusercontent.com}
-      client-secret: ${GOOGLE_CLIENT_SECRET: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}
-      redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:5173/oauth2/callback}
+      client-id: ${GOOGLE_CLIENT_ID:id của bạn}
+      client-secret: ${GOOGLE_CLIENT_SECRET:Secret của bạn}
+      redirect-uri: ${GOOGLE_REDIRECT_URI:URL ??}

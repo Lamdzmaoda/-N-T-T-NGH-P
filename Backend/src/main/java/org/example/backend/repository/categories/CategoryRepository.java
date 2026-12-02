@@ -27,4 +27,6 @@ public interface CategoryRepository extends JpaRepository<Category, String> {
     List<Category> findByIsDefaultTrueOrderByTypeAscNameAsc();
 
     boolean existsByIsDefaultTrueAndNameIgnoreCase(String name);
+
+    Optional<Category> findByNameAndIsDefaultTrue(String name);
 }

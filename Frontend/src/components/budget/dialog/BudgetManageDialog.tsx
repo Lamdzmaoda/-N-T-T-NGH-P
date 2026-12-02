@@ -13,7 +13,15 @@ import { budgetService } from "@/services/budgetService";
 import type { BudgetProgressResponse } from "@/types/budget";
 
 const editSchema = z.object({
-  amount: z.number().int("Nhập số tiền nguyên.").min(1000, "Hạn mức tối thiểu là 1.000 ₫."),
+  amount: z
+    .number({
+      error: (issue) =>
+        issue.input === undefined || Number.isNaN(issue.input)
+          ? "Vui lòng nhập số tiền."
+          : "Vui lòng nhập số hợp lệ.",
+    })
+    .int("Nhập số tiền nguyên.")
+    .min(1000, "Hạn mức tối thiểu là 1.000 ₫."),
 });
 
 type EditValues = z.infer<typeof editSchema>;

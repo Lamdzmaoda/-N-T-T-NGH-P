@@ -7,6 +7,7 @@ import lombok.experimental.NonFinal;
 
 import org.example.backend.constrant.CategoryDefault;
 import org.example.backend.constrant.PredefinedRole;
+import org.example.backend.entity.Category;
 import org.example.backend.entity.RBAC.Role;
 import org.example.backend.entity.User.User;
 import org.example.backend.repository.categories.CategoryRepository;
@@ -74,8 +75,16 @@ public class ApplicationInitConfig {
                 userRepository.save(user);
             }
 
-            if (!categoryRepository.existsByIsDefaultTrue()) {
-                categoryRepository.saveAll(CategoryDefault.defaultCategories);
+            for (Category cat : CategoryDefault.defaultCategories) {
+                if (!categoryRepository.existsByIsDefaultTrueAndNameIgnoreCase(cat.getName())) {
+                    categoryRepository.save(Category.builder()
+                            .name(cat.getName())
+                            .type(cat.getType())
+                            .icon(cat.getIcon())
+                            .color(cat.getColor())
+                            .isDefault(true)
+                            .build());
+                }
             }
         };
     }

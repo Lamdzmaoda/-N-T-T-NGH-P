@@ -1,6 +1,44 @@
-node_modules
-dist
-.env
-*.log
+# Dependencies & Build
+node_modules/
+dist/
+build/
+target/
 
+# Environment & Secrets
+.env
+.env.*
+!.env.example
 client_secret_*.json
+
+# Logs, OS, Temp & Installers
+*.log
+.DS_Store
+Thumbs.db
+~$*
+*.exe
+
+# IDE & Editors
+.idea/
+.vscode/
+*.iml
+
+# AI Agents & Local Tooling
+.agents/
+.opencode/
+AGENTS.md
+skills-lock.json
+Backend/*-for-agent.md
+Backend/lo-trinh-ai-agent.md
+
+# Local Reports, Drafts & Prototypes
+BAO_CAO_DO_AN/
+*.docx
+*.xlsx
+*.csv
+*_demo.html
+*_prototypes.html
+BAO_CAO_*.md
+DANH_SACH_*.md
+GLOSSARY.md
+JIRA_ROADMAP.md
+scripts/

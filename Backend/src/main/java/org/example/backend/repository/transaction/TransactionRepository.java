@@ -34,7 +34,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
         WHERE t.user.id = :userId
           AND (t.isDeleted IS NULL OR t.isDeleted = false)
           AND (t.wallet.isActive IS NULL OR t.wallet.isActive = true)
-          AND t.wallet.includeInTotal = true
+          AND (t.wallet.includeInTotal = true OR (t.wallet.type = org.example.backend.enums.WalletType.CREDIT AND t.type = org.example.backend.enums.TransactionType.EXPENSE))
           AND t.transactionDate BETWEEN :startDate AND :endDate
         ORDER BY t.transactionDate DESC
     """)

@@ -1,0 +1,460 @@
+package org.example.backend.service.debt;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.example.backend.dto.request.debt.DebtLoanRequest;
+import org.example.backend.dto.request.debt.DebtLoanUpdateRequest;
+import org.example.backend.dto.request.debt.DebtRepaymentRequest;
+import org.example.backend.dto.response.debt.DebtLoanDetailResponse;
+import org.example.backend.dto.response.debt.DebtLoanResponse;
+import org.example.backend.dto.response.debt.DebtLoanSummaryResponse;
+import org.example.backend.dto.response.debt.DebtRepaymentResponse;
+import org.example.backend.entity.Category;
+import org.example.backend.entity.Transaction;
+import org.example.backend.entity.User.User;
+import org.example.backend.entity.Wallet;
+import org.example.backend.entity.debt.DebtLoan;
+import org.example.backend.entity.debt.DebtRepayment;
+import org.example.backend.enums.DebtLoanStatus;
+import org.example.backend.enums.DebtLoanType;
+import org.example.backend.enums.TransactionType;
+import org.example.backend.enums.WalletType;
+import org.example.backend.exception.AppException;
+import org.example.backend.exception.ErrorCode;
+import org.example.backend.repository.categories.CategoryRepository;
+import org.example.backend.repository.debt.DebtLoanRepository;
+import org.example.backend.repository.debt.DebtRepaymentRepository;
+import org.example.backend.repository.transaction.TransactionRepository;
+import org.example.backend.repository.wallet.WalletRepository;
+import org.example.backend.service.auth.AuthenticationService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class DebtLoanService {
+
+    DebtLoanRepository debtLoanRepository;
+    DebtRepaymentRepository debtRepaymentRepository;
+    WalletRepository walletRepository;
+    TransactionRepository transactionRepository;
+    CategoryRepository categoryRepository;
+    AuthenticationService authenticationService;
+
+    @Transactional
+    public DebtLoanResponse createDebtLoan(DebtLoanRequest request){
+        User user = authenticationService.getUserByContext();
+        String trimmedName = request.getName().trim();
+
+        if(debtLoanRepository.existsByUserIdAndNameIgnoreCaseAndIsActiveTrue(user.getId(), trimmedName)){
+            throw new AppException(ErrorCode.DEBT_LOAN_NAME_EXISTED);
+        }
+
+        if(walletRepository.existsByUserIdAndNameIgnoreCaseAndIsActiveTrue(user.getId(), trimmedName)){
+            throw new AppException(ErrorCode.WALLET_NAME_EXISTED);
+        }
+
+        BigDecimal principal = request.getPrincipalAmount();
+        BigDecimal initialRemaining;
+        BigDecimal initialWalletBalance;
+
+        boolean walletActive;
+        boolean disburseToWallet;
+
+        if(request.getType() == DebtLoanType.CREDIT_LINE){
+            initialRemaining = request.getInitialRemainingAmount() != null ? request.getInitialRemainingAmount() : BigDecimal.ZERO;
+
+            if(initialRemaining.compareTo(principal) > 0){
+                throw new  AppException(ErrorCode.INITIAL_DEBT_EXCEEDS_LIMIT);
+            }
+            initialWalletBalance = principal.subtract(initialRemaining);
+            walletActive = true;
+            disburseToWallet = true;
+        }else {
+            disburseToWallet = !Boolean.FALSE.equals(request.getDisburseToWallet());
+            initialRemaining = request.getInitialRemainingAmount() != null ? request.getInitialRemainingAmount() : principal;
+            if(initialRemaining.compareTo(principal) > 0){
+                throw  new  AppException(ErrorCode.INITIAL_DEBT_EXCEEDS_LIMIT);
+            }
+            initialWalletBalance =  disburseToWallet ? initialRemaining : BigDecimal.ZERO;
+            walletActive = disburseToWallet;
+        }
+        Wallet creditWallet = Wallet.builder()
+                .user(user)
+                .name(trimmedName)
+                .type(WalletType.CREDIT)
+                .balance(initialWalletBalance)
+                .currency("VND")
+                .includeInTotal(false)
+                .isActive(walletActive)
+                .build();
+        creditWallet = walletRepository.save(creditWallet);
+
+        DebtLoanStatus status = initialRemaining.compareTo(BigDecimal.ZERO) == 0 && request.getType() == DebtLoanType.TERM_LOAN ? DebtLoanStatus.PAID : DebtLoanStatus.ACTIVE;
+
+        DebtLoan loan = DebtLoan.builder()
+                .user(user)
+                .wallet(creditWallet)
+                .name(trimmedName)
+                .lenderName(request.getLenderName().trim())
+                .type(request.getType())
+                .principalAmount(principal)
+                .remainingAmount(initialRemaining)
+                .interestRate(request.getInterestRate() != null ? request.getInterestRate() : BigDecimal.ZERO)
+                .disburseToWallet(disburseToWallet)
+                .status(status)
+                .dueDate(request.getDueDate())
+                .note(blankToNull(request.getNote()))
+                .bankName(blankToNull(request.getBankName()))
+                .bankAccount(blankToNull(request.getBankAccount()))
+                .bankAccountName(blankToNull(request.getBankAccountName()))
+                .isActive(true)
+                .build();
+        DebtLoan saved = debtLoanRepository.save(loan);
+
+        log.info("User {} created {} loan '{}' with wallet {}", user.getUsername(), saved.getType(), saved.getName(), creditWallet.getId());
+        return toResponse(saved, LocalDate.now());
+    }
+    public DebtLoanSummaryResponse getSummary(){
+        User user = authenticationService.getUserByContext();
+
+        List<DebtLoan> loans = debtLoanRepository.findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(user.getId());
+        BigDecimal totalRemaining = BigDecimal.ZERO;
+        BigDecimal totalPrincipalOrLimit = BigDecimal.ZERO;
+        BigDecimal totalAvailableCredit = BigDecimal.ZERO;
+        BigDecimal totalMonthlyInterest = BigDecimal.ZERO;
+        long activeCount = 0;
+        long overdueCount = 0;
+        LocalDate today = LocalDate.now();
+
+        for(DebtLoan loan : loans){
+            totalPrincipalOrLimit = totalPrincipalOrLimit.add(loan.getPrincipalAmount());
+            totalRemaining = totalRemaining.add(loan.getRemainingAmount());
+            totalMonthlyInterest = totalMonthlyInterest.add(calculateMonthlyInterest(loan));
+            if(Boolean.TRUE.equals(loan.getWallet().getIsActive())){
+                totalAvailableCredit = totalAvailableCredit.add(loan.getWallet().getBalance());
+
+            }
+            if(loan.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0){
+                activeCount++;
+                if(isOverdue(loan, today)){
+                    overdueCount++;
+                }
+            }
+        }
+        return DebtLoanSummaryResponse.builder()
+                .totalRemainingDebt(totalRemaining)
+                .totalPrincipalOrLimit(totalPrincipalOrLimit)
+                .totalAvailableCredit(totalAvailableCredit)
+                .estimatedMonthlyInterest(totalMonthlyInterest)
+                .activeCount(activeCount)
+                .overdueCount(overdueCount)
+                .build();
+    }
+    public List<DebtLoanResponse> getMyDebtLoans(DebtLoanType type, DebtLoanStatus status, String search){
+        User user = authenticationService.getUserByContext();
+        List<DebtLoan> loans = debtLoanRepository.findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(user.getId());
+
+        LocalDate today = LocalDate.now();
+        String keyword = search !=null ? search.trim().toLowerCase() : "";
+        return loans.stream()
+                .filter(l -> type == null || l.getType() == type)
+                .filter(l -> status == null || resolveActualStatus(l, today) == status)
+                .filter(l -> keyword.isEmpty()
+                        || l.getName().toLowerCase().contains(keyword)
+                        || l.getLenderName().toLowerCase().contains(keyword))
+                .map(l -> toResponse(l, today))
+                .toList();
+    }
+
+    public DebtLoanDetailResponse getDebtLoanDetail(String id) {
+        User user = authenticationService.getUserByContext();
+        DebtLoan loan = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
+
+        List<DebtRepaymentResponse> repayments = debtRepaymentRepository.findByDebtLoanIdOrderByRepaymentDateDesc(id)
+                .stream()
+                .map(r -> DebtRepaymentResponse.builder()
+                        .id(r.getId())
+                        .debtLoanId(loan.getId())
+                        .principalPaid(r.getPrincipalPaid())
+                        .interestPaid(r.getInterestPaid())
+                        .totalPaid(r.getTotalPaid())
+                        .walletId(r.getWalletId())
+                        .walletName(r.getWalletName())
+                        .paymentMethod(r.getPaymentMethod())
+                        .repaymentDate(r.getRepaymentDate())
+                        .note(r.getNote())
+                        .createdAt(r.getCreatedAt())
+                        .build())
+                .toList();
+
+        return DebtLoanDetailResponse.builder()
+                .debtLoan(toResponse(loan, LocalDate.now()))
+                .repayments(repayments)
+                .vietQrUrl(buildVietQrUrl(loan, user))
+                .build();
+    }
+    @Transactional
+    public DebtLoanResponse updateDebtLoan(String id, DebtLoanUpdateRequest request) {
+        User user = authenticationService.getUserByContext();
+        DebtLoan loan = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
+        Wallet wallet = loan.getWallet();
+
+        if (request.getName() != null && !request.getName().isBlank()) {
+            String newName = request.getName().trim();
+            if (!newName.equalsIgnoreCase(loan.getName())
+                    && debtLoanRepository.existsByUserIdAndNameIgnoreCaseAndIsActiveTrue(user.getId(), newName)) {
+                throw new AppException(ErrorCode.DEBT_LOAN_NAME_EXISTED);
+            }
+            loan.setName(newName);
+            wallet.setName(newName);
+        }
+        if (request.getLenderName() != null && !request.getLenderName().isBlank()) {
+            loan.setLenderName(request.getLenderName().trim());
+        }
+        if (request.getPrincipalAmount() != null && loan.getType() == DebtLoanType.CREDIT_LINE) {
+            BigDecimal newLimit = request.getPrincipalAmount();
+            if (newLimit.compareTo(loan.getRemainingAmount()) < 0) {
+                throw new AppException(ErrorCode.CANNOT_REDUCE_LIMIT_BELOW_DEBT);
+            }
+            loan.setPrincipalAmount(newLimit);
+            wallet.setBalance(newLimit.subtract(loan.getRemainingAmount()));
+        }
+        if (request.getInterestRate() != null) {
+            loan.setInterestRate(request.getInterestRate());
+        }
+        if (request.getDueDate() != null) {
+            loan.setDueDate(request.getDueDate());
+        }
+        if (request.getNote() != null) {
+            loan.setNote(blankToNull(request.getNote()));
+        }
+        if (request.getBankName() != null) {
+            loan.setBankName(blankToNull(request.getBankName()));
+        }
+        if (request.getBankAccount() != null) {
+            loan.setBankAccount(blankToNull(request.getBankAccount()));
+        }
+        if (request.getBankAccountName() != null) {
+            loan.setBankAccountName(blankToNull(request.getBankAccountName()));
+        }
+
+        walletRepository.save(wallet);
+        return toResponse(debtLoanRepository.save(loan), LocalDate.now());
+    }
+    @Transactional
+    public DebtRepaymentResponse recordRepayment(String debtLoanId, DebtRepaymentRequest request) {
+        User user = authenticationService.getUserByContext();
+
+        DebtLoan loan = debtLoanRepository.findByIdAndUserIdForUpdate(debtLoanId, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
+
+        BigDecimal principalPaid = request.getPrincipalPaid() != null ? request.getPrincipalPaid() : BigDecimal.ZERO;
+        BigDecimal interestPaid = request.getInterestPaid() != null ? request.getInterestPaid() : BigDecimal.ZERO;
+        BigDecimal totalPaid = principalPaid.add(interestPaid);
+
+        if (totalPaid.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.REPAYMENT_AMOUNT_REQUIRED);
+        }
+        if (principalPaid.compareTo(loan.getRemainingAmount()) > 0) {
+            throw new AppException(ErrorCode.INVALID_REPAYMENT_AMOUNT);
+        }
+
+        Wallet paymentWallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getPaymentWalletId(), user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+        if (paymentWallet.getId().equals(loan.getWallet().getId())) {
+            throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
+        }
+
+        // Kiểm tra đủ tổng tiền thanh toán (Gốc + Lãi) trước khi trừ ví
+        paymentWallet.debit(totalPaid);
+        walletRepository.save(paymentWallet);
+
+        LocalDateTime repDate = request.getRepaymentDate() != null ? request.getRepaymentDate() : LocalDateTime.now();
+        String method = request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank()
+                ? request.getPaymentMethod().trim()
+                : "BANK_TRANSFER";
+        String customNote = blankToNull(request.getNote());
+
+        Wallet loanWallet = loan.getWallet();
+
+        // 1. Hạch toán Trả Gốc = TRANSFER (tránh tính trùng vào Chi tiêu tháng)
+        if (principalPaid.compareTo(BigDecimal.ZERO) > 0) {
+            if (loan.getType() == DebtLoanType.CREDIT_LINE) {
+                loanWallet.credit(principalPaid); // Thẻ tín dụng quay vòng: hồi lại hạn mức khả dụng
+                walletRepository.save(loanWallet);
+            }
+            BigDecimal newRemaining = loan.getRemainingAmount().subtract(principalPaid);
+            loan.setRemainingAmount(newRemaining);
+            if (newRemaining.compareTo(BigDecimal.ZERO) == 0) {
+                loan.setStatus(DebtLoanStatus.PAID);
+                if (loan.getType() == DebtLoanType.TERM_LOAN) {
+                    loanWallet.setIsActive(false); // Tất toán khoản vay cố định -> ẩn ví vay
+                    walletRepository.save(loanWallet);
+                }
+            }
+
+            transactionRepository.save(Transaction.builder()
+                    .user(user)
+                    .wallet(paymentWallet)
+                    .destinationWallet(loanWallet)
+                    .amount(principalPaid)
+                    .type(TransactionType.TRANSFER)
+                    .transactionDate(repDate)
+                    .note(customNote != null ? "[Trả gốc] " + customNote : "Trả nợ gốc: " + loan.getName())
+                    .balanceAfter(paymentWallet.getBalance().add(interestPaid))
+                    .build());
+        }
+
+        // 2. Hạch toán Trả Lãi = EXPENSE (danh mục "Trả lãi vay")
+        if (interestPaid.compareTo(BigDecimal.ZERO) > 0) {
+            Category interestCategory = categoryRepository.findByNameAndIsDefaultTrue("Trả lãi vay").orElse(null);
+            transactionRepository.save(Transaction.builder()
+                    .user(user)
+                    .wallet(paymentWallet)
+                    .category(interestCategory)
+                    .amount(interestPaid)
+                    .type(TransactionType.EXPENSE)
+                    .transactionDate(repDate)
+                    .note(customNote != null ? "[Trả lãi] " + customNote : "Trả lãi vay: " + loan.getName())
+                    .balanceAfter(paymentWallet.getBalance())
+                    .build());
+        }
+
+        DebtRepayment savedRepayment = debtRepaymentRepository.save(DebtRepayment.builder()
+                .debtLoan(loan)
+                .principalPaid(principalPaid)
+                .interestPaid(interestPaid)
+                .totalPaid(totalPaid)
+                .walletId(paymentWallet.getId())
+                .walletName(paymentWallet.getName())
+                .repaymentDate(repDate)
+                .paymentMethod(method)
+                .note(customNote)
+                .build());
+
+        debtLoanRepository.save(loan);
+
+        return DebtRepaymentResponse.builder()
+                .id(savedRepayment.getId())
+                .debtLoanId(loan.getId())
+                .principalPaid(principalPaid)
+                .interestPaid(interestPaid)
+                .totalPaid(totalPaid)
+                .remainingAmountAfter(loan.getRemainingAmount())
+                .availableLimitAfter(Boolean.TRUE.equals(loanWallet.getIsActive()) ? loanWallet.getBalance() : BigDecimal.ZERO)
+                .walletId(paymentWallet.getId())
+                .walletName(paymentWallet.getName())
+                .paymentMethod(method)
+                .repaymentDate(repDate)
+                .note(savedRepayment.getNote())
+                .createdAt(savedRepayment.getCreatedAt())
+                .build();
+    }
+    @Transactional
+    public void deleteDebtLoan(String id) {
+        User user = authenticationService.getUserByContext();
+        DebtLoan loan = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
+
+        loan.setIsActive(false);
+        debtLoanRepository.save(loan);
+
+        Wallet wallet = loan.getWallet();
+        if (wallet != null && Boolean.TRUE.equals(wallet.getIsActive())) {
+            wallet.setIsActive(false);
+            walletRepository.save(wallet);
+        }
+    }
+
+    private String buildVietQrUrl(DebtLoan loan, User user) {
+        if (loan.getBankName() == null || loan.getBankAccount() == null
+                || loan.getRemainingAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+        String payerName = (user.getFull_name() != null && !user.getFull_name().isBlank())
+                ? user.getFull_name() : user.getUsername();
+        String addInfo = payerName + " tra no " + loan.getName();
+        String encodedNote = URLEncoder.encode(addInfo, StandardCharsets.UTF_8);
+        String encodedName = loan.getBankAccountName() != null
+                ? URLEncoder.encode(loan.getBankAccountName(), StandardCharsets.UTF_8) : "";
+
+        return String.format("https://img.vietqr.io/image/%s-%s-compact2.png?amount=%s&addInfo=%s&accountName=%s",
+                loan.getBankName().trim(),
+                loan.getBankAccount().trim(),
+                loan.getRemainingAmount().toBigInteger().toString(),
+                encodedNote,
+                encodedName);
+    }
+
+    private DebtLoanStatus resolveActualStatus(DebtLoan loan, LocalDate today) {
+        if (loan.getRemainingAmount().compareTo(BigDecimal.ZERO) == 0) {
+            return DebtLoanStatus.PAID;
+        }
+        return isOverdue(loan, today) ? DebtLoanStatus.OVERDUE : DebtLoanStatus.ACTIVE;
+    }
+
+
+    private boolean isOverdue(DebtLoan loan, LocalDate today) {
+        return loan.getDueDate() != null
+                && today.isAfter(loan.getDueDate())
+                && loan.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    private BigDecimal calculateMonthlyInterest(DebtLoan loan) {
+        if (loan.getRemainingAmount().compareTo(BigDecimal.ZERO) <= 0
+                || loan.getInterestRate() == null
+                || loan.getInterestRate().compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return loan.getRemainingAmount()
+                .multiply(loan.getInterestRate())
+                .divide(BigDecimal.valueOf(1200), 0, RoundingMode.HALF_UP);
+    }
+
+    private DebtLoanResponse toResponse(DebtLoan loan, LocalDate today) {
+        Wallet wallet = loan.getWallet();
+        boolean overdue = isOverdue(loan, today);
+        return DebtLoanResponse.builder()
+                .id(loan.getId())
+                .walletId(wallet != null ? wallet.getId() : null)
+                .walletName(wallet != null ? wallet.getName() : null)
+                .walletActive(wallet != null && Boolean.TRUE.equals(wallet.getIsActive()))
+                .name(loan.getName())
+                .lenderName(loan.getLenderName())
+                .type(loan.getType())
+                .principalAmount(loan.getPrincipalAmount())
+                .remainingAmount(loan.getRemainingAmount())
+                .availableLimit(wallet != null && Boolean.TRUE.equals(wallet.getIsActive()) ? wallet.getBalance() : BigDecimal.ZERO)
+                .interestRate(loan.getInterestRate())
+                .estimatedMonthlyInterest(calculateMonthlyInterest(loan))
+                .disburseToWallet(loan.getDisburseToWallet())
+                .status(resolveActualStatus(loan, today))
+                .dueDate(loan.getDueDate())
+                .note(loan.getNote())
+                .bankName(loan.getBankName())
+                .bankAccount(loan.getBankAccount())
+                .bankAccountName(loan.getBankAccountName())
+                .overdue(overdue)
+                .createdAt(loan.getCreatedAt())
+                .build();
+    }
+
+    private String blankToNull(String value) {
+        return (value != null && !value.isBlank()) ? value.trim() : null;
+    }
+}

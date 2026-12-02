@@ -10,6 +10,7 @@ import org.example.backend.entity.Budget;
 import org.example.backend.entity.Category;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
+import org.example.backend.enums.CategoryType;
 import org.example.backend.enums.TransactionType;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
@@ -48,12 +49,20 @@ public class BudgetService {
         User user = authenticationService.getUserByContext();
 
         LocalDate now = LocalDate.now();
+        YearMonth currentMonth = YearMonth.now();
+        int month = (request.getMonth() != null) ? request.getMonth() : currentMonth.getMonthValue();
+        int year = (request.getYear() != null) ? request.getYear() : currentMonth.getYear();
 
-        int month = (request.getMonth() != null) ? request.getMonth() : now.getMonthValue();
-        int year = (request.getYear() != null) ? request.getYear() : now.getYear();
+        if (YearMonth.of(year, month).isBefore(currentMonth)) {
+            throw new AppException(ErrorCode.BUDGET_PAST_MONTH_NOT_ALLOWED);
+        }
 
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
+
+        if (category.getType() != CategoryType.EXPENSE) {
+            throw new AppException(ErrorCode.BUDGET_ONLY_FOR_EXPENSE);
+        }
 
         // Khóa duy nhất bao gồm cả ngân sách đã xóa mềm.
         Budget budget = budgetRepository.findByUserIdAndCategoryIdAndMonthAndYear(
@@ -126,6 +135,10 @@ public class BudgetService {
 
         Budget budget = budgetRepository.findByIdAndUserIdAndIsDeletedFalse(budgetId, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
+
+        if (YearMonth.of(budget.getYear(), budget.getMonth()).isBefore(YearMonth.now())) {
+            throw new AppException(ErrorCode.BUDGET_PAST_MONTH_NOT_ALLOWED);
+        }
 
         budget.setAmount(request.getAmount());
         // Nếu người dùng tăng hạn mức lên, có thể xem xét reset cờ thông báo nếu chi tiêu hiện tại tụt về mức an toàn

@@ -15,6 +15,8 @@ import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.wallet.WalletMapper;
 import org.example.backend.repository.auth.UserRepository;
+import org.example.backend.repository.debt.DebtLoanRepository;
+import org.example.backend.repository.saving.SavingGoalRepository;
 import org.example.backend.repository.wallet.WalletRepository;
 import org.example.backend.service.auth.AuthenticationService;
 import org.springframework.stereotype.Service;
@@ -31,7 +33,8 @@ public class WalletService {
     WalletRepository walletRepository;
     WalletMapper walletMapper;
     AuthenticationService authenticationService;
-
+    DebtLoanRepository debtLoanRepository;
+    SavingGoalRepository savingGoalRepository;
 
 
     @Transactional
@@ -111,7 +114,12 @@ public class WalletService {
         User user = authenticationService.getUserByContext();
         Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
-        // Xóa mềm: đánh dấu isActive = false để không mất dữ liệu giao dịch cũ
+        if (wallet.getType() == WalletType.CREDIT && debtLoanRepository.existsByWalletIdAndIsActiveTrue(wallet.getId())) {
+            throw new AppException(ErrorCode.WALLET_LINKED_TO_LOAN);
+        }
+        if (wallet.getType() == WalletType.SAVING && savingGoalRepository.existsByWalletIdAndIsDeletedFalse(wallet.getId())) {
+            throw new AppException(ErrorCode.WALLET_LINKED_TO_SAVING);
+        }
         wallet.setIsActive(false);
         walletRepository.save(wallet);
     }

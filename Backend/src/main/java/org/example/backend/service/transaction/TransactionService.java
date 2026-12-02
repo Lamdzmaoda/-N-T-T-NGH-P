@@ -10,12 +10,16 @@ import org.example.backend.entity.Category;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.Wallet;
+import org.example.backend.enums.DebtLoanStatus;
+import org.example.backend.enums.DebtLoanType;
 import org.example.backend.enums.TransactionType;
+import org.example.backend.enums.WalletType;
 import org.example.backend.event.createEvent.TransactionCreatedEvent;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.transaction.TransactionMapper;
 import org.example.backend.repository.categories.CategoryRepository;
+import org.example.backend.repository.debt.DebtLoanRepository;
 import org.example.backend.repository.transaction.TransactionRepository;
 import org.example.backend.repository.wallet.WalletRepository;
 import org.example.backend.service.auth.AuthenticationService;
@@ -43,6 +47,7 @@ public class TransactionService {
     TransactionMapper transactionMapper;
     ApplicationEventPublisher eventPublisher;
     ExcelExportService excelExportService;
+    DebtLoanRepository debtLoanRepository;
 
     @Transactional
     public TransactionResponse createTransaction(TransactionRequest request) {
@@ -62,8 +67,10 @@ public class TransactionService {
 
         if (request.getType() == TransactionType.EXPENSE) {
             wallet.debit(amount); // Tự kiểm tra số dư và tự trừ tiền!
+            syncCreditLoanDebtDelta(wallet, amount);
         } else {
             wallet.credit(amount); // Tự cộng tiền!
+            syncCreditLoanDebtDelta(wallet, amount.negate());
         }
         walletRepository.save(wallet);
         balanceAfter = wallet.getBalance();
@@ -136,9 +143,10 @@ public class TransactionService {
         } else if (transaction.getType() == TransactionType.TRANSFER) {
             wallet.credit(amount); // Hoàn lại ví nguồn
             Wallet destWallet = transaction.getDestinationWallet();
-            if (destWallet != null) {
+            if (destWallet != null && !isTermLoanDestinationWallet(destWallet)) {
                 destWallet.debit(amount); // Thu hồi từ ví đích
                 walletRepository.save(destWallet);
+                syncCreditLoanDebtDelta(destWallet, amount);
             }
         }
         walletRepository.save(wallet);
@@ -164,9 +172,10 @@ public class TransactionService {
         } else if (transaction.getType() == TransactionType.TRANSFER) {
             wallet.debit(amount);
             Wallet destWallet = transaction.getDestinationWallet();
-            if(destWallet != null) {
+            if(destWallet != null && !isTermLoanDestinationWallet(destWallet)) {
                 destWallet.credit(amount);
                 walletRepository.save(destWallet);
+                syncCreditLoanDebtDelta(destWallet, amount);
             }
         }
         walletRepository.save(wallet);
@@ -330,11 +339,6 @@ public class TransactionService {
                 .toList();
     }
 
-    public Page<TransactionResponse> getTransaction(Pageable page) {
-        User user = authenticationService.getUserByContext();
-        return transactionRepository.findByUserIdAndIsDeletedFalseOrderByTransactionDateDesc(user.getId(), page)
-                .map(transactionMapper::toTransactionResponse);
-    }
 
     public Page<TransactionResponse> getTransactionsWithFilter(TransactionFilterRequest filter, Pageable pageable) {
         User user = authenticationService.getUserByContext();
@@ -373,6 +377,35 @@ public class TransactionService {
                 startDateTime, endDateTime, filter.getMinAmount(), filter.getMaxAmount(), keyword, unpaged
         ).getContent();
         return excelExportService.exportTransactions(transactions, user.getUsername());
+    }
+    private void syncCreditLoanDebtDelta(Wallet wallet, BigDecimal debtDelta) {
+        if (wallet == null || wallet.getType() != WalletType.CREDIT || debtDelta == null || debtDelta.compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+
+        debtLoanRepository.findByWalletIdAndIsActiveTrue(wallet.getId()).ifPresent(loan -> {
+            if (loan.getType() != DebtLoanType.CREDIT_LINE) {
+                return;
+            }
+            BigDecimal updated = loan.getRemainingAmount().add(debtDelta);
+            if (updated.compareTo(BigDecimal.ZERO) <= 0) {
+                loan.setRemainingAmount(BigDecimal.ZERO);
+                loan.setStatus(DebtLoanStatus.PAID);
+            } else {
+                loan.setRemainingAmount(updated);
+                loan.setStatus(DebtLoanStatus.ACTIVE);
+            }
+            debtLoanRepository.save(loan);
+        });
+    }
+
+    private boolean isTermLoanDestinationWallet(Wallet destWallet) {
+        if (destWallet == null || destWallet.getType() != WalletType.CREDIT) {
+            return false;
+        }
+        return debtLoanRepository.findByWalletIdAndIsActiveTrue(destWallet.getId())
+                .map(loan -> loan.getType() == DebtLoanType.TERM_LOAN)
+                .orElse(false);
     }
 
 

@@ -84,7 +84,7 @@ public class AuthenticationService {
             }
             throw new AppException(ErrorCode.EMAIL_NOT_VERIFIED, user.getEmail());
         }
-        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
+        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.MILLIS).toEpochMilli());
         var token = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user, expiryTime);
 
