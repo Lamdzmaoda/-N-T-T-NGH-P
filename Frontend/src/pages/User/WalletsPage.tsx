@@ -1,10 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
+import { Link } from "react-router";
 import { AppSidebar } from "@/components/app-sidebar";
 import DashboardHeader from "@/components/layout/DashboardHeader";
+import { useRequest } from "@/components/savings/helpers";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { savingsService } from "@/services/savingsService";
 import { useWalletStore } from "@/stores/useWalletStore";
 import { WalletCard } from "@/components/wallet/content/WalletCard";
 import { WalletCreateDialog } from "@/components/wallet/dialog/WalletCreateDialog";
@@ -45,16 +48,26 @@ const WalletsPage = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
   const [deletingWallet, setDeletingWallet] = useState<Wallet | null>(null);
+  const { result: goalsResult, refresh: refreshGoals } = useRequest(
+    savingsService.list,
+    "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.",
+  );
 
   useEffect(() => {
     fetchMyWallets();
     fetchTotalBalance();
   }, [fetchMyWallets, fetchTotalBalance]);
 
-  const filteredWallets = useMemo(() => {
-    if (activeTab === "ALL") return wallets;
-    return wallets.filter((w) => w.type === activeTab);
-  }, [wallets, activeTab]);
+  const managedWallets = useMemo(() => {
+    if (!goalsResult?.data) return [];
+    const linkedWalletIds = new Set(goalsResult.data.map((goal) => goal.walletId));
+    return wallets.filter((wallet) => !linkedWalletIds.has(wallet.id));
+  }, [goalsResult, wallets]);
+  const filteredWallets = activeTab === "ALL"
+    ? managedWallets
+    : managedWallets.filter((wallet) => wallet.type === activeTab);
+  const walletListReady = !loading && goalsResult?.data !== undefined;
+  const hasLinkedWallets = walletListReady && managedWallets.length < wallets.length;
 
   const formattedTotal = useMemo(() => {
     return new Intl.NumberFormat("vi-VN", {
@@ -93,7 +106,7 @@ const WalletsPage = () => {
               <Card className="border border-blue-200/80 bg-linear-to-br from-blue-50/60 to-white shadow-xs">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">
-                    Tổng tài sản khả dụng
+                    Tổng tài sản
                   </span>
                   <div className="p-2.5 rounded-xl bg-blue-100 text-blue-600">
                     <TrendingUp className="size-4" />
@@ -106,7 +119,10 @@ const WalletsPage = () => {
                     <div className="text-2xl font-black text-slate-900">{formattedTotal}</div>
                   )}
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Chỉ tính từ các ví có bật "Tính vào tổng"
+                    Gồm số dư các ví có bật “Tính vào tổng”
+                    {hasLinkedWallets && (
+                      <>. Quản lý ví liên kết tại <Link to="/savings" className="font-semibold text-blue-700 hover:underline">Tiết kiệm</Link>.</>
+                    )}
                   </p>
                 </CardContent>
               </Card>
@@ -121,15 +137,15 @@ const WalletsPage = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {loading ? (
-                    <Skeleton className="h-8 w-16" />
+                  {!walletListReady ? (
+                    goalsResult?.error ? <span aria-label="Chưa tải được">—</span> : <Skeleton className="h-8 w-16" />
                   ) : (
                     <div className="text-2xl font-black text-slate-900">
-                      {totalBalance?.totalWallets ?? wallets.length}
+                      {managedWallets.length}
                     </div>
                   )}
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Đang hoạt động trên hệ thống
+                    Ví hiển thị trong danh sách này
                   </p>
                 </CardContent>
               </Card>
@@ -144,9 +160,13 @@ const WalletsPage = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-black text-slate-900">
-                    {new Set(wallets.map((w) => w.type)).size}
-                  </div>
+                  {!walletListReady ? (
+                    goalsResult?.error ? <span aria-label="Chưa tải được">—</span> : <Skeleton className="h-8 w-16" />
+                  ) : (
+                    <div className="text-2xl font-black text-slate-900">
+                      {new Set(managedWallets.map((wallet) => wallet.type)).size}
+                    </div>
+                  )}
                   <p className="text-[11px] text-slate-500 mt-1">
                     Loại nguồn tiền đang sử dụng
                   </p>
@@ -158,9 +178,9 @@ const WalletsPage = () => {
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
               {TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
-                const count = tab.id === "ALL" 
-                  ? wallets.length 
-                  : wallets.filter((w) => w.type === tab.id).length;
+                const count = tab.id === "ALL"
+                  ? managedWallets.length
+                  : managedWallets.filter((wallet) => wallet.type === tab.id).length;
 
                 return (
                   <button
@@ -174,21 +194,26 @@ const WalletsPage = () => {
                     )}
                   >
                     <span>{tab.label}</span>
-                    <span
+                    {walletListReady && <span
                       className={cn(
                         "text-[10px] px-1.5 py-0.2 rounded-full font-bold",
                         isActive ? "bg-white/25 text-white" : "bg-slate-100 text-slate-600"
                       )}
                     >
                       {count}
-                    </span>
+                    </span>}
                   </button>
                 );
               })}
             </div>
 
             {/* Danh sách lưới các Thẻ ví */}
-            {loading ? (
+            {goalsResult?.error ? (
+              <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
+                <p role="alert" className="text-sm text-rose-800">{goalsResult.error}</p>
+                <Button type="button" variant="outline" onClick={refreshGoals}>Thử lại</Button>
+              </div>
+            ) : !walletListReady ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3].map((n) => (
                   <Skeleton key={n} className="h-44 rounded-2xl bg-slate-200/60" />

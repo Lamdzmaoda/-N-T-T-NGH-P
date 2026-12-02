@@ -74,7 +74,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     try {
       await walletService.transferState(wallet.id);
 
-      const newStatus = wallet.includeInTotal;
+      const newStatus = !wallet.includeInTotal;
       toast.success(
           newStatus
           ? `Đã tính ví "${wallet.name}" vào tổng tài sản`

@@ -73,8 +73,8 @@ export interface TransactionState {
   resetFilters: () => void;
   fetchRecentTransactions: () => Promise<void>;
   fetchTransactions: (pageOverride?: number) => Promise<void>;
-  createTransaction: (data: TransactionRequest) => Promise<void>;
-  transferMoney: (data: TransferRequest) => Promise<void>;
+  createTransaction: (data: TransactionRequest) => Promise<boolean>;
+  transferMoney: (data: TransferRequest) => Promise<boolean>;
   updateTransaction: (id: string, data: TransactionUpdateRequest) => Promise<boolean>;
   updateTransfer: (id: string, data: TransferUpdateRequest) => Promise<boolean>;
   deleteTransaction: (id: string) => Promise<boolean>;

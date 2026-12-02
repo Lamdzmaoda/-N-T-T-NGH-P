@@ -14,7 +14,7 @@ const mainNavItems = [
   { title: "Giao dịch", url: "/transactions", icon: ArrowLeftRight },
   { title: "Danh mục", url: "/categories", icon: LayoutGrid },
 ]
-const sidebarMainMenu = () => {
+const SidebarMainMenu = () => {
     const location = useLocation()
   return (
     <SidebarGroup>
@@ -90,4 +90,4 @@ const sidebarMainMenu = () => {
   )
 }
 
-export default sidebarMainMenu
+export default SidebarMainMenu

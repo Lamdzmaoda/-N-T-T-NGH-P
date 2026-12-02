@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
-import { useWalletStore } from "@/stores/useWalletStore";
+import { LoadMessage } from "@/components/savings/shared";
+import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useCategoryStore } from "@/stores/useCategoryStore";
 import { transactionService } from "@/services/transactionService";
@@ -89,11 +90,13 @@ const getLocalDatetimeString = () => {
 };
 
 const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) => {
-  const { wallets, fetchMyWallets } = useWalletStore();
+  const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(open);
+  const wallets = walletResult?.data;
   const { categories, fetchAllCategories } = useCategoryStore();
   const { createTransaction, transferMoney, submitting } = useTransactionStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const savingRef = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
@@ -101,7 +104,6 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors },
   } = useForm<AddTransactionFormValues>({
@@ -118,36 +120,35 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
     },
   });
 
-  const activeTab = watch("tabType");
-  const currentWalletId = watch("walletId");
-  const currentDestWalletId = watch("destinationWalletId");
-  const currentImageUrl = watch("imageUrl");
+  const [activeTab, currentWalletId, currentDestWalletId, currentImageUrl] = useWatch({
+    control,
+    name: ["tabType", "walletId", "destinationWalletId", "imageUrl"],
+  });
 
   useEffect(() => {
     if (open) {
-      fetchMyWallets();
       fetchAllCategories();
       setValue("transactionDate", getLocalDatetimeString());
     }
-  }, [open, fetchMyWallets, fetchAllCategories, setValue]);
+  }, [open, fetchAllCategories, setValue]);
 
   useEffect(() => {
-    if (wallets.length > 0 && !currentWalletId) {
-      setValue("walletId", wallets[0].id);
-      if (wallets.length > 1 && !currentDestWalletId) {
-        setValue("destinationWalletId", wallets[1].id);
-      }
+    if (!wallets?.length || currentWalletId) return;
+    setValue("walletId", wallets[0].id);
+    if (wallets.length > 1 && !currentDestWalletId) {
+      setValue("destinationWalletId", wallets[1].id);
     }
   }, [wallets, currentWalletId, currentDestWalletId, setValue]);
 
   const filteredCategories = categories.filter((c) => c.type === activeTab);
 
   const handleClose = () => {
+    if (savingRef.current) return;
     reset({
       tabType: "EXPENSE",
       amount: 0,
-      walletId: wallets[0]?.id || "",
-      destinationWalletId: wallets[1]?.id || "",
+      walletId: "",
+      destinationWalletId: "",
       categoryId: "",
       transactionDate: getLocalDatetimeString(),
       note: "",
@@ -173,14 +174,22 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
   };
 
   const onSubmit = async (values: AddTransactionFormValues) => {
+    if (savingRef.current) return;
+    if (!wallets?.some((wallet) => wallet.id === values.walletId)
+      || (values.tabType === "TRANSFER" && !wallets.some((wallet) => wallet.id === values.destinationWalletId))) {
+      toast.error("Vui lòng chọn ví khả dụng.");
+      return;
+    }
     const formattedDate =
       values.transactionDate.length === 16
         ? `${values.transactionDate}:00`
         : values.transactionDate;
 
+    let saved: boolean;
+    savingRef.current = true;
     try {
       if (values.tabType === "TRANSFER") {
-        await transferMoney({
+        saved = await transferMoney({
           sourceWalletId: values.walletId,
           destinationWalletId: values.destinationWalletId,
           amount: values.amount,
@@ -188,7 +197,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           note: values.note.trim() || undefined,
         });
       } else {
-        await createTransaction({
+        saved = await createTransaction({
           walletId: values.walletId,
           categoryId: values.categoryId,
           amount: values.amount,
@@ -198,10 +207,10 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           imageUrl: values.imageUrl || undefined,
         });
       }
-      handleClose();
-    } catch {
-      // Lỗi đã được toast ở Store
+    } finally {
+      savingRef.current = false;
     }
+    if (saved) handleClose();
   };
 
   return (
@@ -241,6 +250,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           onSubmit={handleSubmit(onSubmit)}
           className="flex-1 overflow-y-auto flex flex-col gap-4 py-1 pr-1"
         >
+          {!wallets && <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />}
           {/* Số tiền */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="add-amount" className="text-xs font-semibold text-slate-700">
@@ -279,10 +289,12 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
               <select
                 id="add-wallet"
                 {...register("walletId")}
+                value={currentWalletId}
+                disabled={!wallets}
                 className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
               >
                 <option value="">-- Chọn ví --</option>
-                {wallets.map((w) => (
+                {wallets?.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name} ({new Intl.NumberFormat("vi-VN").format(w.balance)} đ)
                   </option>
@@ -301,10 +313,12 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                 <select
                   id="add-dest-wallet"
                   {...register("destinationWalletId")}
+                  value={currentDestWalletId}
+                  disabled={!wallets}
                   className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 >
                   <option value="">-- Chọn ví nhận --</option>
-                  {wallets.map((w) => (
+                  {wallets?.map((w) => (
                     <option key={w.id} value={w.id}>
                       {w.name}
                     </option>
@@ -445,7 +459,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
             </Button>
             <Button
               type="submit"
-              disabled={submitting || uploadingImage}
+              disabled={!wallets || submitting || uploadingImage}
               className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
             >
               {submitting ? (

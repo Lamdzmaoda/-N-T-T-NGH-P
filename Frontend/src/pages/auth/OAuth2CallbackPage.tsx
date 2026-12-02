@@ -42,7 +42,7 @@ const OAuth2CallbackPage = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground gap-3">
       <Loader2 className="size-8 animate-spin text-primary" />
       <p className="text-sm font-medium text-muted-foreground animate-pulse">
-        Đang xác thực tài khoản Google với FinFlow...
+        Đang xác thực tài khoản Google với MoniQ...
       </p>
     </div>
   );

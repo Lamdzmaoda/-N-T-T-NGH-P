@@ -14,7 +14,7 @@ const projectNavItems = [
   { title: "Báo cáo", url: "/reports", icon: BarChart3 },
   { title: "Trợ lý MoniQ AI", url: "/ai-assistant", icon: Sparkles, badge: "AI" },
 ]
-const sidebarProjectMenu = () => {
+const SidebarProjectMenu = () => {
     const location = useLocation()
   return (
     <SidebarGroup>
@@ -93,4 +93,4 @@ const sidebarProjectMenu = () => {
   )
 }
 
-export default sidebarProjectMenu
+export default SidebarProjectMenu

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { useTransactionStore } from "@/stores/useTransactionStore";
-import { useWalletStore } from "@/stores/useWalletStore";
+import { LoadMessage } from "@/components/savings/shared";
+import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useCategoryStore } from "@/stores/useCategoryStore";
 import { transactionService } from "@/services/transactionService";
 import type { Transaction } from "@/types/transaction";
@@ -86,7 +87,8 @@ export const TransactionEditDialog = ({
   onOpenChange,
 }: TransactionEditDialogProps) => {
   const { updateTransaction, updateTransfer, submitting } = useTransactionStore();
-  const { wallets } = useWalletStore();
+  const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(open && Boolean(transaction));
+  const wallets = walletResult?.data;
   const { categories } = useCategoryStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -99,7 +101,6 @@ export const TransactionEditDialog = ({
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors },
   } = useForm<EditTransactionFormValues>({
@@ -131,7 +132,12 @@ export const TransactionEditDialog = ({
     }
   }, [transaction, open, reset]);
 
-  const currentImageUrl = watch("imageUrl");
+  const [currentImageUrl, currentWalletId, currentDestinationId] = useWatch({
+    control,
+    name: ["imageUrl", "walletId", "destinationWalletId"],
+  });
+  const originalWalletId = transaction?.walletId;
+  const originalDestinationId = transaction?.destinationWalletId;
 
   const filteredCategories = categories.filter(
     (c) => c.type === transaction?.type
@@ -154,7 +160,20 @@ export const TransactionEditDialog = ({
   };
 
   const onSubmit = async (values: EditTransactionFormValues) => {
-    if (!transaction) return;
+    if (!transaction || !wallets) return;
+    const canUseWallet = (id: string, originalId?: string) =>
+      id === originalId || wallets.some((wallet) => wallet.id === id);
+    if (!canUseWallet(values.walletId, originalWalletId)
+      || (values.isTransfer && !canUseWallet(values.destinationWalletId, originalDestinationId))) {
+      toast.error("Vui lòng chọn ví khả dụng.");
+      return;
+    }
+    // API chuyển tiền hiện bỏ qua thay đổi nếu chỉ một trong hai mã ví thay đổi.
+    if (values.isTransfer
+      && (values.walletId !== originalWalletId) !== (values.destinationWalletId !== originalDestinationId)) {
+      toast.error("MoniQ chưa hỗ trợ đổi riêng ví nguồn hoặc ví nhận của giao dịch đã lưu.");
+      return;
+    }
     const formattedDate =
       values.transactionDate.length === 16
         ? `${values.transactionDate}:00`
@@ -201,6 +220,7 @@ export const TransactionEditDialog = ({
           onSubmit={handleSubmit(onSubmit)}
           className="flex-1 overflow-y-auto flex flex-col gap-4 py-2 pr-1"
         >
+          {!wallets && <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />}
           {/* Số tiền */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="edit-amount" className="text-xs font-semibold text-slate-700">
@@ -238,10 +258,15 @@ export const TransactionEditDialog = ({
               <select
                 id="edit-wallet"
                 {...register("walletId")}
+                value={currentWalletId}
+                disabled={!wallets}
                 className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
               >
                 <option value="">-- Chọn ví --</option>
-                {wallets.map((w) => (
+                {originalWalletId && !wallets?.some((wallet) => wallet.id === originalWalletId) && (
+                  <option value={originalWalletId} hidden>{transaction?.walletName || "Ví giao dịch gốc"}</option>
+                )}
+                {wallets?.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name}
                   </option>
@@ -260,10 +285,15 @@ export const TransactionEditDialog = ({
                 <select
                   id="edit-dest-wallet"
                   {...register("destinationWalletId")}
+                  value={currentDestinationId}
+                  disabled={!wallets}
                   className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 >
                   <option value="">-- Chọn ví nhận --</option>
-                  {wallets.map((w) => (
+                  {originalDestinationId && !wallets?.some((wallet) => wallet.id === originalDestinationId) && (
+                    <option value={originalDestinationId} hidden>{transaction?.destinationWalletName || "Ví nhận gốc"}</option>
+                  )}
+                  {wallets?.map((w) => (
                     <option key={w.id} value={w.id}>
                       {w.name}
                     </option>
@@ -413,7 +443,7 @@ export const TransactionEditDialog = ({
             </Button>
             <Button
               type="submit"
-              disabled={submitting || uploadingImage}
+              disabled={!wallets || submitting || uploadingImage}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {submitting ? "Đang lưu..." : "Lưu thay đổi"}
