@@ -36,7 +36,7 @@ interface Repayment extends RepaymentInput {
   repaymentDate: string;
 }
 
-interface DebtDetail {
+export interface DebtDetail {
   debtLoan: Debt;
   repayments: Repayment[];
 }
@@ -44,15 +44,15 @@ interface DebtDetail {
 const endpoint = "/debtLoan";
 
 export const debtService = {
-  async list(signal: AbortSignal) {
-    const { data } = await api.get<ApiResponse<Debt[]>>(endpoint, { signal });
+  async list() {
+    const { data } = await api.get<ApiResponse<Debt[]>>(endpoint);
     return data.result ?? [];
   },
   async create(input: DebtInput) {
     await api.post(endpoint, input);
   },
-  async detail(id: string, signal: AbortSignal) {
-    const { data } = await api.get<ApiResponse<DebtDetail>>(`${endpoint}/${id}`, { signal });
+  async detail(id: string) {
+    const { data } = await api.get<ApiResponse<DebtDetail>>(`${endpoint}/${id}`);
     if (!data.result) throw new Error("Không có thông tin khoản nợ.");
     return data.result;
   },

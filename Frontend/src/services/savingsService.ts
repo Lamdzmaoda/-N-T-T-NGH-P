@@ -29,7 +29,7 @@ interface TransferInput {
 const endpoint = "/savings-goals";
 
 export const savingsService = {
-  async list(signal: AbortSignal) {
+  async list(signal?: AbortSignal) {
     const { data } = await api.get<ApiResponse<SavingGoal[]>>(endpoint, { signal });
     return data.result ?? [];
   },

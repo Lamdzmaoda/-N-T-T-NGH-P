@@ -1,17 +1,22 @@
-import { useRef, useState } from "react";
-import { ArrowDownToLine, Ellipsis, PiggyBank, Plus, Target } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { DotsThreeIcon, DownloadSimpleIcon, PiggyBankIcon, PlusIcon, TargetIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/errorHandler";
-import { savingsService, type SavingGoal } from "@/services/savingsService";
+import type { GoalAction } from "@/schemas/savings";
+import type { SavingGoal } from "@/services/savingsService";
 import { walletService } from "@/services/walletService";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useSavingsStore } from "@/stores/useSavingsStore";
 import { useWalletStore } from "@/stores/useWalletStore";
-import { fieldText, isWholeAmount, money, shortDate, useRequest } from "./helpers";
-import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "./shared";
-
-type GoalAction = { type: "create" } | { type: "edit" | "deposit" | "withdraw" | "remove"; goal: SavingGoal };
+import { money, shortDate, useRequest } from "./helpers";
+import GoalDialog from "./dialog/GoalDialog";
+import { LoadMessage } from "./shared";
 
 const goalStatus = {
   IN_PROGRESS: "Đang tích lũy",
@@ -21,6 +26,7 @@ const goalStatus = {
 };
 
 function GoalAssetSwitch({ goal, initialValue }: { goal: SavingGoal; initialValue: boolean }) {
+  const id = useId();
   const [included, setIncluded] = useState<boolean | undefined>(initialValue);
   const [pending, setPending] = useState(false);
   const updating = useRef(false);
@@ -54,28 +60,20 @@ function GoalAssetSwitch({ goal, initialValue }: { goal: SavingGoal; initialValu
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+    <div className="flex w-full items-center justify-between gap-2">
       {included === undefined ? (
         <>
-          <span className="text-xs text-slate-600">Chưa tải được trạng thái tính vào tổng</span>
+          <span className="text-xs text-muted-foreground">Chưa tải được trạng thái tính vào tổng</span>
           <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => void update(false)}>Thử lại</Button>
         </>
       ) : (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={included}
-          aria-label={"Tính vào tổng tài sản: " + goal.name}
-          aria-busy={pending}
-          disabled={pending}
-          onClick={() => void update(true)}
-          className="flex w-full items-center justify-between gap-2 rounded-md text-left text-xs font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-60"
-        >
-          <span>Tính vào tổng tài sản</span>
-          <span aria-hidden="true" className={"relative h-5 w-9 shrink-0 rounded-full transition-colors " + (included ? "bg-blue-600" : "bg-slate-500")}>
-            <span className={"absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-xs transition-transform " + (included ? "translate-x-4" : "")} />
-          </span>
-        </button>
+        <Field orientation="horizontal" data-disabled={pending}>
+          <FieldLabel htmlFor={id}>
+            Tính vào tổng tài sản<span className="sr-only">{": " + goal.name}</span>
+          </FieldLabel>
+          <Switch id={id} checked={included} aria-busy={pending}
+            disabled={pending} onCheckedChange={() => void update(true)} />
+        </Field>
       )}
     </div>
   );
@@ -88,142 +86,56 @@ function GoalCard({ goal, includeInTotal, onAction }: {
 }) {
   const closed = goal.status === "FULFILLED" || goal.status === "CANCELLED";
   const progress = goal.status === "FULFILLED" ? 100 : Math.max(0, Math.min(goal.progressPercentage, 100));
-  const color = goal.color || "#2563eb";
 
   return (
-    <article className="grid min-w-0 content-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <div aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100" style={{ color }}>
-          <Target className="size-5" />
+    <Card role="article" className="min-w-0">
+      <CardHeader>
+        <div aria-hidden="true" className="mb-2 grid size-10 place-items-center rounded-md bg-muted text-primary">
+          <TargetIcon className="size-5" color={goal.color || undefined} />
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger aria-label={"Thao tác cho " + goal.name} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100">
-            <Ellipsis className="size-5" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {!closed && <DropdownMenuItem onClick={() => onAction("edit")}>Sửa mục tiêu</DropdownMenuItem>}
-            {!closed && goal.currentAmount >= goal.targetAmount && <DropdownMenuItem onClick={() => onAction("withdraw")}>Rút tiền</DropdownMenuItem>}
-            <DropdownMenuItem variant="destructive" onClick={() => onAction("remove")}>Xóa mục tiêu</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <div>
-        <h3 className="break-words text-base font-bold text-slate-900">{goal.name}</h3>
-        <p className="mt-1 text-xs text-slate-600">{goalStatus[goal.status]}</p>
-      </div>
-      <div className="grid gap-2">
+        <CardTitle><h3 className="break-words">{goal.name}</h3></CardTitle>
+        <CardDescription>{goalStatus[goal.status]}</CardDescription>
+        <CardAction>
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label={"Thao tác cho " + goal.name} render={<Button variant="ghost" size="icon" />}>
+              <DotsThreeIcon aria-hidden="true" weight="bold" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                {!closed && <DropdownMenuItem onClick={() => onAction("edit")}>Sửa mục tiêu</DropdownMenuItem>}
+                {!closed && goal.currentAmount >= goal.targetAmount && <DropdownMenuItem onClick={() => onAction("withdraw")}>Rút tiền</DropdownMenuItem>}
+                <DropdownMenuItem variant="destructive" onClick={() => onAction("remove")}>Xóa mục tiêu</DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="grid gap-2">
         <p className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
-          <strong className="text-xl font-bold text-slate-900">{money(goal.currentAmount)}</strong>
-          <span className="text-xs text-slate-600">/ {money(goal.targetAmount)}</span>
+          <strong className="text-xl font-bold text-foreground">{money(goal.currentAmount)}</strong>
+          <span className="text-xs text-muted-foreground">/ {money(goal.targetAmount)}</span>
         </p>
-        <div role="progressbar" aria-label={"Tiến độ " + goal.name} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full" style={{ width: progress + "%", backgroundColor: color }} />
+        <div role="progressbar" aria-label={"Tiến độ " + goal.name} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-muted">
+          <svg aria-hidden="true" viewBox="0 0 100 3" preserveAspectRatio="none" className="size-full text-primary">
+            <rect width={progress} height={3} fill={goal.color || "currentColor"} />
+          </svg>
         </div>
-        <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-600">
-          <span className="font-semibold text-slate-800">{new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(progress)}%</span>
+        <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">{new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(progress)}%</span>
           <span>{goal.targetDate ? "Hạn " + shortDate(goal.targetDate) : "Không thời hạn"}</span>
         </div>
-      </div>
-      {includeInTotal !== undefined && <GoalAssetSwitch goal={goal} initialValue={includeInTotal} />}
-      {!closed && <Button type="button" variant="outline" className="h-9 w-full rounded-lg" onClick={() => onAction("deposit")}>
-        <ArrowDownToLine className="size-4" /> Nạp thêm tiền
-      </Button>}
-    </article>
-  );
-}
-
-function GoalDialog({ action, linkedWalletIds, goalsError, retryGoals, close, saved }: {
-  action: GoalAction;
-  linkedWalletIds?: ReadonlySet<string>;
-  goalsError?: string;
-  retryGoals: () => void;
-  close: () => void;
-  saved: () => void;
-}) {
-  const goal = "goal" in action ? action.goal : undefined;
-  const type = action.type;
-  const [amountText, setAmount] = useState(type === "edit" ? String(goal?.targetAmount ?? "") : "");
-  const [initialText, setInitial] = useState("");
-  const isGoalForm = type === "create" || type === "edit";
-  const remove = type === "remove";
-  const isDeposit = type === "deposit";
-  const needsRefund = remove && (goal?.currentAmount ?? 0) > 0;
-  const needsWallet = needsRefund || isDeposit || type === "withdraw"
-    || (type === "create" && Number(initialText) > 0);
-  const title = {
-    create: "Tạo mục tiêu",
-    edit: "Sửa mục tiêu",
-    deposit: "Nạp thêm tiền",
-    withdraw: "Rút tiền",
-    remove: "Xóa mục tiêu",
-  }[type];
-
-  async function submit(form: FormData) {
-    const walletId = fieldText(form, "walletId");
-    if (walletId && linkedWalletIds?.has(walletId)) throw new Error("Chọn ví ngoài các mục tiêu tiết kiệm.");
-    if (remove && goal) {
-      if (needsRefund && !walletId) throw new Error("Chọn ví nhận số dư.");
-      return savingsService.remove(goal.id, walletId || undefined);
-    }
-    const amount = Number(amountText);
-    if (!isWholeAmount(amountText) || amount < 1000) {
-      throw new Error("Nhập số tiền nguyên từ 1.000 ₫.");
-    }
-    if (isGoalForm) {
-      const name = fieldText(form, "name");
-      if (!name) throw new Error("Nhập tên mục tiêu.");
-      if (type === "edit" && goal) return savingsService.edit(goal.id, { name, targetAmount: amount });
-      const initial = Number(initialText);
-      if (initialText && !isWholeAmount(initialText)) {
-        throw new Error("Nhập số tiền nạp ban đầu hợp lệ.");
-      }
-      const initialAmount = initial && initial > 0 ? initial : undefined;
-      if (initialAmount && !walletId) throw new Error("Chọn ví nguồn để nạp tiền ban đầu.");
-      return savingsService.create({
-        name, targetAmount: amount, targetDate: fieldText(form, "targetDate") || undefined,
-        initialAmount, sourceWalletId: initialAmount ? walletId : undefined,
-      });
-    }
-    if (!goal || !walletId) throw new Error("Chọn ví để tiếp tục.");
-    if (!isDeposit && amount > goal.currentAmount) throw new Error("Số tiền rút vượt số dư của mục tiêu.");
-    return savingsService.transfer(goal.id, isDeposit ? "deposit" : "withdraw", {
-      amount, walletId, note: fieldText(form, "note") || undefined,
-    });
-  }
-
-  const walletField = needsWallet && (linkedWalletIds ? (
-    <WalletField
-      label={needsRefund ? "Ví nhận số dư" : type === "withdraw" ? "Ví nhận tiền" : "Ví nguồn"}
-      excludedId={goal?.walletId}
-      excludedIds={linkedWalletIds}
-    />
-  ) : (
-    <LoadMessage error={goalsError} retry={retryGoals} loadingText="Đang tải thông tin ví liên kết…" />
-  ));
-
-  return (
-    <ActionDialog title={title} description={goal?.name ?? "Đặt số tiền đích cho kế hoạch của bạn."}
-      submit={submit} success="Đã cập nhật mục tiêu tiết kiệm." onClose={close} onSaved={saved}
-      action={title} destructive={remove} blocked={needsWallet && !linkedWalletIds}>
-      {isGoalForm ? <>
-        <Field label="Tên mục tiêu"><Input name="name" required maxLength={100} defaultValue={goal?.name} /></Field>
-        <AmountField label="Số tiền mục tiêu (₫)" value={amountText} onChange={setAmount} />
-        {type === "create" && <>
-          <Field label="Ngày mục tiêu (tùy chọn)"><Input name="targetDate" type="date" /></Field>
-          <AmountField label="Nạp ban đầu (tùy chọn)" value={initialText} onChange={setInitial} />
-          {walletField}
-        </>}
-      </> : remove ? <>
-        <p className="text-sm text-slate-700">{needsRefund
-          ? "Số dư " + money(goal?.currentAmount ?? 0) + " sẽ được chuyển về ví bạn chọn."
-          : "Mục tiêu sẽ được xóa khỏi danh sách."}</p>
-        {walletField}
-      </> : <>
-        {walletField}
-        <AmountField label="Số tiền (₫)" value={amountText} onChange={setAmount} />
-        <Field label="Ghi chú (tùy chọn)"><Input name="note" /></Field>
-      </>}
-    </ActionDialog>
+      </CardContent>
+      {(!closed || includeInTotal !== undefined) && (
+        <CardFooter className="flex-col items-stretch gap-3">
+          {includeInTotal !== undefined && <GoalAssetSwitch goal={goal} initialValue={includeInTotal} />}
+          {!closed && (
+            <Button type="button" variant="outline" size="lg" onClick={() => onAction("deposit")}>
+              <DownloadSimpleIcon data-icon="inline-start" /> Nạp thêm tiền
+            </Button>
+          )}
+        </CardFooter>
+      )}
+    </Card>
   );
 }
 
@@ -250,34 +162,44 @@ function GoalCards({ goals, onAction }: { goals: SavingGoal[]; onAction: (action
 
 export default function SavingGoals() {
   const [action, setAction] = useState<GoalAction>();
-  const { result, refresh } = useRequest(savingsService.list, "Không thể tải mục tiêu tiết kiệm.");
-  const linkedWalletIds = action && result?.data
-    ? new Set(result.data.map((goal) => goal.walletId))
+  const ownerId = useAuthStore((state) => state.user?.id);
+  const loadGoals = useSavingsStore((state) => state.loadGoals);
+  const loadedGoals = useSavingsStore((state) => state.ownerId === ownerId ? state.goals : undefined);
+  const loadError = useSavingsStore((state) => state.ownerId === ownerId ? state.error : undefined);
+  useEffect(() => {
+    if (ownerId) void loadGoals(ownerId);
+  }, [ownerId, loadGoals]);
+  const refresh = () => { if (ownerId) void loadGoals(ownerId); };
+  const linkedWalletIds = action && loadedGoals
+    ? new Set(loadedGoals.map((goal) => goal.walletId))
     : undefined;
   return (
     <section className="grid gap-4" aria-labelledby="savings-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="savings-heading" className="text-lg font-bold text-slate-900">Mục tiêu tiết kiệm</h2>
-        <Button type="button" className="h-10 gap-2 rounded-lg bg-blue-600 px-4 text-white hover:bg-blue-700" onClick={() => setAction({ type: "create" })}>
-          <Plus className="size-4" /> Tạo mục tiêu
+        <h2 id="savings-heading" className="text-lg font-bold text-foreground">Mục tiêu tiết kiệm</h2>
+        <Button type="button" size="lg" onClick={() => setAction({ type: "create" })}>
+          <PlusIcon data-icon="inline-start" /> Tạo mục tiêu
         </Button>
       </div>
-      {!result || result.error ? <LoadMessage error={result?.error} retry={refresh} /> : result.data?.length ? (
-        <GoalCards goals={result.data} onAction={setAction} />
+      {!loadedGoals ? <LoadMessage error={loadError} retry={refresh} /> : loadedGoals.length ? (
+        <GoalCards goals={loadedGoals} onAction={setAction} />
       ) : (
-        <div className="grid justify-items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <PiggyBank className="size-8 text-blue-600" />
-          <p className="text-sm font-semibold text-slate-900">Chưa có mục tiêu tiết kiệm</p>
-        </div>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><PiggyBankIcon aria-hidden="true" /></EmptyMedia>
+            <EmptyTitle>Chưa có mục tiêu tiết kiệm</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       )}
-      {action && (
+      {action && ownerId && (
         <GoalDialog
           action={action}
+          ownerId={ownerId}
           linkedWalletIds={linkedWalletIds}
-          goalsError={result?.error}
+          goalsError={loadError}
           retryGoals={refresh}
           close={() => setAction(undefined)}
-          saved={() => { setAction(undefined); refresh(); }}
+          saved={() => setAction(undefined)}
         />
       )}
     </section>
