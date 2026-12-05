@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SavingGoal } from "@/services/savingsService";
+import type { SavingGoal } from "@/types/saving";
 
 export type GoalAction = { type: "create" } | {
   type: "edit" | "deposit" | "withdraw" | "remove";
@@ -10,6 +10,7 @@ export const isVndAmount = (value: string) =>
   /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
 
 export const optionalDate = z.union([z.literal(""), z.iso.date({ error: "Chọn ngày hợp lệ." })]);
+export const MIN_SAVING_AMOUNT = 1000;
 
 export function getGoalSchema(action: GoalAction, linkedWalletIds?: ReadonlySet<string>) {
   const goal = "goal" in action ? action.goal : undefined;
@@ -19,7 +20,7 @@ export function getGoalSchema(action: GoalAction, linkedWalletIds?: ReadonlySet<
     name: isGoalForm ? z.string().trim().min(1, "Nhập tên mục tiêu.").max(100) : z.string(),
     amount: action.type === "remove"
       ? z.string()
-      : z.string().refine((value) => isVndAmount(value) && Number(value) >= 1000, "Nhập số tiền nguyên từ 1.000 ₫."),
+      : z.string().refine((value) => isVndAmount(value) && Number(value) >= MIN_SAVING_AMOUNT, "Nhập số tiền nguyên từ 1.000 ₫."),
     initial: z.string().refine((value) => value === "" || isVndAmount(value), "Nhập số tiền nạp ban đầu hợp lệ."),
     walletId: z.string(),
     targetDate: optionalDate,

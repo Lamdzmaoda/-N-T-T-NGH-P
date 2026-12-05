@@ -13,7 +13,7 @@ import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "../s
 export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: string; debt: Debt; close: () => void }) {
   const repayDebt = useDebtStore((state) => state.repayDebt);
   const { result: goalsResult, refresh: refreshGoals } = useRequest(
-    savingsService.list,
+    savingsService.getSavings,
     "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.",
   );
   const linkedWalletIds = goalsResult?.data
@@ -22,7 +22,7 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
 
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<ReturnType<typeof getRepaymentSchema>>>({
     resolver: zodResolver(getRepaymentSchema(debt, linkedWalletIds)),
-    defaultValues: { principal: "", interest: "", walletId: "", note: "" },
+    defaultValues: { principal: "", interest: "", walletId: "", note: "", paymentMethod: "", repaymentDate: "" },
   });
   const submit = handleSubmit(async (values) => {
     await repayDebt(ownerId, debt.id, {
@@ -30,6 +30,8 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
       interestPaid: Number(values.interest),
       paymentWalletId: values.walletId,
       note: values.note || undefined,
+      paymentMethod: values.paymentMethod || undefined,
+      repaymentDate: values.repaymentDate ? values.repaymentDate + ":00" : undefined,
     });
     toast.success("Đã ghi nhận trả nợ.");
     close();
@@ -47,6 +49,8 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
       )}
       <AmountField label="Tiền trả gốc (₫)" name="principal" control={control} />
       <AmountField label="Tiền trả lãi (₫)" name="interest" control={control} />
+      <Field label="Thời điểm trả (tùy chọn)">{(props) => <Input {...props} {...register("repaymentDate")} type="datetime-local" />}</Field>
+      <Field label="Phương thức thanh toán (tùy chọn)">{(props) => <Input {...props} {...register("paymentMethod")} placeholder="Ví dụ: Chuyển khoản" />}</Field>
       <Field label="Ghi chú (tùy chọn)" error={errors.note?.message}>
         {(props) => <Input {...props} {...register("note")} />}
       </Field>

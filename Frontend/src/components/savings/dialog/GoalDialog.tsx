@@ -1,25 +1,27 @@
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import type { z } from "zod";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { getGoalSchema, type GoalAction } from "@/schemas/savings";
-import { useSavingsStore } from "@/stores/useSavingsStore";
+import { useSavingStore } from "@/stores/useSavingsStore";
 import { money } from "../helpers";
+import { GoalAppearancePicker } from "../GoalAppearance";
 import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "../shared";
 
-export default function GoalDialog({ action, ownerId, linkedWalletIds, goalsError, retryGoals, close, saved }: {
+export default function GoalDialog({ action, linkedWalletIds, goalsError, retryGoals, close }: {
   action: GoalAction;
-  ownerId: string;
   linkedWalletIds?: ReadonlySet<string>;
   goalsError?: string;
   retryGoals: () => void;
   close: () => void;
-  saved: () => void;
 }) {
   const goal = "goal" in action ? action.goal : undefined;
   const type = action.type;
-  const saveGoal = useSavingsStore((state) => state.saveGoal);
+  const [icon, setIcon] = useState(goal?.icon || "piggy-bank");
+  const [color, setColor] = useState(goal?.color || "#10B981");
+  const submitting = useSavingStore((state) => state.submitting);
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<ReturnType<typeof getGoalSchema>>>({
     resolver: zodResolver(getGoalSchema(action, linkedWalletIds)),
     defaultValues: {
@@ -27,7 +29,7 @@ export default function GoalDialog({ action, ownerId, linkedWalletIds, goalsErro
       amount: type === "edit" ? String(goal?.targetAmount ?? "") : "",
       initial: "",
       walletId: "",
-      targetDate: "",
+      targetDate: type === "edit" ? goal?.targetDate ?? "" : "",
       note: "",
     },
   });
@@ -47,35 +49,40 @@ export default function GoalDialog({ action, ownerId, linkedWalletIds, goalsErro
   }[type];
 
   const submit = handleSubmit(async (values) => {
+    const { createGoal, updateGoal, depositGoal, withdrawGoal, deleteGoal } = useSavingStore.getState();
     const amount = Number(values.amount);
+    let saved: boolean;
     switch (action.type) {
       case "create": {
         const initial = Number(values.initial);
-        await saveGoal(ownerId, {
-          type: "create",
-          input: {
-            name: values.name, targetAmount: amount, targetDate: values.targetDate || undefined,
-            initialAmount: initial || undefined, sourceWalletId: initial ? values.walletId : undefined,
-          },
+        saved = await createGoal({
+          name: values.name,
+          targetAmount: amount,
+          icon,
+          color,
+          targetDate: values.targetDate || undefined,
+          initialAmount: initial || undefined,
+          sourceWalletId: initial ? values.walletId : undefined,
         });
         break;
       }
       case "edit":
-        await saveGoal(ownerId, { type: "edit", id: action.goal.id, input: { name: values.name, targetAmount: amount } });
+        saved = await updateGoal(action.goal.id, { name: values.name, targetAmount: amount, icon, color, targetDate: values.targetDate || null });
         break;
       case "deposit":
-      case "withdraw":
-        await saveGoal(ownerId, {
-          type: action.type, id: action.goal.id,
-          input: { amount, walletId: values.walletId, note: values.note || undefined },
-        });
+      case "withdraw": {
+        const transfer = action.type === "deposit" ? depositGoal : withdrawGoal;
+        saved = await transfer(action.goal.id, { amount, walletId: values.walletId, note: values.note || undefined });
         break;
+      }
       case "remove":
-        await saveGoal(ownerId, { type: "remove", id: action.goal.id, destinationWalletId: values.walletId || undefined });
+        saved = await deleteGoal(action.goal.id, values.walletId || undefined);
         break;
     }
-    toast.success("Đã cập nhật mục tiêu tiết kiệm.");
-    saved();
+    if (saved) {
+      toast.success("Đã cập nhật mục tiêu tiết kiệm.");
+      close();
+    }
   });
 
   const walletField = needsWallet && (linkedWalletIds ? (
@@ -91,18 +98,21 @@ export default function GoalDialog({ action, ownerId, linkedWalletIds, goalsErro
   ));
 
   return (
-    <ActionDialog title={title} description={goal?.name ?? "Đặt số tiền đích cho kế hoạch của bạn."}
-      onSubmit={submit} pending={isSubmitting} onClose={close}
+    <ActionDialog title={title} description={action.type === "withdraw"
+      ? action.goal.name + " · Số dư " + money(action.goal.currentAmount)
+      : goal?.name ?? "Đặt số tiền đích cho kế hoạch của bạn."}
+      onSubmit={submit} pending={isSubmitting || submitting} onClose={close}
       action={title} destructive={remove} blocked={needsWallet && !linkedWalletIds}>
       {isGoalForm ? <>
         <Field label="Tên mục tiêu" error={errors.name?.message}>
           {(props) => <Input {...props} {...register("name")} maxLength={100} />}
         </Field>
         <AmountField label="Số tiền mục tiêu (₫)" name="amount" control={control} />
+        <GoalAppearancePicker icon={icon} color={color} onIconChange={setIcon} onColorChange={setColor} />
+        <Field label="Ngày mục tiêu (tùy chọn)" error={errors.targetDate?.message}>
+          {(props) => <Input {...props} {...register("targetDate")} type="date" />}
+        </Field>
         {type === "create" && <>
-          <Field label="Ngày mục tiêu (tùy chọn)" error={errors.targetDate?.message}>
-            {(props) => <Input {...props} {...register("targetDate")} type="date" />}
-          </Field>
           <AmountField label="Nạp ban đầu (tùy chọn)" name="initial" control={control} />
           {walletField}
         </>}

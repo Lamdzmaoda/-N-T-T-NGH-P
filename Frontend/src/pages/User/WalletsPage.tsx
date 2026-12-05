@@ -49,7 +49,7 @@ const WalletsPage = () => {
   const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
   const [deletingWallet, setDeletingWallet] = useState<Wallet | null>(null);
   const { result: goalsResult, refresh: refreshGoals } = useRequest(
-    savingsService.list,
+    savingsService.getSavings,
     "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.",
   );
 

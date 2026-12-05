@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { getErrorMessage } from "@/lib/errorHandler";
-import { debtService, type Debt, type DebtDetail, type DebtInput, type RepaymentInput } from "@/services/debtService";
+import { debtService, type Debt, type DebtDetail, type DebtInput, type DebtUpdate, type RepaymentInput } from "@/services/debtService";
 import { useAuthStore } from "./useAuthStore";
 
 interface DebtState {
@@ -12,6 +12,8 @@ interface DebtState {
   loadDetail: (ownerId: string, id: string) => Promise<void>;
   createDebt: (ownerId: string, input: DebtInput) => Promise<void>;
   repayDebt: (ownerId: string, id: string, input: RepaymentInput) => Promise<void>;
+  updateDebt: (ownerId: string, id: string, input: DebtUpdate) => Promise<void>;
+  deleteDebt: (ownerId: string, id: string) => Promise<void>;
 }
 
 export const useDebtStore = create<DebtState>((set, get) => {
@@ -60,6 +62,22 @@ export const useDebtStore = create<DebtState>((set, get) => {
       if (get().ownerId === ownerId) void get().loadDebts(ownerId);
       const detail = get().detail;
       if (detail?.ownerId === ownerId && detail.id === id) void get().loadDetail(ownerId, id);
+    },
+    async updateDebt(ownerId, id, input) {
+      if (!isCurrentOwner(ownerId)) throw new Error("Phiên đăng nhập đã thay đổi.");
+      await debtService.update(id, input);
+      if (isCurrentOwner(ownerId)) {
+        void get().loadDebts(ownerId);
+        void get().loadDetail(ownerId, id);
+      }
+    },
+    async deleteDebt(ownerId, id) {
+      if (!isCurrentOwner(ownerId)) throw new Error("Phiên đăng nhập đã thay đổi.");
+      await debtService.remove(id);
+      if (isCurrentOwner(ownerId)) {
+        set({ detail: undefined });
+        void get().loadDebts(ownerId);
+      }
     },
   };
 });

@@ -1,48 +1,41 @@
 import api from "@/lib/axios";
 import type { ApiResponse } from "@/types/api";
-
-export type SavingStatus = "IN_PROGRESS" | "COMPLETED" | "FULFILLED" | "CANCELLED";
-
-export interface SavingGoalInput {
-  name: string;
-  targetAmount: number;
-  targetDate?: string;
-  sourceWalletId?: string;
-  initialAmount?: number;
-}
-
-export interface SavingGoal extends SavingGoalInput {
-  id: string;
-  walletId: string;
-  currentAmount: number;
-  progressPercentage: number;
-  status: SavingStatus;
-  color?: string;
-}
-
-interface TransferInput {
-  walletId: string;
-  amount: number;
-  note?: string;
-}
+import type { SavingDepositRequest, SavingFulfillRequest, SavingGoal, SavingGoalRequest, SavingGoalUpdateRequest, SavingWithdrawRequest } from "@/types/saving";
 
 const endpoint = "/savings-goals";
 
 export const savingsService = {
-  async list(signal?: AbortSignal) {
+  getSavings: async (signal?: AbortSignal): Promise<SavingGoal[]> => {
     const { data } = await api.get<ApiResponse<SavingGoal[]>>(endpoint, { signal });
     return data.result ?? [];
   },
-  async create(input: SavingGoalInput) {
-    await api.post(endpoint, input);
+  createSaving : async(data: SavingGoalRequest): Promise<SavingGoal> => {
+    const { data: response } = await api.post<ApiResponse<SavingGoal>>(endpoint, data);
+    return response.result!;
   },
-  async edit(id: string, input: SavingGoalInput) {
-    await api.put(`${endpoint}/${id}`, input);
+  updateSaving :async(id: string, data: SavingGoalUpdateRequest): Promise<SavingGoal> => {
+    const { data: response } = await api.put<ApiResponse<SavingGoal>>(`${endpoint}/${id}`, data);
+    return response.result!;
   },
-  async transfer(id: string, direction: "deposit" | "withdraw", input: TransferInput) {
-    await api.post(`${endpoint}/${id}/${direction}`, input);
+  getBySavingById : async(id: string): Promise<SavingGoal> => {
+    const { data } = await api.get<ApiResponse<SavingGoal>>(`${endpoint}/${id}`);
+    if (!data.result) throw new Error("Không có thông tin mục tiêu tiết kiệm.");
+    return data.result;
   },
-  async remove(id: string, destinationWalletId?: string) {
-    await api.delete(`${endpoint}/${id}`, { params: { destinationWalletId } });
+  deposit: async(id: string, data: SavingDepositRequest): Promise<SavingGoal> => {
+    const { data: response } = await api.post<ApiResponse<SavingGoal>>(`${endpoint}/${id}/deposit`, data);
+    return response.result!;
   },
+  withdraw: async(id: string, data: SavingWithdrawRequest): Promise<SavingGoal> => {
+    const { data: response } = await api.post<ApiResponse<SavingGoal>>(`${endpoint}/${id}/withdraw`, data);
+    return response.result!;
+  },
+  fulfill: async(id: string, data: SavingFulfillRequest): Promise<SavingGoal> => {
+    const { data: response } = await api.post<ApiResponse<SavingGoal>>(`${endpoint}/${id}/fulfill`, data);
+    return response.result!;
+  },
+  deleteSaving: async(id: string, destinationWalletId?: string): Promise<void> => {
+    const url = destinationWalletId ? `${endpoint}/${id}?destinationWalletId=${destinationWalletId}` : `${endpoint}/${id}`;
+    await api.delete(url);
+  }
 };

@@ -1,5 +1,6 @@
 /* Dùng bảng màu của Tổng quan và Giao dịch trong phạm vi màn Ngân sách. */
-.budget-theme {
+.budget-theme,
+.savings-theme {
   --background: color-mix(in oklab, var(--color-slate-50) 60%, white);
   --foreground: var(--color-slate-900);
   --card: white;
@@ -13,3 +14,4 @@
   --destructive: var(--color-rose-600);
   --chart-4: var(--color-amber-500);
 }
+

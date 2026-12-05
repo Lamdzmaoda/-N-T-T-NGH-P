@@ -6,11 +6,12 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
-import { Target, PiggyBank, BarChart3, Sparkles } from "lucide-react"
+import { Target, PiggyBank, NotebookPen, BarChart3, Sparkles } from "lucide-react"
 
 const projectNavItems = [
   { title: "Ngân sách", url: "/budgets", icon: Target },
-  { title: "Tiết kiệm & Sổ nợ", url: "/savings", icon: PiggyBank },
+  { title: "Tiết kiệm", url: "/savings", icon: PiggyBank },
+  { title: "Sổ nợ", url: "/debts", icon: NotebookPen },
   { title: "Báo cáo", url: "/reports", icon: BarChart3 },
   { title: "Trợ lý MoniQ AI", url: "/ai-assistant", icon: Sparkles, badge: "AI" },
 ]
@@ -49,8 +50,20 @@ const SidebarProjectMenu = () => {
               >
                 <PiggyBank className="h-4 w-4 text-slate-500" />
                 <Link to="/savings" className="flex-1">
-                  Tiết kiệm & Sổ nợ
+                  Tiết kiệm
                 </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={location.pathname === "/debts"}
+                className={location.pathname === "/debts"
+                  ? "bg-blue-50 text-blue-700 font-semibold"
+                  : "text-slate-600 hover:bg-slate-100"}
+              >
+                <NotebookPen className="h-4 w-4 text-slate-500" />
+                <Link to="/debts" className="flex-1">Sổ nợ</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
 

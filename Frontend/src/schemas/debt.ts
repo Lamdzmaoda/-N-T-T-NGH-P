@@ -20,6 +20,9 @@ export const newDebtSchema = z.object({
   dueDate: optionalDate,
   disburse: z.boolean(),
   note: z.string().trim(),
+  bankName: z.string().trim(),
+  bankAccount: z.string().trim(),
+  bankAccountName: z.string().trim(),
 }).superRefine(({ initial, principal }, context) => {
   if (isVndAmount(principal) && isVndAmount(initial) && Number(initial) > Number(principal)) {
     context.addIssue({ code: "custom", path: ["initial"], message: "Dư nợ ban đầu phải từ 0 đến số tiền gốc hoặc hạn mức." });
@@ -32,6 +35,8 @@ export function getRepaymentSchema(debt: Debt, linkedWalletIds?: ReadonlySet<str
     interest: optionalAmount,
     walletId: z.string().min(1, "Chọn ví thanh toán."),
     note: z.string().trim(),
+    paymentMethod: z.string().trim(),
+    repaymentDate: z.string(),
   }).superRefine((values, context) => {
     const principal = Number(values.principal);
     const interest = Number(values.interest);

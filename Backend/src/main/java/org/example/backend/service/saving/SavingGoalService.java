@@ -113,7 +113,7 @@ public class SavingGoalService {
 
         goal.setName(request.getName().trim());
         goal.setTargetAmount(request.getTargetAmount());
-        goal.setTargetAmount(request.getTargetAmount());
+        if (request.isTargetDateProvided()) goal.setTargetDate(request.getTargetDate());
         if (request.getColor() != null) goal.setColor(request.getColor());
         if (request.getIcon() != null) goal.setIcon(request.getIcon());
 
@@ -158,8 +158,8 @@ public class SavingGoalService {
 
         Wallet savingWallet = goal.getWallet();
 
-        if(savingWallet.getBalance().compareTo(goal.getTargetAmount()) < 0){
-            throw  new AppException(ErrorCode.SAVING_WITHDRAW_EXCEEDED);
+        if (request.getAmount().compareTo(savingWallet.getBalance()) > 0) {
+            throw new AppException(ErrorCode.SAVING_WITHDRAW_EXCEEDED);
         }
         String note = request.getNote() != null && !request.getNote().isBlank()
                 ? request.getNote()

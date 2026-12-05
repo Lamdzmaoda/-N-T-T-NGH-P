@@ -14,13 +14,20 @@ export interface DebtInput {
   disburseToWallet?: boolean;
   dueDate?: string;
   note?: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankAccountName?: string;
 }
+
+export type DebtUpdate = Partial<Pick<DebtInput, "name" | "lenderName" | "principalAmount" | "interestRate" | "dueDate" | "note" | "bankName" | "bankAccount" | "bankAccountName">>;
 
 export interface Debt extends DebtInput {
   id: string;
   walletId: string;
   remainingAmount: number;
   status: DebtStatus;
+  availableLimit?: number;
+  estimatedMonthlyInterest?: number;
 }
 
 export interface RepaymentInput {
@@ -28,6 +35,8 @@ export interface RepaymentInput {
   interestPaid: number;
   paymentWalletId: string;
   note?: string;
+  paymentMethod?: string;
+  repaymentDate?: string;
 }
 
 interface Repayment extends RepaymentInput {
@@ -39,6 +48,7 @@ interface Repayment extends RepaymentInput {
 export interface DebtDetail {
   debtLoan: Debt;
   repayments: Repayment[];
+  vietQrUrl?: string;
 }
 
 const endpoint = "/debtLoan";
@@ -58,5 +68,11 @@ export const debtService = {
   },
   async repay(id: string, input: RepaymentInput) {
     await api.post(`${endpoint}/${id}/repayments`, input);
+  },
+  async update(id: string, input: DebtUpdate) {
+    await api.put(`${endpoint}/${id}`, input);
+  },
+  async remove(id: string) {
+    await api.delete(`${endpoint}/${id}`);
   },
 };

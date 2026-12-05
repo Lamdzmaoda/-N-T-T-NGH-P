@@ -94,7 +94,7 @@ export function ActionDialog({ title, description, children, onSubmit, onClose,
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !submitting.current) onClose(); }}>
-      <DialogContent className="max-h-11/12 overflow-y-auto sm:max-w-lg" showCloseButton={!pending}>
+      <DialogContent className="savings-theme max-h-11/12 overflow-y-auto rounded-xl bg-card sm:max-w-lg" showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

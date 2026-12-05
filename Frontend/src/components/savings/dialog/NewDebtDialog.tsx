@@ -1,4 +1,4 @@
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -8,6 +8,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { newDebtSchema } from "@/schemas/debt";
 import { useDebtStore } from "@/stores/useDebtStore";
 import { ActionDialog, AmountField, Field } from "../shared";
+import BankSelect from "./BankSelect";
 
 export default function NewDebtDialog({ ownerId, close }: { ownerId: string; close: () => void }) {
   const createDebt = useDebtStore((state) => state.createDebt);
@@ -15,7 +16,7 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
     resolver: zodResolver(newDebtSchema),
     defaultValues: {
       type: "TERM_LOAN", name: "", lenderName: "", principal: "", initial: "",
-      interestRate: "0", dueDate: "", disburse: false, note: "",
+      interestRate: "0", dueDate: "", disburse: false, note: "", bankName: "", bankAccount: "", bankAccountName: "",
     },
   });
   const type = useWatch({ control, name: "type" });
@@ -31,6 +32,9 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
       initialRemainingAmount: values.initial ? Number(values.initial) : undefined,
       dueDate: values.dueDate || undefined,
       note: values.note || undefined,
+      bankName: values.bankName || undefined,
+      bankAccount: values.bankAccount || undefined,
+      bankAccountName: values.bankAccountName || undefined,
       disburseToWallet: values.type === "CREDIT_LINE" ? undefined : values.disburse,
     });
     toast.success("Đã thêm khoản nợ.");
@@ -73,6 +77,9 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
       <Field label="Ghi chú (tùy chọn)" error={errors.note?.message}>
         {(props) => <Input {...props} {...register("note")} />}
       </Field>
+      <Controller control={control} name="bankName" render={({ field }) => <BankSelect value={field.value} onChange={field.onChange} />} />
+      <Field label="Số tài khoản (tùy chọn)">{(props) => <Input {...props} {...register("bankAccount")} />}</Field>
+      <Field label="Tên chủ tài khoản (tùy chọn)">{(props) => <Input {...props} {...register("bankAccountName")} />}</Field>
     </ActionDialog>
   );
 }
