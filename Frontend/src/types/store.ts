@@ -1,4 +1,5 @@
 
+import type { AiMessageItem, AiQuotaResponse } from "./ai";
 import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "./analytics";
 import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
@@ -121,4 +122,19 @@ export interface NotificationState {
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   addRealtimeNotification: (notification: NotificationResponse) => void;
+}
+export interface AiState {
+  messages: AiMessageItem[];
+  quota: AiQuotaResponse | null;
+  loadingHistory: boolean;
+  isStreaming: boolean;
+  isScanning: boolean;
+  initialized: boolean;
+  initAi: (force?: boolean) => Promise<void>;
+  fetchQuota: () => Promise<void>;
+  sendMessageStream: (text: string) => Promise<void>;
+  scanReceipt: (file: File) => Promise<void>;
+  clearHistory: () => Promise<void>;
+  dismissDraft: (index: number) => void;
+  abortStream: () => void;
 }

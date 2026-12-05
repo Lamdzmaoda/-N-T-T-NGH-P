@@ -11,15 +11,16 @@ import {
 } from "lucide-react";
 import { useWalletStore } from "@/stores/useWalletStore";
 import { useAnalyticsStore } from "@/stores/useAnalyticsStore";
+import { AnimatedNumber } from "./AnimatedNumber";
+import { FloatingCard } from "./FloatingCard";
 
 export function StatCards() {
-  const { totalBalance, fetchTotalBalance, loading } = useWalletStore();
-  const { summary, fetchDashboardSummary} = useAnalyticsStore();
-
+  const { totalBalance, fetchTotalBalance } = useWalletStore();
+  const { summary, fetchDashboardSummary } = useAnalyticsStore();
 
   useEffect(() => {
     fetchTotalBalance();
-    fetchDashboardSummary()
+    fetchDashboardSummary();
   }, [fetchTotalBalance, fetchDashboardSummary]);
 
   const formatCurrency = (val?: number) => {
@@ -28,14 +29,13 @@ export function StatCards() {
   };
 
   const formatRate = (rate?: number) => {
-    if(rate === undefined || rate === null) return "--%";
+    if (rate === undefined || rate === null) return "--%";
 
     const sign = rate > 0 ? "+" : "";
-    return `${sign}${rate.toFixed(1).replace(".",",")}%`
+    return `${sign}${rate.toFixed(1).replace(".", ",")}%`;
   };
 
-  
-    // 1. Kiểm tra tăng / giảm thực tế dựa theo tỉ lệ tăng trưởng %
+  // 1. Kiểm tra tăng / giảm thực tế dựa theo tỉ lệ tăng trưởng %
   const isNetWorthUp = (summary?.netWorthGrowthRate ?? 0) >= 0;
   const isIncomeUp = (summary?.incomeGrowthRate ?? 0) >= 0;
   const isExpenseUp = (summary?.expenseGrowthRate ?? 0) >= 0;
@@ -44,48 +44,52 @@ export function StatCards() {
   const stats = [
     {
       title: "Tổng tài sản",
-      amount: formatCurrency(totalBalance?.totalBalance),
+      raw: totalBalance?.totalBalance ?? 0,
       currency: `${totalBalance?.currency ?? "VND"}`,
       badge: `${totalBalance?.totalWallets ?? 0} ví`,
       change: formatRate(summary?.netWorthGrowthRate),
       trend: isNetWorthUp ? "up" : "down",
-      trendColor: isNetWorthUp ? "text-emerald-600" : "text-rose-600",
+      trendColor: isNetWorthUp ? "text-chart-2" : "text-destructive",
       subtext: "so với tháng trước",
       icon: Wallet,
-      iconBg: "bg-blue-50 text-blue-600",
+      iconBg: "bg-primary/10 text-primary",
     },
     {
       title: "Thu nhập tháng này",
-      amount: formatCurrency(summary?.totalIncome),
+      raw: summary?.totalIncome ?? 0,
       currency: "₫",
       change: formatRate(summary?.incomeGrowthRate),
-      trend: isIncomeUp ? "up" : "down" ,
-      trendColor: isIncomeUp ? "text-emerald-600" : "text-rose-600",
+      trend: isIncomeUp ? "up" : "down",
+      trendColor: isIncomeUp ? "text-chart-2" : "text-destructive",
       subtext: "so với tháng trước",
       icon: isIncomeUp ? ArrowUpRight : ArrowDownRight,
-      iconBg: isIncomeUp? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600",
+      iconBg: isIncomeUp
+        ? "bg-chart-2/10 text-chart-2"
+        : "bg-destructive/10 text-destructive",
     },
     {
       title: "Chi tiêu tháng này",
-      amount: formatCurrency(summary?.totalExpense),
+      raw: summary?.totalExpense ?? 0,
       currency: "₫",
       change: formatRate(summary?.expenseGrowthRate),
       trend: isExpenseUp ? "up" : "down",
-      trendColor: isExpenseUp ? "text-rose-600" : "text-emerald-600",
+      trendColor: isExpenseUp ? "text-destructive" : "text-chart-2",
       subtext: "so với tháng trước",
       icon: isExpenseUp ? ArrowUpRight : ArrowDownRight,
-      iconBg: isExpenseUp ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600",
+      iconBg: isExpenseUp
+        ? "bg-destructive/10 text-destructive"
+        : "bg-chart-2/10 text-chart-2",
     },
     {
       title: "Tiết kiệm",
-      amount: formatCurrency(summary?.totalSavings),
+      raw: summary?.totalSavings ?? 0,
       currency: "₫",
       change: isSavingsPositive ? "Dương" : "âm",
       trend: isSavingsPositive ? "up" : "down",
-      trendColor: isSavingsPositive ? "text-emerald-600" : "text-rose-600",
+      trendColor: isSavingsPositive ? "text-chart-2" : "text-destructive",
       subtext: "so với tháng trước",
       icon: PiggyBank,
-      iconBg: "bg-purple-50 text-purple-600",
+      iconBg: "bg-chart-3/10 text-chart-3",
     },
   ];
 
@@ -96,65 +100,72 @@ export function StatCards() {
         const isUp = stat.trend === "up";
 
         return (
-          <Card
-            key={idx}
-            className="border border-slate-200/80 shadow-xs hover:shadow-md transition-all rounded-2xl bg-white p-5"
-          >
-            <CardContent className="p-0">
-              {/* Header của Card: Icon + Dấu 3 chấm */}
-              <div className="flex items-center justify-between">
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg}`}
-                >
-                  <Icon className="h-5 w-5" />
+          <FloatingCard key={idx} className="h-full rounded-2xl">
+            <Card
+              key={idx}
+              className="glass-panel h-full border border-border shadow-xs rounded-2xl p-5"
+            >
+              <CardContent className="p-0">
+                {/* Header của Card: Icon + Dấu 3 chấm */}
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`dash-icon flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors"
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="text-slate-400 hover:text-slate-600 p-1 rounded-md http://localhost:5173/transition"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </button>
-              </div>
 
-              {/* Tên chỉ số */}
-              <div className="mt-3.5 ">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500">
-                    {stat.title}
-                  </span>
-                  {stat.badge && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-600 border border-blue-100">
-                      {stat.badge}
+                {/* Tên chỉ số */}
+                <div className="mt-3.5 ">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {stat.title}
                     </span>
-                  )}
+                    {stat.badge && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-muted text-muted-foreground border border-border">
+                        {stat.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Con số tiền lớn — đếm lên khi có dữ liệu */}
+                  <div className="mt-1 flex items-baseline gap-1">
+                    <AnimatedNumber
+                      value={stat.raw}
+                      format={formatCurrency}
+                      duration={1100}
+                      delay={idx * 120}
+                      className="text-2xl font-semibold tabular-nums text-foreground"
+                    />
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {stat.currency}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Con số tiền lớn */}
-                <div className="mt-1 flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-slate-900 tracking-tight">
-                    {stat.amount}
+                {/* Phần trăm tăng / giảm */}
+                <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium">
+                  <span
+                    className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${stat.trendColor}`}
+                  >
+                    {isUp ? (
+                      <TrendingUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <TrendingDown className="h-3.5 w-3.5" />
+                    )}
+                    {stat.change}
                   </span>
-                  <span className="text-sm font-bold text-slate-500">
-                    {stat.currency}
-                  </span>
+                  <span className="text-muted-foreground">{stat.subtext}</span>
                 </div>
-              </div>
-
-              {/* Phần trăm tăng / giảm */}
-              <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium">
-                <span
-                  className={`inline-flex items-center gap-0.5 font-bold ${stat.trendColor}`}>
-                  {isUp ? (
-                    <TrendingUp className="h-3.5 w-3.5" />
-                  ) : (
-                    <TrendingDown className="h-3.5 w-3.5" />
-                  )}
-                  {stat.change}
-                </span>
-                <span className="text-slate-400">{stat.subtext}</span>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </FloatingCard>
         );
       })}
     </div>

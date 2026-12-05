@@ -1,30 +1,21 @@
 import api from "@/lib/axios";
 import type { ApiResponse } from "@/types/api";
+import type {
+  SavingDepositRequest,
+  SavingGoal,
+  SavingGoalRequest,
+  SavingGoalUpdateRequest,
+  SavingWithdrawRequest,
+} from "@/types/saving";
 
-export type SavingStatus = "IN_PROGRESS" | "COMPLETED" | "FULFILLED" | "CANCELLED";
-
-export interface SavingGoalInput {
-  name: string;
-  targetAmount: number;
-  targetDate?: string;
-  sourceWalletId?: string;
-  initialAmount?: number;
-}
-
-export interface SavingGoal extends SavingGoalInput {
-  id: string;
-  walletId: string;
-  currentAmount: number;
-  progressPercentage: number;
-  status: SavingStatus;
-  color?: string;
-}
-
-interface TransferInput {
-  walletId: string;
-  amount: number;
-  note?: string;
-}
+export type {
+  SavingDepositRequest,
+  SavingGoal,
+  SavingGoalRequest,
+  SavingGoalUpdateRequest,
+  SavingStatus,
+  SavingWithdrawRequest,
+} from "@/types/saving";
 
 const endpoint = "/savings-goals";
 
@@ -33,13 +24,17 @@ export const savingsService = {
     const { data } = await api.get<ApiResponse<SavingGoal[]>>(endpoint, { signal });
     return data.result ?? [];
   },
-  async create(input: SavingGoalInput) {
+  async create(input: SavingGoalRequest) {
     await api.post(endpoint, input);
   },
-  async edit(id: string, input: SavingGoalInput) {
+  async edit(id: string, input: SavingGoalUpdateRequest) {
     await api.put(`${endpoint}/${id}`, input);
   },
-  async transfer(id: string, direction: "deposit" | "withdraw", input: TransferInput) {
+  async transfer(
+    id: string,
+    direction: "deposit" | "withdraw",
+    input: SavingDepositRequest | SavingWithdrawRequest,
+  ) {
     await api.post(`${endpoint}/${id}/${direction}`, input);
   },
   async remove(id: string, destinationWalletId?: string) {

@@ -42,3 +42,5 @@ DANH_SACH_*.md
 GLOSSARY.md
 JIRA_ROADMAP.md
 scripts/
+# graphify build output
+graphify-out/

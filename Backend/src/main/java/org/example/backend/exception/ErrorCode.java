@@ -73,6 +73,8 @@ public enum ErrorCode {
     AI_DAILY_SCAN_LIMIT_EXCEEDED(1051, "Bạn đã dùng hết 10 lượt quét hóa đơn trong ngày hôm nay. Vui lòng quay lại vào ngày mai!", HttpStatus.TOO_MANY_REQUESTS),
     BUDGET_PAST_MONTH_NOT_ALLOWED(1052, "Không thể tạo hoặc chỉnh sửa ngân sách cho tháng trong quá khứ", HttpStatus.BAD_REQUEST),
     BUDGET_ONLY_FOR_EXPENSE(1053, "Chỉ có thể thiết lập ngân sách cho danh mục chi tiêu (EXPENSE)", HttpStatus.BAD_REQUEST),
+    // Đặt lại mật khẩu (Reset password)
+    GOOGLE_ACCOUNT_NO_PASSWORD(1054, "Tài khoản đăng nhập bằng Google không sử dụng mật khẩu", HttpStatus.BAD_REQUEST),
     ;
     ;
 

@@ -158,8 +158,8 @@ public class SavingGoalService {
 
         Wallet savingWallet = goal.getWallet();
 
-        if(savingWallet.getBalance().compareTo(goal.getTargetAmount()) < 0){
-            throw  new AppException(ErrorCode.SAVING_WITHDRAW_EXCEEDED);
+        if (request.getAmount().compareTo(savingWallet.getBalance()) > 0) {
+            throw new AppException(ErrorCode.SAVING_WITHDRAW_EXCEEDED);
         }
         String note = request.getNote() != null && !request.getNote().isBlank()
                 ? request.getNote()

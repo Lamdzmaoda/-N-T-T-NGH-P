@@ -14,6 +14,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { LogoutDialog } from "@/components/auth/logout-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -22,8 +23,9 @@ import { cn } from "@/lib/utils";
 const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuthStore();
+  const { user } = useAuthStore();
   const [openUserMenu, setOpenUserMenu] = useState(true);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const isAdmin = user?.roles?.some(
     (r) => r.name === "ADMIN" || r.name === "ROLE_ADMIN",
@@ -154,10 +156,7 @@ const AdminLayout = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
-              signOut();
-              navigate("/signin");
-            }}
+            onClick={() => setLogoutOpen(true)}
             className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <LogOut className="size-4" />
@@ -184,6 +183,7 @@ const AdminLayout = () => {
           <Outlet />
         </main>
       </div>
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
     </div>
   );
 };

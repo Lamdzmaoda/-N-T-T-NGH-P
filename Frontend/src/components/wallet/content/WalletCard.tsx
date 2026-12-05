@@ -155,14 +155,16 @@ export const WalletCard = ({
 
         {/* Dropdown Menu thao tác Sửa / Xóa */}
         <DropdownMenu>
-          <DropdownMenuTrigger >
-            <Button
-              variant="ghost"
-              size="sm"
-              className="size-8 p-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
-            >
-              <MoreVertical className="size-4" />
-            </Button>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="size-8 p-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
+              />
+            }
+          >
+            <MoreVertical className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-36 bg-white border-slate-200 shadow-md">
             <DropdownMenuItem

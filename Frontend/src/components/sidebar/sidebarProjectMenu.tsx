@@ -7,6 +7,8 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
 import { Target, PiggyBank, BarChart3, Sparkles } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Badge } from "../ui/badge"
 
 const projectNavItems = [
   { title: "Ngân sách", url: "/budgets", icon: Target },
@@ -70,24 +72,22 @@ const SidebarProjectMenu = () => {
               </SidebarMenuButton>
             </SidebarMenuItem>
 
-            {/* <SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={location.pathname === "/ai-assistant"}
-                className={
+                className={cn(
                   location.pathname === "/ai-assistant"
-                    ? "bg-blue-50 text-blue-700 font-semibold"
-                    : "text-slate-600 hover:bg-slate-100"
-                }
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                )}
               >
-                <Sparkles className="h-4 w-4 text-purple-600" />
+                <Sparkles className="h-4 w-4 text-primary" />
                 <Link to="/ai-assistant" className="flex-1">
                   Trợ lý MoniQ AI
                 </Link>
-                <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold text-purple-700">
-                  AI
-                </span>
+                <Badge variant="secondary">AI</Badge>
               </SidebarMenuButton>
-            </SidebarMenuItem> */}
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
   )

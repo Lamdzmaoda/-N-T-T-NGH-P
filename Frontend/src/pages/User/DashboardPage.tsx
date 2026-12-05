@@ -1,20 +1,14 @@
-import api from "@/lib/axios";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { toast } from "sonner";
 import { SidebarInset } from "@/components/ui/sidebar";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
 import DashboardHeader from "@/components/layout/DashboardHeader";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import DashboardGreeting from "@/components/layout/DashboardGreeting";
 import StatCards from "@/components/dashboard/StatCards";
 import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import ExpenseStructureChart from "@/components/dashboard/ExpenseStructureChart";
 import RecentTransactions from "@/components/dashboard/RecentTransactions";
 import BudgetProgress from "@/components/dashboard/BudgetProgress";
+import "@/styles/dashboard/dashboard-motion.css";
 
 const HomePage = () => {
   return (
@@ -22,10 +16,13 @@ const HomePage = () => {
       {/* 1. Thanh Sidebar bên trái */}
       <AppSidebar />
       {/* 2. Toàn bộ phần nội dung bên phải (Header + Ruột trang) */}
-      <SidebarInset className="bg-slate-50/60">
-        {/* Top Header */}
+      <SidebarInset className="relative flex h-screen flex-col overflow-hidden bg-muted/40">
+        <div className="dashboard-aurora" aria-hidden="true">
+          <span className="dashboard-aurora__blob dashboard-aurora__blob--a" />
+          <span className="dashboard-aurora__blob dashboard-aurora__blob--b" />
+        </div>
         <DashboardHeader />
-        <main className="flex-1 p-6 lg:p-8 space-y-6">
+        <main className="dash-enter relative z-10 min-h-0 flex-1 space-y-6 overflow-y-auto p-4 md:p-6 lg:p-8">
           <DashboardGreeting />
           <StatCards />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

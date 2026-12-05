@@ -1,5 +1,6 @@
 package org.example.backend.dto.request.auth;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
@@ -20,11 +21,12 @@ import java.util.Set;
 public class  UserRequest {
     @Size(min = 3, message = "USER_INVALID")
     String username;
+    @NotBlank(message = "Email không được để trống")
+    @Email(message = "Địa chỉ email không hợp lệ")
     String email;
     @Size(min = 8, message = "PASSWORD_INVALID")
     String password;
-    @NotBlank(message = "PHONE_REQUIRED")
-    @Size(min = 10, message = "PHONE_INVALID")
+
     String phone;
     @DobConstraint(min = 18, message = "INVALID_DOB")
     LocalDate dob;
