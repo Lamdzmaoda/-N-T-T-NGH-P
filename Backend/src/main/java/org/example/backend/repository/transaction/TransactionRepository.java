@@ -50,6 +50,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
           AND (t.isDeleted IS NULL OR t.isDeleted = false)
           AND (:walletId IS NULL OR :walletId = '' OR t.wallet.id = :walletId OR t.destinationWallet.id = :walletId)
           AND (:categoryId IS NULL OR :categoryId = '' OR t.category.id = :categoryId)
+          AND (:recurringId IS NULL OR :recurringId = '' OR t.recurring.id = :recurringId)
           AND (:type IS NULL OR t.type = :type)
           AND (:startDate IS NULL OR t.transactionDate >= :startDate)
           AND (:endDate IS NULL OR t.transactionDate <= :endDate)
@@ -62,6 +63,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             @Param("userId") String userId,
             @Param("walletId") String walletId,
             @Param("categoryId") String categoryId,
+            @Param("recurringId") String recurringId,
             @Param("type") org.example.backend.enums.TransactionType type,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate,
@@ -70,4 +72,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             @Param("keyword") String keyword,
             Pageable pageable
     );
+    // Kiểm tra một kỳ của lịch đã được sinh giao dịch chưa (chống trùng khi chạy lại / nhiều instance)
+    boolean existsByRecurringIdAndTransactionDate(String recurringId, LocalDateTime transactionDate);
 }

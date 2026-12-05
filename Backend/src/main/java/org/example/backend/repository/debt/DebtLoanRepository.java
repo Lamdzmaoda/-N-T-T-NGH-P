@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,4 +28,8 @@ public interface DebtLoanRepository extends JpaRepository<DebtLoan, String> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM DebtLoan d WHERE d.id = :id AND d.user.id = :userId AND (d.isActive = true)")
     Optional<DebtLoan> findByIdAndUserIdForUpdate(@Param("id") String id, @Param("userId") String userId);
+    @Query("SELECT d FROM DebtLoan d JOIN FETCH d.user " +
+            "WHERE (d.isActive = true) AND d.dueDate IS NOT NULL " +
+            "AND d.dueDate BETWEEN :from AND :to")
+    List<DebtLoan> findDueForReminder(@Param("from") LocalDate from, @Param("to") LocalDate to);
 }

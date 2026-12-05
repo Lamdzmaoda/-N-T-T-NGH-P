@@ -25,6 +25,8 @@ public class TransactionResponse {
     String categoryName;
     String categoryIcon;
     String categoryColor;
+    // Lịch định kỳ đã sinh ra giao dịch này (null nếu tạo thủ công)
+    String recurringId;
     BigDecimal amount;
     TransactionType type;
     LocalDateTime transactionDate;

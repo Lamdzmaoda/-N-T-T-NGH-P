@@ -75,6 +75,12 @@ public enum ErrorCode {
     BUDGET_ONLY_FOR_EXPENSE(1053, "Chỉ có thể thiết lập ngân sách cho danh mục chi tiêu (EXPENSE)", HttpStatus.BAD_REQUEST),
     // Đặt lại mật khẩu (Reset password)
     GOOGLE_ACCOUNT_NO_PASSWORD(1054, "Tài khoản đăng nhập bằng Google không sử dụng mật khẩu", HttpStatus.BAD_REQUEST),
+    // Giao dịch định kỳ (Recurring)
+    RECURRING_TRANSACTION_NOT_FOUND(1055, "Không tìm thấy lịch giao dịch định kỳ", HttpStatus.NOT_FOUND),
+    RECURRING_INVALID_DATE_RANGE(1056, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu", HttpStatus.BAD_REQUEST),
+    RECURRING_ALREADY_ENDED(1057, "Lịch giao dịch định kỳ đã kết thúc, vui lòng cập nhật ngày kết thúc mới", HttpStatus.BAD_REQUEST),
+    RECURRING_SKIP_EXCEEDS_END(1058, "Không thể bỏ qua kỳ tiếp theo vì đã vượt quá ngày kết thúc của lịch", HttpStatus.BAD_REQUEST),
+    RECURRING_INACTIVE(1059, "Lịch đang tạm dừng, không thể bỏ qua kỳ", HttpStatus.BAD_REQUEST),
     ;
     ;
 

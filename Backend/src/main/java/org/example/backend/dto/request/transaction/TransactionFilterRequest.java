@@ -16,6 +16,7 @@ import java.time.LocalDate;
 public class TransactionFilterRequest {
     String walletId;
     String categoryId;
+    String recurringId; // Lọc giao dịch sinh ra từ một lịch định kỳ
     TransactionType type; // EXPENSE, INCOME, TRANSFER
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
