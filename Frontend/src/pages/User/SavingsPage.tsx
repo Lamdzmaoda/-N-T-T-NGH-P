@@ -2,7 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import SavingGoals from "@/components/savings/SavingGoals";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import "@/components/budget/budget-theme.css";
+import "@/styles/budget/budget-theme.css";
 
 export default function SavingsPage() {
   return (

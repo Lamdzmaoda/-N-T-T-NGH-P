@@ -16,12 +16,17 @@ import BudgetsPage from "./pages/User/BudgetsPage";
 import SavingsPage from "./pages/User/SavingsPage";
 import DebtsPage from "./pages/User/DebtsPage";
 import ReportsPage from "./pages/User/ReportsPage";
+import AiAssistantPage from "./pages/User/AiAssistantPage";
+import { AnimateUIProvider } from "@animate-ui/react/provider";
+import { AppMotion } from "./components/motion/AppMotion";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 
 function App() {
   return (
-    <>
+    <AnimateUIProvider tempo={1.2} reducedMotion="never">
       <Toaster richColors />
       <BrowserRouter>
+        <AppMotion>
         <Routes>
           {/* public routes */}
           <Route path="/signin" element={<SigninPage />} />
@@ -29,18 +34,20 @@ function App() {
           <Route path="/signup" element={<SignupPage />} />
 
           <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage/>}/>
 
           {/* private routes */}
           <Route element={<ProtectedRoute />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/wallets" element={<WalletsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
-              <Route path="/categories" element={<CategoriesPage />} /> 
+              <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/savings" element={<SavingsPage />} />
               <Route path="/debts" element={<DebtsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/ai-assistant" element={<AiAssistantPage/>} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Navigate to="/admin/users" replace />} />
                 <Route path="users" element={<AdminUserListPage />} />
@@ -48,10 +55,11 @@ function App() {
                 <Route path="user/list" element={<AdminUserListPage />} />
 
               </Route>
-          </Route> 
+          </Route>
         </Routes>
+        </AppMotion>
       </BrowserRouter>
-    </>
+    </AnimateUIProvider>
   );
 }
 

@@ -6,10 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.example.backend.dto.ApiResponse;
-import org.example.backend.dto.request.auth.AuthenticationRequest;
-import org.example.backend.dto.request.auth.IntrospectRequest;
-import org.example.backend.dto.request.auth.LogoutRequest;
-import org.example.backend.dto.request.auth.RefreshRequest;
+import org.example.backend.dto.request.auth.*;
 import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.IntrospectResponse;
 import org.example.backend.exception.AppException;
@@ -152,6 +149,31 @@ public class AuthenticationController {
         authenticationService.resendOtp(request.getEmail());
         return ApiResponse.<String>builder()
                 .result("Mã OTP mới đã được gửi tới email của bạn")
+                .build();
+    }
+    @PostMapping("/forgot-password")
+    public ApiResponse<String> forgotPassword(
+            @RequestBody @jakarta.validation.Valid ForgotPasswordRequest request) {
+        authenticationService.forgotPassword(request.getEmail());
+        return ApiResponse.<String>builder()
+                .result("Mã OTP đã được gửi tới email của bạn")
+                .build();
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<String> resetPassword(
+            @RequestBody @jakarta.validation.Valid ResetPasswordRequest request) {
+        authenticationService.resetPassword(request);
+        return ApiResponse.<String>builder()
+                .result("Đặt lại mật khẩu thành công")
+                .build();
+    }
+    @PostMapping("/verify-reset-otp")
+    public ApiResponse<String> verifyResetOtp(
+            @RequestBody @jakarta.validation.Valid VerifyResetOtpRequest request) {
+        authenticationService.verifyResetOtp(request);
+        return ApiResponse.<String>builder()
+                .result("Mã OTP hợp lệ")
                 .build();
     }
 }

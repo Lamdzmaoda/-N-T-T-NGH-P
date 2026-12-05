@@ -266,7 +266,58 @@ public class AuthenticationService {
         emailVerificationRepository.save(verification);
         emailService.sendOtpEmail(email, otp);
     }
+    @Transactional
+    public void forgotPassword(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        // Tài khoản Google không có mật khẩu cục bộ
+        if ("GOOGLE".equals(user.getProvider()) || user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new AppException(ErrorCode.GOOGLE_ACCOUNT_NO_PASSWORD);
+        }
+
+        String otp = String.format("%06d", new java.util.Random().nextInt(999999));
+        EmailVerification verification = EmailVerification.builder()
+                .email(email)
+                .otp(otp)
+                .expiryTime(LocalDateTime.now().plusMinutes(10))
+                .createdAt(LocalDateTime.now())
+                .isUsed(false)
+                .build();
+        emailVerificationRepository.save(verification);
+        emailService.sendOtpEmail(email, otp);
+    }
+    public void verifyResetOtp(VerifyResetOtpRequest request) {
+        // Chỉ kiểm tra tồn tại + còn hạn, KHÔNG đánh dấu isUsed — resetPassword sẽ tiêu thụ OTP
+        emailVerificationRepository
+                .findByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfter(
+                        request.getEmail(), request.getOtp(), LocalDateTime.now())
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
+    }
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        // OTP dùng chung bảng EmailVerification với luồng đăng ký, tách biệt bằng isUsed
+        EmailVerification verification = emailVerificationRepository
+                .findByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfter(
+                        request.getEmail(), request.getOtp(), LocalDateTime.now())
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
+
+        verification.setUsed(true);
+        emailVerificationRepository.save(verification);
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if ("GOOGLE".equals(user.getProvider()) || user.getPassword() == null) {
+            throw new AppException(ErrorCode.GOOGLE_ACCOUNT_NO_PASSWORD);
+        }
+
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        // Sở hữu OTP = sở hữu email, đánh dấu đã xác thực luôn
+        user.setIsEmailVerified(true);
+        userRepository.save(user);
+    }
     private String signToken(JWTClaimsSet jwtClaimsSet) {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());

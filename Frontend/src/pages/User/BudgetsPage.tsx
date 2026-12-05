@@ -1,6 +1,6 @@
 import BudgetManageDialog from "@/components/budget/dialog/BudgetManageDialog";
 import type { BudgetProgressResponse } from "@/types/budget";
-import "@/components/budget/budget-theme.css";
+import "@/styles/budget/budget-theme.css";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";

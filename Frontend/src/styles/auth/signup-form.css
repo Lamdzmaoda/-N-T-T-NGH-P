@@ -1,0 +1,124 @@
+/* Lucian UX/UI Prompt #404 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#404 */
+
+/* ---------- Password strength meter ---------- */
+.auth404 .st {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1rem;
+  margin-top: 0.75rem;
+}
+.auth404 .bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.auth404 .bars i {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.auth404 .bars i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c, var(--muted-foreground));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s;
+}
+.auth404 .bars i[data-on="true"]::after {
+  transform: none;
+}
+.auth404 .st em {
+  width: 5rem;
+  flex: none;
+  text-align: right;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--c, var(--muted-foreground));
+  transition: color 0.3s;
+}
+.auth404[data-lv="1"] {
+  --c: var(--destructive);
+}
+.auth404[data-lv="2"] {
+  --c: var(--warning);
+}
+.auth404[data-lv="3"],
+.auth404[data-lv="4"] {
+  --c: var(--success);
+}
+
+/* ---------- Rules checklist ---------- */
+.auth404 .rules {
+  margin: 0.875rem 0 0;
+  padding: 0 0.125rem;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.auth404 .rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  transition: color 0.3s;
+}
+.auth404 .rules svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  overflow: visible;
+}
+.auth404 .rules circle {
+  fill: transparent;
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: fill 0.3s, stroke 0.3s;
+}
+.auth404 .rules path {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+.auth404 .rules li[data-ok="true"] {
+  color: var(--foreground);
+}
+.auth404 .rules li[data-ok="true"] circle {
+  fill: var(--success);
+  stroke: var(--success);
+}
+.auth404 .rules li[data-ok="true"] path {
+  stroke-dashoffset: 0;
+}
+.auth404 .rules li[data-ok="true"] svg {
+  animation: auth404-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes auth404-pop {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.04); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth404 .rules li svg {
+    animation: none;
+  }
+  .auth404 .bars i::after {
+    transition-duration: 0.01ms;
+  }
+}

@@ -18,8 +18,6 @@ import java.util.List;
 
 @Configuration
 public class AiConfig {
-
-
     // 1. Khai báo bộ nhớ ChatMemory (Đã đổi tên hàm thành chatMemory)
     @Bean
     public ChatMemory chatMemory() {

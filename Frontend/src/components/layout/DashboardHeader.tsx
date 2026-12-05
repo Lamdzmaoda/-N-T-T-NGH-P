@@ -10,10 +10,13 @@ import { ChevronDown, LogOut, Search, Settings, UserRound } from "lucide-react"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { NotificationDropdown } from "./NotificationDropdown"
 import { useNavigate } from "react-router"
+import { useState } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import { LogoutDialog } from "@/components/auth/logout-dialog"
 const DashboardHeader = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuthStore();
+  const { user } = useAuthStore();
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const displayName = user?.full_name || user?.username || "Người dùng";
   const initials = displayName.charAt(0).toUpperCase();
   return (
@@ -69,13 +72,14 @@ const DashboardHeader = () => {
               Cài đặt tài khoản
             </DropdownMenuItem>
             <DropdownMenuSeparator className="mx-1 my-1" />
-            <DropdownMenuItem variant="destructive" className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => void signOut()}>
+            <DropdownMenuItem variant="destructive" className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => setLogoutOpen(true)}>
               <LogOut className="size-5" aria-hidden="true" />
               Đăng xuất
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
     </header>
   )
 }

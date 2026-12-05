@@ -1,0 +1,280 @@
+/* Lucian UX/UI Prompt #403 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#403 */
+
+/* ---------- Field ---------- */
+.auth-fields .field {
+  position: relative;
+  height: 3rem;
+  border-radius: 0.625rem;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: box-shadow 0.2s;
+}
+/* Chỉ áp dụng cho field là con trực tiếp của form (trang Sign in).
+   Trang Sign up đặt field trong grid riêng nên dùng gap thay vì margin. */
+.auth-fields > .field + .field {
+  margin-top: 0.75rem;
+}
+.auth-fields .field:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.auth-fields .field[data-focused="true"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ring),
+    0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent);
+}
+.auth-fields .field[data-invalid="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--destructive) 55%, transparent);
+}
+.auth-fields .field::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--destructive);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .field[data-invalid="true"]::after {
+  transform: scaleX(1);
+}
+.auth-fields .field.is-shake {
+  animation: auth403-shake 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes auth403-shake {
+  15% { transform: translateX(-7px); }
+  35% { transform: translateX(6px); }
+  55% { transform: translateX(-4px); }
+  75% { transform: translateX(2px); }
+}
+
+/* ---------- Floating label ---------- */
+.auth-fields .field > label {
+  position: absolute;
+  left: 0.875rem;
+  top: 0.875rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  transform-origin: left top;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s;
+  pointer-events: none;
+}
+.auth-fields .field[data-up="true"] > label {
+  transform: translateY(-10px) scale(0.76);
+}
+.auth-fields .field[data-focused="true"] > label {
+  color: var(--primary);
+}
+.auth-fields .field[data-invalid="true"] > label {
+  color: var(--destructive);
+}
+
+/* ---------- Input ---------- */
+.auth-fields .field > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 1.25rem 0.875rem 0.25rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  outline: none;
+}
+.auth-fields .field > input:focus-visible {
+  outline: none;
+}
+.auth-fields .field > input[type="password"] {
+  letter-spacing: 0.14em;
+}
+.auth-fields .field[data-has-eye="true"] > input {
+  padding-right: 3rem;
+}
+
+/* ---------- Eye ---------- */
+.auth-fields .eye {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--muted-foreground);
+  transition: color 0.2s, background 0.2s;
+}
+.auth-fields .eye:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.auth-fields .eye:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.auth-fields .eye svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-fields .eye .lid {
+  transform-origin: 10px 10px;
+  transform: scaleY(0.1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .eye .lash {
+  opacity: 1;
+  transform-origin: 10px 10px;
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .eye[aria-pressed="true"] .lid {
+  transform: none;
+}
+.auth-fields .eye[aria-pressed="true"] .lash {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* ---------- Message ---------- */
+.auth-fields .msg {
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0.25rem 0.25rem 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--destructive);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .msg[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Submit (morph busy → check) ---------- */
+.auth-fields .go {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.35s,
+    color 0.35s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .go:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.auth-fields .go:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.55s, 0.45s, 0.35s, 0.35s, 0.1s;
+}
+.auth-fields .go:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.auth-fields .go:disabled {
+  cursor: default;
+}
+.auth-fields .go > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-fields .go .spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  opacity: 0;
+  transform: scale(0.5);
+  animation: auth403-spin 0.7s linear infinite;
+}
+.auth-fields .go svg.check {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.5);
+}
+.auth-fields .go svg.check path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+@keyframes auth403-spin {
+  to { rotate: 360deg; }
+}
+.auth-fields .go[data-phase="busy"],
+.auth-fields .go[data-phase="ok"] {
+  width: 2.75rem;
+  border-radius: 1.375rem;
+}
+.auth-fields .go[data-phase="busy"] .label,
+.auth-fields .go[data-phase="ok"] .label {
+  opacity: 0;
+  transform: scale(0.8);
+}
+.auth-fields .go[data-phase="busy"] .spinner {
+  opacity: 1;
+  transform: none;
+}
+.auth-fields .go[data-phase="ok"] {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.auth-fields .go[data-phase="ok"] svg.check {
+  opacity: 1;
+  transform: none;
+}
+.auth-fields .go[data-phase="ok"] svg.check path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-fields .field.is-shake,
+  .auth-fields .go,
+  .auth-fields .go > *,
+  .auth-fields .eye .lid,
+  .auth-fields .eye .lash {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}

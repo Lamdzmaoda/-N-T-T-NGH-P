@@ -4,14 +4,8 @@ import type { ChangePasswordRequest, SignUpRequest, User, UserUpdateRequest } fr
 
 
 export const authService = {
-  signUp: async ( data: SignUpRequest
-  ) => {
-    const res = await api.post(
-      "/users",
-      {data },
-      { withCredentials: true },
-    );
-
+  signUp: async (data: SignUpRequest) => {
+    const res = await api.post("/users", data, { withCredentials: true });
     return res.data;
   },
 
@@ -77,5 +71,33 @@ export const authService = {
   changePassword: async (data: ChangePasswordRequest) : Promise<ApiResponse<void>> => {
     const res = await api.put("/users/changePassword", data);
     return res.data;
-  }
+  },
+    forgotPassword: async (email: string): Promise<ApiResponse<string>> => {
+    const res = await api.post<ApiResponse<string>>(
+      "/auth/forgot-password",
+      { email },
+      { withCredentials: true },
+    );
+    return res.data;
+  },
+  resetPassword: async (payload: {
+    email: string;
+    otp: string;
+    newPassword: string;
+  }): Promise<ApiResponse<string>> => {
+    const res = await api.post<ApiResponse<string>>(
+      "/auth/reset-password",
+      payload,
+      { withCredentials: true },
+    );
+    return res.data;
+  },
+    verifyResetOtp: async (email: string, otp: string): Promise<ApiResponse<string>> => {
+    const res = await api.post<ApiResponse<string>>(
+      "/auth/verify-reset-otp",
+      { email, otp },
+      { withCredentials: true },
+    );
+    return res.data;
+  },
 };
