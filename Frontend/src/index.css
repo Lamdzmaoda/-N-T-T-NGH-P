@@ -1,89 +1,278 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
-:root {
 
-  --background: oklch(1 0 0);
+/* ============================================================
+   PFT TIMO DESIGN TOKENS (Material 3 - Tím)
+   ============================================================ */
+@theme {
+  /* Màu chủ đạo */
+  --color-primary: #420093;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #5b21b6;
+  --color-on-primary-container: #f7edff;
+  --color-secondary: #68548f;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ebddff;
+  --color-on-secondary-container: #38255d;
+  --color-tertiary: #934b16;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #ffede5;
+  --color-on-tertiary-container: #522300;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-success: #047857;
+  --color-on-success: #ffffff;
+  --color-success-container: #ecfdf5;
+  --color-on-success-container: #065f46;
+  --color-background: #f8f7fc;
+  --color-on-background: #1d1a23;
+  --color-surface: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f9f1fd;
+  --color-surface-container: #f3ebf8;
+  --color-surface-container-high: #ede5f2;
+  --color-on-surface: #1d1a23;
+  --color-on-surface-variant: #4a4453;
+  --color-outline: #7b7485;
+  --color-outline-variant: #e8dff2;
 
-  --foreground: oklch(0.145 0 0);
+  /* Tương thích shadcn (dùng chung cho khu admin) */
+  --color-foreground: var(--color-on-surface);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-on-surface);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-on-surface);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary-foreground: var(--color-on-secondary);
+  --color-muted: var(--color-surface-container);
+  --color-muted-foreground: var(--color-on-surface-variant);
+  --color-accent: var(--color-secondary-container);
+  --color-accent-foreground: var(--color-on-secondary-container);
+  --color-destructive: var(--color-error);
+  --color-input: var(--color-outline-variant);
+  --color-ring: var(--color-primary);
+  --color-border: var(--color-outline-variant);
+  --color-chart-1: var(--color-primary);
+  --color-chart-2: var(--color-secondary);
+  --color-chart-3: var(--color-tertiary);
+  --color-chart-4: var(--color-success);
+  --color-chart-5: var(--color-error);
+  --color-sidebar: var(--color-surface);
+  --color-sidebar-foreground: var(--color-on-surface);
+  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary-foreground: var(--color-on-primary);
+  --color-sidebar-accent: var(--color-secondary-container);
+  --color-sidebar-accent-foreground: var(--color-on-secondary-container);
+  --color-sidebar-border: var(--color-outline-variant);
+  --color-sidebar-ring: var(--color-primary);
 
-  --card: oklch(1 0 0);
+  /* Bo góc */
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 26px;
+  --radius-4xl: 30px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+  --radius-full: 9999px;
 
-  --card-foreground: oklch(0.145 0 0);
+  /* Khoảng cách */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+  --spacing-touch-min: 44px;
 
-  --popover: oklch(1 0 0);
+  /* Font chữ */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Sans", sans-serif;
+  --font-headline: "Instrument Sans", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
 
-  --popover-foreground: oklch(0.145 0 0);
-
-  --primary: oklch(0.205 0 0);
-
-  --primary-foreground: oklch(0.985 0 0);
-
-  --secondary: oklch(0.97 0 0);
-
-  --secondary-foreground: oklch(0.205 0 0);
-
-  --muted: oklch(0.97 0 0);
-
-  --muted-foreground: oklch(0.556 0 0);
-
-  --accent-foreground: oklch(0.205 0 0);
-
-  --destructive: oklch(0.577 0.245 27.325);
-
-  --input: oklch(0.922 0 0);
-
-  --ring: oklch(0.708 0 0);
-
-  --chart-1: oklch(0.87 0 0);
-
-  --chart-2: oklch(0.556 0 0);
-
-  --chart-3: oklch(0.439 0 0);
-
-  --chart-4: oklch(0.371 0 0);
-
-  --chart-5: oklch(0.269 0 0);
-
-  --radius: 0.625rem;
-
-  --sidebar: oklch(0.985 0 0);
-
-  --sidebar-foreground: oklch(0.145 0 0);
-
-  --sidebar-primary: oklch(0.205 0 0);
-
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-
-  --sidebar-accent: oklch(0.97 0 0);
-
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-
-  --sidebar-border: oklch(0.922 0 0);
-
-  --sidebar-ring: oklch(0.708 0 0)
+  /* Cỡ chữ */
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 38px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-sm: 24px;
+  --text-display-sm--line-height: 30px;
+  --text-display-sm--letter-spacing: -0.4px;
+  --text-display-sm--font-weight: 700;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 700;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* ============================================================
+   UTILITIES DÙNG CHUNG (theo đúng template Timo)
+   ============================================================ */
+@utility the-hero {
+  background-image: linear-gradient(to bottom right, var(--color-primary), var(--color-primary-container));
+  color: var(--color-on-primary);
+  border-radius: var(--radius-card);
+  padding: var(--spacing-xl);
+  box-shadow: 0 12px 28px rgba(66, 0, 147, 0.24);
+}
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+@utility the-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 20px rgba(29, 26, 35, 0.05);
+}
+
+@utility the-chip {
+  border-radius: var(--radius-full);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  box-shadow: 0 2px 8px rgba(29, 26, 35, 0.05);
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  transition: transform 120ms ease-out;
+}
+
+@utility the-chip-chon {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+@utility the-input {
+  width: 100%;
+  height: var(--spacing-touch-min);
+  padding: 0 var(--spacing-lg);
+  background-color: var(--color-background);
+  border: 0;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
+}
+
+@utility the-nut-chinh {
+  width: 100%;
+  height: var(--spacing-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-full);
+  padding: 0 var(--spacing-2xl);
+  font-family: var(--font-label);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(66, 0, 147, 0.22);
+  transition: transform 120ms ease-out;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+}
+
+@utility the-nut-phu {
+  width: 100%;
+  height: var(--spacing-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  background-color: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  border-radius: var(--radius-full);
+  padding: 0 var(--spacing-xl);
+  font-family: var(--font-label);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  transition: transform 120ms ease-out;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility the-nut-loi {
+  width: 100%;
+  height: var(--spacing-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-radius: var(--radius-full);
+  padding: 0 var(--spacing-xl);
+  font-family: var(--font-label);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  transition: transform 120ms ease-out;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: var(--font-body);
+  }
+  body {
+    margin: 0;
+    @apply bg-background text-foreground antialiased;
   }
 }
 
@@ -91,95 +280,3 @@
   width: 100%;
   min-height: 100svh;
 }
-
-
-body {
-  margin: 0;
-}
-
-
-
-@theme inline {
-  --font-heading: var(--font-mono);
-  --font-mono: 'JetBrains Mono Variable', monospace;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;}
-  body {
-    @apply bg-background text-foreground;}
-  html {
-    @apply font-mono;}}
