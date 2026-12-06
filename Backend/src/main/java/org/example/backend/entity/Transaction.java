@@ -4,13 +4,18 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.example.backend.entity.User.User;
+import org.example.backend.entity.recurring.RecurringTransaction;
 import org.example.backend.enums.TransactionType;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 @Entity
-@Table(name = "transactions")
+@Table(name = "transactions", uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uk_transaction_recurring_run",
+                columnNames = {"recurring_id", "transaction_date"})
+})
 @Getter
 @Setter
 @Builder
@@ -37,6 +42,10 @@ public class Transaction {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = true)
     Category category;
+    // Lịch định kỳ đã sinh ra giao dịch này (null nếu giao dịch tạo thủ công)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recurring_id")
+    RecurringTransaction recurring;
     // Số tiền giao dịch (chuẩn 19 số, 4 số lẻ thập phân)
     @Column(nullable = false, precision = 19, scale = 4)
     BigDecimal amount;

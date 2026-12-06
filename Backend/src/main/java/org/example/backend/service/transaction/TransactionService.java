@@ -10,6 +10,7 @@ import org.example.backend.entity.Category;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.Wallet;
+import org.example.backend.entity.recurring.RecurringTransaction;
 import org.example.backend.enums.DebtLoanStatus;
 import org.example.backend.enums.DebtLoanType;
 import org.example.backend.enums.TransactionType;
@@ -348,11 +349,13 @@ public class TransactionService {
         String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
         String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
         String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
+        String recurringId = filter.getRecurringId() != null && !filter.getRecurringId().isBlank() ? filter.getRecurringId().trim() : null;
 
         return transactionRepository.findTransactionsWithFilters(
                 user.getId(),
                 walletId,
                 categoryId,
+                recurringId,
                 filter.getType(),
                 startDateTime,
                 endDateTime,
@@ -370,14 +373,76 @@ public class TransactionService {
         String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
         String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
         String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
+        String recurringId = filter.getRecurringId() != null && !filter.getRecurringId().isBlank() ? filter.getRecurringId().trim() : null;
         // Lấy toàn bộ giao dịch thỏa mãn bộ lọc (tối đa 10,000 dòng để xuất báo cáo)
         Pageable unpaged = org.springframework.data.domain.PageRequest.of(0, 10000, org.springframework.data.domain.Sort.by("transactionDate").descending());
         List<Transaction> transactions = transactionRepository.findTransactionsWithFilters(
-                user.getId(), walletId, categoryId, filter.getType(),
+                user.getId(), walletId, categoryId, recurringId, filter.getType(),
                 startDateTime, endDateTime, filter.getMinAmount(), filter.getMaxAmount(), keyword, unpaged
         ).getContent();
         return excelExportService.exportTransactions(transactions, user.getUsername());
     }
+    public boolean isRecurringRunGenerated(String recurringId, LocalDateTime runAt) {
+        return transactionRepository.existsByRecurringIdAndTransactionDate(recurringId, runAt);
+    }
+    public Transaction createGeneratedTransaction(User user, Wallet wallet, Category category,
+                                                  TransactionType type, BigDecimal amount, String note,
+                                                  LocalDateTime transactionDate, RecurringTransaction recurring) {
+        if (type == TransactionType.TRANSFER) {
+            throw new AppException(ErrorCode.INVALID_TRANSACTION_TYPE);
+        }
+
+        if (type == TransactionType.EXPENSE) {
+            wallet.debit(amount);
+            syncCreditLoanDebtDelta(wallet, amount);
+        } else {
+            wallet.credit(amount);
+            syncCreditLoanDebtDelta(wallet, amount.negate());
+        }
+        walletRepository.save(wallet);
+
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .wallet(wallet)
+                .category(category)
+                .amount(amount)
+                .type(type)
+                .note(note)
+                .balanceAfter(wallet.getBalance())
+                .transactionDate(transactionDate != null ? transactionDate : LocalDateTime.now())
+                .recurring(recurring)
+                .build();
+        Transaction saved = transactionRepository.save(transaction);
+
+        // Bắn sự kiện EXPENSE để BudgetAlertListener tính ngân sách như giao dịch thường
+        if (saved.getType() == TransactionType.EXPENSE && saved.getCategory() != null) {
+            eventPublisher.publishEvent(new TransactionCreatedEvent(this, saved));
+        }
+        return saved;
+    }
+    // Sinh giao dịch chuyển khoản định kỳ: trừ ví nguồn, cộng ví đích, không có danh mục
+    public Transaction createGeneratedTransfer(User user, Wallet sourceWallet, Wallet destinationWallet,
+                                               BigDecimal amount, String note,
+                                               LocalDateTime transactionDate, RecurringTransaction recurring) {
+        sourceWallet.debit(amount);
+        destinationWallet.credit(amount);
+        walletRepository.save(sourceWallet);
+        walletRepository.save(destinationWallet);
+
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .wallet(sourceWallet)
+                .destinationWallet(destinationWallet)
+                .amount(amount)
+                .type(TransactionType.TRANSFER)
+                .note(note)
+                .balanceAfter(sourceWallet.getBalance())
+                .transactionDate(transactionDate != null ? transactionDate : LocalDateTime.now())
+                .recurring(recurring)
+                .build();
+        return transactionRepository.save(transaction);
+    }
+
     private void syncCreditLoanDebtDelta(Wallet wallet, BigDecimal debtDelta) {
         if (wallet == null || wallet.getType() != WalletType.CREDIT || debtDelta == null || debtDelta.compareTo(BigDecimal.ZERO) == 0) {
             return;

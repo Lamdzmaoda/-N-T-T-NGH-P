@@ -15,6 +15,7 @@ public interface TransactionMapper {
     @Mapping(target = "wallet", ignore = true)
     @Mapping(target = "destinationWallet", ignore = true)
     @Mapping(target = "category", ignore = true)
+    @Mapping(target = "recurring", ignore = true)
     @Mapping(target = "balanceAfter", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
@@ -27,5 +28,6 @@ public interface TransactionMapper {
     @Mapping(source = "category.name", target = "categoryName")
     @Mapping(source = "category.icon", target = "categoryIcon")
     @Mapping(source = "category.color", target = "categoryColor")
+    @Mapping(source = "recurring.id", target = "recurringId")
     TransactionResponse toTransactionResponse(Transaction transaction);
 }

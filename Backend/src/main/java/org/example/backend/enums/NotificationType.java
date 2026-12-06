@@ -9,5 +9,8 @@ public enum NotificationType {
     SETTLEMENT_REMINDER, // Nhắc thanh toán nợ cuộc vui / tiền trọ
     CHAT_MESSAGE,        // Tin nhắn mới trong nhóm
     SYSTEM,               // Thông báo hệ thống (Màu xanh)
-    DEBT_CONFIRMATION_REQUEST // Yêu cầu xác nhận công nợ từ người khác
+    DEBT_CONFIRMATION_REQUEST, // Yêu cầu xác nhận công nợ từ người khác
+    DEBT_DUE_SOON,             // Khoản vay sắp đến hạn thanh toán
+    RECURRING_DUE_SOON,        // Lịch giao dịch định kỳ sắp đến hạn
+    RECURRING_EXECUTED,        // Đã sinh giao dịch định kỳ (tổng kết nhiều kỳ)
 }
