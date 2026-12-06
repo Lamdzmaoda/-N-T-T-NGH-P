@@ -2,6 +2,15 @@ spring:
   application:
     name: personal_finance
 
+  # ==================== FILE CẤU HÌNH LOCAL (.env) ====================
+  # Tự đọc thêm file .env (đã bị gitignore) để khai báo Gmail App Password
+  # mà không sửa vào file này. Bỏ trống nếu không có file -> không lỗi.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:Backend/.env[.properties]
+      - optional:file:../.env[.properties]
+
   # ==================== DATABASE ====================
   datasource:
     url: ${DBMS_CONNECTION:jdbc:mysql://localhost:3636/personal_finance}
@@ -40,17 +49,23 @@ spring:
       file: compose.yaml
 
   # ==================== MAIL SMTP ====================
+  # Bắt buộc set SPRING_MAIL_USERNAME / SPRING_MAIL_PASSWORD (Gmail App Password).
   mail:
-    host: smtp.gmail.com
-    port: 587
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com}
+    port: ${SPRING_MAIL_PORT:587}
     username: ${SPRING_MAIL_USERNAME:your-email@gmail.com}
     password: ${SPRING_MAIL_PASSWORD:your-app-password}
+    default-encoding: UTF-8
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
   # ==================== UPLOAD LIMIT ====================
   servlet:
     multipart:
@@ -65,7 +80,7 @@ cloudinary:
 
 # ==================== SERVER ====================
 server:
-  port: 8080
+  port: 8083
   servlet:
     context-path: /api
 
@@ -93,6 +108,9 @@ springdoc:
 
 # ==================== LOGGING ====================
 logging:
+  file:
+    # Log ra file để dễ kiểm tra lỗi gửi mail kể cả khi chạy trong VS Code.
+    name: ${LOG_FILE:logs/backend.log}
   level:
     root: INFO
     org.hibernate.SQL: DEBUG

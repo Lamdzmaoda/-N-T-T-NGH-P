@@ -29,7 +29,6 @@ import org.example.backend.repository.auth.InvalidatedTokenRepository;
 import org.example.backend.repository.auth.RoleRepository;
 import org.example.backend.repository.auth.UserRepository;
 
-import org.example.backend.service.email.EmailService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -64,7 +63,7 @@ public class AuthenticationService {
     GoogleIdentityClient googleIdentityClient;
     RoleRepository roleRepository;
     EmailVerificationRepository emailVerificationRepository;
-    EmailService emailService;
+    OtpService otpService;
     @Transactional
     public AuthenticationResponse authenticate(AuthenticationRequest authenticationRequest) {
         String identifier = authenticationRequest.getUsername();
@@ -75,6 +74,9 @@ public class AuthenticationService {
         boolean authenticated = passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword());
         if (!authenticated) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            throw new AppException(ErrorCode.USER_LOCKED);
         }
         if (Boolean.FALSE.equals(user.getIsEmailVerified())) {
             try{
@@ -226,18 +228,23 @@ public class AuthenticationService {
 
     @Transactional
     public AuthenticationResponse verifyEmailOtp(VerifyOtpRequest request){
-        EmailVerification verification = emailVerificationRepository.findByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfter(
-                request.getEmail(),request.getOtp(), LocalDateTime.now()
-        ).orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
+        EmailVerification verification = emailVerificationRepository
+                .findFirstByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfterOrderByCreatedAtDesc(
+                        request.getEmail(), request.getOtp(), LocalDateTime.now()
+                )
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
 
+        // Dùng xong thì vô hiệu hoá toàn bộ OTP còn treo của email này.
+        var pending = emailVerificationRepository.findByEmailAndIsUsedFalse(request.getEmail());
+        pending.forEach(v -> v.setUsed(true));
         verification.setUsed(true);
-        emailVerificationRepository.save(verification);
+        emailVerificationRepository.saveAll(pending);
 
         User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         user.setIsEmailVerified(true);
         userRepository.save(user);
-
+        log.info("Đã xác thực email: {}", request.getEmail());
         Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
         var token = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user, expiryTime);
@@ -248,23 +255,19 @@ public class AuthenticationService {
                 .authenticated(true)
                 .build();
     }
+    /**
+     * Gửi lại OTP. Không cần @Transactional ở đây vì OtpService tự mở
+     * transaction REQUIRES_NEW — nhờ vậy OTP vẫn được lưu kể cả khi
+     * caller (vd. authenticate) ném AppException và rollback.
+     */
     public void resendOtp(String email){
-        User user =userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         if(Boolean.TRUE.equals(user.getIsEmailVerified())){
-            throw new AppException(ErrorCode.USER_EXISTED);
+            throw new AppException(ErrorCode.EMAIL_ALREADY_VERIFIED);
         }
 
-        String otp = String.format("%06d", new java.util.Random().nextInt(999999));
-        EmailVerification verification = EmailVerification.builder()
-                .email(email)
-                .otp(otp)
-                .expiryTime(LocalDateTime.now().plusMinutes(5))
-                .createdAt(LocalDateTime.now())
-                .isUsed(false)
-                .build();
-        emailVerificationRepository.save(verification);
-        emailService.sendOtpEmail(email, otp);
+        otpService.createAndSendOtp(email);
     }
 
     private String signToken(JWTClaimsSet jwtClaimsSet) {

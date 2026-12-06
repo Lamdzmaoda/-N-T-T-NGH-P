@@ -58,6 +58,7 @@ public enum ErrorCode {
     SAVING_GOAL_NAME_EXISTED(1037, "Tên mục tiêu tiết kiệm đã tồn tại", HttpStatus.BAD_REQUEST),
     SAVING_WITHDRAW_EXCEEDED(1038, "Số tiền rút vượt quá số tiền hiện có trong mục tiêu tiết kiệm", HttpStatus.BAD_REQUEST),
     SAVING_GOAL_ALREADY_FULFILLED(1039, "Mục tiêu này đã được hiện thực hóa chi tiêu trước đó", HttpStatus.BAD_REQUEST),
+    EMAIL_ALREADY_VERIFIED(1040, "Email này đã được xác thực. Vui lòng đăng nhập.", HttpStatus.BAD_REQUEST),
     ;
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {

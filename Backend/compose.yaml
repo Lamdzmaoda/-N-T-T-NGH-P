@@ -2,15 +2,15 @@ services:
 
   mysql:
     image: 'mysql:8.0'
-    container_name: travel_mysql
+    container_name: pft_mysql
     environment:
-      MYSQL_DATABASE: travel_db
-      MYSQL_USER: myuser
-      MYSQL_PASSWORD: secret
-      MYSQL_ROOT_PASSWORD: verysecret
+      MYSQL_DATABASE: personal_finance
+      MYSQL_USER: root
+      MYSQL_PASSWORD: lamdzbodoi
+      MYSQL_ROOT_PASSWORD: lamdzbodoi
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - '3306:3306'
+      - '3636:3306'
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:

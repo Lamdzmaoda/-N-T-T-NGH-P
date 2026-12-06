@@ -12,16 +12,13 @@ import org.example.backend.dto.request.auth.UserUpdateRequest;
 import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.UserResponse;
 import org.example.backend.entity.RBAC.Role;
-import org.example.backend.entity.User.EmailVerification;
 import org.example.backend.entity.User.ProfileUser;
 import org.example.backend.entity.User.User;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.auth.UserMapper;
-import org.example.backend.repository.auth.EmailVerificationRepository;
 import org.example.backend.repository.auth.RoleRepository;
 import org.example.backend.repository.auth.UserRepository;
-import org.example.backend.service.email.EmailService;
 import org.example.backend.service.upload.CloudinaryService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,13 +47,13 @@ public class UserService {
     UserMapper userMapper;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
-    EmailService emailService;
-    EmailVerificationRepository emailVerificationRepository;
+    OtpService otpService;
     CloudinaryService cloudinaryService;
 
     private final AuthenticationService authenticationService;
 
 
+    @Transactional
     public UserResponse createUser(UserRequest userRequest) {
         if(userRepository.existsByUsername(userRequest.getUsername())){
             throw new AppException(ErrorCode.USER_EXISTED);
@@ -84,18 +81,7 @@ public class UserService {
         // ✅ Lưu lại lần nữa để cascade ProfileUser lưu vào database
         user = userRepository.save(user);
 
-        String otp = String.format("%06d", new Random().nextInt(999999));
-        EmailVerification verification = EmailVerification.builder()
-                .email(user.getEmail())
-                .otp(otp)
-                .expiryTime(LocalDateTime.now().plusMinutes(60))
-                .createdAt(LocalDateTime.now())
-                .isUsed(false)
-                .build();
-
-        emailVerificationRepository.save(verification);
-
-        emailService.sendOtpEmail(user.getEmail(), otp);
+        otpService.createAndSendOtp(user.getEmail());
 
         return userMapper.toUserResponse(user);
     }
@@ -118,8 +104,13 @@ public class UserService {
 
         return userMapper.toUserResponse(user);
     }
-    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateUser(UserUpdateRequest request, String userId) {
+        User currentUser = authenticationService.getUserByContext();
+        boolean laAdmin = currentUser.getRoles().stream()
+                .anyMatch(r -> PredefinedRole.ADMIN_ROLE.equals(r.getName()));
+        if (!laAdmin && !currentUser.getId().equals(userId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
         User user = userRepository.findById(userId).orElseThrow();
 
         userMapper.updateUser(request, user);
@@ -150,7 +141,6 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
-    @PostAuthorize("returnObject.username == authentication.name")
     public void updatePassword(ChangePasswordRequest request){
         var user = authenticationService.getUserByContext();
 
