@@ -186,13 +186,26 @@ public class SavingGoalService {
         }
         Wallet savingWallet = goal.getWallet();
 
-        BigDecimal amountToSpend = savingWallet.getBalance();
+        BigDecimal balance = savingWallet.getBalance();
 
-        if(amountToSpend.compareTo(BigDecimal.ZERO) <= 0){
+        if(balance.compareTo(BigDecimal.ZERO) <= 0){
             throw new AppException(ErrorCode.AMOUNT_MUST_BE_GREATER_THAN_ZERO);
         }
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
+
+        BigDecimal target = goal.getTargetAmount();
+        BigDecimal amountToSpend = balance.min(target);
+        BigDecimal excess = balance.subtract(target);
+
+        if(excess.compareTo(BigDecimal.ZERO) > 0){
+            if(request.getDestinationWalletId() == null || request.getDestinationWalletId().isBlank()){
+                throw new AppException(ErrorCode.SAVING_FULFILL_REFUND_WALLET_REQUIRED);
+            }
+            Wallet destWallet = getActiveWallet(user.getId(), request.getDestinationWalletId());
+            executeTransfer(user, savingWallet.getId(), destWallet, excess,
+                    "Hoàn trả phần dư khi hiện thực hóa mục tiêu: " + goal.getName());
+        }
 
         savingWallet.setBalance(BigDecimal.ZERO);
         walletRepository.save(savingWallet);
@@ -292,7 +305,10 @@ public class SavingGoalService {
         if(percentage > 100.0) percentage = 100.0;
 
         BigDecimal remaining = target.subtract(current);
-
+        BigDecimal excess = current.subtract(target);
+        if(excess.compareTo(BigDecimal.ZERO) < 0){
+            excess = BigDecimal.ZERO;
+        }
         if(remaining.compareTo(BigDecimal.ZERO) < 0){
             remaining = BigDecimal.ZERO;
         }
@@ -313,6 +329,7 @@ public class SavingGoalService {
                 .status(goal.getStatus())
                 .progressPercentage(Math.round(percentage * 100.0) / 100.0)
                 .remainingAmount(remaining)
+                .excessAmount(excess)
                 .daysRemaining(daysRemaining)
                 .isCompleted(goal.getStatus() == SavingGoalStatus.COMPLETED || goal.getStatus() == SavingGoalStatus.FULFILLED)
                 .createdAt(goal.getCreatedAt() != null ? goal.getCreatedAt() : LocalDateTime.now())

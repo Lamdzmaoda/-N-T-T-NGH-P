@@ -37,7 +37,9 @@ public class DebtLoan {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "wallet_id", nullable = false)
     Wallet wallet;
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "disbursement_wallet_id")
+    Wallet disbursementWallet;
     @Column(nullable = false, length = 120)
     String name; // VD: Thẻ tín dụng VPBank, Vay mua xe
 

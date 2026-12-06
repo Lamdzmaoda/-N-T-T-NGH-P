@@ -21,6 +21,8 @@ public class DebtLoanResponse {
     String walletId;
     String walletName;
     Boolean walletActive;
+    String disbursementWalletId;
+    String disbursementWalletName;
     String name;
     String lenderName;
     DebtLoanType type;

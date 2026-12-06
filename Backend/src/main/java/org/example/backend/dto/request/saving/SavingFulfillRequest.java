@@ -12,5 +12,6 @@ import lombok.experimental.FieldDefaults;
 public class SavingFulfillRequest {
     @NotBlank(message = "Vui lòng chọn danh mục chi tiêu cho khoản mua sắm này")
     String categoryId;
+    String destinationWalletId;
     String note;
 }

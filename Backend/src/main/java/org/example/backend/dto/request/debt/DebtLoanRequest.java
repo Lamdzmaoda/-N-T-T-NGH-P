@@ -43,6 +43,8 @@ public class DebtLoanRequest {
     // Với TERM_LOAN: true = khoản vay mới còn tiền trong ví vay để chi tiêu; false = nợ cũ đã tiêu hết
     Boolean disburseToWallet;
 
+    String disbursementWalletId;
+
     LocalDate dueDate;
     String note;
     String bankName;

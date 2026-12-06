@@ -57,6 +57,7 @@ public class RecurringTransactionService {
 
         LocalDate startDate = request.getStartDate() != null ? request.getStartDate() : LocalDate.now();
         validateDateRange(startDate, request.getEndDate());
+        validateStartDateNotInPast(startDate);
 
         RecurringTransaction schedule = RecurringTransaction.builder()
                 .user(user)
@@ -235,7 +236,7 @@ public class RecurringTransactionService {
                     displayName(schedule), action, VN_FORMAT.format(schedule.getAmount()),
                     walletLabel, schedule.getNextRunDate().format(DATE_FORMAT), daysLeft);
             notificationPushService.notify(schedule.getUser(), title, message,
-                    NotificationType.RECURRING_DUE_SOON, "/transactions");
+                    NotificationType.RECURRING_DUE_SOON, "/recurring-transactions");
         }
         log.info("[Scheduler] Đã kiểm tra {} lịch định kỳ sắp đến hạn", candidates.size());
     }
@@ -290,5 +291,10 @@ public class RecurringTransactionService {
             case QUARTERLY -> date.plusMonths(3);
             case YEARLY -> date.plusYears(1);
         };
+    }
+    private void validateStartDateNotInPast(LocalDate startDate) {
+        if (startDate.isBefore(LocalDate.now())) {
+            throw new AppException(ErrorCode.RECURRING_START_DATE_IN_PAST);
+        }
     }
 }

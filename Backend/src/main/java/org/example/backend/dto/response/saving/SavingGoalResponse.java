@@ -30,6 +30,7 @@ public class SavingGoalResponse {
     BigDecimal remainingAmount;
     Long daysRemaining;
     Boolean isCompleted;
+    BigDecimal excessAmount;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
 }
