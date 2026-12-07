@@ -19,7 +19,7 @@ const colors = [
   ["#EC4899", "Hồng"], ["#6366F1", "Chàm"], ["#14B8A6", "Xanh mòng két"], ["#64748B", "Xám"],
 ];
 
-export function GoalIcon({ icon, color }: { icon: string | null; color: string | null }) {
+export function GoalIcon({ icon, color }: { icon?: string | null; color?: string | null }) {
   const Icon = icons.find((item) => item.key === icon)?.Icon ?? PiggyBank;
   return (
     <span aria-hidden="true" style={{ backgroundColor: color || "#10B981" }}
