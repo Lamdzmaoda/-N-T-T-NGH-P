@@ -72,7 +72,7 @@ public class RecurringTransactionProcessor {
             String missing = isTransfer ? "ví nguồn hoặc ví đích" : "ví hoặc danh mục";
             notificationPushService.notify(user, "Lịch giao dịch định kỳ đã tạm dừng",
                     String.format("Không tìm thấy %s của lịch \"%s\".", missing, displayName(schedule)),
-                    NotificationType.SYSTEM, "/transactions");
+                    NotificationType.SYSTEM, "/recurring-transactions");
             return;
         }
 
@@ -145,14 +145,14 @@ public class RecurringTransactionProcessor {
             notificationPushService.notify(user, "Lịch giao dịch định kỳ đã kết thúc",
                     String.format("Lịch \"%s\" đã hết hạn vào ngày %s.",
                             displayName(schedule), endDate.format(DATE_FORMAT)),
-                    NotificationType.SYSTEM, "/transactions");
+                    NotificationType.SYSTEM, "/recurring-transactions");
         }
         if (failed > 0) {
             notificationPushService.notify(user, "Giao dịch định kỳ bị bỏ qua",
                     String.format("Lịch \"%s\": bỏ qua %d kỳ (%s – %s). Lý do: %s",
                             displayName(schedule), failed,
                             firstSkipped.format(DATE_FORMAT), lastSkipped.format(DATE_FORMAT), lastError),
-                    NotificationType.SYSTEM, "/transactions");
+                    NotificationType.SYSTEM, "/recurring-transactions");
         }
         if (generated > 0) {
             log.info("Đã tạo {} giao dịch từ lịch {} của user {}", generated, schedule.getId(), user.getUsername());

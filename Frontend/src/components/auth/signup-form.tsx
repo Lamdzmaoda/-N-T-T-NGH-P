@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import OtpVerificationView from "./OtpVerificationView";
@@ -140,10 +141,10 @@ export function SignupForm({
 
   return (
     <div className={cn("w-full max-w-[560px]", className)} {...props}>
-      <div className="mb-8">
-        <h1 className="text-3xl font-medium leading-tight text-foreground">
-          Tạo tài khoản
-        </h1>
+      <div className="signin-intro">
+        <div className="signin-brand"><span className="signin-brand-icon"><BarChart3 aria-hidden="true" /></span><span>MoniQ</span></div>
+        <h1>Tạo tài khoản MoniQ</h1>
+        <p>Chào mừng bạn! Hãy đăng ký để bắt đầu.</p>
       </div>
 
       <form

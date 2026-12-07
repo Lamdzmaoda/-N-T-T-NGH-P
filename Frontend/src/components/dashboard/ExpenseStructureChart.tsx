@@ -107,17 +107,6 @@ export function ExpenseStructureChart() {
         <div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5 text-[11px] font-medium w-fit">
           <button
             type="button"
-            onClick={() => setFilterType("month")}
-            className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
-              filterType === "month"
-                ? "bg-card text-primary shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Tháng này
-          </button>
-          <button
-            type="button"
             onClick={() => setFilterType("today")}
             className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
               filterType === "today"
@@ -126,6 +115,17 @@ export function ExpenseStructureChart() {
             }`}
           >
             Hôm nay
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterType("month")}
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
+              filterType === "month"
+                ? "bg-card text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Tháng này
           </button>
         </div>
       </CardHeader>

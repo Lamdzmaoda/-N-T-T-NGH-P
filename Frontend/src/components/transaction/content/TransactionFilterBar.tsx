@@ -18,8 +18,8 @@ type TypeTab = "" | TransactionType;
 
 const TYPE_TABS: { id: TypeTab; label: string }[] = [
   { id: "", label: "Tất cả" },
-  { id: "EXPENSE", label: "Chi tiêu" },
   { id: "INCOME", label: "Thu nhập" },
+  { id: "EXPENSE", label: "Chi tiêu" },
   { id: "TRANSFER", label: "Chuyển tiền" },
 ];
 
@@ -80,7 +80,7 @@ export const TransactionFilterBar = () => {
   );
 
   return (
-    <div className="shrink-0 bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs flex flex-col gap-3">
+    <div className="shrink-0 bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs flex flex-col gap-2">
       {/* Hàng 1: Tabs lọc nhanh loại giao dịch + Tìm kiếm + Nút Bộ lọc nâng cao */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Tabs loại giao dịch */}
@@ -149,7 +149,7 @@ export const TransactionFilterBar = () => {
       </div>
 
       {/* Hàng 2: Bộ lọc Ví, Danh mục, Khoảng ngày */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1.5 border-t border-slate-100">
         {/* Select Ví */}
         <select
           value={filters.walletId || ""}

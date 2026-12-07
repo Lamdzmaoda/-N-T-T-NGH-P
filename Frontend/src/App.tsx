@@ -16,6 +16,7 @@ import BudgetsPage from "./pages/User/BudgetsPage";
 import SavingsPage from "./pages/User/SavingsPage";
 import DebtsPage from "./pages/User/DebtsPage";
 import ReportsPage from "./pages/User/ReportsPage";
+import RecurringPage from "./pages/User/RecurringPage";
 import AiAssistantPage from "./pages/User/AiAssistantPage";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { AppMotion } from "./components/motion/AppMotion";
@@ -44,6 +45,7 @@ function App() {
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
+              <Route path="/recurring-transactions" element={<RecurringPage />} />
               <Route path="/savings" element={<SavingsPage />} />
               <Route path="/debts" element={<DebtsPage />} />
               <Route path="/reports" element={<ReportsPage />} />

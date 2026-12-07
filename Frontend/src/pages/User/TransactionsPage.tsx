@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useTransactionStore } from "@/stores/useTransactionStore";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { analyticsService } from "@/services/analyticsService";
+import type { DashboardSummaryResponse } from "@/types/analytics";
 import { TransactionFilterBar } from "@/components/transaction/content/TransactionFilterBar";
 import { TransactionTable } from "@/components/transaction/content/TransactionTable";
+import { TransactionCalendar } from "@/components/transaction/content/TransactionCalendar";
 import AddTransactionModal from "@/components/transaction/dialog/AddTransactionModal";
 import type { Transaction } from "@/types/transaction";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   FileSpreadsheet,
@@ -32,28 +34,32 @@ const TransactionsPage = () => {
 
   const [addOpen, setAddOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
+  const [view, setView] = useState<"list" | "calendar">("list");
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const ownerId = useAuthStore((state) => state.user?.id);
+  const [openedAt] = useState(() => new Date());
+  const month = openedAt.getMonth() + 1;
+  const year = openedAt.getFullYear();
+  const [summaryResult, setSummaryResult] = useState<{
+    ownerId: string; page: typeof transactionPage; data?: DashboardSummaryResponse; error?: boolean;
+  }>();
+  const summaryLoading = !summaryResult || summaryResult.ownerId !== ownerId || summaryResult.page !== transactionPage;
+  const monthlySummary = summaryLoading ? undefined : summaryResult.data;
+  const summaryError = !summaryLoading && summaryResult.error;
 
   useEffect(() => {
     fetchTransactions(0);
   }, [fetchTransactions]);
 
-  // Tính nhanh tổng thu/chi của danh sách đang hiển thị trên trang hiện tại
-  const pageStats = useMemo(() => {
-    const items = transactionPage?.content || [];
-    let income = 0;
-    let expense = 0;
-    for (const tx of items) {
-      if (tx.type === "INCOME") income += tx.amount;
-      else if (tx.type === "EXPENSE") expense += tx.amount;
-    }
-    return {
-      income,
-      expense,
-      net: income - expense,
-    };
-  }, [transactionPage]);
+  useEffect(() => {
+    let active = true;
+    if (!ownerId) return;
+    analyticsService.getDashboardSummary(month, year)
+      .then((data) => { if (active) setSummaryResult({ ownerId, page: transactionPage, data }); })
+      .catch(() => { if (active) setSummaryResult({ ownerId, page: transactionPage, error: true }); });
+    return () => { active = false; };
+  }, [ownerId, month, year, transactionPage]);
 
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat("vi-VN", {
@@ -84,25 +90,46 @@ const TransactionsPage = () => {
         <DashboardHeader />
 
         {/* Container cố định chiều cao màn hình, chỉ Table rows cuộn bên trong */}
-        <div className="flex-1 min-h-0 flex flex-col p-4 md:p-6 gap-4 max-w-7xl w-full mx-auto">
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto p-4 md:px-6 md:py-4 gap-3 max-w-7xl w-full mx-auto lg:overflow-y-hidden">
           {/* 1. Header trang (ghim cố định) */}
-          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+          <div className="shrink-0 flex flex-col gap-4 lg:flex-row lg:items-center">
+            <div className="min-w-0 lg:w-1/4 lg:shrink-0">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 Giao dịch
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 Theo dõi, lọc đa tiêu chí, đối soát số dư và xuất sao kê Excel mọi khoản thu chi.
               </p>
+              <div className="mt-3 inline-flex gap-1 rounded-lg bg-muted p-1" aria-label="Chế độ xem giao dịch">
+                <Button size="sm" variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => setView("list")}>Danh sách</Button>
+                <Button size="sm" variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Lịch</Button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <dl className="grid min-w-0 flex-1 grid-cols-1 gap-4 rounded-xl bg-slate-100/80 px-5 py-4 sm:grid-cols-3 sm:gap-0">
+              <div className="min-w-0 sm:pr-4">
+                <dt className="text-xs font-medium text-slate-500">Tổng thu tháng {month}/{year}</dt>
+                <dd className="mt-2 break-words text-xl font-bold tabular-nums text-emerald-600">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `+${formatCurrency(monthlySummary.totalIncome)}`}</dd>
+              </div>
+              <div className="min-w-0 sm:border-l sm:border-slate-200 sm:px-4">
+                <dt className="text-xs font-medium text-slate-500">Tổng chi tháng {month}/{year}</dt>
+                <dd className="mt-2 break-words text-xl font-bold tabular-nums text-rose-600">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `-${formatCurrency(monthlySummary.totalExpense)}`}</dd>
+              </div>
+              <div className="min-w-0 sm:border-l sm:border-slate-200 sm:pl-4">
+                <dt className="text-xs font-medium text-slate-500">Chênh lệch tháng {month}/{year}</dt>
+                <dd className={cn("mt-2 break-words text-xl font-bold tabular-nums", monthlySummary && monthlySummary.totalSavings < 0 ? "text-rose-600" : "text-blue-600")}>
+                  {summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `${monthlySummary.totalSavings >= 0 ? "+" : ""}${formatCurrency(monthlySummary.totalSavings)}`}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center gap-1 lg:w-36 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-center">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setTrashOpen(true)}
-                className="h-9 gap-1.5 text-xs border-slate-200 text-slate-700 hover:bg-slate-100"
+                className="h-8 gap-1.5 text-xs border-slate-200 text-slate-700 hover:bg-slate-100 lg:order-3"
               >
                 <Trash2 className="size-3.5 text-slate-500" />
                 Thùng rác
@@ -114,7 +141,7 @@ const TransactionsPage = () => {
                 size="sm"
                 disabled={exporting}
                 onClick={exportExcel}
-                className="h-9 gap-1.5 text-xs border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800"
+                className="h-8 gap-1.5 text-xs border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 lg:order-2"
               >
                 {exporting ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -128,7 +155,7 @@ const TransactionsPage = () => {
                 type="button"
                 size="sm"
                 onClick={() => setAddOpen(true)}
-                className="h-9 gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-xs shadow-blue-500/20"
+                className="h-8 gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-xs shadow-blue-500/20 lg:order-1"
               >
                 <Plus className="size-4" />
                 Thêm giao dịch
@@ -136,51 +163,15 @@ const TransactionsPage = () => {
             </div>
           </div>
 
-          {/* 2. Thanh Summary 3 ô (ghim cố định) */}
-          <div className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500">
-                Tổng thu (trang hiện tại)
-              </span>
-              <div className="text-lg font-extrabold text-emerald-600 mt-0.5">
-                +{formatCurrency(pageStats.income)}
-              </div>
-            </Card>
-
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500">
-                Tổng chi (trang hiện tại)
-              </span>
-              <div className="text-lg font-extrabold text-rose-600 mt-0.5">
-                -{formatCurrency(pageStats.expense)}
-              </div>
-            </Card>
-
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500">
-                Chênh lệch dòng tiền
-              </span>
-              <div
-                className={cn(
-                  "text-lg font-extrabold mt-0.5",
-                  pageStats.net >= 0 ? "text-blue-600" : "text-rose-600"
-                )}
-              >
-                {pageStats.net >= 0 ? "+" : ""}
-                {formatCurrency(pageStats.net)}
-              </div>
-            </Card>
-          </div>
-
           {/* 3. Thanh Bộ lọc đa tiêu chí (ghim cố định) */}
-          <TransactionFilterBar />
+          {view === "list" && <TransactionFilterBar />}
 
           {/* 4. Bảng dữ liệu 6 cột (cuộn độc lập phần thân) */}
-          <TransactionTable
+          {view === "list" ? <TransactionTable
             onViewDetail={handleViewDetail}
             onEdit={handleEdit}
             onDelete={handleDelete}
-          />
+          /> : <TransactionCalendar onViewDetail={handleViewDetail} revision={transactionPage} />}
         </div>
       </SidebarInset>
 

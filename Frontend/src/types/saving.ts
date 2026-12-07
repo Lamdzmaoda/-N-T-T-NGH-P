@@ -1,18 +1,5 @@
 export type SavingStatus = "IN_PROGRESS" | "COMPLETED" | "FULFILLED" | "CANCELLED";
 
-export interface SavingGoalUpdateRequest {
-  name: string;
-  targetAmount: number;
-  targetDate?: string | null;
-  color?: string;
-  icon?: string;
-}
-
-export interface SavingGoalRequest extends SavingGoalUpdateRequest {
-  sourceWalletId?: string;
-  initialAmount?: number;
-}
-
 export interface SavingGoal {
   id: string;
   name: string;
@@ -20,9 +7,9 @@ export interface SavingGoal {
   walletName: string;
   targetAmount: number;
   currentAmount: number;
-  targetDate: string | null;
-  color: string | null;
-  icon: string | null;
+  targetDate?: string;
+  color?: string;
+  icon?: string;
   status: SavingStatus;
   progressPercentage: number;
   remainingAmount: number;
@@ -32,13 +19,35 @@ export interface SavingGoal {
   updatedAt: string;
 }
 
+export interface SavingGoalRequest {
+  name: string;
+  targetAmount: number;
+  targetDate?: string;
+  color?: string;
+  icon?: string;
+  sourceWalletId?: string;
+  initialAmount?: number;
+}
+
+export interface SavingGoalUpdateRequest {
+  name: string;
+  targetAmount: number;
+  targetDate?: string;
+  color?: string;
+  icon?: string;
+}
+
 export interface SavingDepositRequest {
   walletId: string;
   amount: number;
   note?: string;
 }
 
-export type SavingWithdrawRequest = SavingDepositRequest;
+export interface SavingWithdrawRequest {
+  walletId: string;
+  amount: number;
+  note?: string;
+}
 
 export interface SavingFulfillRequest {
   categoryId: string;

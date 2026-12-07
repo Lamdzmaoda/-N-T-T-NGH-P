@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Download, Lightbulb, PiggyBank, TrendingUp } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, Download, Scale, Search } from "lucide-react";
 import { toast } from "sonner";
+import { CountingNumber } from "@animate-ui/react/primitives/texts/counting-number";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { analyticsService } from "@/services/analyticsService";
 import { transactionService } from "@/services/transactionService";
 import { useAuthStore } from "@/stores/useAuthStore";
-import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "@/types/analytics";
 import { getErrorMessage } from "@/lib/errorHandler";
+import { cn } from "@/lib/utils";
+import type { CategoryExpenseResponse, DashboardSummaryResponse } from "@/types/analytics";
 import "../report.css";
 
 type Result<T> = { data?: T; error?: string; loading: boolean };
 const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
-const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const signedMoney = (value: number) => value > 0 ? `+${money(value)}` : value < 0 ? `−${money(Math.abs(value))}` : money(0);
 
 function useReportData<T>(load: () => Promise<T>): Result<T> {
   const [result, setResult] = useState<{ request: () => Promise<T>; result: Result<T> }>();
@@ -26,86 +28,104 @@ function useReportData<T>(load: () => Promise<T>): Result<T> {
   return result?.request === load ? result.result : { loading: true };
 }
 
-function Message({ loading, error }: { loading: boolean; error?: string }) {
-  return <p role={error ? "alert" : "status"} className="py-10 text-center text-sm text-muted-foreground">{loading ? "Đang tải dữ liệu…" : error}</p>;
+function PeriodSelect({ label, month, year, years, onMonth, onYear }: {
+  label: string; month: number; year: number; years: number[]; onMonth: (value: number) => void; onYear: (value: number) => void;
+}) {
+  return <div className="flex flex-wrap items-center gap-2">
+    <span className="text-sm text-muted-foreground">{label}</span>
+    <NativeSelect aria-label={`Tháng ${label.toLowerCase()}`} value={month} onChange={(event) => onMonth(Number(event.target.value))}>
+      {Array.from({ length: 12 }, (_, index) => <NativeSelectOption key={index + 1} value={index + 1}>Tháng {index + 1}</NativeSelectOption>)}
+    </NativeSelect>
+    <NativeSelect aria-label={`Năm ${label.toLowerCase()}`} value={year} onChange={(event) => onYear(Number(event.target.value))}>
+      {years.map((value) => <NativeSelectOption key={value} value={value}>{value}</NativeSelectOption>)}
+    </NativeSelect>
+  </div>;
 }
 
 export default function ReportsContent() {
   const [now] = useState(() => new Date());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
-  const [categoryPeriod, setCategoryPeriod] = useState<"month" | "year">("month");
+  const [comparison, setComparison] = useState(() => ({ month: now.getMonth() === 0 ? 12 : now.getMonth(), year: now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear() }));
+  const [query, setQuery] = useState("");
   const [exporting, setExporting] = useState(false);
   const ownerId = useAuthStore((state) => state.user?.id);
-  const loadSummary = useCallback(() => ownerId ? analyticsService.getDashboardSummary(month, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year]);
-  const loadCashFlow = useCallback(() => ownerId ? analyticsService.getCashFlow(year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, year]);
-  const loadCategories = useCallback(() => ownerId ? analyticsService.getCategoryExpenses(undefined, categoryPeriod === "month" ? month : undefined, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year, categoryPeriod]);
-  const summary = useReportData<DashboardSummaryResponse>(loadSummary);
-  const cashFlow = useReportData<CashFlowResponse[]>(loadCashFlow);
+  const years = Array.from({ length: 12 }, (_, index) => now.getFullYear() - index);
+  const loadCurrent = useCallback(() => ownerId ? analyticsService.getDashboardSummary(month, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year]);
+  const loadPrevious = useCallback(() => ownerId ? analyticsService.getDashboardSummary(comparison.month, comparison.year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, comparison.month, comparison.year]);
+  const loadCategories = useCallback(() => ownerId ? analyticsService.getCategoryExpenses(undefined, month, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year]);
+  const loadPreviousCategories = useCallback(() => ownerId ? analyticsService.getCategoryExpenses(undefined, comparison.month, comparison.year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, comparison.month, comparison.year]);
+  const current = useReportData<DashboardSummaryResponse>(loadCurrent);
+  const previous = useReportData<DashboardSummaryResponse>(loadPrevious);
   const categories = useReportData<CategoryExpenseResponse[]>(loadCategories);
-  const totalCategories = categories.data?.reduce((total, item) => total + item.amount, 0) ?? 0;
-  const ratio = summary.data && summary.data.totalIncome > 0 ? (summary.data.totalSavings / summary.data.totalIncome) * 100 : null;
-  const period = `tháng ${month}/${year}`;
+  const previousCategories = useReportData<CategoryExpenseResponse[]>(loadPreviousCategories);
+  const rows = useMemo(() => {
+    if (!categories.data || !previousCategories.data) return [];
+    const entries = new Map<string, { id: string; name: string; current: number; previous: number }>();
+    categories.data.forEach((item) => entries.set(item.categoryId, { id: item.categoryId, name: item.categoryName, current: item.amount, previous: 0 }));
+    previousCategories.data.forEach((item) => {
+      const existing = entries.get(item.categoryId);
+      if (existing) existing.previous = item.amount;
+      else entries.set(item.categoryId, { id: item.categoryId, name: item.categoryName, current: 0, previous: item.amount });
+    });
+    return [...entries.values()].sort((a, b) => b.current - a.current || b.previous - a.previous);
+  }, [categories.data, previousCategories.data]);
+  const total = categories.data?.reduce((sum, item) => sum + item.amount, 0) ?? 0;
+  const visibleRows = rows.filter((row) => row.name.toLocaleLowerCase("vi").includes(query.trim().toLocaleLowerCase("vi")));
+  const biggestChange = [...rows].sort((a, b) => Math.abs(b.current - b.previous) - Math.abs(a.current - a.previous))[0];
+  const loading = current.loading || previous.loading;
+  const comparisonError = current.error || previous.error;
+  const categoryError = categories.error || previousCategories.error;
 
   async function exportExcel() {
     setExporting(true);
-    const endDay = new Date(year, month, 0).getDate();
     const prefix = `${year}-${String(month).padStart(2, "0")}`;
     try {
-      await transactionService.exportToExcel({ startDate: `${prefix}-01`, endDate: `${prefix}-${endDay}` });
+      await transactionService.exportToExcel({ startDate: `${prefix}-01`, endDate: `${prefix}-${new Date(year, month, 0).getDate()}` });
       toast.success("Đã xuất sao kê giao dịch.");
     } catch (error) { toast.error(getErrorMessage(error, "Không thể xuất sao kê giao dịch.")); }
     finally { setExporting(false); }
   }
 
-  const stats = [
-    { label: "Tổng thu nhập", value: summary.data && money(summary.data.totalIncome), change: summary.data?.incomeGrowthRate, icon: ArrowDownLeft, tone: "text-emerald-600 bg-emerald-50" },
-    { label: "Tổng chi tiêu", value: summary.data && money(summary.data.totalExpense), change: summary.data?.expenseGrowthRate, icon: ArrowUpRight, tone: "text-orange-600 bg-orange-50" },
-    { label: "Thu − chi", value: summary.data && money(summary.data.totalSavings), icon: PiggyBank, tone: "text-primary bg-primary/10" },
-    { label: "Tỷ lệ tiết kiệm", value: ratio === null ? "—" : `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(ratio)}%`, icon: TrendingUp, tone: "text-violet-600 bg-violet-50" },
+  const metrics = [
+    { label: "Thu nhập", current: current.data?.totalIncome, previous: previous.data?.totalIncome, icon: ArrowDownLeft, tone: "text-success bg-success/10" },
+    { label: "Chi tiêu", current: current.data?.totalExpense, previous: previous.data?.totalExpense, icon: ArrowUpRight, tone: "text-destructive bg-destructive/10" },
+    { label: "Thu − chi", current: current.data?.totalSavings, previous: previous.data?.totalSavings, icon: Scale, tone: "text-primary bg-primary/10" },
   ];
-
   return <div className="report-page mx-auto grid max-w-7xl gap-5">
-    <header className="report-header flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="text-2xl font-bold tracking-tight text-foreground">Báo cáo & Phân tích</h1><p className="mt-1 text-sm text-muted-foreground">Hiểu rõ tình hình tài chính qua những con số.</p></div>
-      <div className="report-controls flex flex-wrap items-center gap-2">
-        <NativeSelect aria-label="Chọn tháng báo cáo" value={month} onChange={(event) => setMonth(Number(event.target.value))}>
-          {Array.from({ length: 12 }, (_, index) => <NativeSelectOption key={index + 1} value={index + 1}>Tháng {index + 1}</NativeSelectOption>)}
-        </NativeSelect>
-        <NativeSelect aria-label="Chọn năm báo cáo" value={year} onChange={(event) => setYear(Number(event.target.value))}>
-          {Array.from({ length: 11 }, (_, index) => now.getFullYear() - index).map((item) => <NativeSelectOption key={item} value={item}>{item}</NativeSelectOption>)}
-        </NativeSelect>
-        <Button variant="outline" onClick={exportExcel} disabled={exporting}><Download data-icon="inline-start" />{exporting ? "Đang xuất…" : "Xuất Excel"}</Button>
-      </div>
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div><h1 className="text-2xl font-bold tracking-tight">Báo cáo & Phân tích</h1><p className="mt-1 text-sm text-muted-foreground">So sánh các kỳ để hiểu rõ tiền của bạn thay đổi thế nào.</p></div>
+      <Button variant="outline" onClick={exportExcel} disabled={exporting}><Download data-icon="inline-start" />{exporting ? "Đang xuất…" : "Xuất Excel"}</Button>
     </header>
-    <section aria-label={`Tổng quan ${period}`} className="report-stats grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map(({ label, value, change, icon: Icon, tone }) => <div key={label} className="report-stat rounded-xl border border-border bg-card p-4 shadow-xs">
-        <div className="flex items-start gap-3"><span className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon className="size-5" aria-hidden="true" /></span>
-          <div className="min-w-0"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 break-words text-xl font-bold tabular-nums">{summary.loading ? "Đang tải…" : summary.error ? "—" : value}</p>
-            {change !== undefined && !summary.loading ? <p className="mt-1 text-xs text-muted-foreground">{change > 0 ? "+" : ""}{change.toLocaleString("vi-VN")}% so với tháng trước</p> : !summary.loading && <p className="mt-1 text-xs text-muted-foreground">{label === "Thu − chi" ? "Chênh lệch trong tháng" : "Tính trên tổng thu nhập"}</p>}
-          </div></div>
-      </div>)}
+    <section aria-label="Chọn kỳ báo cáo" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/10 bg-primary/5 p-4 shadow-xs">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <PeriodSelect label="Kỳ báo cáo" month={month} year={year} years={years} onMonth={setMonth} onYear={setYear} />
+        <PeriodSelect label="So sánh với" month={comparison.month} year={comparison.year} years={years} onMonth={(value) => setComparison((old) => ({ ...old, month: value }))} onYear={(value) => setComparison((old) => ({ ...old, year: value }))} />
+      </div>
+      <span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4" />Excel xuất kỳ báo cáo</span>
     </section>
-    {summary.error && <p role="alert" className="text-sm text-destructive">Không thể tải tổng quan: {summary.error}</p>}
-    <section className="report-panel report-flow rounded-xl border border-border bg-card p-5 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold">Xu hướng dòng tiền</h2><p className="mt-1 text-sm text-muted-foreground">Thu nhập và chi tiêu theo tháng trong năm {year}</p></div>
-        <div className="flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary" />Thu nhập</span><span className="flex items-center gap-1.5"><i className="report-expense-legend size-2 rounded-full" />Chi tiêu</span></div></div>
-      {cashFlow.loading || cashFlow.error ? <Message loading={cashFlow.loading} error={cashFlow.error} /> : <div className="report-cash-chart mt-5 h-64 w-full" role="img" aria-label={`Biểu đồ thu nhập và chi tiêu 12 tháng năm ${year}`}>
-        <ResponsiveContainer width="100%" height="100%"><BarChart data={cashFlow.data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}><CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" /><XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} /><YAxis width={58} tickLine={false} axisLine={false} fontSize={11} tickFormatter={(value: number) => value >= 1000000 ? `${value / 1000000}tr` : value >= 1000 ? `${value / 1000}k` : `${value}`} /><Tooltip formatter={(value) => money(Number(value))} /><Bar name="Thu nhập" dataKey="income" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={18} /><Bar name="Chi tiêu" dataKey="expense" fill="var(--chart-2)" radius={[4, 4, 0, 0]} maxBarSize={18} /></BarChart></ResponsiveContainer>
+    <section className="rounded-xl border border-border bg-card p-5 shadow-xs">
+      <div><h2 className="font-semibold">So sánh thu chi</h2><p className="mt-1 text-sm text-muted-foreground">Tháng {month}/{year} so với tháng {comparison.month}/{comparison.year}</p></div>
+      {loading ? <p role="status" className="py-8 text-center text-sm text-muted-foreground">Đang tải số liệu…</p> : comparisonError ? <p role="alert" className="py-8 text-center text-sm text-destructive">Không thể tải dữ liệu so sánh: {comparisonError}</p> : <div className="mt-5 grid gap-3 md:grid-cols-3">
+        {metrics.map(({ label, current: value, previous: old, icon: Icon, tone }) => <div key={label} className="rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:bg-muted/30 motion-reduce:transition-none">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground"><span className={cn("flex size-10 items-center justify-center rounded-lg", tone)}><Icon className="size-5" aria-hidden="true" /></span>{label}</div>
+          <p className="mt-3 break-words text-xl font-semibold tabular-nums" aria-label={money(value ?? 0)}><span aria-hidden="true"><CountingNumber number={value ?? 0} thousandSeparator="." /> ₫</span></p>
+          <p className="mt-2 text-xs text-muted-foreground">Kỳ so sánh: {money(old ?? 0)}</p>
+          <p className="mt-1 text-sm font-medium text-primary">{signedMoney((value ?? 0) - (old ?? 0))}</p>
+        </div>)}
       </div>}
     </section>
-    <div className="report-bottom grid gap-5 lg:grid-cols-2">
-      <section className="report-panel rounded-xl border border-border bg-card p-5 shadow-xs">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-bold">Chi tiêu theo danh mục</h2><p className="mt-1 text-sm text-muted-foreground">{categoryPeriod === "month" ? `Tháng ${month}/${year}` : `Năm ${year}`}</p></div>
-          <div className="flex rounded-lg bg-muted p-1" aria-label="Kỳ phân tích danh mục"><Button size="sm" variant={categoryPeriod === "month" ? "secondary" : "ghost"} aria-pressed={categoryPeriod === "month"} onClick={() => setCategoryPeriod("month")}>Tháng</Button><Button size="sm" variant={categoryPeriod === "year" ? "secondary" : "ghost"} aria-pressed={categoryPeriod === "year"} onClick={() => setCategoryPeriod("year")}>Năm</Button></div></div>
-        {categories.loading || categories.error ? <Message loading={categories.loading} error={categories.error} /> : !categories.data?.length ? <p className="py-12 text-center text-sm text-muted-foreground">Chưa có chi tiêu theo danh mục trong kỳ này.</p> : <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
-          <div className="report-pie-chart relative h-48 w-48 shrink-0"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={categories.data} dataKey="amount" nameKey="categoryName" innerRadius={55} outerRadius={82} strokeWidth={0}>{categories.data.map((item, index) => <Cell key={item.categoryId} fill={item.categoryColor || colors[index % colors.length]} />)}</Pie><Tooltip formatter={(value) => money(Number(value))} /></PieChart></ResponsiveContainer><div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"><span className="text-xs text-muted-foreground">Tổng chi có danh mục</span><strong className="text-sm">{money(totalCategories)}</strong></div></div>
-          <ul className="max-h-56 w-full flex-1 divide-y divide-border overflow-y-auto">{categories.data.map((item, index) => <li key={item.categoryId} className="flex items-center gap-2 py-2 text-sm"><span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: item.categoryColor || colors[index % colors.length] }} /><span className="min-w-0 flex-1 truncate">{item.categoryName}</span><span className="tabular-nums text-muted-foreground">{item.percentage.toLocaleString("vi-VN")}%</span><strong className="tabular-nums">{money(item.amount)}</strong></li>)}</ul>
-        </div>}
+    <div className="grid gap-5 lg:grid-cols-3">
+      <section className="rounded-xl border border-border bg-card p-5 shadow-xs lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Chi tiêu theo danh mục</h2><p className="mt-1 text-sm text-muted-foreground">Đối chiếu số tiền và mức thay đổi giữa hai kỳ.</p></div><div className="relative w-full sm:w-56"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input aria-label="Tìm danh mục báo cáo" placeholder="Tìm danh mục…" className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
+        {categories.loading || previousCategories.loading ? <p role="status" className="py-10 text-center text-sm text-muted-foreground">Đang tải danh mục…</p> : categoryError ? <p role="alert" className="py-10 text-center text-sm text-destructive">Không thể tải danh mục: {categoryError}</p> : visibleRows.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">{query ? "Không tìm thấy danh mục phù hợp." : "Chưa có chi tiêu theo danh mục trong hai kỳ."}</p> : <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border text-xs text-muted-foreground"><tr><th className="py-3 pr-4 font-medium">Danh mục</th><th className="px-3 py-3 text-right font-medium">Kỳ báo cáo</th><th className="px-3 py-3 text-right font-medium">Tỷ trọng</th><th className="px-3 py-3 text-right font-medium">Kỳ so sánh</th><th className="py-3 pl-3 text-right font-medium">Chênh lệch</th></tr></thead><tbody className="divide-y divide-border">{visibleRows.map((row) => <tr key={row.id}><th scope="row" className="py-3 pr-4 font-medium">{row.name}</th><td className="px-3 py-3 text-right tabular-nums">{money(row.current)}</td><td className="px-3 py-3 text-right tabular-nums text-muted-foreground">{total ? (row.current / total * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "0"}%</td><td className="px-3 py-3 text-right tabular-nums">{money(row.previous)}</td><td className="py-3 pl-3 text-right tabular-nums">{signedMoney(row.current - row.previous)}</td></tr>)}</tbody></table></div>}
       </section>
-      <section className="report-panel rounded-xl border border-border bg-card p-5 shadow-xs"><div className="flex items-center gap-2"><Lightbulb className="size-5 text-primary" aria-hidden="true" /><h2 className="font-bold">Nhận xét từ số liệu</h2></div><p className="mt-1 text-sm text-muted-foreground">Dựa trên dữ liệu trong kỳ đã chọn</p>
-        <div className="report-insights mt-5 grid gap-3">{summary.loading ? <Message loading /> : summary.error ? <p className="text-sm text-muted-foreground">Chưa thể nhận xét thu chi.</p> : <div className="rounded-lg bg-muted/60 p-4 text-sm"><strong>Thu − chi trong {period}</strong><p className="mt-1 text-muted-foreground">{summary.data && summary.data.totalSavings >= 0 ? `Bạn còn ${money(summary.data.totalSavings)} sau chi tiêu.` : `Chi tiêu vượt thu nhập ${money(Math.abs(summary.data?.totalSavings ?? 0))}.`}</p></div>}
-          {categories.loading ? <Message loading /> : categories.error ? <p className="text-sm text-muted-foreground">Chưa thể nhận xét danh mục.</p> : categories.data?.length ? <div className="rounded-lg bg-muted/60 p-4 text-sm"><strong>Danh mục chi nhiều nhất</strong><p className="mt-1 text-muted-foreground">{categories.data[0].categoryName}: {money(categories.data[0].amount)}, chiếm {categories.data[0].percentage.toLocaleString("vi-VN")}% chi tiêu có danh mục.</p></div> : <p className="text-sm text-muted-foreground">Chưa có dữ liệu danh mục để nhận xét.</p>}</div>
+      <section className="rounded-xl border border-border bg-card p-5 shadow-xs">
+        <h2 className="font-semibold">Điểm đáng chú ý</h2><p className="mt-1 text-sm text-muted-foreground">Tổng hợp từ số liệu của hai kỳ.</p>
+        <div className="mt-5 grid gap-3">
+          <div className="rounded-lg border border-primary/10 bg-primary/5 p-4"><p className="text-sm font-medium text-primary">Thay đổi chi tiêu</p><p className="mt-2 text-sm text-muted-foreground">{loading ? "Đang tải…" : comparisonError ? "Chưa thể tải dữ liệu." : `Chi tiêu chênh lệch ${signedMoney((current.data?.totalExpense ?? 0) - (previous.data?.totalExpense ?? 0))} so với kỳ đối chiếu.`}</p></div>
+          <div className="rounded-lg border border-success/10 bg-success/5 p-4"><p className="text-sm font-medium text-success">Danh mục biến động nhiều nhất</p><p className="mt-2 text-sm text-muted-foreground">{categories.loading || previousCategories.loading ? "Đang tải…" : categoryError ? "Chưa thể tải dữ liệu danh mục." : biggestChange && biggestChange.current !== biggestChange.previous ? `${biggestChange.name}: ${signedMoney(biggestChange.current - biggestChange.previous)}.` : "Chưa có biến động để so sánh."}</p></div>
+        </div>
       </section>
     </div>
   </div>;

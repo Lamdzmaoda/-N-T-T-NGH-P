@@ -15,9 +15,10 @@
 .report-panel { padding: 1.375rem; }
 .report-panel h2 { font-size: 1rem; }
 .report-cash-chart { height: 16rem; width: 100%; margin-top: 1.5rem; }
-.report-cash-chart, .report-stats { --chart-2: var(--color-blue-300); }
+.report-flow { --report-income: oklch(0.62 0.13 163); --report-expense: oklch(0.60 0.20 25); }
 .report-pie-chart { height: 12rem; width: 12rem; }
-.report-expense-legend { background-color: var(--color-blue-300); }
+.report-income-legend { background-color: var(--report-income); }
+.report-expense-legend { background-color: var(--report-expense); }
 .report-flow i { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; }
 .report-insights > div { padding: 1rem 1.125rem; border: 1px solid var(--border); background: var(--muted); }
 .report-insights > div:first-child { border-left: 3px solid #3b82f6; }
