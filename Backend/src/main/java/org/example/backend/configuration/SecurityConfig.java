@@ -1,6 +1,7 @@
 package org.example.backend.configuration;
 
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -29,13 +30,15 @@ import javax.crypto.spec.SecretKeySpec;
 @EnableMethodSecurity
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {
-            "/users","/auth/token","/auth/introspect","/auth/logout","/auth/refresh"
+            "/users","/auth/token","/auth/introspect","/auth/logout","/auth/refresh", "/auth/outbound/**", "/auth/verify-otp", "/auth/resend-otp",
+            "/auth/forgot-password", "/auth/reset-password" , "/auth/verify-reset-otp"
     };
     private final String[] PUBLIC_GET_ENDPOINTS = {
             "/swagger-ui.html",
             "/swagger-ui/**",
             "/v3/api-docs/**",
-            "/api-docs/**"
+            "/api-docs/**",
+
     };
     @Value("${jwt.signerKey}")
     private String jwtSignerKey;
@@ -48,11 +51,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
         http.authorizeHttpRequests(requests -> requests
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()
                 .anyRequest().authenticated());
-
         http.oauth2ResourceServer(oauth2 -> oauth2
                 .bearerTokenResolver(request -> {
                     String authHeader = request.getHeader("Authorization");
@@ -86,7 +89,6 @@ public class SecurityConfig {
     @Bean
     JwtDecoder jwtDecoder() {
         SecretKeySpec secretKey = new SecretKeySpec(jwtSignerKey.getBytes(), "HS512");
-
         return NimbusJwtDecoder.withSecretKey(secretKey)
                 .macAlgorithm(MacAlgorithm.HS512)
                 .build();

@@ -27,7 +27,6 @@ import {
   ArrowRight, // Trợ lý PFT AI
 } from "lucide-react";
 import SidebarBrand from "./sidebar/sidebarBrand";
-import SidebarTipCard from "./sidebar/sidebarTipCard";
 import SidebarMainMenu from "./sidebar/sidebarMainMenu";
 import SidebarProjectMenu from "./sidebar/sidebarProjectMenu";
 
@@ -49,8 +48,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
         {/* Nhóm 2: KẾ HOẠCH & PHÂN TÍCH */}
         <SidebarProjectMenu/>
-        {/* Card dưới cùng: Mẹo tài chính (Chuẩn Figma) */}
-        <SidebarTipCard/>
       </SidebarContent>
       {/* 3. Footer: User Profile */}
       <SidebarFooter className="border-t border-slate-100 p-2">

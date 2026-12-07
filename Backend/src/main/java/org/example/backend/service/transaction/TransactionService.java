@@ -4,30 +4,34 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.example.backend.dto.request.transaction.TransactionRequest;
-import org.example.backend.dto.request.transaction.TransactionUpdateRequest;
-import org.example.backend.dto.request.transaction.TransferRequest;
-import org.example.backend.dto.request.transaction.TransferUpdateRequest;
+import org.example.backend.dto.request.transaction.*;
 import org.example.backend.dto.response.transcation.TransactionResponse;
 import org.example.backend.entity.Category;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.Wallet;
+import org.example.backend.entity.recurring.RecurringTransaction;
+import org.example.backend.enums.DebtLoanStatus;
+import org.example.backend.enums.DebtLoanType;
 import org.example.backend.enums.TransactionType;
+import org.example.backend.enums.WalletType;
 import org.example.backend.event.createEvent.TransactionCreatedEvent;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.transaction.TransactionMapper;
 import org.example.backend.repository.categories.CategoryRepository;
+import org.example.backend.repository.debt.DebtLoanRepository;
 import org.example.backend.repository.transaction.TransactionRepository;
 import org.example.backend.repository.wallet.WalletRepository;
 import org.example.backend.service.auth.AuthenticationService;
+import org.example.backend.service.report.ExcelExportService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,6 +47,8 @@ public class TransactionService {
     AuthenticationService authenticationService;
     TransactionMapper transactionMapper;
     ApplicationEventPublisher eventPublisher;
+    ExcelExportService excelExportService;
+    DebtLoanRepository debtLoanRepository;
 
     @Transactional
     public TransactionResponse createTransaction(TransactionRequest request) {
@@ -62,8 +68,10 @@ public class TransactionService {
 
         if (request.getType() == TransactionType.EXPENSE) {
             wallet.debit(amount); // Tự kiểm tra số dư và tự trừ tiền!
+            syncCreditLoanDebtDelta(wallet, amount);
         } else {
             wallet.credit(amount); // Tự cộng tiền!
+            syncCreditLoanDebtDelta(wallet, amount.negate());
         }
         walletRepository.save(wallet);
         balanceAfter = wallet.getBalance();
@@ -123,7 +131,7 @@ public class TransactionService {
     @Transactional
     public void deleteTransaction(String id) {
         User user = authenticationService.getUserByContext();
-        Transaction transaction = transactionRepository.findByIdAndUserId(id, user.getId())
+        Transaction transaction = transactionRepository.findByIdAndUserIdAndIsDeletedFalse(id, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
 
         Wallet wallet = transaction.getWallet();
@@ -136,23 +144,74 @@ public class TransactionService {
         } else if (transaction.getType() == TransactionType.TRANSFER) {
             wallet.credit(amount); // Hoàn lại ví nguồn
             Wallet destWallet = transaction.getDestinationWallet();
-            if (destWallet != null) {
+            if (destWallet != null && !isTermLoanDestinationWallet(destWallet)) {
                 destWallet.debit(amount); // Thu hồi từ ví đích
                 walletRepository.save(destWallet);
+                syncCreditLoanDebtDelta(destWallet, amount);
             }
         }
         walletRepository.save(wallet);
-        transactionRepository.delete(transaction);
+        transaction.setIsDeleted(true);
+        transaction.setDeletedAt(LocalDateTime.now());
+        transactionRepository.save(transaction);
+    }
 
+    @Transactional
+    public TransactionResponse restoreTransaction(String id) {
+        User user = authenticationService.getUserByContext();
+        Transaction transaction = transactionRepository.findById(id)
+                .filter(t -> t.getUser().getId().equals(user.getId()) &&
+                        Boolean.TRUE.equals(t.getIsDeleted()))
+                .orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
+        Wallet wallet = transaction.getWallet();
+        BigDecimal amount = transaction.getAmount();
+
+        if (transaction.getType() == TransactionType.EXPENSE) {
+            wallet.debit(amount);
+        } else if (transaction.getType() == TransactionType.INCOME) {
+            wallet.credit(amount);
+        } else if (transaction.getType() == TransactionType.TRANSFER) {
+            wallet.debit(amount);
+            Wallet destWallet = transaction.getDestinationWallet();
+            if(destWallet != null && !isTermLoanDestinationWallet(destWallet)) {
+                destWallet.credit(amount);
+                walletRepository.save(destWallet);
+                syncCreditLoanDebtDelta(destWallet, amount);
+            }
+        }
+        walletRepository.save(wallet);
+
+        transaction.setIsDeleted(false);
+        transaction.setDeletedAt(null);
+
+        return transactionMapper.toTransactionResponse(transactionRepository.save(transaction));
+
+    }
+
+    // 3. Xóa vĩnh viễn khỏi Database
+    @Transactional
+    public void permanentDeleteTransaction(String id) {
+        User user = authenticationService.getUserByContext();
+        Transaction transaction = transactionRepository.findById(id)
+                .filter(t -> t.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
+        transactionRepository.delete(transaction);
+    }
+
+    // 4. Lấy danh sách giao dịch trong thùng rác
+    public List<TransactionResponse> getTrashTransactions() {
+        User user = authenticationService.getUserByContext();
+        return transactionRepository.findByUserIdAndIsDeletedTrueOrderByDeletedAtDesc(user.getId())
+                .stream().map(transactionMapper::toTransactionResponse).toList();
     }
 
     @Transactional
     public TransactionResponse updateTransaction(String id, TransactionUpdateRequest request) {
         User user = authenticationService.getUserByContext();
-        Transaction transaction = transactionRepository.findByIdAndUserId(id, user.getId())
+        Transaction transaction = transactionRepository.findByIdAndUserIdAndIsDeletedFalse(id, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
 
-        if(transaction.getType() == TransactionType.TRANSFER){
+        if (transaction.getType() == TransactionType.TRANSFER) {
             throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
         }
         Wallet oldWallet = transaction.getWallet();
@@ -160,7 +219,7 @@ public class TransactionService {
         TransactionType type = transaction.getType();
         if (type == TransactionType.EXPENSE) {
             oldWallet.setBalance(oldWallet.getBalance().add(oldAmount)); // Trả lại tiền chi
-        } else{
+        } else {
             oldWallet.setBalance(oldWallet.getBalance().subtract(oldAmount)); // Thu hồi tiền thu
         }
 
@@ -187,7 +246,7 @@ public class TransactionService {
             transaction.setCategory(newCategory);
         }
         walletRepository.save(newWallet);
-        if(!oldWallet.getId().equals(newWallet.getId())) {
+        if (!oldWallet.getId().equals(newWallet.getId())) {
             walletRepository.save(oldWallet);
         }
 
@@ -195,10 +254,10 @@ public class TransactionService {
         transaction.setAmount(newAmount);
         transaction.setBalanceAfter(newWallet.getBalance());
 
-        if(request.getTransactionDate() != null) {
+        if (request.getTransactionDate() != null) {
             transaction.setTransactionDate(request.getTransactionDate());
         }
-        if(request.getNote() != null) {
+        if (request.getNote() != null) {
             transaction.setNote(request.getNote());
         }
         if (request.getImageUrl() != null) {
@@ -208,13 +267,14 @@ public class TransactionService {
         log.info("User {} updated transaction {}", user.getUsername(), updatedTransaction.getId());
         return transactionMapper.toTransactionResponse(updatedTransaction);
     }
+
     @Transactional
     public TransactionResponse updateTransfer(String id, TransferUpdateRequest request) {
         User user = authenticationService.getUserByContext();
 
-        Transaction transaction = transactionRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
+        Transaction transaction = transactionRepository.findByIdAndUserIdAndIsDeletedFalse(id, user.getId()).orElseThrow(() -> new AppException(ErrorCode.TRANSACTION_NOT_FOUND));
 
-        if(transaction.getType() != TransactionType.TRANSFER) {
+        if (transaction.getType() != TransactionType.TRANSFER) {
             throw new AppException(ErrorCode.INVALID_TRANSACTION_TYPE);
         }
         Wallet oldSourceWallet = transaction.getWallet();
@@ -222,7 +282,7 @@ public class TransactionService {
         BigDecimal oldAmount = transaction.getAmount();
 
         oldSourceWallet.setBalance(oldSourceWallet.getBalance().add(oldAmount));
-        if(oldDestWallet != null){
+        if (oldDestWallet != null) {
             oldDestWallet.setBalance(oldDestWallet.getBalance().subtract(oldAmount));
         }
 
@@ -230,16 +290,16 @@ public class TransactionService {
 
         Wallet newSourceWallet = oldSourceWallet;
 
-        if(request.getSourceWalletId() != null && (oldDestWallet == null || !request.getDestinationWalletId().equals(oldDestWallet.getId()))){
+        if (request.getSourceWalletId() != null && (oldDestWallet == null || !request.getDestinationWalletId().equals(oldDestWallet.getId()))) {
             newSourceWallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getSourceWalletId(), user.getId())
                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
         }
         Wallet newDestWallet = oldDestWallet;
-        if(request.getDestinationWalletId() != null && !request.getSourceWalletId().equals(oldSourceWallet.getId())){
+        if (request.getDestinationWalletId() != null && !request.getSourceWalletId().equals(oldSourceWallet.getId())) {
             newDestWallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getDestinationWalletId(), user.getId())
                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
         }
-        if(newSourceWallet.getId().equals(newDestWallet.getId())){
+        if (newSourceWallet.getId().equals(newDestWallet.getId())) {
             throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
         }
 
@@ -249,7 +309,7 @@ public class TransactionService {
         walletRepository.save(newSourceWallet);
         walletRepository.save(newDestWallet);
 
-        if(!oldSourceWallet.getId().equals(newSourceWallet.getId()) && !oldSourceWallet.getId().equals(newDestWallet.getId())) {
+        if (!oldSourceWallet.getId().equals(newSourceWallet.getId()) && !oldSourceWallet.getId().equals(newDestWallet.getId())) {
             walletRepository.save(oldSourceWallet);
         }
         if (oldDestWallet != null && !oldDestWallet.getId().equals(newSourceWallet.getId()) && !oldDestWallet.getId().equals(newDestWallet.getId())) {
@@ -274,16 +334,143 @@ public class TransactionService {
 
     public List<TransactionResponse> getRecentTransaction() {
         User user = authenticationService.getUserByContext();
-        return transactionRepository.findTop5ByUserIdOrderByTransactionDateDesc(user.getId())
+        return transactionRepository.findTop5ByUserIdAndIsDeletedIsFalseOrderByTransactionDateDesc(user.getId())
                 .stream()
                 .map(transactionMapper::toTransactionResponse)
                 .toList();
     }
 
-    public Page<TransactionResponse> getTransaction(Pageable page) {
+
+    public Page<TransactionResponse> getTransactionsWithFilter(TransactionFilterRequest filter, Pageable pageable) {
         User user = authenticationService.getUserByContext();
-        return transactionRepository.findByUserIdOrderByTransactionDateDesc(user.getId(), page)
-                .map(transactionMapper::toTransactionResponse);
+
+        LocalDateTime startDateTime = filter.getStartDate() != null ? filter.getStartDate().atStartOfDay() : null;
+        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().atTime(23, 59, 59, 999999999) : null;
+        String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
+        String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
+        String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
+        String recurringId = filter.getRecurringId() != null && !filter.getRecurringId().isBlank() ? filter.getRecurringId().trim() : null;
+
+        return transactionRepository.findTransactionsWithFilters(
+                user.getId(),
+                walletId,
+                categoryId,
+                recurringId,
+                filter.getType(),
+                startDateTime,
+                endDateTime,
+                filter.getMinAmount(),
+                filter.getMaxAmount(),
+                keyword,
+                pageable
+        ).map(transactionMapper::toTransactionResponse);
+    }
+
+    public byte[] exportTransactionsToExcel(TransactionFilterRequest filter) throws IOException {
+        User user = authenticationService.getUserByContext();
+        LocalDateTime startDateTime = filter.getStartDate() != null ? filter.getStartDate().atStartOfDay() : null;
+        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().atTime(23, 59, 59, 999999999) : null;
+        String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
+        String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
+        String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
+        String recurringId = filter.getRecurringId() != null && !filter.getRecurringId().isBlank() ? filter.getRecurringId().trim() : null;
+        // Lấy toàn bộ giao dịch thỏa mãn bộ lọc (tối đa 10,000 dòng để xuất báo cáo)
+        Pageable unpaged = org.springframework.data.domain.PageRequest.of(0, 10000, org.springframework.data.domain.Sort.by("transactionDate").descending());
+        List<Transaction> transactions = transactionRepository.findTransactionsWithFilters(
+                user.getId(), walletId, categoryId, recurringId, filter.getType(),
+                startDateTime, endDateTime, filter.getMinAmount(), filter.getMaxAmount(), keyword, unpaged
+        ).getContent();
+        return excelExportService.exportTransactions(transactions, user.getUsername());
+    }
+    public boolean isRecurringRunGenerated(String recurringId, LocalDateTime runAt) {
+        return transactionRepository.existsByRecurringIdAndTransactionDate(recurringId, runAt);
+    }
+    public Transaction createGeneratedTransaction(User user, Wallet wallet, Category category,
+                                                  TransactionType type, BigDecimal amount, String note,
+                                                  LocalDateTime transactionDate, RecurringTransaction recurring) {
+        if (type == TransactionType.TRANSFER) {
+            throw new AppException(ErrorCode.INVALID_TRANSACTION_TYPE);
+        }
+
+        if (type == TransactionType.EXPENSE) {
+            wallet.debit(amount);
+            syncCreditLoanDebtDelta(wallet, amount);
+        } else {
+            wallet.credit(amount);
+            syncCreditLoanDebtDelta(wallet, amount.negate());
+        }
+        walletRepository.save(wallet);
+
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .wallet(wallet)
+                .category(category)
+                .amount(amount)
+                .type(type)
+                .note(note)
+                .balanceAfter(wallet.getBalance())
+                .transactionDate(transactionDate != null ? transactionDate : LocalDateTime.now())
+                .recurring(recurring)
+                .build();
+        Transaction saved = transactionRepository.save(transaction);
+
+        // Bắn sự kiện EXPENSE để BudgetAlertListener tính ngân sách như giao dịch thường
+        if (saved.getType() == TransactionType.EXPENSE && saved.getCategory() != null) {
+            eventPublisher.publishEvent(new TransactionCreatedEvent(this, saved));
+        }
+        return saved;
+    }
+    // Sinh giao dịch chuyển khoản định kỳ: trừ ví nguồn, cộng ví đích, không có danh mục
+    public Transaction createGeneratedTransfer(User user, Wallet sourceWallet, Wallet destinationWallet,
+                                               BigDecimal amount, String note,
+                                               LocalDateTime transactionDate, RecurringTransaction recurring) {
+        sourceWallet.debit(amount);
+        destinationWallet.credit(amount);
+        walletRepository.save(sourceWallet);
+        walletRepository.save(destinationWallet);
+
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .wallet(sourceWallet)
+                .destinationWallet(destinationWallet)
+                .amount(amount)
+                .type(TransactionType.TRANSFER)
+                .note(note)
+                .balanceAfter(sourceWallet.getBalance())
+                .transactionDate(transactionDate != null ? transactionDate : LocalDateTime.now())
+                .recurring(recurring)
+                .build();
+        return transactionRepository.save(transaction);
+    }
+
+    private void syncCreditLoanDebtDelta(Wallet wallet, BigDecimal debtDelta) {
+        if (wallet == null || wallet.getType() != WalletType.CREDIT || debtDelta == null || debtDelta.compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+
+        debtLoanRepository.findByWalletIdAndIsActiveTrue(wallet.getId()).ifPresent(loan -> {
+            if (loan.getType() != DebtLoanType.CREDIT_LINE) {
+                return;
+            }
+            BigDecimal updated = loan.getRemainingAmount().add(debtDelta);
+            if (updated.compareTo(BigDecimal.ZERO) <= 0) {
+                loan.setRemainingAmount(BigDecimal.ZERO);
+                loan.setStatus(DebtLoanStatus.PAID);
+            } else {
+                loan.setRemainingAmount(updated);
+                loan.setStatus(DebtLoanStatus.ACTIVE);
+            }
+            debtLoanRepository.save(loan);
+        });
+    }
+
+    private boolean isTermLoanDestinationWallet(Wallet destWallet) {
+        if (destWallet == null || destWallet.getType() != WalletType.CREDIT) {
+            return false;
+        }
+        return debtLoanRepository.findByWalletIdAndIsActiveTrue(destWallet.getId())
+                .map(loan -> loan.getType() == DebtLoanType.TERM_LOAN)
+                .orElse(false);
     }
 
 

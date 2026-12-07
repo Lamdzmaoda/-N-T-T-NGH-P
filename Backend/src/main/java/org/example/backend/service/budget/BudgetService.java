@@ -10,6 +10,7 @@ import org.example.backend.entity.Budget;
 import org.example.backend.entity.Category;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
+import org.example.backend.enums.CategoryType;
 import org.example.backend.enums.TransactionType;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
@@ -48,26 +49,45 @@ public class BudgetService {
         User user = authenticationService.getUserByContext();
 
         LocalDate now = LocalDate.now();
+        YearMonth currentMonth = YearMonth.now();
+        int month = (request.getMonth() != null) ? request.getMonth() : currentMonth.getMonthValue();
+        int year = (request.getYear() != null) ? request.getYear() : currentMonth.getYear();
 
-        int month = (request.getMonth() != null) ? request.getMonth() : now.getMonthValue();
-        int year = (request.getYear() != null) ? request.getYear() : now.getYear();
+        if (YearMonth.of(year, month).isBefore(currentMonth)) {
+            throw new AppException(ErrorCode.BUDGET_PAST_MONTH_NOT_ALLOWED);
+        }
 
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
 
-        if (budgetRepository.existsByUserIdAndCategoryIdAndMonthAndYear(
-                user.getId(), category.getId(), month, year
-        )) {
-            throw new AppException(ErrorCode.BUDGET_ALREADY_EXISTS);
+        if (category.getType() != CategoryType.EXPENSE) {
+            throw new AppException(ErrorCode.BUDGET_ONLY_FOR_EXPENSE);
         }
-        var budget = Budget.builder()
-                .user(user)
-                .category(category)
-                .amount(request.getAmount())
-                .month(month)
-                .year(year)
-                .build();
-        budgetRepository.save(budget);
+
+        // Khóa duy nhất bao gồm cả ngân sách đã xóa mềm.
+        Budget budget = budgetRepository.findByUserIdAndCategoryIdAndMonthAndYear(
+                user.getId(), category.getId(), month, year
+        ).orElse(null);
+
+        if (budget == null) {
+            budget = Budget.builder()
+                    .user(user)
+                    .category(category)
+                    .month(month)
+                    .year(year)
+                    .build();
+        } else {
+            if (!Boolean.TRUE.equals(budget.getIsDeleted())) {
+                throw new AppException(ErrorCode.BUDGET_ALREADY_EXISTS);
+            }
+            // Dùng lại bản ghi cũ để áp dụng hạn mức và chu kỳ cảnh báo mới.
+            budget.setIsDeleted(false);
+            budget.setDeletedAt(null);
+            budget.setNotifiedAt80(false);
+            budget.setNotifiedAt100(false);
+        }
+        budget.setAmount(request.getAmount());
+        budget = budgetRepository.save(budget);
 
         return calculateProgress(budget, month, year, user.getId());
     }
@@ -87,7 +107,7 @@ public class BudgetService {
         LocalDateTime start = ym.atDay(1).atStartOfDay();
         LocalDateTime end = ym.atEndOfMonth().atTime(23,59,59,999999999);
 
-        List<Transaction> transactions = transactionRepository.findByUserIdAndTransactionDateBetweenOrderByTransactionDateDesc(user.getId(), start, end)
+        List<Transaction> transactions = transactionRepository.findByUserIdAndIsDeletedIsFalseAndTransactionDateBetweenOrderByTransactionDateDesc(user.getId(), start, end)
                 .stream()
                 .filter(tx -> tx.getType() == TransactionType.EXPENSE && tx.getCategory() != null)
                 .toList();
@@ -113,18 +133,49 @@ public class BudgetService {
     public BudgetProgressResponse updateBudget(String budgetId, BudgetRequest request) {
         User user = authenticationService.getUserByContext();
 
-        Budget budget = budgetRepository.findByIdAndUserId(budgetId, user.getId())
+        Budget budget = budgetRepository.findByIdAndUserIdAndIsDeletedFalse(budgetId, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
+
+        if (YearMonth.of(budget.getYear(), budget.getMonth()).isBefore(YearMonth.now())) {
+            throw new AppException(ErrorCode.BUDGET_PAST_MONTH_NOT_ALLOWED);
+        }
 
         budget.setAmount(request.getAmount());
         // Nếu người dùng tăng hạn mức lên, có thể xem xét reset cờ thông báo nếu chi tiêu hiện tại tụt về mức an toàn
         budget = budgetRepository.save(budget);
         return calculateProgress(budget, budget.getMonth(), budget.getYear(), user.getId());
     }
+    // 1. Xóa tạm thời vào thùng rác
     @Transactional
     public void deleteBudget(String budgetId) {
         User user = authenticationService.getUserByContext();
-        Budget budget = budgetRepository.findByIdAndUserId(budgetId, user.getId())
+        Budget budget = budgetRepository.findByIdAndUserIdAndIsDeletedFalse(budgetId, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
+
+        budget.setIsDeleted(true);
+        budget.setDeletedAt(LocalDateTime.now());
+        budgetRepository.save(budget);
+    }
+
+    // 2. Khôi phục ngân sách từ thùng rác
+    @Transactional
+    public void restoreBudget(String budgetId) {
+        User user = authenticationService.getUserByContext();
+        Budget budget = budgetRepository.findById(budgetId)
+                .filter(b -> b.getUser().getId().equals(user.getId()) && Boolean.TRUE.equals(b.getIsDeleted()))
+                .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
+
+        budget.setIsDeleted(false);
+        budget.setDeletedAt(null);
+        budgetRepository.save(budget);
+    }
+
+    // 3. Xóa vĩnh viễn khỏi Database
+    @Transactional
+    public void permanentDeleteBudget(String budgetId) {
+        User user = authenticationService.getUserByContext();
+        Budget budget = budgetRepository.findById(budgetId)
+                .filter(b -> b.getUser().getId().equals(user.getId()))
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
 
         budgetRepository.delete(budget);
@@ -135,7 +186,7 @@ public class BudgetService {
         LocalDateTime start = ym.atDay(1).atStartOfDay();
         LocalDateTime end = ym.atEndOfMonth().atTime(23, 59, 59, 999999999);
 
-        List<Transaction> txs = transactionRepository.findByUserIdAndTransactionDateBetweenOrderByTransactionDateDesc(userId, start, end);
+        List<Transaction> txs = transactionRepository.findByUserIdAndIsDeletedIsFalseAndTransactionDateBetweenOrderByTransactionDateDesc(userId, start, end);
 
         BigDecimal spent = txs.stream()
                 .filter(tx -> tx.getType() == TransactionType.EXPENSE

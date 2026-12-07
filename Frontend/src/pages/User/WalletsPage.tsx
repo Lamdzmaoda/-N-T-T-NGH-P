@@ -1,0 +1,71 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { Plus, Search, Wallet as WalletIcon } from "lucide-react";
+import { AppSidebar } from "@/components/app-sidebar";
+import DashboardHeader from "@/components/layout/DashboardHeader";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { WalletCard } from "@/components/wallet/content/WalletCard";
+import { WalletCreateDialog } from "@/components/wallet/dialog/WalletCreateDialog";
+import { WalletEditDialog } from "@/components/wallet/dialog/WalletEditDialog";
+import { WalletDeleteDialog } from "@/components/wallet/dialog/WalletDeleteDialog";
+import { useRequest } from "@/components/savings/helpers";
+import { savingsService } from "@/services/savingsService";
+import { useWalletStore } from "@/stores/useWalletStore";
+import type { Wallet, WalletType } from "@/types/wallet";
+import { cn } from "@/lib/utils";
+import "@/styles/budget/budget-theme.css";
+import "@/styles/wallet/wallet-page.css";
+
+type FilterTab = "ALL" | WalletType;
+const tabs: { id: FilterTab; label: string }[] = [
+  { id: "ALL", label: "Tất cả" }, { id: "BANK", label: "Ngân hàng" },
+  { id: "E_WALLET", label: "Ví điện tử" }, { id: "CASH", label: "Tiền mặt" },
+  { id: "CREDIT", label: "Tín dụng" }, { id: "SAVING", label: "Tiết kiệm" },
+];
+
+export default function WalletsPage() {
+  const { wallets, totalBalance, loading, fetchMyWallets, fetchTotalBalance, toggleIncludeInTotal } = useWalletStore();
+  const [activeTab, setActiveTab] = useState<FilterTab>("ALL");
+  const [search, setSearch] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
+  const [deletingWallet, setDeletingWallet] = useState<Wallet | null>(null);
+  const { result: goalsResult, refresh: refreshGoals } = useRequest(savingsService.getSavings, "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.");
+
+  useEffect(() => { void fetchMyWallets(); void fetchTotalBalance(); }, [fetchMyWallets, fetchTotalBalance]);
+  const managedWallets = useMemo(() => {
+    if (!goalsResult?.data) return [];
+    const linkedIds = new Set(goalsResult.data.map((goal) => goal.walletId));
+    return wallets.filter((wallet) => !linkedIds.has(wallet.id));
+  }, [goalsResult, wallets]);
+  const ready = !loading && goalsResult?.data !== undefined;
+  const hasLinkedWallets = ready && managedWallets.length < wallets.length;
+  const keyword = search.trim().toLocaleLowerCase("vi");
+  const filteredWallets = managedWallets.filter((wallet) => (activeTab === "ALL" || wallet.type === activeTab) && wallet.name.toLocaleLowerCase("vi").includes(keyword));
+  const formattedTotal = totalBalance ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: totalBalance.currency || "VND" }).format(totalBalance.totalBalance) : "—";
+
+  return <SidebarProvider><AppSidebar /><SidebarInset className="savings-theme flex h-dvh min-w-0 flex-col overflow-hidden bg-background"><DashboardHeader />
+    <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6 lg:p-8"><div className="mx-auto flex max-w-7xl flex-col gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-2xl font-bold tracking-tight text-foreground">Ví của tôi</h1><p className="mt-1 text-sm text-muted-foreground">Quản lý tài khoản ngân hàng, ví điện tử và tiền mặt.</p></div><Button onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví mới</Button></header>
+      <section className="wallet-summary relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-8" aria-label="Tổng tài sản">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-sm font-medium">Tổng tài sản</p>{loading && !totalBalance ? <Skeleton className="mt-3 h-9 w-48" /> : <p className="mt-2 text-3xl font-bold tabular-nums">{formattedTotal}</p>}<p className="mt-2 text-xs">Gồm số dư các ví được tính vào tổng</p></div>
+          <div className="wallet-summary-count"><p className="text-xs">Ví trong danh sách</p><p className="mt-1 text-lg font-semibold tabular-nums">{ready ? managedWallets.length : "—"}</p></div></div>
+        {hasLinkedWallets && <p className="relative z-10 mt-4 text-xs">Ví liên kết với mục tiêu được quản lý tại <Link to="/savings" className="font-semibold underline underline-offset-4">Tiết kiệm</Link>.</p>}
+      </section>
+      <div className="wallet-toolbar flex flex-wrap items-center justify-between gap-3"><div role="group" aria-label="Lọc ví theo loại" className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-1">{tabs.map((tab) => {
+        const active = activeTab === tab.id;
+        const count = tab.id === "ALL" ? managedWallets.length : managedWallets.filter((wallet) => wallet.type === tab.id).length;
+        return <Button key={tab.id} type="button" size="sm" variant={active ? "secondary" : "ghost"} aria-pressed={active} onClick={() => setActiveTab(tab.id)} className={cn("rounded-lg", active && "wallet-filter-active")}>
+          {tab.label} {tab.id === "ALL" && ready && <span className="wallet-filter-count">{count}</span>}
+        </Button>;
+      })}</div><div className="wallet-search relative w-full sm:w-64"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input aria-label="Tìm kiếm ví" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm kiếm ví..." className="rounded-lg bg-card pl-9" /></div></div>
+      {goalsResult?.error ? <div className="rounded-xl border border-border bg-card p-5"><p role="alert" className="text-sm text-destructive">{goalsResult.error}</p><Button className="mt-3" type="button" variant="outline" onClick={refreshGoals}>Thử lại</Button></div> : !ready ? <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((item) => <Skeleton key={item} className="h-52 rounded-xl" />)}</div> : filteredWallets.length === 0 ? <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card p-10 text-center"><WalletIcon className="size-8 text-muted-foreground" aria-hidden="true" /><h2 className="mt-3 font-semibold">{search || activeTab !== "ALL" ? "Không tìm thấy ví phù hợp" : "Chưa có ví nào"}</h2><p className="mt-1 text-sm text-muted-foreground">{search || activeTab !== "ALL" ? "Thử tìm bằng tên khác hoặc chọn loại ví khác." : "Thêm ví đầu tiên để bắt đầu quản lý tài chính."}</p>{!search && activeTab === "ALL" && <Button className="mt-4" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví mới</Button>}</div> : <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{filteredWallets.map((wallet) => <WalletCard key={wallet.id} wallet={wallet} onEdit={setEditingWallet} onDelete={setDeletingWallet} onToggleIncludeInTotal={toggleIncludeInTotal} />)}</div>}
+    </div></main></SidebarInset>
+    <WalletCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
+    <WalletEditDialog wallet={editingWallet} open={!!editingWallet} onOpenChange={(open) => { if (!open) setEditingWallet(null); }} />
+    <WalletDeleteDialog wallet={deletingWallet} open={!!deletingWallet} onOpenChange={(open) => { if (!open) setDeletingWallet(null); }} />
+  </SidebarProvider>;
+}

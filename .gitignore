@@ -10,7 +10,7 @@ target/
 !.env.example
 client_secret_*.json
 
-# Logs & OS & Temp files
+# Logs, OS, Temp & Installers
 *.log
 .DS_Store
 Thumbs.db
@@ -31,6 +31,7 @@ Backend/*-for-agent.md
 Backend/lo-trinh-ai-agent.md
 
 # Local Reports, Drafts & Prototypes
+BAO_CAO_DO_AN/
 *.docx
 *.xlsx
 *.csv
@@ -41,3 +42,5 @@ DANH_SACH_*.md
 GLOSSARY.md
 JIRA_ROADMAP.md
 scripts/
+# graphify build output
+graphify-out/

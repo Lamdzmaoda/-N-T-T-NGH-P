@@ -1,0 +1,110 @@
+/* Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 */
+
+.auth436-card {
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1.375rem 1.375rem 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 28px 56px -24px oklch(0 0 0 / 0.35),
+    0 4px 12px -4px oklch(0 0 0 / 0.12);
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.45, 0.5, 1),
+    opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth436-card[data-phase="leaving"] {
+  transform: translateY(10px) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.auth436-icon {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin-bottom: 1rem;
+  border-radius: 1.125rem;
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+  transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.auth436-card[data-phase="busy"] .auth436-icon {
+  animation: auth436-out 1s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+@keyframes auth436-out {
+  0% { transform: none; }
+  35% { transform: translate(2px, -2px) rotate(-6deg); }
+  70% { transform: translate(1px, 1px) rotate(2deg); }
+  100% { transform: none; }
+}
+
+.auth436-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.auth436-desc {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.auth436-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.auth436-actions button {
+  flex: 1;
+  height: 2.625rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  transform: scale(var(--k, 1));
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1),
+    background-color 0.15s,
+    opacity 0.2s;
+}
+.auth436-actions button:active:not(:disabled) {
+  --k: 0.94;
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth436-actions button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.auth436-actions button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.auth436-no {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+}
+.auth436-no:hover:not(:disabled) {
+  background: var(--muted);
+}
+.auth436-ok {
+  background: var(--destructive);
+  color: var(--primary-foreground);
+}
+.auth436-ok:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--destructive) 86%, var(--foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth436-card,
+  .auth436-icon,
+  .auth436-actions button {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}

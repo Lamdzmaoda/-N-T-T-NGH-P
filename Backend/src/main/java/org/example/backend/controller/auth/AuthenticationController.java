@@ -6,10 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.example.backend.dto.ApiResponse;
-import org.example.backend.dto.request.auth.AuthenticationRequest;
-import org.example.backend.dto.request.auth.IntrospectRequest;
-import org.example.backend.dto.request.auth.LogoutRequest;
-import org.example.backend.dto.request.auth.RefreshRequest;
+import org.example.backend.dto.request.auth.*;
 import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.IntrospectResponse;
 import org.example.backend.exception.AppException;
@@ -111,6 +108,72 @@ public class AuthenticationController {
 
         return ApiResponse.<AuthenticationResponse>builder()
                 .result(result)
+                .build();
+    }
+    @PostMapping("/outbound/google")
+    ApiResponse<AuthenticationResponse> outboundGoogleLogin(
+            @RequestParam("code") String code,
+            HttpServletResponse response) {
+        var result = authenticationService.outboundAuthenticate(code);
+        Cookie refreshCookie = new Cookie("refreshToken", result.getRefreshToken());
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(false);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(7 * 24 * 3600); // 7 ngày
+        response.addCookie(refreshCookie);
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(result)
+                .build();
+    }
+    @PostMapping("/verify-otp")
+    public ApiResponse<AuthenticationResponse> verifyOtp(
+            @RequestBody @jakarta.validation.Valid org.example.backend.dto.request.auth.VerifyOtpRequest request,
+            HttpServletResponse response) {
+        var result = authenticationService.verifyEmailOtp(request);
+
+        Cookie refreshCookie = new Cookie("refreshToken", result.getRefreshToken());
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(false);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(7 * 24 * 3600);
+        response.addCookie(refreshCookie);
+
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(result)
+                .build();
+    }
+
+    @PostMapping("/resend-otp")
+    public ApiResponse<String> resendOtp(
+            @RequestBody @jakarta.validation.Valid org.example.backend.dto.request.auth.ResendOtpRequest request) {
+        authenticationService.resendOtp(request.getEmail());
+        return ApiResponse.<String>builder()
+                .result("Mã OTP mới đã được gửi tới email của bạn")
+                .build();
+    }
+    @PostMapping("/forgot-password")
+    public ApiResponse<String> forgotPassword(
+            @RequestBody @jakarta.validation.Valid ForgotPasswordRequest request) {
+        authenticationService.forgotPassword(request.getEmail());
+        return ApiResponse.<String>builder()
+                .result("Mã OTP đã được gửi tới email của bạn")
+                .build();
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<String> resetPassword(
+            @RequestBody @jakarta.validation.Valid ResetPasswordRequest request) {
+        authenticationService.resetPassword(request);
+        return ApiResponse.<String>builder()
+                .result("Đặt lại mật khẩu thành công")
+                .build();
+    }
+    @PostMapping("/verify-reset-otp")
+    public ApiResponse<String> verifyResetOtp(
+            @RequestBody @jakarta.validation.Valid VerifyResetOtpRequest request) {
+        authenticationService.verifyResetOtp(request);
+        return ApiResponse.<String>builder()
+                .result("Mã OTP hợp lệ")
                 .build();
     }
 }

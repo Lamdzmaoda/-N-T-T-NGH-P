@@ -27,6 +27,7 @@ public enum ErrorCode {
     UNAUTHENTICATED(1006, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1007, "You do not have permission", HttpStatus.FORBIDDEN),
     INVALID_DOB(1008, "your age must be at least {min}", HttpStatus.BAD_REQUEST),
+    USER_LOCKED(1009, "Tài khoản của bạn đã bị khóa bởi quản trị viên", HttpStatus.FORBIDDEN),
 
     CATEGORY_NOT_FOUND(1010, "category not found", HttpStatus.NOT_FOUND),
     NOT_FOUND(1011, "not found", HttpStatus.NOT_FOUND),
@@ -49,7 +50,38 @@ public enum ErrorCode {
     INVALID_TRANSACTION_TYPE(1029, "Transcaction type invalid", HttpStatus.BAD_REQUEST),
     // Ngân sách (Budget)
     BUDGET_ALREADY_EXISTS(1030, "Budget for this category in the month already exists", HttpStatus.BAD_REQUEST),
-    BUDGET_NOT_FOUND(1031, "Budget not found", HttpStatus.NOT_FOUND)
+    BUDGET_NOT_FOUND(1031, "Budget not found", HttpStatus.NOT_FOUND),
+    INVALID_OTP(1033, "Mã OTP không chính xác hoặc đã hết hạn", HttpStatus.BAD_REQUEST),
+    EMAIL_NOT_VERIFIED(1034, "Tài khoản chưa được kích hoạt qua email. Vui lòng xác thực mã OTP!", HttpStatus.FORBIDDEN),
+    EMAIL_EXISTED(1035, "Email này đã được sử dụng trong hệ thống", HttpStatus.BAD_REQUEST),
+    SAVING_GOAL_NOT_FOUND(1036, "Mục tiêu tiết kiệm không tồn tại", HttpStatus.NOT_FOUND),
+    SAVING_GOAL_NAME_EXISTED(1037, "Tên mục tiêu tiết kiệm đã tồn tại", HttpStatus.BAD_REQUEST),
+    SAVING_WITHDRAW_EXCEEDED(1038, "Số tiền rút vượt quá số tiền hiện có trong mục tiêu tiết kiệm", HttpStatus.BAD_REQUEST),
+    SAVING_GOAL_ALREADY_FULFILLED(1039, "Mục tiêu này đã được hiện thực hóa chi tiêu trước đó", HttpStatus.BAD_REQUEST),
+    AI_RATE_LIMIT_EXCEEDED(1040, "Bạn đã sử dụng Trợ lý AI quá nhanh. Vui lòng đợi 1 phút rồi thử lại!", HttpStatus.TOO_MANY_REQUESTS),
+    AI_INVALID_RECEIPT_FILE(1041, "File hóa đơn phải là ảnh JPEG, PNG hoặc WEBP và tối đa 5MB", HttpStatus.BAD_REQUEST),
+    // Khoản vay & Tín dụng (Credit & Debt)
+    DEBT_LOAN_NOT_FOUND(1042, "Không tìm thấy khoản vay", HttpStatus.NOT_FOUND),
+    DEBT_LOAN_NAME_EXISTED(1043, "Tên khoản vay đã tồn tại", HttpStatus.BAD_REQUEST),
+    INVALID_REPAYMENT_AMOUNT(1044, "Số tiền trả gốc vượt quá dư nợ còn lại", HttpStatus.BAD_REQUEST),
+    REPAYMENT_AMOUNT_REQUIRED(1045, "Số tiền trả gốc hoặc trả lãi phải lớn hơn 0", HttpStatus.BAD_REQUEST),
+    INITIAL_DEBT_EXCEEDS_LIMIT(1046, "Dư nợ ban đầu không được lớn hơn hạn mức tín dụng", HttpStatus.BAD_REQUEST),
+    CANNOT_REDUCE_LIMIT_BELOW_DEBT(1047, "Hạn mức mới không được nhỏ hơn dư nợ hiện tại", HttpStatus.BAD_REQUEST),
+    WALLET_LINKED_TO_LOAN(1048, "Ví tín dụng đang liên kết với khoản vay, vui lòng xóa từ mục Khoản vay & Tín dụng", HttpStatus.BAD_REQUEST),
+    WALLET_LINKED_TO_SAVING(1049, "Ví tiết kiệm đang liên kết với mục tiêu tiết kiệm, vui lòng xóa từ mục Tiết kiệm", HttpStatus.BAD_REQUEST),
+    AI_DAILY_CHAT_LIMIT_EXCEEDED(1050, "Bạn đã dùng hết 30 lượt trò chuyện PFT AI trong ngày hôm nay. Vui lòng quay lại vào ngày mai!", HttpStatus.TOO_MANY_REQUESTS),
+    AI_DAILY_SCAN_LIMIT_EXCEEDED(1051, "Bạn đã dùng hết 10 lượt quét hóa đơn trong ngày hôm nay. Vui lòng quay lại vào ngày mai!", HttpStatus.TOO_MANY_REQUESTS),
+    BUDGET_PAST_MONTH_NOT_ALLOWED(1052, "Không thể tạo hoặc chỉnh sửa ngân sách cho tháng trong quá khứ", HttpStatus.BAD_REQUEST),
+    BUDGET_ONLY_FOR_EXPENSE(1053, "Chỉ có thể thiết lập ngân sách cho danh mục chi tiêu (EXPENSE)", HttpStatus.BAD_REQUEST),
+    // Đặt lại mật khẩu (Reset password)
+    GOOGLE_ACCOUNT_NO_PASSWORD(1054, "Tài khoản đăng nhập bằng Google không sử dụng mật khẩu", HttpStatus.BAD_REQUEST),
+    // Giao dịch định kỳ (Recurring)
+    RECURRING_TRANSACTION_NOT_FOUND(1055, "Không tìm thấy lịch giao dịch định kỳ", HttpStatus.NOT_FOUND),
+    RECURRING_INVALID_DATE_RANGE(1056, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu", HttpStatus.BAD_REQUEST),
+    RECURRING_ALREADY_ENDED(1057, "Lịch giao dịch định kỳ đã kết thúc, vui lòng cập nhật ngày kết thúc mới", HttpStatus.BAD_REQUEST),
+    RECURRING_SKIP_EXCEEDS_END(1058, "Không thể bỏ qua kỳ tiếp theo vì đã vượt quá ngày kết thúc của lịch", HttpStatus.BAD_REQUEST),
+    RECURRING_INACTIVE(1059, "Lịch đang tạm dừng, không thể bỏ qua kỳ", HttpStatus.BAD_REQUEST),
+    ;
     ;
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {
