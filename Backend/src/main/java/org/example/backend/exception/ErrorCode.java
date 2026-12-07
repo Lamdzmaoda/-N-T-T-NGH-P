@@ -81,6 +81,17 @@ public enum ErrorCode {
     RECURRING_ALREADY_ENDED(1057, "Lịch giao dịch định kỳ đã kết thúc, vui lòng cập nhật ngày kết thúc mới", HttpStatus.BAD_REQUEST),
     RECURRING_SKIP_EXCEEDS_END(1058, "Không thể bỏ qua kỳ tiếp theo vì đã vượt quá ngày kết thúc của lịch", HttpStatus.BAD_REQUEST),
     RECURRING_INACTIVE(1059, "Lịch đang tạm dừng, không thể bỏ qua kỳ", HttpStatus.BAD_REQUEST),
+    // Giao dịch định kỳ: không cho tạo lịch bắt đầu trong quá khứ
+    RECURRING_START_DATE_IN_PAST(1064, "Ngày bắt đầu không được trong quá khứ", HttpStatus.BAD_REQUEST),
+    // Khoản vay cố định: giải ngân vào ví tiêu dùng thật
+    DISBURSEMENT_WALLET_REQUIRED(1065, "Vui lòng chọn ví nhận tiền giải ngân", HttpStatus.BAD_REQUEST),
+    DISBURSEMENT_WALLET_INVALID(1066, "Chỉ giải ngân vào ví tiền mặt, ngân hàng hoặc ví điện tử", HttpStatus.BAD_REQUEST),
+    SAVING_FULFILL_REFUND_WALLET_REQUIRED(1067, "Số tiền dư cần chọn ví nhận hoàn trả khi hiện thực hóa mục tiêu", HttpStatus.BAD_REQUEST),
+    // Cho vay / Phải thu (Receivable)
+    RECEIVABLE_NOT_FOUND(1068, "Không tìm thấy khoản cho vay", HttpStatus.NOT_FOUND),
+    RECEIVABLE_NAME_EXISTED(1069, "Tên khoản cho vay đã tồn tại", HttpStatus.BAD_REQUEST),
+    RECEIVABLE_EXCEEDS_REMAINING(1070, "Số tiền thu hồi vượt quá số còn phải thu", HttpStatus.BAD_REQUEST),
+    RECEIVABLE_WALLET_INVALID(1071, "Chỉ cho vay từ ví tiền mặt, ngân hàng hoặc ví điện tử", HttpStatus.BAD_REQUEST)
     ;
     ;
 
