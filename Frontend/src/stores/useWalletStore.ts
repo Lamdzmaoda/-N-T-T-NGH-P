@@ -7,8 +7,9 @@ import type {
   WalletUpdateRequest,
 } from "@/types/wallet";
 import { toast } from "sonner";
-import { boolean } from "zod";
 import { create } from "zustand";
+
+let latestToggleTotalRequest = 0;
 
 export const useWalletStore = create<WalletState>((set, get) => ({
   wallets: [],
@@ -73,14 +74,25 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   toggleIncludeInTotal: async (wallet: Wallet) => {
     try {
       await walletService.transferState(wallet.id);
-
-      const newStatus = !wallet.includeInTotal;
+      const currentWallet = get().wallets.find((item) => item.id === wallet.id);
+      const newStatus = !(currentWallet?.includeInTotal ?? wallet.includeInTotal);
+      set((state) => ({
+        wallets: state.wallets.map((item) => item.id === wallet.id ? { ...item, includeInTotal: newStatus } : item),
+      }));
       toast.success(
           newStatus
           ? `Đã tính ví "${wallet.name}" vào tổng tài sản`
           : `Đã loại ví "${wallet.name}" khỏi tổng tài sản`
       );
-      await Promise.all([get().fetchMyWallets(), get().fetchTotalBalance()]);
+      const request = ++latestToggleTotalRequest;
+      try {
+        const totalBalance = await walletService.getTotalBalance();
+        if (request === latestToggleTotalRequest) set({ totalBalance });
+      } catch (error) {
+        if (request === latestToggleTotalRequest) {
+          toast.error(getErrorMessage(error, "Không thể cập nhật tổng tài sản. Vui lòng thử tải lại."));
+        }
+      }
       return true;
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái tính tổng:", error);

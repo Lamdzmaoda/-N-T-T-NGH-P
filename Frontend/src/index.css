@@ -187,7 +187,7 @@ body {
     linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
   background-position: center top;
-  
+
 }
 /* Markdown cho bubble trợ lý AI */
 .ai-markdown > :first-child { margin-top: 0; }

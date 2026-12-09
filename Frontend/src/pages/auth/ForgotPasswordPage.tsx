@@ -3,16 +3,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, BarChart3, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthField } from "@/components/auth/authField";
 import { PasswordStrength } from "@/components/auth/passwordStrength";
 import { OtpVerificationCard } from "@/components/auth/OtpVerificationCard";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/services/authService";
 import { getErrorMessage } from "@/lib/errorHandler";
+import "@/styles/auth/signin-page.css";
 
 const emailSchema = z.object({
   email: z.string().min(1, "Vui lòng nhập email").email("Email không hợp lệ"),
@@ -111,19 +111,14 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <AuthShell>
+    <main className="signin-page">
+      <section className="recovery-card" aria-label="Khôi phục mật khẩu">
       <div className="w-full max-w-md">
-        <Link
-          to="/signin"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Về trang đăng nhập
-        </Link>
+        <div className="recovery-brand"><span className="signin-brand-icon"><BarChart3 aria-hidden="true" /></span><span>MoniQ</span></div>
 
         {step === "email" && (
           <>
-            <h1 className="text-3xl font-medium leading-tight text-foreground">
+            <h1 className="recovery-heading">
               Quên mật khẩu
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -133,7 +128,7 @@ const ForgotPasswordPage = () => {
 
             <form
               onSubmit={onSendOtp}
-              className="auth-fields mt-8 space-y-3"
+              className="auth-fields mt-6 space-y-3"
               noValidate
             >
               <AuthField
@@ -145,7 +140,7 @@ const ForgotPasswordPage = () => {
                 value={emailValue}
                 error={emailForm.formState.errors.email?.message}
               />
-              <Button type="submit" className="w-full" disabled={submitting}>
+              <Button type="submit" className="recovery-submit w-full" disabled={submitting}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Gửi mã OTP
               </Button>
@@ -174,7 +169,7 @@ const ForgotPasswordPage = () => {
 
         {step === "reset" && (
           <>
-            <h1 className="text-3xl font-medium leading-tight text-foreground">
+            <h1 className="recovery-heading">
               Đặt mật khẩu mới
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -184,7 +179,7 @@ const ForgotPasswordPage = () => {
 
             <form
               onSubmit={onReset}
-              className="auth-fields mt-8 space-y-3"
+              className="auth-fields mt-6 space-y-3"
               noValidate
             >
               <AuthField
@@ -206,15 +201,20 @@ const ForgotPasswordPage = () => {
                 value={confirmPassword}
                 error={resetForm.formState.errors.confirmPassword?.message}
               />
-              <Button type="submit" className="w-full" disabled={submitting}>
+              <Button type="submit" className="recovery-submit w-full" disabled={submitting}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Đặt lại mật khẩu
               </Button>
             </form>
           </>
         )}
+        <Link to="/signin" className="recovery-back inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Quay lại đăng nhập
+        </Link>
       </div>
-    </AuthShell>
+      </section>
+      <p className="signin-footer">MoniQ · Đồng hành cùng bạn trong mỗi kế hoạch tài chính</p>
+    </main>
   );
 };
 

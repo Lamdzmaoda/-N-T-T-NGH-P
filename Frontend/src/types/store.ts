@@ -5,6 +5,7 @@ import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
 import type { ExpenseGroup, ExpenseGroupInvitation, ExpenseGroupMember, GroupBalancesResponse, GroupExpense, GroupExpenseInput, GroupMemberPaymentInfoInput, GroupReviewDecision, GroupSettlement, GroupSettlementInput, GroupSettlementStatus } from "./group";
 import type { NotificationResponse } from "./notification";
+import type { SavingDepositRequest, SavingFulfillRequest, SavingGoal, SavingGoalRequest, SavingGoalUpdateRequest, SavingWithdrawRequest } from "./saving";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "./transaction";
 import type { AdminUserFilterParams, PageResponse, SignUpRequest, User, UserUpdateRequest } from "./User";
 import type { TotalBalanceResponse, Wallet, WalletCreationRequest, WalletUpdateRequest } from "./wallet";
@@ -93,6 +94,22 @@ export interface CategoryState {
   createCategory: (data: CategoryRequest) => Promise<boolean>;
   updateCategory: (id: string, data: CategoryRequest) => Promise<boolean>;
   deleteCategory: (id: string) => Promise<boolean>;
+}
+
+export interface SavingsState {
+  ownerId?: string;
+  savings: SavingGoal[];
+  error?: string;
+  loading: boolean;
+  submitting: boolean;
+  fetchAllGoals: (signal?: AbortSignal) => Promise<void>;
+  fetchGoalById: (id: string) => Promise<SavingGoal | undefined>;
+  createGoal: (data: SavingGoalRequest) => Promise<boolean>;
+  updateGoal: (id: string, data: SavingGoalUpdateRequest) => Promise<boolean>;
+  depositGoal: (id: string, data: SavingDepositRequest) => Promise<boolean>;
+  withdrawGoal: (id: string, data: SavingWithdrawRequest) => Promise<boolean>;
+  fulfillGoal: (id: string, data: SavingFulfillRequest) => Promise<boolean>;
+  deleteGoal: (id: string, destinationWalletId?: string) => Promise<boolean>;
 }
 
 export interface AnalyticsState {

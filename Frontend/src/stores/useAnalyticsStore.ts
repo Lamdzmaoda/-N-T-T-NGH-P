@@ -25,7 +25,7 @@ export const useAnalyticsStore = create<AnalyticsState>((set) => ({
   },
   fetchCashFlow: async (year) =>{
     try{
-      set({isCashFlowLoading: false});
+      set({isCashFlowLoading: true});
       const cashFlow = await analyticsService.getCashFlow(year);
       set({cashFlow});
     }catch (error) {
@@ -37,7 +37,7 @@ export const useAnalyticsStore = create<AnalyticsState>((set) => ({
   },
   fetchCategoryExpenses: async (day, month, year) =>{
     try{
-      set({isCategoryExpensesLoading: false});
+      set({isCategoryExpensesLoading: true});
       const categoryExpenses = await analyticsService.getCategoryExpenses(day, month, year);
       set({categoryExpenses});
     } catch (error) {

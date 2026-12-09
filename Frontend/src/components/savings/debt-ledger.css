@@ -1,0 +1,4 @@
+.debt-group-select select {
+  border-radius: var(--radius-lg);
+  background: var(--background);
+}

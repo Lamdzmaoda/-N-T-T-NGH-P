@@ -8,7 +8,7 @@ export function useTransactionWallets(open: boolean) {
     if (!open) return undefined;
     const [wallets, goals] = await Promise.all([
       walletService.getMyWallet(),
-      savingsService.list(signal),
+      savingsService.getSavings(signal),
     ]);
     const linkedWalletIds = new Set(goals.map((goal) => goal.walletId));
     return wallets.filter((wallet) => !linkedWalletIds.has(wallet.id));

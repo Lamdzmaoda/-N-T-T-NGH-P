@@ -32,7 +32,7 @@ export interface SavingGoalRequest {
 export interface SavingGoalUpdateRequest {
   name: string;
   targetAmount: number;
-  targetDate?: string;
+  targetDate?: string | null;
   color?: string;
   icon?: string;
 }

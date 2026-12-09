@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { cn } from "cn";
 import { Input } from "./input";
 
@@ -84,11 +84,25 @@ type MoneyInputProps = Omit<
 });
 
 export function MoneyInput(props: MoneyInputProps) {
-  const { value, onValueChange, asNumber, onBlur, onFocus, className, ...inputProps } = props;
+  const { value, onValueChange, asNumber, onBlur, onFocus, className, ref, ...inputProps } = props;
   const [draft, setDraft] = useState<string>();
   const composing = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaretChars = useRef<number | null>(null);
+  const attachInputRef = useCallback((element: HTMLInputElement | null) => {
+    inputRef.current = element;
+    if (typeof ref === "function") {
+      const cleanup = ref(element);
+      if (cleanup) {
+        return () => {
+          inputRef.current = null;
+          cleanup();
+        };
+      }
+    } else if (ref) {
+      ref.current = element;
+    }
+  }, [ref]);
 
   const rawValue = asNumber
     ? typeof value === "number" && Number.isFinite(value) ? String(value) : ""
@@ -123,7 +137,7 @@ export function MoneyInput(props: MoneyInputProps) {
   return (
     <Input
       {...inputProps}
-      ref={inputRef}
+      ref={attachInputRef}
       type="text"
       inputMode="decimal"
       className={cn(className, "text-left tabular-nums")}

@@ -14,7 +14,7 @@ export function DashboardGreeting() {
   // 3. State quản lý đóng/mở Modal
   const [openAddModal, setOpenAddModal] = useState(false);
   // Tự động lấy tháng và năm hiện tại (VD: tháng 10/2026)
-  const currentMonthYear = openedAt.toLocaleDateString('vi-VN', { 
+  const currentMonthYear = openedAt.toLocaleDateString('vi-VN', {
     month: '2-digit', 
     year: 'numeric' 
   })

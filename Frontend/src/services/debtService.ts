@@ -14,13 +14,20 @@ export interface DebtInput {
   disburseToWallet?: boolean;
   dueDate?: string;
   note?: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankAccountName?: string;
 }
+
+export type DebtUpdate = Partial<Pick<DebtInput, "name" | "lenderName" | "principalAmount" | "interestRate" | "dueDate" | "note" | "bankName" | "bankAccount" | "bankAccountName">>;
 
 export interface Debt extends DebtInput {
   id: string;
   walletId: string;
   remainingAmount: number;
   status: DebtStatus;
+  availableLimit?: number;
+  estimatedMonthlyInterest?: number;
 }
 
 export interface RepaymentInput {
@@ -28,6 +35,8 @@ export interface RepaymentInput {
   interestPaid: number;
   paymentWalletId: string;
   note?: string;
+  paymentMethod?: string;
+  repaymentDate?: string;
 }
 
 interface Repayment extends RepaymentInput {
@@ -36,27 +45,34 @@ interface Repayment extends RepaymentInput {
   repaymentDate: string;
 }
 
-interface DebtDetail {
+export interface DebtDetail {
   debtLoan: Debt;
   repayments: Repayment[];
+  vietQrUrl?: string;
 }
 
 const endpoint = "/debtLoan";
 
 export const debtService = {
-  async list(signal: AbortSignal) {
-    const { data } = await api.get<ApiResponse<Debt[]>>(endpoint, { signal });
+  async list() {
+    const { data } = await api.get<ApiResponse<Debt[]>>(endpoint);
     return data.result ?? [];
   },
   async create(input: DebtInput) {
     await api.post(endpoint, input);
   },
-  async detail(id: string, signal: AbortSignal) {
-    const { data } = await api.get<ApiResponse<DebtDetail>>(`${endpoint}/${id}`, { signal });
+  async detail(id: string) {
+    const { data } = await api.get<ApiResponse<DebtDetail>>(`${endpoint}/${id}`);
     if (!data.result) throw new Error("Không có thông tin khoản nợ.");
     return data.result;
   },
   async repay(id: string, input: RepaymentInput) {
     await api.post(`${endpoint}/${id}/repayments`, input);
+  },
+  async update(id: string, input: DebtUpdate) {
+    await api.put(`${endpoint}/${id}`, input);
+  },
+  async remove(id: string) {
+    await api.delete(`${endpoint}/${id}`);
   },
 };

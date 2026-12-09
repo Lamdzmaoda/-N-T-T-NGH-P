@@ -1,88 +1,111 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Controller, type Control, type FieldPath, type FieldValues, type UseFormRegisterReturn } from "react-hook-form";
+import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MoneyInput } from "@/components/ui/money-input";
+import { Field as UiField, FieldError, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { walletService } from "@/services/walletService";
-import { toast } from "sonner";
-import { money, selectClass, useRequest } from "./helpers";
+import { money, useRequest } from "./helpers";
 
 export function LoadMessage({ error, retry, loadingText = "Đang tải dữ liệu…" }: {
   error?: string; retry: () => void; loadingText?: string;
 }) {
   return error ? (
-    <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4">
-      <p role="alert" className="text-sm text-rose-800">{error}</p>
-      <Button type="button" variant="outline" onClick={retry}>Thử lại</Button>
+    <Alert variant="destructive" className="min-h-10">
+      <AlertDescription>{error}</AlertDescription>
+      <AlertAction>
+        <Button type="button" variant="outline" size="xs" onClick={retry}>Thử lại</Button>
+      </AlertAction>
+    </Alert>
+  ) : (
+    <div role="status">
+      <span className="sr-only">{loadingText}</span>
+      <Skeleton aria-hidden="true" className="h-8 w-full" />
     </div>
-  ) : <p role="status" className="p-4 text-sm text-slate-600">{loadingText}</p>;
-}
-
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="grid gap-1.5 text-sm font-medium text-slate-800">
-      {label}
-      {children}
-    </label>
   );
 }
 
-export function AmountField({ label, value, onChange }: {
-  label: string; value: string; onChange: (value: string) => void;
+type FieldControlProps = { id: string; "aria-invalid": boolean; "aria-describedby"?: string };
+
+export function Field({ label, error, children }: {
+  label: string;
+  error?: string;
+  children: (props: FieldControlProps) => ReactNode;
 }) {
-  return <Field label={label}><MoneyInput value={value} onValueChange={onChange} /></Field>;
+  const id = useId();
+  const errorId = id + "-error";
+  return (
+    <UiField data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? errorId : undefined })}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </UiField>
+  );
 }
 
-export function ActionDialog({ title, description, children, submit, success, onClose, onSaved,
-  action = "Lưu", destructive = false, blocked = false }: {
+export function AmountField<T extends FieldValues>({ label, name, control }: {
+  label: string; name: FieldPath<T>; control: Control<T>;
+}) {
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <Field label={label} error={fieldState.error?.message}>
+        {(props) => (
+          <MoneyInput {...props} name={field.name} ref={field.ref} onBlur={field.onBlur}
+            value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} />
+        )}
+      </Field>
+    )} />
+  );
+}
+
+export function ActionDialog({ title, description, children, onSubmit, onClose,
+  pending, action = "Lưu", destructive = false, blocked = false }: {
   title: string;
   description: string;
   children: ReactNode;
-  submit: (form: FormData) => Promise<void>;
-  success: string;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   onClose: () => void;
-  onSaved: () => void;
+  pending: boolean;
   action?: string;
   destructive?: boolean;
   blocked?: boolean;
 }) {
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (blocked || submitting.current) return;
-    const form = new FormData(event.currentTarget);
     submitting.current = true;
-    setPending(true);
     setError("");
     try {
-      await submit(form);
+      await onSubmit(event);
     } catch (error) {
       setError(getErrorMessage(error, "Không thể lưu thay đổi."));
-      return;
     } finally {
       submitting.current = false;
-      setPending(false);
     }
-    toast.success(success);
-    onSaved();
   }
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !submitting.current) onClose(); }}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-5 sm:max-w-lg sm:p-6" showCloseButton={!pending}>
+      <DialogContent className="savings-theme max-h-11/12 overflow-y-auto rounded-xl bg-card sm:max-w-lg" showCloseButton={!pending}>
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
-          <DialogDescription className="text-sm">{description}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <form className="grid gap-4" onSubmit={handleSubmit}>
-          <fieldset disabled={pending} className="grid min-w-0 gap-4">{children}</fieldset>
-          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+        <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+          <FieldSet disabled={pending} className="min-w-0"><FieldGroup className="gap-4">{children}</FieldGroup></FieldSet>
+          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={pending} onClick={onClose}>Hủy</Button>
             <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={pending || blocked}>
+              {pending && <Spinner data-icon="inline-start" aria-hidden="true" />}
               {pending ? "Đang lưu…" : action}
             </Button>
           </DialogFooter>
@@ -92,8 +115,12 @@ export function ActionDialog({ title, description, children, submit, success, on
   );
 }
 
-export function WalletField({ label, name = "walletId", excludedId, excludedIds, required = true }: {
-  label: string; name?: string; excludedId?: string; excludedIds?: ReadonlySet<string>; required?: boolean;
+export function WalletField({ label, registration, error, excludedId, excludedIds }: {
+  label: string;
+  registration: UseFormRegisterReturn;
+  error?: string;
+  excludedId?: string;
+  excludedIds?: ReadonlySet<string>;
 }) {
   const { result, refresh } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
   if (!result || result.error) return <LoadMessage error={result?.error} retry={refresh} />;
@@ -103,13 +130,15 @@ export function WalletField({ label, name = "walletId", excludedId, excludedIds,
     (wallet) => wallet.id !== excludedId && !excludedIds?.has(wallet.id),
   );
   return (
-    <Field label={label}>
-      <select className={selectClass} name={name} required={required} defaultValue="">
-        <option value="">{wallets.length ? "Chọn ví" : "Chưa có ví khả dụng"}</option>
-        {wallets.map((wallet) => (
-          <option key={wallet.id} value={wallet.id}>{wallet.name} · {money(wallet.balance)}</option>
-        ))}
-      </select>
+    <Field label={label} error={error}>
+      {(props) => (
+        <NativeSelect {...props} {...registration} className="w-full">
+          <NativeSelectOption value="">{wallets.length ? "Chọn ví" : "Chưa có ví khả dụng"}</NativeSelectOption>
+          {wallets.map((wallet) => (
+            <NativeSelectOption key={wallet.id} value={wallet.id}>{wallet.name} · {money(wallet.balance)}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+      )}
     </Field>
   );
 }

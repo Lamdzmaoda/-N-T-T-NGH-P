@@ -113,7 +113,7 @@ public class SavingGoalService {
 
         goal.setName(request.getName().trim());
         goal.setTargetAmount(request.getTargetAmount());
-        goal.setTargetAmount(request.getTargetAmount());
+        if (request.isTargetDateProvided()) goal.setTargetDate(request.getTargetDate());
         if (request.getColor() != null) goal.setColor(request.getColor());
         if (request.getIcon() != null) goal.setIcon(request.getIcon());
 

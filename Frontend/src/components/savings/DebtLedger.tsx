@@ -1,225 +1,214 @@
-import { useCallback, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ClockIcon, PlusIcon, ReceiptIcon, WarningCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { debtService, type Debt, type DebtInput } from "@/services/debtService";
-import { savingsService } from "@/services/savingsService";
-import { fieldText, isWholeAmount, money, selectClass, shortDate, useRequest } from "./helpers";
-import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "./shared";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useDebtStore } from "@/stores/useDebtStore";
+import { money, shortDate } from "./helpers";
+import { LoadMessage } from "./shared";
+import DebtDetailDialog from "./dialog/DebtDetailDialog";
+import NewDebtDialog from "./dialog/NewDebtDialog";
+import NewReceivableDialog from "./dialog/NewReceivableDialog";
+import "./debt-ledger.css";
 
 const statusLabel = { ACTIVE: "Đang trả", PAID: "Đã tất toán", OVERDUE: "Quá hạn" };
-const statusClass = {
-  ACTIVE: "bg-amber-50 text-amber-800",
-  PAID: "bg-emerald-50 text-emerald-800",
-  OVERDUE: "bg-rose-50 text-rose-800",
+const statusVariant = { ACTIVE: "outline", PAID: "secondary", OVERDUE: "destructive" } as const;
+const PAGE_SIZE = 6;
+type DebtGroup = "FRIENDS" | "BANK" | "CREDIT" | "OTHER";
+const groupLabels: Record<DebtGroup, string> = {
+  FRIENDS: "Bạn bè",
+  BANK: "Ngân hàng",
+  CREDIT: "Tín dụng",
+  OTHER: "Khác",
 };
 
-function NewDebtDialog({ close, saved }: { close: () => void; saved: () => void }) {
-  const [type, setType] = useState<DebtInput["type"]>("TERM_LOAN");
-  const [principal, setPrincipal] = useState("");
-  const [initial, setInitial] = useState("");
-  const credit = type === "CREDIT_LINE";
-
-  async function submit(form: FormData) {
-    const name = fieldText(form, "name");
-    const lenderName = fieldText(form, "lenderName");
-    const interestRate = Number(fieldText(form, "interestRate"));
-    if (!name || !lenderName) throw new Error("Nhập tên khoản nợ và bên cho vay.");
-    const principalAmount = Number(principal);
-    if (!isWholeAmount(principal) || principalAmount <= 0) {
-      throw new Error("Nhập số tiền nguyên lớn hơn 0 ₫.");
-    }
-    const initialRemainingAmount = initial ? Number(initial) : undefined;
-    if (initialRemainingAmount !== undefined &&
-      (!isWholeAmount(initial) || initialRemainingAmount > principalAmount)) {
-      throw new Error("Dư nợ ban đầu phải từ 0 đến số tiền gốc hoặc hạn mức.");
-    }
-    await debtService.create({
-      name, lenderName, type, principalAmount, interestRate, initialRemainingAmount,
-      dueDate: fieldText(form, "dueDate") || undefined,
-      note: fieldText(form, "note") || undefined,
-      disburseToWallet: credit ? undefined : form.has("disburse"),
-    });
-  }
-
-  return (
-    <ActionDialog title="Thêm khoản nợ" description="Ghi lại khoản bạn đi vay hoặc hạn mức tín dụng đang dùng."
-      submit={submit} success="Đã thêm khoản nợ." onClose={close} onSaved={saved} action="Thêm khoản nợ">
-      <Field label="Loại khoản nợ">
-        <select className={selectClass} value={type} onChange={(event) => setType(event.target.value === "CREDIT_LINE" ? "CREDIT_LINE" : "TERM_LOAN")}>
-          <option value="TERM_LOAN">Khoản vay cố định</option>
-          <option value="CREDIT_LINE">Hạn mức tín dụng</option>
-        </select>
-      </Field>
-      <Field label="Tên khoản nợ"><Input name="name" maxLength={120} required /></Field>
-      <Field label="Bên cho vay"><Input name="lenderName" maxLength={100} required /></Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AmountField label={credit ? "Hạn mức (₫)" : "Tiền gốc (₫)"} value={principal} onChange={setPrincipal} />
-        <AmountField label="Dư nợ ban đầu (tùy chọn)" value={initial} onChange={setInitial} />
-        <Field label="Lãi suất (%/năm)"><Input name="interestRate" type="number" min="0" max="500" step="any" defaultValue="0" required /></Field>
-        <Field label="Hạn trả (tùy chọn)"><Input name="dueDate" type="date" /></Field>
-      </div>
-      {!credit && <label className="flex items-start gap-2 text-sm text-slate-700">
-        <input type="checkbox" name="disburse" className="mt-1" /> Đưa tiền vay vào ví để chi tiêu
-      </label>}
-      <Field label="Ghi chú (tùy chọn)"><Input name="note" /></Field>
-    </ActionDialog>
-  );
-}
-
-function RepaymentDialog({ debt, close, saved }: { debt: Debt; close: () => void; saved: () => void }) {
-  const [principal, setPrincipal] = useState("");
-  const [interest, setInterest] = useState("");
-  const { result: goalsResult, refresh: refreshGoals } = useRequest(
-    savingsService.list,
-    "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.",
-  );
-  const linkedWalletIds = goalsResult?.data
-    ? new Set(goalsResult.data.map((goal) => goal.walletId))
-    : undefined;
-
-  async function submit(form: FormData) {
-    const principalPaid = Number(principal);
-    const interestPaid = Number(interest);
-    const paymentWalletId = fieldText(form, "walletId");
-    if (![principal, interest].every((amount) => !amount || isWholeAmount(amount)) ||
-      principalPaid + interestPaid <= 0) {
-      throw new Error("Nhập ít nhất một số tiền trả gốc hoặc lãi hợp lệ.");
-    }
-    if (principalPaid > debt.remainingAmount) throw new Error("Tiền trả gốc vượt dư nợ.");
-    if (!paymentWalletId) throw new Error("Chọn ví thanh toán.");
-    if (paymentWalletId === debt.walletId || linkedWalletIds?.has(paymentWalletId)) {
-      throw new Error("Chọn một ví thanh toán khác.");
-    }
-    await debtService.repay(debt.id, {
-      principalPaid, interestPaid, paymentWalletId, note: fieldText(form, "note") || undefined,
-    });
-  }
-
-  return (
-    <ActionDialog title="Ghi nhận trả nợ" description={"Dư nợ của " + debt.name + " là " + money(debt.remainingAmount) + "."}
-      submit={submit} success="Đã ghi nhận trả nợ." onClose={close} onSaved={saved}
-      action="Ghi nhận" blocked={!linkedWalletIds}>
-      {linkedWalletIds ? (
-        <WalletField label="Ví thanh toán" excludedId={debt.walletId} excludedIds={linkedWalletIds} />
-      ) : (
-        <LoadMessage error={goalsResult?.error} retry={refreshGoals} loadingText="Đang tải thông tin ví liên kết…" />
-      )}
-      <AmountField label="Tiền trả gốc (₫)" value={principal} onChange={setPrincipal} />
-      <AmountField label="Tiền trả lãi (₫)" value={interest} onChange={setInterest} />
-      <Field label="Ghi chú (tùy chọn)"><Input name="note" /></Field>
-    </ActionDialog>
-  );
-}
-
-function DebtDetailDialog({ id, close, refreshList }: { id: string; close: () => void; refreshList: () => void }) {
-  const [repaying, setRepaying] = useState(false);
-  const load = useCallback((signal: AbortSignal) => debtService.detail(id, signal), [id]);
-  const { result, refresh } = useRequest(load, "Không thể tải chi tiết khoản nợ.");
-  const detail = result?.data;
-  if (repaying && detail) {
-    return <RepaymentDialog debt={detail.debtLoan} close={() => setRepaying(false)} saved={() => {
-      setRepaying(false);
-      refresh();
-      refreshList();
-    }} />;
-  }
-
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-5 sm:max-w-lg sm:p-6">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-bold">{detail?.debtLoan.name ?? "Chi tiết khoản nợ"}</DialogTitle>
-          <DialogDescription className="text-sm">{detail?.debtLoan.lenderName ?? "Thông tin khoản vay và lịch sử trả nợ."}</DialogDescription>
-        </DialogHeader>
-        {detail ? <>
-          <dl className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
-            <div><dt className="text-slate-600">Còn phải trả</dt><dd className="text-base font-bold tabular-nums">{money(detail.debtLoan.remainingAmount)}</dd></div>
-            <div><dt className="text-slate-600">Hạn trả</dt><dd className="text-base font-semibold">{shortDate(detail.debtLoan.dueDate)}</dd></div>
-          </dl>
-          {detail.debtLoan.note && <p className="break-words text-sm text-slate-700">{detail.debtLoan.note}</p>}
-          <div className="grid gap-2">
-            <h3 className="text-sm font-bold text-slate-900">Lịch sử trả nợ</h3>
-            {(detail.repayments ?? []).length > 0 ? (
-              <ul className="max-h-56 divide-y divide-slate-100 overflow-auto">
-                {detail.repayments.map((record) => (
-                  <li key={record.id} className="grid gap-1 py-2">
-                    <div className="flex flex-wrap justify-between gap-1 text-sm">
-                      <span>{shortDate(record.repaymentDate)}</span>
-                      <strong className="tabular-nums">{money(record.totalPaid)}</strong>
-                    </div>
-                    <span className="text-xs text-slate-600">Gốc {money(record.principalPaid)} · Lãi {money(record.interestPaid)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-sm text-slate-600">Chưa có lần trả nợ nào.</p>}
-          </div>
-          {detail.debtLoan.remainingAmount > 0 && <DialogFooter>
-            <Button type="button" onClick={() => setRepaying(true)}>Ghi nhận trả nợ</Button>
-          </DialogFooter>}
-        </> : <LoadMessage error={result?.error} retry={refresh} />}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export default function DebtLedger() {
+  const ownerId = useAuthStore((state) => state.user?.id);
+  return <AccountDebtLedger key={ownerId} ownerId={ownerId} />;
+}
+
+function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
   const [adding, setAdding] = useState(false);
+  const [addingReceivable, setAddingReceivable] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
-  const { result, refresh } = useRequest(debtService.list, "Không thể tải sổ nợ.");
-  const debts = result?.data;
+  const [activeTab, setActiveTab] = useState("payable");
+  const [page, setPage] = useState(1);
+  const [typeFilter, setTypeFilter] = useState<"ALL" | DebtGroup>("ALL");
+  const [search, setSearch] = useState("");
+  const [groups, setGroups] = useState<Record<string, DebtGroup>>(() => {
+    if (!ownerId) return {};
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem("debt-groups:" + ownerId) || "{}");
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value).filter(([, group]) =>
+        typeof group === "string" && Object.hasOwn(groupLabels, group)
+      )) as Record<string, DebtGroup>;
+    } catch {
+      return {};
+    }
+  });
+  const loadDebts = useDebtStore((state) => state.loadDebts);
+  const debts = useDebtStore((state) => state.ownerId === ownerId ? state.debts : undefined);
+  const loadError = useDebtStore((state) => state.ownerId === ownerId ? state.error : undefined);
+
+  useEffect(() => {
+    if (ownerId) void loadDebts(ownerId);
+  }, [ownerId, loadDebts]);
+
+  const refresh = () => { if (ownerId) void loadDebts(ownerId); };
+  const changeGroup = (id: string, group: DebtGroup) => {
+    const updated = { ...groups, [id]: group };
+    try {
+      localStorage.setItem("debt-groups:" + ownerId, JSON.stringify(updated));
+      setGroups(updated);
+    } catch {
+      toast.error("Không thể lưu nhóm khoản nợ trên thiết bị này.");
+    }
+  };
+  const unpaidDebts = debts?.filter((debt) => debt.status !== "PAID");
+  const paidDebts = debts?.filter((debt) => debt.status === "PAID");
+  const overdueCount = debts?.filter((debt) => debt.status === "OVERDUE").length;
   const remaining = debts?.reduce((sum, debt) => sum + debt.remainingAmount, 0);
+  const tabDebts = activeTab === "paid" ? paidDebts : unpaidDebts;
+  const keyword = search.trim().toLocaleLowerCase("vi");
+  const filteredDebts = tabDebts?.filter((debt) =>
+    (typeFilter === "ALL" || (groups[debt.id] ?? (debt.type === "CREDIT_LINE" ? "CREDIT" : "OTHER")) === typeFilter)
+    && (debt.name.toLocaleLowerCase("vi").includes(keyword) || debt.lenderName.toLocaleLowerCase("vi").includes(keyword))
+  );
+  const pageCount = Math.max(1, Math.ceil((filteredDebts?.length ?? 0) / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const visibleDebts = filteredDebts?.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <section className="grid gap-4" aria-labelledby="debt-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="debt-heading" className="text-lg font-bold text-slate-900">Sổ nợ</h2>
-        <Button type="button" className="h-10 gap-2 rounded-lg bg-blue-600 px-4 text-white hover:bg-blue-700" onClick={() => setAdding(true)}>
-          <Plus className="size-4" /> Thêm khoản nợ
-        </Button>
-      </div>
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-700"><ArrowDownLeft className="size-5" /></div>
+    <section className="grid gap-4" aria-label="Quản lý khoản nợ">
+      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="gap-4">
+      <header className="flex flex-wrap items-center gap-4 lg:flex-nowrap">
+        <div className="grid w-full gap-5 lg:w-1/3 lg:shrink-0">
+          <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Theo dõi các khoản phải trả.</p>
+          </div>
+          <TabsList aria-label="Loại khoản nợ" className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border bg-card p-1 group-data-horizontal/tabs:h-auto sm:w-fit">
+            <TabsTrigger value="payable" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Bạn cần trả</TabsTrigger>
+            <TabsTrigger value="paid" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Đã tất toán</TabsTrigger>
+            <TabsTrigger value="receivable" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Người khác cần trả</TabsTrigger>
+          </TabsList>
+        </div>
+          <dl className="grid min-h-36 w-full min-w-0 grid-cols-2 items-center gap-x-6 gap-y-4 rounded-xl bg-muted/60 px-6 py-6 sm:grid-cols-3 lg:w-auto lg:flex-1">
+            <div className="col-span-2 min-w-0 sm:col-span-1">
+              <dt className="text-sm font-medium text-muted-foreground">Tổng dư nợ</dt>
+              <dd className="mt-2 break-words text-2xl font-bold text-foreground tabular-nums">{remaining === undefined ? (loadError ? "Chưa tải được" : "Đang tải…") : money(remaining)}</dd>
+            </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-700">Bạn cần trả</h3>
-              {remaining !== undefined && <p className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">{money(remaining)}</p>}
+              <dt className="flex items-center gap-1 text-sm text-muted-foreground"><ClockIcon className="size-4 text-primary" aria-hidden="true" /> Đang trả</dt>
+              <dd className="mt-2 text-2xl font-bold text-foreground tabular-nums">{unpaidDebts?.filter((debt) => debt.status === "ACTIVE").length ?? "—"}</dd>
+            </div>
+            <div>
+              <dt className="flex items-center gap-1 text-sm text-muted-foreground"><WarningCircleIcon className="size-4 text-destructive" aria-hidden="true" /> Quá hạn</dt>
+              <dd className="mt-2 text-2xl font-bold text-foreground tabular-nums">{overdueCount ?? "—"}</dd>
+            </div>
+          </dl>
+          <div className="ml-auto flex justify-end lg:ml-0 lg:w-36 lg:shrink-0 lg:self-end lg:pb-3">
+          {activeTab === "payable" && (
+            <Button type="button" size="lg" className="shrink-0 rounded-xl shadow-sm shadow-primary/20 sm:ml-auto lg:ml-0" onClick={() => setAdding(true)}>
+              <PlusIcon data-icon="inline-start" /> Thêm khoản nợ
+            </Button>
+          )}
+          {activeTab === "receivable" && (
+            <Button type="button" size="lg" className="shrink-0 rounded-xl shadow-sm shadow-primary/20" onClick={() => setAddingReceivable(true)}>
+              <PlusIcon data-icon="inline-start" /> Thêm khoản cho vay
+            </Button>
+          )}
+          </div>
+      </header>
+        <TabsContent value={activeTab === "paid" ? "paid" : "payable"}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-xs">
+            <div className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1" role="group" aria-label="Lọc theo loại khoản nợ">
+              {([
+                { value: "ALL", label: "Tất cả" },
+                { value: "FRIENDS", label: "Bạn bè" },
+                { value: "BANK", label: "Ngân hàng" },
+                { value: "CREDIT", label: "Tín dụng" },
+                { value: "OTHER", label: "Khác" },
+              ] as const).map(({ value, label }) => (
+                <Button key={value} type="button" size="sm" className="rounded-md" variant={typeFilter === value ? "default" : "ghost"}
+                  aria-pressed={typeFilter === value} onClick={() => { setTypeFilter(value); setPage(1); }}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <div className="relative w-full sm:w-72">
+              <MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input aria-label="Tìm khoản nợ hoặc bên cho vay" placeholder="Tìm khoản nợ, bên cho vay…" value={search}
+                onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="rounded-lg bg-muted/30 pl-9" />
             </div>
           </div>
-          <div className="mt-4 border-t border-slate-100 pt-2">
-            {!debts ? <LoadMessage error={result?.error} retry={refresh} /> : debts.length ? (
-              <ul className="divide-y divide-slate-100">
-                {debts.map((debt) => (
-                  <li key={debt.id}>
-                    <button type="button" className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-lg px-1.5 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={() => setSelectedId(debt.id)}>
-                      <span className="min-w-0">
-                        <strong className="block break-words text-sm text-slate-900">{debt.name}</strong>
-                        <span className="block text-xs text-slate-600">{debt.dueDate ? "Hạn " + shortDate(debt.dueDate) : "Không thời hạn"}</span>
-                      </span>
-                      <span className="grid justify-items-end gap-1 text-right">
-                        <strong className="text-sm text-slate-900 tabular-nums">{money(debt.remainingAmount)}</strong>
-                        <span className={"rounded-full px-2 py-0.5 text-[11px] font-medium " + statusClass[debt.status]}>{statusLabel[debt.status]}</span>
-                      </span>
-                      <ChevronRight aria-hidden="true" className="size-4 text-slate-400" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="py-3 text-sm text-slate-600">Chưa có khoản cần trả.</p>}
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
+              <h2 className="text-base font-bold text-foreground">{activeTab === "paid" ? "Khoản nợ đã tất toán" : "Khoản cần trả"}</h2>
+              {filteredDebts && <span className="text-xs text-muted-foreground">{filteredDebts.length} khoản</span>}
+            </div>
+            {!filteredDebts ? (
+              <div className="p-4"><LoadMessage error={loadError} retry={refresh} /></div>
+            ) : filteredDebts.length ? (
+              <>
+                <ul className="divide-y divide-border">
+                  {visibleDebts?.map((debt) => (
+                    <li key={debt.id} className="flex flex-wrap items-center gap-2 p-4 sm:flex-nowrap">
+                      <button type="button" onClick={() => setSelectedId(debt.id)}
+                        className="group flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg text-left transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring sm:flex-nowrap">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><ReceiptIcon className="size-5" /></span>
+                        <span className="min-w-0 flex-1">
+                          <strong className="block break-words text-sm text-foreground">{debt.name}</strong>
+                          <span className="mt-1 block break-words text-xs text-muted-foreground">{debt.lenderName}</span>
+                        </span>
+                        <span className="w-full pl-13 text-xs text-muted-foreground sm:w-32 sm:pl-0">
+                          {debt.dueDate ? "Hạn " + shortDate(debt.dueDate) : "Không thời hạn"}
+                        </span>
+                        <span className="ml-auto grid justify-items-end gap-1 text-right">
+                          <strong className="text-sm text-foreground tabular-nums">{money(debt.remainingAmount)}</strong>
+                          <Badge className="rounded-full" variant={statusVariant[debt.status]}>{statusLabel[debt.status]}</Badge>
+                        </span>
+                      </button>
+                      <NativeSelect className="debt-group-select" aria-label={"Nhóm khoản nợ " + debt.name} value={groups[debt.id] ?? (debt.type === "CREDIT_LINE" ? "CREDIT" : "OTHER")}
+                        onChange={(event) => changeGroup(debt.id, event.target.value as DebtGroup)}>
+                        {Object.entries(groupLabels).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+                      </NativeSelect>
+                    </li>
+                  ))}
+                </ul>
+                {pageCount > 1 && (
+                  <nav aria-label="Phân trang khoản nợ" className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4">
+                    <span className="text-xs text-muted-foreground" aria-live="polite">Trang {currentPage} / {pageCount}</span>
+                    <div className="flex gap-2">
+                      <Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Trước</Button>
+                      <Button variant="outline" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Sau</Button>
+                    </div>
+                  </nav>
+                )}
+              </>
+            ) : (
+              <Empty><EmptyHeader><ReceiptIcon aria-hidden="true" className="mx-auto size-6 text-muted-foreground" />
+                <EmptyTitle>{search.trim() || typeFilter !== "ALL" ? "Không tìm thấy khoản nợ phù hợp." : activeTab === "paid" ? "Chưa có khoản nợ đã tất toán." : "Chưa có khoản cần trả."}</EmptyTitle>
+              </EmptyHeader></Empty>
+            )}
           </div>
-        </article>
-        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><ArrowUpRight className="size-5" /></div>
-            <h3 className="text-sm font-semibold text-slate-700">Người khác cần trả</h3>
+        </TabsContent>
+        <TabsContent value="receivable">
+          <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+            <h2 className="mt-3 text-base font-bold text-foreground">Người khác cần trả</h2>
+            <p className="mt-1 text-sm text-muted-foreground">MoniQ chưa hỗ trợ theo dõi khoản cho vay.</p>
           </div>
-          <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-600">MoniQ chưa hỗ trợ theo dõi khoản cho vay.</p>
-        </article>
-      </div>
-      {adding && <NewDebtDialog close={() => setAdding(false)} saved={() => { setAdding(false); refresh(); }} />}
-      {selectedId && <DebtDetailDialog key={selectedId} id={selectedId} close={() => setSelectedId(undefined)} refreshList={refresh} />}
+        </TabsContent>
+      </Tabs>
+      {adding && ownerId && <NewDebtDialog ownerId={ownerId} close={() => setAdding(false)} />}
+      {addingReceivable && <NewReceivableDialog close={() => setAddingReceivable(false)} />}
+      {selectedId && ownerId && <DebtDetailDialog key={selectedId} ownerId={ownerId} id={selectedId} close={() => setSelectedId(undefined)} />}
     </section>
   );
 }
