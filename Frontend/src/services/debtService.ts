@@ -12,6 +12,7 @@ export interface DebtInput {
   interestRate: number;
   initialRemainingAmount?: number;
   disburseToWallet?: boolean;
+  disbursementWalletId?: string;
   dueDate?: string;
   note?: string;
   bankName?: string;

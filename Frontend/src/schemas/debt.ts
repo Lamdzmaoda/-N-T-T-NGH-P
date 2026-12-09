@@ -19,13 +19,17 @@ export const newDebtSchema = z.object({
   ),
   dueDate: optionalDate,
   disburse: z.boolean(),
+  disbursementWalletId: z.string(),
   note: z.string().trim(),
   bankName: z.string().trim(),
   bankAccount: z.string().trim(),
   bankAccountName: z.string().trim(),
-}).superRefine(({ initial, principal }, context) => {
+}).superRefine(({ initial, principal, type, disburse, disbursementWalletId }, context) => {
   if (isVndAmount(principal) && isVndAmount(initial) && Number(initial) > Number(principal)) {
     context.addIssue({ code: "custom", path: ["initial"], message: "Dư nợ ban đầu phải từ 0 đến số tiền gốc hoặc hạn mức." });
+  }
+  if (type === "TERM_LOAN" && disburse && (initial === "" || Number(initial) > 0) && !disbursementWalletId) {
+    context.addIssue({ code: "custom", path: ["disbursementWalletId"], message: "Chọn ví nhận tiền giải ngân." });
   }
 });
 

@@ -1,3 +1,21 @@
+.debt-color-preview {
+  --background: #e7eef9;
+  --card: #ffffff;
+  --muted: #dce8f7;
+  --border: #cbd9ed;
+  --primary: #2563eb;
+  --ring: #2563eb;
+}
+
+.dark .debt-color-preview {
+  --background: oklch(0.19 0.02 258);
+  --card: oklch(0.24 0.025 258);
+  --muted: oklch(0.28 0.03 258);
+  --border: oklch(1 0 0 / 10%);
+  --primary: oklch(0.62 0.16 262);
+  --ring: oklch(0.62 0.16 262);
+}
+
 .debt-group-select select {
   border-radius: var(--radius-lg);
   background: var(--background);

@@ -155,20 +155,6 @@ const CategoriesPage = () => {
             <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  Danh mục Chi tiêu
-                </span>
-                <div className="text-xl font-black text-rose-600 mt-0.5">
-                  {stats.expenseCount}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
-                <TrendingDown className="size-4" />
-              </div>
-            </Card>
-
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-500">
                   Danh mục Thu nhập
                 </span>
                 <div className="text-xl font-black text-emerald-600 mt-0.5">
@@ -177,6 +163,20 @@ const CategoriesPage = () => {
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
                 <TrendingUp className="size-4" />
+              </div>
+            </Card>
+
+            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Danh mục Chi tiêu
+                </span>
+                <div className="text-xl font-black text-rose-600 mt-0.5">
+                  {stats.expenseCount}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+                <TrendingDown className="size-4" />
               </div>
             </Card>
           </div>

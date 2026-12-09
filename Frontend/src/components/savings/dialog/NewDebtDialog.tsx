@@ -7,7 +7,9 @@ import { Field as UiField, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { newDebtSchema } from "@/schemas/debt";
 import { useDebtStore } from "@/stores/useDebtStore";
-import { ActionDialog, AmountField, Field } from "../shared";
+import { walletService } from "@/services/walletService";
+import { useRequest } from "../helpers";
+import { ActionDialog, AmountField, Field, LoadMessage } from "../shared";
 import BankSelect from "./BankSelect";
 
 export default function NewDebtDialog({ ownerId, close }: { ownerId: string; close: () => void }) {
@@ -16,13 +18,21 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
     resolver: zodResolver(newDebtSchema),
     defaultValues: {
       type: "TERM_LOAN", name: "", lenderName: "", principal: "", initial: "",
-      interestRate: "0", dueDate: "", disburse: false, note: "", bankName: "", bankAccount: "", bankAccountName: "",
+      interestRate: "0", dueDate: "", disburse: false, disbursementWalletId: "", note: "", bankName: "", bankAccount: "", bankAccountName: "",
     },
   });
   const type = useWatch({ control, name: "type" });
   const credit = type === "CREDIT_LINE";
+  const disburse = useWatch({ control, name: "disburse" });
+  const initial = useWatch({ control, name: "initial" });
+  const needsWallet = !credit && disburse && (initial === "" || Number(initial) > 0);
+  const { result: walletResult, refresh: refreshWallets } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
+  const eligibleWallets = walletResult?.data?.filter((wallet) => wallet.type !== "CREDIT" && wallet.type !== "SAVING");
 
   const submit = handleSubmit(async (values) => {
+    if (needsWallet && !eligibleWallets?.some((wallet) => wallet.id === values.disbursementWalletId)) {
+      throw new Error("Ví nhận tiền không còn khả dụng. Vui lòng chọn ví khác.");
+    }
     await createDebt(ownerId, {
       name: values.name,
       lenderName: values.lenderName,
@@ -36,6 +46,7 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
       bankAccount: values.bankAccount || undefined,
       bankAccountName: values.bankAccountName || undefined,
       disburseToWallet: values.type === "CREDIT_LINE" ? undefined : values.disburse,
+      disbursementWalletId: needsWallet ? values.disbursementWalletId : undefined,
     });
     toast.success("Đã thêm khoản nợ.");
     close();
@@ -74,6 +85,15 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
           <FieldLabel htmlFor="debt-disburse">Đưa tiền vay vào ví để chi tiêu</FieldLabel>
         </UiField>
       )}
+      {needsWallet && (eligibleWallets ? <>
+        <Field label="Ví nhận tiền giải ngân" error={errors.disbursementWalletId?.message}>
+          {(props) => <NativeSelect {...props} {...register("disbursementWalletId")} className="w-full">
+            <NativeSelectOption value="">{eligibleWallets.length ? "Chọn ví nhận tiền" : "Không có ví phù hợp"}</NativeSelectOption>
+            {eligibleWallets.map((wallet) => <NativeSelectOption key={wallet.id} value={wallet.id}>{wallet.name}</NativeSelectOption>)}
+          </NativeSelect>}
+        </Field>
+        <p className="text-xs text-muted-foreground">Tiền mặt, tài khoản ngân hàng hoặc ví điện tử có thể nhận tiền giải ngân.</p>
+      </> : <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />)}
       <Field label="Ghi chú (tùy chọn)" error={errors.note?.message}>
         {(props) => <Input {...props} {...register("note")} />}
       </Field>
