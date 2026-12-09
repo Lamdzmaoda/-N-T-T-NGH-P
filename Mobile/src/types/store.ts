@@ -3,6 +3,14 @@ import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryRespons
 import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
 import type { NotificationResponse } from "./notification";
+import type {
+  SavingDepositRequest,
+  SavingFulfillRequest,
+  SavingGoalRequest,
+  SavingGoalResponse,
+  SavingGoalUpdateRequest,
+  SavingWithdrawRequest,
+} from "./saving";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "./transaction";
 import type { AdminUserFilterParams, AvatarUpload, PageResponse, User, UserUpdateRequest } from "./User";
 import type { TotalBalanceResponse, Wallet, WalletCreationRequest, WalletUpdateRequest } from "./wallet";
@@ -74,8 +82,8 @@ export interface TransactionState {
   resetFilters: () => void;
   fetchRecentTransactions: () => Promise<void>;
   fetchTransactions: (pageOverride?: number) => Promise<void>;
-  createTransaction: (data: TransactionRequest) => Promise<void>;
-  transferMoney: (data: TransferRequest) => Promise<void>;
+  createTransaction: (data: TransactionRequest) => Promise<boolean>;
+  transferMoney: (data: TransferRequest) => Promise<boolean>;
   updateTransaction: (id: string, data: TransactionUpdateRequest) => Promise<boolean>;
   updateTransfer: (id: string, data: TransferUpdateRequest) => Promise<boolean>;
   deleteTransaction: (id: string) => Promise<boolean>;
@@ -109,17 +117,40 @@ export interface AnalyticsState {
 export interface BudgetState {
   budgets: BudgetProgressResponse[];
   loading: boolean;
+  submitting: boolean;
   fetchBudgetProgress: (month?: number, year?: number) => Promise<void>;
-  createBudget: (data: BudgetRequest) => Promise<void>;
-  deleteBudget: (id: string) => Promise<void>;
+  createBudget: (data: BudgetRequest) => Promise<boolean>;
+  updateBudget: (id: string, data: BudgetRequest) => Promise<boolean>;
+  deleteBudget: (id: string, month?: number, year?: number) => Promise<boolean>;
+}
+
+/** Thông báo realtime mới nhất — dùng để bật banner nhỏ tự thu sau vài giây. */
+export interface RealtimeNotification {
+  notification: NotificationResponse;
+  /** Tăng dần mỗi lần nhận, giúp banner phát lại khi trùng nội dung. */
+  seq: number;
 }
 
 export interface NotificationState {
   notifications: NotificationResponse[];
   unreadCount: number;
   loading: boolean;
+  latestRealtime: RealtimeNotification | null;
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   addRealtimeNotification: (notification: NotificationResponse) => void;
+}
+
+export interface SavingGoalState {
+  goals: SavingGoalResponse[];
+  loading: boolean;
+  submitting: boolean;
+  fetchGoals: () => Promise<void>;
+  createGoal: (data: SavingGoalRequest) => Promise<boolean>;
+  updateGoal: (id: string, data: SavingGoalUpdateRequest) => Promise<boolean>;
+  depositMoney: (id: string, data: SavingDepositRequest) => Promise<boolean>;
+  withdrawMoney: (id: string, data: SavingWithdrawRequest) => Promise<boolean>;
+  fulfillGoal: (id: string, data: SavingFulfillRequest) => Promise<boolean>;
+  deleteGoal: (id: string, destinationWalletId?: string) => Promise<boolean>;
 }

@@ -10,17 +10,21 @@ type Props = {
   right?: React.ReactNode;
 };
 
-/** Header 56px cho các màn stack: nút quay lại + tiêu đề giữa. */
+/** Header 56px cho các màn stack: nút quay lại (nếu có) + tiêu đề giữa. */
 export function ScreenHeader({ title, onBack, right }: Props) {
   return (
     <View style={styles.bar}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Quay lại"
-        onPress={onBack}
-        style={({ pressed }) => [styles.side, pressed && styles.pressed]}>
-        <ArrowLeft size={20} color={colors.onSurface} strokeWidth={1.75} />
-      </Pressable>
+      {onBack ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Quay lại"
+          onPress={onBack}
+          style={({ pressed }) => [styles.side, pressed && styles.pressed]}>
+          <ArrowLeft size={20} color={colors.onSurface} strokeWidth={1.75} />
+        </Pressable>
+      ) : (
+        <View style={styles.side} />
+      )}
 
       <Text style={styles.title} numberOfLines={1}>
         {title}

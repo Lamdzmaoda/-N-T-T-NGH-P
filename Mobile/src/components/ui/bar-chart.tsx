@@ -50,7 +50,7 @@ export function BarChart({ data, height = 112 }: Props) {
                 width={BAR_W}
                 height={expenseH}
                 rx={2}
-                fill={colors.danger}
+                fill={colors.tertiary}
               />
             </G>
           );

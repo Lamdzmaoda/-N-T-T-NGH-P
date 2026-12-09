@@ -50,6 +50,8 @@ public class SecurityConfig {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
         http.authorizeHttpRequests(requests -> requests
                 .requestMatchers("/ws/**").permitAll()
+                // Handshake WS thuần cho Mobile: xác thực ở frame CONNECT (WebSocketAuthInterceptor), không phải HTTP handshake
+                .requestMatchers("/ws-native/**").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()
                 .anyRequest().authenticated());

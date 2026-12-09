@@ -41,7 +41,7 @@ const XuLyOauth = () => {
   }, [searchParams, loginWithGoogle, navigate]);
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] mx-auto flex flex-col items-center justify-center bg-background gap-3">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background gap-3">
       <Loader2 className="size-8 animate-spin text-primary" />
       <p className="font-body text-body-sm text-on-surface-variant animate-pulse">
         Đang xác thực tài khoản Google với PFT Finance...

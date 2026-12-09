@@ -46,7 +46,7 @@ export const transactionService = {
         return res.data.result!;
     },
     updateTransfer: async (id: string, data: TransferUpdateRequest): Promise<Transaction> =>{
-        const res = await api.put<ApiResponse<Transaction>>(`/transactions/${id}`,data);
+        const res = await api.put<ApiResponse<Transaction>>(`/transactions/transfer/${id}`,data);
         return res.data.result!;
     },
     deleteTransaction: async (id: string): Promise<void> => {

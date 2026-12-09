@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AIFloatingButton } from '@/components/ui/ai-floating-button';
+import { NotificationBanner } from '@/components/ui/notification-banner';
 import { webSocketService } from '@/services/WebSocketService';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useAppFonts } from '@/theme/fonts';
@@ -41,6 +43,8 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
       <Stack screenOptions={{ headerShown: false }} />
+      <AIFloatingButton />
+      <NotificationBanner />
       <Toast />
     </ThemeProvider>
   );

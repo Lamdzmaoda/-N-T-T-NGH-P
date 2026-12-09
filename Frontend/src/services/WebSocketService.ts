@@ -5,9 +5,10 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { toast } from "sonner";
 
-// Địa chỉ WebSocket: Trong môi trường dev trỏ về cổng backend 8080 qua đường dẫn /api/ws
+// Địa chỉ WebSocket: Trong môi trường dev trỏ về cổng backend 8083 qua đường dẫn /api/ws
 const WS_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api/ws" : "/api/ws";
+  import.meta.env.VITE_WS_URL ??
+  (import.meta.env.MODE === "development" ? "http://localhost:8083/api/ws" : "/api/ws");
 
 /**
  * Service quản lý kết nối STOMP Client qua WebSocket/SockJS.

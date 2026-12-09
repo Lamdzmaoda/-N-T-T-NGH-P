@@ -1,39 +1,78 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radius, type } from '@/theme/tokens';
+import { colors, radius, shadow, type } from '@/theme/tokens';
 
 export const profileStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  scroll: {
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
     paddingHorizontal: 16,
     paddingTop: 20,
-    paddingBottom: 28,
-    gap: 20,
+    paddingBottom: 12,
+  },
+  headerTitle: {
+    ...type.headlineMd,
+    color: colors.onSurface,
+  },
+  headerBell: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    ...shadow.header,
+  },
+  bellDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.error,
   },
 
-  identity: {
+  scroll: {
+    paddingHorizontal: 16,
+    gap: 20,
+    paddingBottom: 28,
+  },
+
+  profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.control,
-    backgroundColor: colors.primary,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
+  avatarImage: {
+    width: 44,
+    height: 44,
   },
   avatarText: {
-    ...type.titleLg,
-    color: colors.onPrimary,
+    ...type.titleMd,
+    color: colors.onSecondaryContainer,
   },
-  identityInfo: {
+  identity: {
     flex: 1,
     gap: 2,
+    minWidth: 0,
   },
   name: {
     ...type.titleMd,
@@ -41,138 +80,135 @@ export const profileStyles = StyleSheet.create({
   },
   email: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+  },
+  identityRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
   },
   proBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: radius.badge,
-    backgroundColor: colors.primaryTint,
-    borderWidth: 1,
-    borderColor: 'rgba(37,99,235,0.20)',
+    backgroundColor: colors.secondaryContainer,
   },
   proBadgeText: {
-    ...type.badge,
-    color: colors.primaryDark,
+    ...type.labelSm,
+    color: colors.onSecondaryContainer,
   },
 
-  statsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  statCard: {
-    flex: 1,
-    gap: 4,
-  },
-  statLabel: {
-    ...type.fieldLabel,
-    color: colors.label,
-    textTransform: 'uppercase',
-  },
-  statValue: {
-    ...type.titleMd,
-    fontFamily: 'JetBrainsMono_800ExtraBold',
-    color: colors.onSurface,
-  },
-  statCurrency: {
-    ...type.bodySm,
-    fontFamily: 'JetBrainsMono_700Bold',
-    color: colors.muted,
-  },
-  statTrend: {
-    ...type.badge,
-    color: colors.successText,
-  },
-
-  sectionTitle: {
-    ...type.fieldLabel,
-    color: colors.label,
-    textTransform: 'uppercase',
-  },
-  formCard: {
-    gap: 12,
-  },
-  field: {
-    gap: 4,
-  },
-  fieldLabel: {
-    ...type.fieldLabel,
-    color: colors.label,
-    textTransform: 'uppercase',
-  },
-  input: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.control,
-    ...type.bodySm,
-    color: colors.onSurface,
-    paddingVertical: 10,
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  tipCard: {
+    backgroundColor: colors.surfaceContainer,
+    borderRadius: radius.card,
+    padding: 16,
     gap: 8,
-    paddingVertical: 4,
   },
-  switchLabel: {
-    ...type.labelMd,
+  tipHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tipTitle: {
+    ...type.titleSm,
+    color: colors.primary,
+  },
+  tipText: {
+    ...type.bodySm,
     color: colors.onSurface,
   },
-  saveButton: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.control,
-  },
-  saveButtonText: {
-    ...type.labelLg,
-    color: colors.onPrimary,
+  tipLink: {
+    ...type.labelMd,
+    color: colors.primary,
+    alignSelf: 'flex-start',
+    paddingVertical: 2,
   },
 
+  section: {
+    gap: 8,
+  },
+  sectionLabel: {
+    ...type.labelMd,
+    color: colors.onSurfaceVariant,
+    textTransform: 'uppercase',
+    paddingHorizontal: 4,
+  },
   menuCard: {
     paddingVertical: 0,
+    overflow: 'hidden',
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    minHeight: 44,
+    paddingHorizontal: 16,
     paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
-  menuRowFirst: {
-    borderTopWidth: 0,
+  rowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.outlineVariant,
+  },
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  menuInfo: {
+    flex: 1,
+    gap: 2,
+    minWidth: 0,
   },
   menuText: {
-    flex: 1,
-    ...type.labelLg,
+    ...type.titleSm,
     color: colors.onSurface,
   },
   menuHint: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+  },
+  pill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.badge,
+    backgroundColor: colors.secondaryContainer,
+  },
+  pillText: {
+    ...type.labelSm,
+    color: colors.onSecondaryContainer,
+  },
+  unreadPill: {
+    minWidth: 22,
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radius.badge,
+    backgroundColor: colors.errorContainer,
+  },
+  unreadPillText: {
+    ...type.labelSm,
+    color: colors.onErrorContainer,
   },
 
   logout: {
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.dangerTint,
-    borderWidth: 1,
-    borderColor: 'rgba(225,29,72,0.20)',
-    borderRadius: radius.control,
+    paddingHorizontal: 20,
+    borderRadius: radius.full,
+    backgroundColor: colors.errorContainer,
   },
   logoutText: {
     ...type.labelLg,
-    color: colors.dangerText,
+    color: colors.onErrorContainer,
   },
+
   pressed: {
-    opacity: 0.9,
+    opacity: 0.92,
     transform: [{ scale: 0.98 }],
   },
 });

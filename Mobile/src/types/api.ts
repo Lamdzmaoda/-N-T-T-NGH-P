@@ -41,6 +41,10 @@ export const ERROR_MESSAGES: Record<number, string> = {
   1033: "Mã OTP không chính xác hoặc đã hết hạn",
   1034: "Tài khoản chưa được kích hoạt qua email. Vui lòng xác thực mã OTP!",
   1035: "Email này đã được sử dụng trong hệ thống",
+  1036: "Mục tiêu tiết kiệm không tồn tại",
+  1037: "Tên mục tiêu tiết kiệm đã tồn tại",
+  1038: "Số tiền rút vượt quá số tiền hiện có trong mục tiêu tiết kiệm",
+  1039: "Mục tiêu này đã được hiện thực hóa chi tiêu trước đó",
   1040: "Email này đã được xác thực. Vui lòng đăng nhập.",
   9999: "Lỗi hệ thống! Vui lòng thử lại sau",
 };

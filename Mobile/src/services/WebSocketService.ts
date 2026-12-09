@@ -1,6 +1,5 @@
 import { Client, type IMessage } from "@stomp/stompjs";
 import { API_URL } from "@/config/api";
-import { toast } from "@/lib/toast";
 import { useBudgetStore } from "@/stores/useBudgetStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 import type { NotificationResponse } from "@/types/notification";
@@ -29,7 +28,10 @@ class WebSocketService {
 
     this.client = new Client({
       // RN có sẵn WebSocket global; dùng webSocketFactory để nối trực tiếp endpoint /ws-native
-      webSocketFactory: () => new WebSocket(WS_URL),
+      webSocketFactory: () => {
+        console.log("🔌 Đang mở WebSocket tới:", WS_URL);
+        return new WebSocket(WS_URL);
+      },
       // Gửi token xác thực ngay trong frame CONNECT (backend đọc ở WebSocketAuthInterceptor)
       connectHeaders: {
         Authorization: `Bearer ${token}`,
@@ -56,28 +58,10 @@ class WebSocketService {
 
             console.log("📩 Nhận thông báo mới:", notification);
 
-            // 1. Cập nhật Zustand Store -> badge chưa đọc + danh sách thêm mục mới
+            // 1. Cập nhật Zustand Store -> badge chưa đọc + danh sách + banner tự thu
             useNotificationStore.getState().addRealtimeNotification(notification);
 
-            // 2. Toast nổi theo loại thông báo
-            if (notification.type === "BUDGET_EXCEEDED") {
-              toast.error(notification.title, {
-                description: notification.message,
-                duration: 6000,
-              });
-            } else if (notification.type === "BUDGET_WARNING") {
-              toast.warning(notification.title, {
-                description: notification.message,
-                duration: 5000,
-              });
-            } else {
-              toast.info(notification.title, {
-                description: notification.message,
-                duration: 4000,
-              });
-            }
-
-            // 3. Thông báo ngân sách -> tải lại tiến độ để thanh Progress đổi màu ngay
+            // 2. Thông báo ngân sách -> tải lại tiến độ để thanh Progress đổi màu ngay
             if (
               notification.type === "BUDGET_WARNING" ||
               notification.type === "BUDGET_EXCEEDED"
@@ -95,6 +79,10 @@ class WebSocketService {
 
       onStompError: (frame) => {
         console.error("❌ STOMP Error:", frame.headers["message"], frame.body);
+      },
+
+      onWebSocketError: (event) => {
+        console.error("⚠️ WebSocket Error:", String(event?.message ?? event ?? "unknown"));
       },
 
       onWebSocketClose: () => {

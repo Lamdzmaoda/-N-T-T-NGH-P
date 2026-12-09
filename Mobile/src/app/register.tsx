@@ -1,17 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, router } from 'expo-router';
-import {
-  ArrowRight,
-  AtSign,
-  Check,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Phone,
-  User,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react-native';
+import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   Alert,
@@ -65,7 +55,6 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 type FieldProps = {
   label: string;
-  icon: LucideIcon;
   value: string;
   onChangeText: (text: string) => void;
   onBlur?: () => void;
@@ -78,7 +67,6 @@ type FieldProps = {
 
 function Field({
   label,
-  icon: Icon,
   value,
   onChangeText,
   onBlur,
@@ -91,18 +79,28 @@ function Field({
   keyboardType,
   autoCapitalize,
 }: FieldProps) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.inputWrap, !!error && styles.inputWrapError]}>
-        <Icon size={18} color={colors.muted} strokeWidth={1.75} />
+      <View
+        style={[
+          styles.inputWrap,
+          focused && styles.inputWrapFocused,
+          !!error && styles.inputWrapError,
+        ]}>
         <TextInput
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={colors.faint}
+          placeholderTextColor={colors.outline}
           value={value}
           onChangeText={onChangeText}
-          onBlur={onBlur}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            onBlur?.();
+          }}
           secureTextEntry={secure && !shown}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize ?? 'none'}
@@ -116,9 +114,9 @@ function Field({
             onPress={onToggle}
             style={styles.eyeBtn}>
             {shown ? (
-              <EyeOff size={18} color={colors.muted} strokeWidth={1.75} />
+              <EyeOff size={18} color={colors.outline} strokeWidth={1.75} />
             ) : (
-              <Eye size={18} color={colors.muted} strokeWidth={1.75} />
+              <Eye size={18} color={colors.outline} strokeWidth={1.75} />
             )}
           </Pressable>
         ) : null}
@@ -195,43 +193,25 @@ export default function RegisterScreen() {
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandLeft}>
-              <View style={styles.logo}>
-                <Text style={styles.logoText}>P</Text>
-              </View>
-              <View style={styles.brandInfo}>
-                <Text style={styles.brandName}>PFT FINANCE</Text>
-                <Text style={styles.brandSub}>Tài chính thông minh</Text>
-              </View>
-            </View>
-
-            <View style={styles.secureBadge}>
-              <View style={styles.secureDot} />
-              <Text style={styles.secureText}>Bảo mật</Text>
-            </View>
-          </View>
-
-          <View style={styles.headline}>
-            <Text style={styles.heading}>Tạo tài khoản mới</Text>
-            <Text style={styles.subheading}>
-              Bắt đầu quản lý chi tiêu thông minh chỉ trong 30 giây.
-            </Text>
-          </View>
-
-          <View style={styles.segmented}>
+          {/* Nút quay lại + tiêu đề */}
+          <View style={styles.header}>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Quay lại đăng nhập"
               onPress={() => router.replace('/login')}
-              style={({ pressed }) => [styles.segment, pressed && styles.pressed]}>
-              <Text style={styles.segmentText}>Đăng nhập</Text>
+              style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}>
+              <ArrowLeft size={20} color={colors.onSurface} strokeWidth={1.75} />
             </Pressable>
-            <View style={[styles.segment, styles.segmentActive]}>
-              <Text style={[styles.segmentText, styles.segmentTextActive]}>
-                Đăng ký
+
+            <View style={styles.headline}>
+              <Text style={styles.heading}>Tạo tài khoản mới</Text>
+              <Text style={styles.subheading}>
+                Bắt đầu quản lý chi tiêu thông minh chỉ trong 30 giây.
               </Text>
             </View>
           </View>
 
+          {/* Form đăng ký */}
           <View style={styles.card}>
             <Controller
               control={control}
@@ -239,7 +219,6 @@ export default function RegisterScreen() {
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <Field
                   label="Họ và tên"
-                  icon={User}
                   placeholder="Nguyễn Văn Nam"
                   value={value}
                   onChangeText={onChange}
@@ -252,46 +231,12 @@ export default function RegisterScreen() {
 
             <Controller
               control={control}
-              name="username"
-              render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-                <Field
-                  label="Tên đăng nhập"
-                  icon={AtSign}
-                  placeholder="namnguyen"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
               name="email"
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <Field
                   label="Email"
-                  icon={Mail}
                   placeholder="nam.nguyen@pft.vn"
                   keyboardType="email-address"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-                <Field
-                  label="Số điện thoại"
-                  icon={Phone}
-                  placeholder="0912345678"
-                  keyboardType="phone-pad"
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -306,7 +251,6 @@ export default function RegisterScreen() {
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <Field
                   label="Mật khẩu mới"
-                  icon={Lock}
                   placeholder="Tối thiểu 8 ký tự"
                   value={value}
                   onChangeText={onChange}
@@ -326,7 +270,6 @@ export default function RegisterScreen() {
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <Field
                   label="Xác nhận mật khẩu"
-                  icon={Lock}
                   placeholder="Nhập lại mật khẩu"
                   value={value}
                   onChangeText={onChange}
@@ -335,6 +278,37 @@ export default function RegisterScreen() {
                   showToggle
                   shown={showConfirm}
                   onToggle={() => setValue('showConfirm', !showConfirm)}
+                  error={error?.message}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="username"
+              render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
+                <Field
+                  label="Tên đăng nhập"
+                  placeholder="namnguyen"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  error={error?.message}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
+                <Field
+                  label="Số điện thoại"
+                  placeholder="0912345678"
+                  keyboardType="phone-pad"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
                   error={error?.message}
                 />
               )}
@@ -371,9 +345,8 @@ export default function RegisterScreen() {
                 isSubmitting && styles.submitDisabled,
               ]}>
               <Text style={styles.submitText}>
-                {isSubmitting ? 'Đang đăng ký...' : 'Tạo tài khoản'}
+                {isSubmitting ? 'Đang đăng ký...' : 'Tạo tài khoản →'}
               </Text>
-              <ArrowRight size={16} color={colors.onPrimary} strokeWidth={2} />
             </Pressable>
 
             <View style={styles.dividerRow}>
@@ -382,16 +355,25 @@ export default function RegisterScreen() {
               <View style={styles.divider} />
             </View>
 
-            <Pressable
-              onPress={() =>
-                Alert.alert('Google', 'Đăng ký Google sẽ được tích hợp sau.')
-              }
-              style={({ pressed }) => [styles.googleBtn, pressed && styles.pressed]}>
-              <Text style={styles.googleIcon}>G</Text>
-              <Text style={styles.googleText}>Tiếp tục với Google</Text>
-            </Pressable>
+            <View style={styles.socialRow}>
+              <Pressable
+                onPress={() =>
+                  Alert.alert('Google', 'Đăng ký Google sẽ được tích hợp sau.')
+                }
+                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
+                <Text style={styles.socialText}>Google</Text>
+              </Pressable>
+              <Pressable
+                onPress={() =>
+                  Alert.alert('Facebook', 'Đăng ký Facebook sẽ được tích hợp sau.')
+                }
+                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
+                <Text style={styles.socialText}>Facebook</Text>
+              </Pressable>
+            </View>
           </View>
 
+          {/* Điều hướng sang đăng nhập */}
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>Đã có tài khoản?</Text>
             <Pressable hitSlop={8} onPress={() => router.replace('/login')}>

@@ -1,111 +1,134 @@
+import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import {
+  BarChart3,
   Bell,
-  Bot,
   ChevronRight,
-  Receipt,
+  PiggyBank,
+  ReceiptText,
+  ShieldCheck,
+  Sparkles,
   Target,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useState } from 'react';
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppBar } from '@/components/ui/app-bar';
 import { Card } from '@/components/ui/card';
-import { IconChip } from '@/components/ui/icon-chip';
-import { groupDigits } from '@/lib/format';
-import { useAnalyticsStore } from '@/stores/useAnalyticsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
-import { useWalletStore } from '@/stores/useWalletStore';
 import { profileStyles as styles } from '@/styles/profile.styles';
 import { colors } from '@/theme/tokens';
 
-type MenuItem = {
+type UtilityItem = {
   key: string;
   label: string;
-  hint: string;
+  hint?: string;
   icon: LucideIcon;
-  tone: 'primary' | 'success' | 'warning' | 'purple' | 'danger';
+  /** Màu nền ô icon tròn 40px (giống HTML). */
+  iconBg: string;
+  iconFg: string;
+  /** Nhãn nhỏ bên phải (ví dụ "AI"). */
+  tag?: string;
   href: Href;
 };
 
-const MENU: MenuItem[] = [
+type SettingItem = {
+  key: string;
+  label: string;
+  hint?: string;
+  icon: LucideIcon;
+  iconBg: string;
+  iconFg: string;
+  href: Href;
+};
+
+const UTILITIES: UtilityItem[] = [
+  {
+    key: 'assistant',
+    label: 'Trợ lý PFT AI',
+    hint: 'Quét hóa đơn & cố vấn',
+    icon: Sparkles,
+    iconBg: colors.primary,
+    iconFg: colors.onPrimary,
+    tag: 'AI',
+    href: '/assistant',
+  },
   {
     key: 'budgets',
     label: 'Ngân sách',
-    hint: 'Hạn mức chi tiêu tháng',
     icon: Target,
-    tone: 'primary',
+    iconBg: colors.secondaryContainer,
+    iconFg: colors.onSecondaryContainer,
     href: '/budgets',
+  },
+  {
+    key: 'savings',
+    label: 'Tiết kiệm',
+    icon: PiggyBank,
+    iconBg: colors.successContainer,
+    iconFg: colors.onSuccessContainer,
+    href: '/savings',
+  },
+  {
+    key: 'debts',
+    label: 'Sổ nợ',
+    icon: ReceiptText,
+    iconBg: colors.tertiaryContainer,
+    iconFg: colors.onTertiaryContainer,
+    href: '/debts',
   },
   {
     key: 'reports',
     label: 'Báo cáo',
-    hint: 'Phân tích thu chi',
-    icon: Receipt,
-    tone: 'success',
+    icon: BarChart3,
+    iconBg: colors.tertiaryContainer,
+    iconFg: colors.onTertiaryContainer,
     href: '/reports',
+  },
+];
+
+const SETTINGS: SettingItem[] = [
+  {
+    key: 'personal-info',
+    label: 'Thông tin cá nhân',
+    hint: 'Họ tên, số điện thoại, ảnh đại diện',
+    icon: UserRound,
+    iconBg: colors.secondaryContainer,
+    iconFg: colors.onSecondaryContainer,
+    href: '/personal-info',
   },
   {
     key: 'notifications',
     label: 'Thông báo',
     hint: 'Cảnh báo và nhắc nhở',
     icon: Bell,
-    tone: 'warning',
+    iconBg: colors.tertiaryContainer,
+    iconFg: colors.onTertiaryContainer,
     href: '/notifications',
   },
   {
-    key: 'assistant',
-    label: 'Trợ lý PFT AI',
-    hint: 'Hỏi đáp về tài chính',
-    icon: Bot,
-    tone: 'purple',
-    href: '/assistant',
+    key: 'security',
+    label: 'Bảo mật & mật khẩu',
+    hint: 'Đổi mật khẩu đăng nhập',
+    icon: ShieldCheck,
+    iconBg: colors.successContainer,
+    iconFg: colors.onSuccessContainer,
+    href: { pathname: '/personal-info', params: { focus: 'password' } },
   },
 ];
 
 export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
-  const updateProfile = useAuthStore((s) => s.updateProfile);
   const signOut = useAuthStore((s) => s.signOut);
-  const totalBalance = useWalletStore((s) => s.totalBalance);
-  const summary = useAnalyticsStore((s) => s.summary);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
-
-  const [fullName, setFullName] = useState(user?.full_name ?? '');
-  const [phone, setPhone] = useState(user?.phone ?? '');
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [saving, setSaving] = useState(false);
 
   const displayName = user?.full_name?.trim() || user?.username || 'Người dùng';
   const initial = displayName.charAt(0).toUpperCase();
+  const avatarUrl = user?.avatarUrl ?? null;
 
   const open = (href: Href) => router.push(href);
-
-  const onSave = async () => {
-    if (!fullName.trim()) {
-      Alert.alert('Thiếu thông tin', 'Vui lòng nhập họ và tên.');
-      return;
-    }
-    setSaving(true);
-    try {
-      await updateProfile({ full_name: fullName.trim(), phone: phone.trim() });
-    } catch {
-      // Store đã hiển thị toast lỗi.
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const onLogout = () => {
     Alert.alert('Đăng xuất', 'Bạn có chắc muốn đăng xuất khỏi PFT?', [
@@ -123,126 +146,149 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <AppBar
-        title="Tài khoản"
-        initial={initial}
-        unread={unreadCount > 0}
-        onBellPress={() => open('/notifications')}
-      />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Tôi & Tiện ích</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={unreadCount > 0 ? 'Thông báo chưa đọc' : 'Thông báo'}
+          onPress={() => open('/notifications')}
+          style={({ pressed }) => [styles.headerBell, pressed && styles.pressed]}>
+          <Bell size={22} color={colors.onSurface} strokeWidth={1.75} />
+          {unreadCount > 0 ? <View style={styles.bellDot} /> : null}
+        </Pressable>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Card style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
-          </View>
-          <View style={styles.identityInfo}>
-            <Text style={styles.name} numberOfLines={1}>
-              {displayName}
-            </Text>
-            <Text style={styles.email} numberOfLines={1}>
-              {user?.email ?? 'user@pft.vn'}
-            </Text>
-          </View>
-          <View style={styles.proBadge}>
-            <Text style={styles.proBadgeText}>PRO</Text>
-          </View>
-        </Card>
-
-        <View style={styles.statsRow}>
-          <Card style={styles.statCard}>
-            <Text style={styles.statLabel}>Tổng tài sản</Text>
-            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-              {groupDigits(totalBalance?.totalBalance ?? 72530000)}{' '}
-              <Text style={styles.statCurrency}>₫</Text>
-            </Text>
-            <Text style={styles.statTrend}>↑ +8,2%</Text>
+        {/* Thẻ tóm tắt người dùng → Thông tin cá nhân */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mở thông tin cá nhân"
+          onPress={() => open('/personal-info')}
+          style={({ pressed }) => pressed && styles.pressed}>
+          <Card style={styles.profileCard}>
+            <View style={styles.avatar}>
+              {avatarUrl ? (
+                <Image source={avatarUrl} style={styles.avatarImage} contentFit="cover" />
+              ) : (
+                <Text style={styles.avatarText}>{initial}</Text>
+              )}
+            </View>
+            <View style={styles.identity}>
+              <Text style={styles.name} numberOfLines={1}>
+                {displayName}
+              </Text>
+              <Text style={styles.email} numberOfLines={1}>
+                {user?.email ?? 'user@pft.vn'}
+              </Text>
+            </View>
+            <View style={styles.identityRight}>
+              <View style={styles.proBadge}>
+                <Text style={styles.proBadgeText}>PRO</Text>
+              </View>
+              <ChevronRight size={20} color={colors.onSurfaceVariant} strokeWidth={1.75} />
+            </View>
           </Card>
-          <Card style={styles.statCard}>
-            <Text style={styles.statLabel}>Thu nhập</Text>
-            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-              {groupDigits(summary?.totalIncome ?? 18500000)}{' '}
-              <Text style={styles.statCurrency}>₫</Text>
-            </Text>
-            <Text style={styles.statTrend}>↑ +8,0%</Text>
+        </Pressable>
+
+        {/* Mẹo tài chính */}
+        <View style={styles.tipCard}>
+          <View style={styles.tipHeader}>
+            <Sparkles size={20} color={colors.primary} strokeWidth={1.75} />
+            <Text style={styles.tipTitle}>Mẹo tài chính</Text>
+          </View>
+          <Text style={styles.tipText}>
+            Bạn đã tiết kiệm tốt hơn 12% so với tháng trước!
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Xem phân tích chi tiêu"
+            onPress={() => open('/reports')}
+            style={({ pressed }) => pressed && styles.pressed}>
+            <Text style={styles.tipLink}>Xem phân tích ›</Text>
+          </Pressable>
+        </View>
+
+        {/* Kế hoạch & phân tích */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Kế hoạch & phân tích</Text>
+          <Card padded={false} style={styles.menuCard}>
+            {UTILITIES.map((item, index) => (
+              <Pressable
+                key={item.key}
+                accessibilityRole="button"
+                accessibilityLabel={item.label}
+                onPress={() => open(item.href)}
+                style={({ pressed }) => [
+                  styles.menuRow,
+                  index > 0 && styles.rowDivider,
+                  pressed && styles.pressed,
+                ]}>
+                <View style={[styles.iconCircle, { backgroundColor: item.iconBg }]}>
+                  <item.icon size={20} color={item.iconFg} strokeWidth={1.75} />
+                </View>
+                <View style={styles.menuInfo}>
+                  <Text style={styles.menuText} numberOfLines={1}>
+                    {item.label}
+                  </Text>
+                  {item.hint ? (
+                    <Text style={styles.menuHint} numberOfLines={1}>
+                      {item.hint}
+                    </Text>
+                  ) : null}
+                </View>
+                {item.tag ? (
+                  <View style={[styles.pill, { backgroundColor: colors.secondaryContainer }]}>
+                    <Text style={styles.pillText}>{item.tag}</Text>
+                  </View>
+                ) : null}
+                <ChevronRight size={20} color={colors.onSurfaceVariant} strokeWidth={1.75} />
+              </Pressable>
+            ))}
           </Card>
         </View>
 
-        <Card style={styles.formCard}>
-          <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
-
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Họ và tên</Text>
-            <TextInput
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="Nguyễn Văn Nam"
-              placeholderTextColor={colors.faint}
-              style={styles.input}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Email</Text>
-            <TextInput
-              value={user?.email ?? ''}
-              editable={false}
-              style={[styles.input, { color: colors.muted }]}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Điện thoại</Text>
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="0912 345 678"
-              placeholderTextColor={colors.faint}
-              keyboardType="phone-pad"
-              style={styles.input}
-            />
-          </View>
-
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>Xác thực 2 bước (2FA)</Text>
-            <Switch
-              value={twoFactor}
-              onValueChange={setTwoFactor}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.surface}
-            />
-          </View>
-
-          <Pressable
-            disabled={saving}
-            onPress={() => void onSave()}
-            style={({ pressed }) => [
-              styles.saveButton,
-              (pressed || saving) && styles.pressed,
-              saving && { opacity: 0.6 },
-            ]}>
-            <Text style={styles.saveButtonText}>
-              {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-            </Text>
-          </Pressable>
-        </Card>
-
-        <Card padded={false} style={styles.menuCard}>
-          {MENU.map((item, index) => (
-            <Pressable
-              key={item.key}
-              onPress={() => open(item.href)}
-              style={[styles.menuRow, index === 0 && styles.menuRowFirst, { paddingHorizontal: 16 }]}>
-              <IconChip icon={item.icon} tone={item.tone} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.menuText}>{item.label}</Text>
-                <Text style={styles.menuHint}>{item.hint}</Text>
-              </View>
-              <ChevronRight size={18} color={colors.faint} strokeWidth={1.75} />
-            </Pressable>
-          ))}
-        </Card>
+        {/* Cài đặt tài khoản */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Cài đặt</Text>
+          <Card padded={false} style={styles.menuCard}>
+            {SETTINGS.map((item, index) => (
+              <Pressable
+                key={item.key}
+                accessibilityRole="button"
+                accessibilityLabel={item.label}
+                onPress={() => open(item.href)}
+                style={({ pressed }) => [
+                  styles.menuRow,
+                  index > 0 && styles.rowDivider,
+                  pressed && styles.pressed,
+                ]}>
+                <View style={[styles.iconCircle, { backgroundColor: item.iconBg }]}>
+                  <item.icon size={20} color={item.iconFg} strokeWidth={1.75} />
+                </View>
+                <View style={styles.menuInfo}>
+                  <Text style={styles.menuText} numberOfLines={1}>
+                    {item.label}
+                  </Text>
+                  {item.hint ? (
+                    <Text style={styles.menuHint} numberOfLines={1}>
+                      {item.hint}
+                    </Text>
+                  ) : null}
+                </View>
+                {item.key === 'notifications' && unreadCount > 0 ? (
+                  <View style={styles.unreadPill}>
+                    <Text style={styles.unreadPillText}>{unreadCount}</Text>
+                  </View>
+                ) : null}
+                <ChevronRight size={20} color={colors.onSurfaceVariant} strokeWidth={1.75} />
+              </Pressable>
+            ))}
+          </Card>
+        </View>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Đăng xuất"
           onPress={onLogout}
           style={({ pressed }) => [styles.logout, pressed && styles.pressed]}>
           <Text style={styles.logoutText}>Đăng xuất</Text>

@@ -1,51 +1,33 @@
 import { router, type Href } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Bot,
-  Car,
-  Coffee,
-  Landmark,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  ChartPie,
   PiggyBank,
-  ShoppingBag,
-  TrendingDown,
-  TrendingUp,
-  UtensilsCrossed,
+  ReceiptText,
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppBar } from '@/components/ui/app-bar';
 import { BarChart, type CashFlowPoint } from '@/components/ui/bar-chart';
 import { Card } from '@/components/ui/card';
-import { DonutChart, type DonutSlice } from '@/components/ui/donut-chart';
-import { IconChip } from '@/components/ui/icon-chip';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { StatCard } from '@/components/ui/stat-card';
-import { categoryVisual } from '@/lib/category-visual';
-import { formatCompactVnd, formatPercent, formatVnd, groupDigits } from '@/lib/format';
+import { AvatarMenuButton } from '@/components/ui/avatar-menu-button';
+import { NganKeoThongBao } from '@/components/ui/ngan-keo-thong-bao';
+import { formatCompactVnd, formatVnd } from '@/lib/format';
 import { useAnalyticsStore } from '@/stores/useAnalyticsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { useBudgetStore } from '@/stores/useBudgetStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
-import { useTransactionStore } from '@/stores/useTransactionStore';
 import { useWalletStore } from '@/stores/useWalletStore';
 import { dashboardStyles as styles } from '@/styles/dashboard.styles';
-import { colors, type Tone } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
-const DONUT_COLORS = ['#2563EB', '#059669', '#D97706', '#9333EA', '#E11D48'];
-
-type TxView = {
-  id: string;
-  title: string;
-  subtitle: string;
-  amount: number;
-  kind: 'INCOME' | 'EXPENSE' | 'TRANSFER';
-  time: string;
-  icon: LucideIcon;
-  tone: Tone;
-};
+/** Màu chấm danh mục theo đúng thứ tự trong file thiết kế. */
+const CATEGORY_COLORS = [colors.primary, colors.success, colors.tertiary, colors.secondary, colors.error];
 
 const FALLBACK_CASH_FLOW: CashFlowPoint[] = [
   { label: 'T7', income: 64, expense: 46 },
@@ -58,70 +40,25 @@ const FALLBACK_CASH_FLOW: CashFlowPoint[] = [
 
 const FALLBACK_CATEGORIES = [
   { name: 'Ăn uống', amount: 3158000, percent: 32 },
-  { name: 'Di chuyển', amount: 1777000, percent: 18 },
-  { name: 'Mua sắm', amount: 1480000, percent: 15 },
-  { name: 'Hoá đơn', amount: 1184000, percent: 12 },
-  { name: 'Khác', amount: 2271000, percent: 23 },
+  { name: 'Mua sắm', amount: 1776600, percent: 18 },
+  { name: 'Hóa đơn', amount: 1480500, percent: 15 },
+  { name: 'Di chuyển', amount: 1184400, percent: 12 },
+  { name: 'Khác', amount: 2270500, percent: 23 },
 ];
 
-const FALLBACK_TRANSACTIONS: TxView[] = [
-  {
-    id: 't1',
-    title: 'Ăn uống',
-    subtitle: 'Cà phê • Tiền mặt',
-    amount: 35000,
-    kind: 'EXPENSE',
-    time: '08:45',
-    icon: Coffee,
-    tone: 'warning',
-  },
-  {
-    id: 't2',
-    title: 'Ăn uống',
-    subtitle: 'Ăn trưa • Ví MoMo',
-    amount: 65000,
-    kind: 'EXPENSE',
-    time: '12:15',
-    icon: UtensilsCrossed,
-    tone: 'primary',
-  },
-  {
-    id: 't3',
-    title: 'Di chuyển',
-    subtitle: 'Grab • Techcombank',
-    amount: 42000,
-    kind: 'EXPENSE',
-    time: '18:10',
-    icon: Car,
-    tone: 'success',
-  },
-  {
-    id: 't4',
-    title: 'Mua sắm',
-    subtitle: 'WinMart • Vietcombank',
-    amount: 320000,
-    kind: 'EXPENSE',
-    time: 'Hôm qua',
-    icon: ShoppingBag,
-    tone: 'purple',
-  },
-  {
-    id: 't5',
-    title: 'Thu nhập',
-    subtitle: 'Lương • Vietcombank',
-    amount: 18500000,
-    kind: 'INCOME',
-    time: '01/12',
-    icon: Landmark,
-    tone: 'success',
-  },
-];
+type QuickAction = {
+  label: string;
+  icon: LucideIcon;
+  bg: string;
+  fg: string;
+  href: Href;
+};
 
-const FALLBACK_BUDGETS = [
-  { name: 'Ăn uống', spent: 3158000, limit: 3800000, percent: 83 },
-  { name: 'Di chuyển', spent: 1777000, limit: 2500000, percent: 71 },
-  { name: 'Mua sắm', spent: 1480000, limit: 1400000, percent: 106 },
-  { name: 'Hoá đơn', spent: 1184000, limit: 2000000, percent: 59 },
+const QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Tiết kiệm', icon: PiggyBank, bg: colors.secondaryContainer, fg: colors.primary, href: '/savings' },
+  { label: 'Ngân sách', icon: ChartPie, bg: colors.secondaryContainer, fg: colors.primary, href: '/budgets' },
+  { label: 'Sổ nợ', icon: ReceiptText, bg: colors.tertiaryContainer, fg: colors.onTertiaryContainer, href: '/debts' },
+  { label: 'Ví chủ', icon: Wallet, bg: colors.successContainer, fg: colors.onSuccessContainer, href: '/wallets' },
 ];
 
 function greetingFor(hour: number) {
@@ -137,14 +74,10 @@ function weekdayLabel(date: Date) {
   return `${days[date.getDay()]}, ${dd}/${mm}/${date.getFullYear()}`;
 }
 
-function txTime(dateStr: string) {
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return '';
-  const now = new Date();
-  if (d.toDateString() === now.toDateString()) {
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+/** 8.2 → "+8,2%" */
+function trendPercent(value: number) {
+  const rounded = Math.round(value * 10) / 10;
+  return `${rounded >= 0 ? '+' : ''}${rounded.toString().replace('.', ',')}%`;
 }
 
 export default function DashboardScreen() {
@@ -160,14 +93,12 @@ export default function DashboardScreen() {
   const fetchCashFlow = useAnalyticsStore((s) => s.fetchCashFlow);
   const fetchCategoryExpenses = useAnalyticsStore((s) => s.fetchCategoryExpenses);
 
-  const recentTransactions = useTransactionStore((s) => s.recentTransactions);
-  const fetchRecentTransactions = useTransactionStore((s) => s.fetchRecentTransactions);
-
-  const budgets = useBudgetStore((s) => s.budgets);
-  const fetchBudgetProgress = useBudgetStore((s) => s.fetchBudgetProgress);
-
+  const notifications = useNotificationStore((s) => s.notifications);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
   const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
+  const markAsRead = useNotificationStore((s) => s.markAsRead);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     const now = new Date();
@@ -178,22 +109,11 @@ export default function DashboardScreen() {
     void fetchDashboardSummary(month, year);
     void fetchCashFlow(year);
     void fetchCategoryExpenses(now.getDate(), month, year);
-    void fetchRecentTransactions();
-    void fetchBudgetProgress(month, year);
     void fetchNotifications();
-  }, [
-    fetchTotalBalance,
-    fetchDashboardSummary,
-    fetchCashFlow,
-    fetchCategoryExpenses,
-    fetchRecentTransactions,
-    fetchBudgetProgress,
-    fetchNotifications,
-  ]);
+  }, [fetchTotalBalance, fetchDashboardSummary, fetchCashFlow, fetchCategoryExpenses, fetchNotifications]);
 
   const now = new Date();
   const firstName = (user?.full_name ?? 'Nam').trim().split(' ').pop() ?? 'Nam';
-  const initial = firstName.charAt(0).toUpperCase();
 
   const totalAssets = totalBalance?.totalBalance ?? 72530000;
   const totalWallets = totalBalance?.totalWallets ?? 3;
@@ -211,66 +131,25 @@ export default function DashboardScreen() {
     }));
   }, [cashFlow]);
 
-  const donutData = useMemo(() => {
+  const categories = useMemo(() => {
     if (categoryExpenses.length > 0) {
       return categoryExpenses.slice(0, 5).map((item, index) => ({
         name: item.categoryName,
         amount: item.amount,
         percent: item.percentage,
-        color: item.categoryColor ?? DONUT_COLORS[index % DONUT_COLORS.length],
+        color: item.categoryColor ?? CATEGORY_COLORS[index % CATEGORY_COLORS.length],
       }));
     }
     return FALLBACK_CATEGORIES.map((item, index) => ({
       ...item,
-      color: DONUT_COLORS[index % DONUT_COLORS.length],
+      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
     }));
   }, [categoryExpenses]);
-
-  const donutSlices: DonutSlice[] = donutData.map((item) => ({
-    value: item.amount,
-    color: item.color,
-  }));
-  const donutTotal = donutData.reduce((sum, item) => sum + item.amount, 0);
-
-  const txList: TxView[] = useMemo(() => {
-    if (recentTransactions.length === 0) return FALLBACK_TRANSACTIONS;
-    return recentTransactions.slice(0, 5).map((tx) => {
-      const visual = categoryVisual(tx.categoryName);
-      return {
-        id: tx.id,
-        title: tx.categoryName ?? (tx.type === 'INCOME' ? 'Thu nhập' : 'Giao dịch'),
-        subtitle: `${tx.note?.trim() || tx.categoryName || 'Giao dịch'} • ${tx.walletName}`,
-        amount: tx.amount,
-        kind: tx.type,
-        time: txTime(tx.transactionDate),
-        icon: visual.icon,
-        tone: visual.tone,
-      };
-    });
-  }, [recentTransactions]);
-
-  const budgetList =
-    budgets.length > 0
-      ? budgets.map((budget) => ({
-          name: budget.categoryName,
-          spent: budget.spent,
-          limit: budget.limit,
-          percent: budget.percent,
-        }))
-      : FALLBACK_BUDGETS;
 
   const open = (href: Href) => router.push(href);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <AppBar
-        title="Tổng quan"
-        initial={initial}
-        unread={unreadCount > 0}
-        onAvatarPress={() => open('/profile')}
-        onBellPress={() => open('/notifications')}
-      />
-
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -284,195 +163,180 @@ export default function DashboardScreen() {
               void fetchDashboardSummary(d.getMonth() + 1, d.getFullYear());
               void fetchCashFlow(d.getFullYear());
               void fetchCategoryExpenses(d.getDate(), d.getMonth() + 1, d.getFullYear());
-              void fetchRecentTransactions();
-              void fetchBudgetProgress(d.getMonth() + 1, d.getFullYear());
+              void fetchNotifications();
             }}
           />
         }>
-        <View style={styles.greeting}>
-          <Text style={styles.greetingTitle}>
-            {greetingFor(now.getHours())}, {firstName}
-          </Text>
-          <Text style={styles.greetingDate}>{weekdayLabel(now)}</Text>
-        </View>
-
-        {/* 2×2 chỉ số chính */}
-        <View style={{ gap: 12 }}>
-          <View style={styles.statRow}>
-            <StatCard
-              icon={Wallet}
-              tone="primary"
-              label="Tổng tài sản"
-              value={totalAssets}
-              trend={`↑ ${formatPercent(summary?.netWorthGrowthRate ?? 8.2)} so với tháng trước`}
-              trendTone="success"
-              badge={`${totalWallets} ví`}
-            />
-            <StatCard
-              icon={TrendingUp}
-              tone="success"
-              label="Thu nhập tháng này"
-              value={income}
-              trend={`↑ ${formatPercent(summary?.incomeGrowthRate ?? 8.0)} so với tháng trước`}
-              trendTone="success"
-            />
-          </View>
-          <View style={styles.statRow}>
-            <StatCard
-              icon={TrendingDown}
-              tone="danger"
-              label="Chi tiêu tháng này"
-              value={expense}
-              trend={`↑ ${formatPercent(summary?.expenseGrowthRate ?? 12.4)} so với tháng trước`}
-              trendTone="danger"
-            />
-            <StatCard
-              icon={PiggyBank}
-              tone="purple"
-              label="Tiết kiệm"
-              value={savings}
-              trend="↑ +4,1% so với tháng trước"
-              trendTone="purple"
-            />
-          </View>
-        </View>
-
-        {/* Dòng tiền */}
-        <Card style={{ gap: 12 }}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Dòng tiền</Text>
-            <View style={styles.legend}>
-              <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-                <Text style={styles.legendText}>Thu</Text>
-              </View>
-              <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: colors.danger }]} />
-                <Text style={styles.legendText}>Chi</Text>
-              </View>
+        {/* Header: avatar + lời chào + chuông */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <AvatarMenuButton size={44} style={styles.avatar} textStyle={styles.avatarText} />
+            <View style={styles.greetingWrap}>
+              <Text style={styles.greetingTitle} numberOfLines={1}>
+                {greetingFor(now.getHours())}, {firstName}
+              </Text>
+              <Text style={styles.greetingDate}>{weekdayLabel(now)}</Text>
             </View>
           </View>
-          <BarChart data={chartData} />
-        </Card>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Thông báo chưa đọc"
+            accessibilityState={{ expanded: drawerOpen }}
+            onPress={() => setDrawerOpen(true)}
+            style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
+            <Bell size={22} color={colors.onSurface} strokeWidth={1.75} />
+            {unreadCount > 0 ? <View style={styles.bellDot} /> : null}
+          </Pressable>
+        </View>
 
-        {/* Cơ cấu chi tiêu */}
-        <Card style={{ gap: 16 }}>
-          <Text style={styles.cardTitle}>Cơ cấu chi tiêu</Text>
-
-          <View style={styles.donutWrap}>
-            <DonutChart data={donutSlices} size={144} strokeWidth={14}>
-              <Text style={styles.donutCenterLabel}>Tổng chi</Text>
-              <Text style={styles.donutCenterValue}>{formatCompactVnd(donutTotal)}</Text>
-            </DonutChart>
-          </View>
-
-          <View style={styles.donutLegend}>
-            {donutData.map((item) => (
-              <View key={item.name} style={styles.donutRow}>
-                <View style={styles.donutName}>
-                  <View style={[styles.legendDot, { backgroundColor: item.color }]} />
-                  <Text style={styles.donutNameText}>{item.name}</Text>
-                </View>
-                <Text style={styles.donutValue}>
-                  {Math.round(item.percent)}% ·{' '}
-                  <Text style={styles.donutValueStrong}>{formatVnd(item.amount)}</Text>
-                </Text>
+        <View style={styles.main}>
+          {/* Hero card: Tổng tài sản */}
+          <LinearGradient
+            colors={[colors.primary, colors.primaryContainer]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.hero}>
+            <View style={styles.heroTop}>
+              <Text style={styles.heroLabel}>Tổng tài sản</Text>
+              <View style={styles.heroBadge}>
+                <Text style={styles.heroBadgeText}>{totalWallets} ví</Text>
               </View>
-            ))}
-          </View>
-        </Card>
+            </View>
+            <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>
+              {formatVnd(totalAssets)}
+            </Text>
+            <Text style={styles.heroTrend}>
+              ↑ {trendPercent(summary?.netWorthGrowthRate ?? 8.2)} so với tháng trước
+            </Text>
+          </LinearGradient>
 
-        {/* Giao dịch gần đây */}
-        <Card style={{ gap: 4 }}>
-          <View style={[styles.cardHeader, { paddingBottom: 4 }]}>
-            <Text style={styles.cardTitle}>Giao dịch gần đây</Text>
-            <Pressable onPress={() => open('/transactions')} hitSlop={8}>
-              <Text style={styles.viewAll}>Xem tất cả →</Text>
-            </Pressable>
-          </View>
+          {/* Ô chức năng nhanh */}
+          <Card style={styles.quickCard}>
+            <View style={styles.quickRow}>
+              {QUICK_ACTIONS.map((action) => (
+                <Pressable
+                  key={action.label}
+                  accessibilityRole="button"
+                  accessibilityLabel={action.label}
+                  onPress={() => open(action.href)}
+                  style={({ pressed }) => [styles.quickItem, pressed && styles.pressed]}>
+                  <View style={[styles.quickIconWrap, { backgroundColor: action.bg }]}>
+                    <action.icon size={22} color={action.fg} strokeWidth={1.75} />
+                  </View>
+                  <Text style={styles.quickLabel}>{action.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </Card>
 
-          <View style={styles.txList}>
-            {txList.map((tx, index) => {
-              const isIncome = tx.kind === 'INCOME';
-              const amountColor = isIncome
-                ? colors.successText
-                : tx.kind === 'TRANSFER'
-                  ? colors.muted
-                  : colors.dangerText;
-              return (
-                <View key={tx.id} style={[styles.txRow, index === 0 && styles.txRowFirst]}>
-                  <View style={styles.txLeft}>
-                    <IconChip icon={tx.icon} tone={tx.tone} />
-                    <View style={styles.txInfo}>
-                      <Text style={styles.txTitle} numberOfLines={1}>
-                        {tx.title}
-                      </Text>
-                      <Text style={styles.txSub} numberOfLines={1}>
-                        {tx.subtitle}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.txRight}>
-                    <Text style={[styles.txAmount, { color: amountColor }]} numberOfLines={1}>
-                      {isIncome ? '+' : tx.kind === 'EXPENSE' ? '−' : ''}
-                      {formatVnd(tx.amount)}
-                    </Text>
-                    <Text style={styles.txTime} numberOfLines={1}>
-                      {tx.time}
-                    </Text>
-                  </View>
+          {/* Chỉ số tài chính tháng này */}
+          <View style={styles.statsSection}>
+            <View style={styles.statRow}>
+              <Card padded={false} style={styles.statCard}>
+                <View style={[styles.statIconWrap, { backgroundColor: colors.successContainer }]}>
+                  <ArrowDownLeft size={20} color={colors.onSuccessContainer} strokeWidth={1.75} />
                 </View>
-              );
-            })}
-          </View>
-        </Card>
+                <View style={styles.statBody}>
+                  <Text style={styles.statLabel}>Thu nhập tháng này</Text>
+                  <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {formatVnd(income)}
+                  </Text>
+                  <Text style={[styles.statTrend, { color: colors.success }]}>
+                    ↑ {trendPercent(summary?.incomeGrowthRate ?? 8.0)}
+                  </Text>
+                </View>
+              </Card>
 
-        {/* Ngân sách tháng */}
-        <Card style={{ gap: 12 }}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Ngân sách tháng</Text>
-            <Pressable onPress={() => open('/budgets')} hitSlop={8}>
-              <Text style={styles.viewAll}>Chi tiết →</Text>
-            </Pressable>
+              <Card padded={false} style={styles.statCard}>
+                <View style={[styles.statIconWrap, { backgroundColor: colors.errorContainer }]}>
+                  <ArrowUpRight size={20} color={colors.onErrorContainer} strokeWidth={1.75} />
+                </View>
+                <View style={styles.statBody}>
+                  <Text style={styles.statLabel}>Chi tiêu tháng này</Text>
+                  <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {formatVnd(expense)}
+                  </Text>
+                  <Text style={[styles.statTrend, { color: colors.error }]}>
+                    ↑ {trendPercent(summary?.expenseGrowthRate ?? 12.4)}
+                  </Text>
+                </View>
+              </Card>
+            </View>
+
+            {/* Thẻ Tiết kiệm nằm ngang */}
+            <Card padded={false} style={styles.savingCard}>
+              <View style={styles.savingLeft}>
+                <View style={[styles.statIconWrap, { backgroundColor: colors.secondaryContainer }]}>
+                  <PiggyBank size={20} color={colors.onSecondaryContainer} strokeWidth={1.75} />
+                </View>
+                <View style={styles.savingInfo}>
+                  <Text style={styles.statLabel}>Tiết kiệm tháng này</Text>
+                  <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {formatVnd(savings)}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.savingBadge}>
+                <Text style={styles.savingBadgeText}>↑ +4,1%</Text>
+              </View>
+            </Card>
           </View>
 
-          <View style={styles.budgetList}>
-            {budgetList.map((budget) => {
-              const percent = Math.round(budget.percent);
-              const percentColor =
-                percent >= 100
-                  ? colors.dangerText
-                  : percent >= 80
-                    ? colors.warningText
-                    : colors.primaryDark;
-              return (
-                <View key={budget.name} style={styles.budgetRow}>
-                  <View style={styles.budgetTop}>
-                    <Text style={styles.budgetName}>{budget.name}</Text>
-                    <Text style={styles.budgetMeta} numberOfLines={1}>
-                      {groupDigits(budget.spent)} / {groupDigits(budget.limit)} ₫ ·{' '}
-                      <Text style={[styles.budgetPercent, { color: percentColor }]}>
-                        {percent}%
-                      </Text>
+          {/* Dòng tiền 6 tháng */}
+          <Card style={[styles.card, { gap: 12 }]}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Dòng tiền</Text>
+              <View style={styles.legend}>
+                <View style={styles.legendItem}>
+                  <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
+                  <Text style={styles.legendText}>Thu</Text>
+                </View>
+                <View style={styles.legendItem}>
+                  <View style={[styles.legendDot, { backgroundColor: colors.tertiary }]} />
+                  <Text style={styles.legendText}>Chi</Text>
+                </View>
+              </View>
+            </View>
+            <BarChart data={chartData} />
+          </Card>
+
+          {/* Cơ cấu chi tiêu */}
+          <Card style={[styles.card, { gap: 12 }]}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Cơ cấu chi tiêu</Text>
+              <Text style={styles.cardTotal}>Tổng chi: {formatCompactVnd(expense)}</Text>
+            </View>
+
+            <View style={styles.catList}>
+              {categories.map((item) => (
+                <View key={item.name} style={styles.catRow}>
+                  <View style={styles.catName}>
+                    <View style={[styles.catDot, { backgroundColor: item.color }]} />
+                    <Text style={styles.catNameText} numberOfLines={1}>
+                      {item.name}
                     </Text>
                   </View>
-                  <ProgressBar percent={percent} />
+                  <Text style={styles.catValue}>
+                    {Math.round(item.percent)}% ·{' '}
+                    <Text style={styles.catValueStrong}>{formatVnd(item.amount)}</Text>
+                  </Text>
                 </View>
-              );
-            })}
-          </View>
-        </Card>
+              ))}
+            </View>
+          </Card>
+        </View>
       </ScrollView>
 
-      {/* Nút AI nổi */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Mở trợ lý PFT AI"
-        onPress={() => open('/assistant')}
-        style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
-        <Bot size={22} color={colors.onPrimary} strokeWidth={1.75} />
-        <View style={styles.fabOnline} />
-      </Pressable>
+      <NganKeoThongBao
+        visible={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        items={notifications}
+        unread={unreadCount}
+        onViewAll={() => open('/notifications')}
+        onItemPress={(item) => {
+          if (!item.isRead) void markAsRead(item.id);
+        }}
+      />
     </SafeAreaView>
   );
 }

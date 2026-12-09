@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Redirect, router } from 'expo-router';
-import { ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
-import { Controller, useForm, useWatch } from 'react-hook-form';
 import { isAxiosError } from 'axios';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect, router } from 'expo-router';
+import { ArrowRight, Check, Eye, EyeOff } from 'lucide-react-native';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -31,10 +33,13 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
+type FocusedField = 'identifier' | 'password' | null;
 
 export default function LoginScreen() {
   const signIn = useAuthStore((s) => s.signIn);
   const token = useAuthStore((s) => s.token);
+
+  const [focused, setFocused] = useState<FocusedField>(null);
 
   const {
     control,
@@ -88,65 +93,65 @@ export default function LoginScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, styles.scrollLogin]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandLeft}>
-              <View style={styles.logo}>
-                <Text style={styles.logoText}>P</Text>
-              </View>
-              <View style={styles.brandInfo}>
+          {/* Brand & Greeting */}
+          <View style={styles.header}>
+            <View style={styles.brandRow}>
+              <View style={styles.brandLeft}>
+                <LinearGradient
+                  colors={[colors.primary, colors.primaryContainer]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.logo}>
+                  <Text style={styles.logoText}>P</Text>
+                </LinearGradient>
                 <Text style={styles.brandName}>PFT FINANCE</Text>
-                <Text style={styles.brandSub}>Tài chính thông minh</Text>
+              </View>
+
+              <View style={styles.secureBadge}>
+                <Text style={styles.secureText}>Bảo mật</Text>
               </View>
             </View>
 
-            <View style={styles.secureBadge}>
-              <View style={styles.secureDot} />
-              <Text style={styles.secureText}>Bảo mật</Text>
-            </View>
-          </View>
-
-          <View style={styles.headline}>
-            <Text style={styles.heading}>Chào mừng trở lại</Text>
-            <Text style={styles.subheading}>
-              Đăng nhập để theo dõi dòng tiền và mục tiêu tiết kiệm.
-            </Text>
-          </View>
-
-          <View style={styles.segmented}>
-            <View style={[styles.segment, styles.segmentActive]}>
-              <Text style={[styles.segmentText, styles.segmentTextActive]}>
-                Đăng nhập
+            <View style={[styles.headline, styles.headlineLogin]}>
+              <Text style={styles.heading}>Chào mừng trở lại</Text>
+              <Text style={styles.subheading}>
+                Đăng nhập để theo dõi dòng tiền và mục tiêu tiết kiệm.
               </Text>
             </View>
-            <Pressable
-              onPress={() => router.replace('/register')}
-              style={({ pressed }) => [styles.segment, pressed && styles.pressed]}>
-              <Text style={styles.segmentText}>Đăng ký</Text>
-            </Pressable>
           </View>
 
+          {/* Form đăng nhập */}
           <View style={styles.card}>
             <Controller
               control={control}
               name="identifier"
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <View style={styles.field}>
-                  <Text style={styles.label}>Email hoặc tên đăng nhập</Text>
-                  <View style={[styles.inputWrap, !!error && styles.inputWrapError]}>
-                    <Mail size={18} color={colors.muted} strokeWidth={1.75} />
+                  <Text style={styles.label}>Email hoặc Tên đăng nhập</Text>
+                  <View
+                    style={[
+                      styles.inputWrap,
+                      focused === 'identifier' && styles.inputWrapFocused,
+                      !!error && styles.inputWrapError,
+                    ]}>
                     <TextInput
                       style={styles.input}
-                      placeholder="name@company.com"
-                      placeholderTextColor={colors.faint}
+                      placeholder="nam.nguyen@pft.vn"
+                      placeholderTextColor={colors.outline}
                       value={value}
                       onChangeText={onChange}
-                      onBlur={onBlur}
+                      onFocus={() => setFocused('identifier')}
+                      onBlur={() => {
+                        setFocused(null);
+                        onBlur();
+                      }}
                       autoCapitalize="none"
                       autoCorrect={false}
                       keyboardType="email-address"
+                      textContentType="username"
                     />
                   </View>
                   {!!error && <Text style={styles.errorText}>{error.message}</Text>}
@@ -160,16 +165,25 @@ export default function LoginScreen() {
               render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <View style={styles.field}>
                   <Text style={styles.label}>Mật khẩu</Text>
-                  <View style={[styles.inputWrap, !!error && styles.inputWrapError]}>
-                    <Lock size={18} color={colors.muted} strokeWidth={1.75} />
+                  <View
+                    style={[
+                      styles.inputWrap,
+                      focused === 'password' && styles.inputWrapFocused,
+                      !!error && styles.inputWrapError,
+                    ]}>
                     <TextInput
                       style={styles.input}
                       placeholder="Nhập mật khẩu"
-                      placeholderTextColor={colors.faint}
+                      placeholderTextColor={colors.outline}
                       value={value}
                       onChangeText={onChange}
-                      onBlur={onBlur}
+                      onFocus={() => setFocused('password')}
+                      onBlur={() => {
+                        setFocused(null);
+                        onBlur();
+                      }}
                       secureTextEntry={!showPassword}
+                      textContentType="password"
                     />
                     <Pressable
                       accessibilityRole="button"
@@ -178,9 +192,9 @@ export default function LoginScreen() {
                       onPress={() => setValue('showPassword', !showPassword)}
                       style={styles.eyeBtn}>
                       {showPassword ? (
-                        <EyeOff size={18} color={colors.muted} strokeWidth={1.75} />
+                        <EyeOff size={18} color={colors.outline} strokeWidth={1.75} />
                       ) : (
-                        <Eye size={18} color={colors.muted} strokeWidth={1.75} />
+                        <Eye size={18} color={colors.outline} strokeWidth={1.75} />
                       )}
                     </Pressable>
                   </View>
@@ -230,20 +244,29 @@ export default function LoginScreen() {
               <View style={styles.divider} />
             </View>
 
-            <Pressable
-              onPress={() =>
-                Alert.alert('Google', 'Đăng nhập Google sẽ được tích hợp sau.')
-              }
-              style={({ pressed }) => [styles.googleBtn, pressed && styles.pressed]}>
-              <Text style={styles.googleIcon}>G</Text>
-              <Text style={styles.googleText}>Tiếp tục với Google</Text>
-            </Pressable>
+            <View style={styles.socialRow}>
+              <Pressable
+                onPress={() =>
+                  Alert.alert('Google', 'Đăng nhập Google sẽ được tích hợp sau.')
+                }
+                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
+                <Text style={styles.socialText}>Google</Text>
+              </Pressable>
+              <Pressable
+                onPress={() =>
+                  Alert.alert('Facebook', 'Đăng nhập Facebook sẽ được tích hợp sau.')
+                }
+                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
+                <Text style={styles.socialText}>Facebook</Text>
+              </Pressable>
+            </View>
           </View>
 
+          {/* Điều hướng sang đăng ký */}
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>Chưa có tài khoản?</Text>
             <Pressable hitSlop={8} onPress={() => router.replace('/register')}>
-              <Text style={styles.footerLink}>Đăng ký ngay</Text>
+              <Text style={styles.footerLink}>Đăng ký</Text>
             </Pressable>
           </View>
         </ScrollView>

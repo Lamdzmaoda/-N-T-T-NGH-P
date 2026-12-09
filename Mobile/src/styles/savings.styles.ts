@@ -1,48 +1,71 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radius, type } from '@/theme/tokens';
+import { colors, radius, shadow, type } from '@/theme/tokens';
 
+/** Style màn Tiết kiệm — bám sát timo_style_ti_t_ki_m.html. */
 export const savingsStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  scroll: {
+
+  /* ===== Header: nút back tròn + tiêu đề + chuông ===== */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
     paddingHorizontal: 16,
     paddingTop: 20,
+    paddingBottom: 12,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  headerBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.header,
+  },
+  headerDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: radius.full,
+    backgroundColor: colors.error,
+  },
+  headerTitle: {
+    ...type.headlineMd,
+    color: colors.onSurface,
+    flexShrink: 1,
+  },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.96 }],
+  },
+
+  scroll: {
+    paddingHorizontal: 16,
     paddingBottom: 28,
     gap: 20,
   },
 
-  segmented: {
-    flexDirection: 'row',
-    gap: 4,
-    padding: 4,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.control,
-  },
-  segment: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-  },
-  segmentActive: {
-    backgroundColor: colors.primaryTint,
-  },
-  segmentText: {
-    ...type.labelMd,
-    color: colors.muted,
-  },
-  segmentTextActive: {
-    color: colors.primaryDark,
-  },
-
+  /* ===== Card tổng tiết kiệm ===== */
   summary: {
+    borderRadius: radius.card,
+    padding: 20,
     gap: 8,
+    ...shadow.hero,
   },
   summaryTop: {
     flexDirection: 'row',
@@ -51,37 +74,35 @@ export const savingsStyles = StyleSheet.create({
     gap: 8,
   },
   summaryLabel: {
-    ...type.fieldLabel,
-    color: colors.primaryDark,
-    textTransform: 'uppercase',
+    ...type.labelMd,
+    color: colors.onPrimaryContainer,
+    flexShrink: 1,
   },
   summaryBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: radius.badge,
-    backgroundColor: colors.successTint,
-    borderWidth: 1,
-    borderColor: 'rgba(5,150,105,0.20)',
+    borderRadius: radius.full,
+    backgroundColor: colors.whiteSoft,
+    flexShrink: 1,
   },
   summaryBadgeText: {
-    ...type.badge,
-    color: colors.successText,
+    ...type.labelSm,
+    color: colors.onPrimary,
+    fontVariant: ['tabular-nums'],
   },
   summaryValue: {
-    ...type.displayMd,
-    color: colors.onSurface,
-  },
-  summaryCurrency: {
-    ...type.bodyMd,
-    fontFamily: 'JetBrainsMono_700Bold',
-    color: colors.muted,
+    ...type.displaySm,
+    color: colors.onPrimary,
+    fontVariant: ['tabular-nums'],
   },
 
+  /* ===== Danh sách mục tiêu ===== */
   list: {
     gap: 12,
   },
   card: {
     gap: 12,
+    borderWidth: 0,
   },
   cardTop: {
     flexDirection: 'row',
@@ -94,10 +115,15 @@ export const savingsStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     flexShrink: 1,
+    minWidth: 0,
+  },
+  iconRound: {
+    borderRadius: radius.full,
   },
   identityText: {
     gap: 4,
     flexShrink: 1,
+    minWidth: 0,
   },
   name: {
     ...type.titleSm,
@@ -105,18 +131,32 @@ export const savingsStyles = StyleSheet.create({
   },
   meta: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   percentBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: radius.badge,
-    borderWidth: 1,
+    borderRadius: radius.full,
     flexShrink: 0,
   },
   percentBadgeText: {
-    ...type.badge,
+    ...type.labelSm,
+    fontVariant: ['tabular-nums'],
   },
+
+  track: {
+    width: '100%',
+    height: 8,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceContainer,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: radius.full,
+  },
+
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -125,46 +165,25 @@ export const savingsStyles = StyleSheet.create({
   },
   footerText: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   footerAction: {
-    ...type.bodySm,
-    fontFamily: 'JetBrainsMono_600SemiBold',
-    color: colors.primaryDark,
+    ...type.labelMd,
+    color: colors.primary,
   },
 
-  emptyCard: {
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 32,
-  },
-  emptyTitle: {
-    ...type.titleSm,
-    color: colors.onSurface,
-  },
-  emptyText: {
-    ...type.bodySm,
-    color: colors.muted,
-    textAlign: 'center',
-  },
-
+  /* ===== CTA thêm mục tiêu ===== */
   addButton: {
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.primary,
-    borderRadius: radius.control,
+    backgroundColor: colors.secondaryContainer,
+    borderRadius: radius.full,
     paddingHorizontal: 20,
   },
   addButtonText: {
     ...type.labelLg,
-    color: colors.primary,
-  },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
+    color: colors.onSecondaryContainer,
   },
 });

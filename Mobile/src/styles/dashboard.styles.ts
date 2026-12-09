@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radius, type } from '@/theme/tokens';
+import { colors, fonts, radius, shadow, type } from '@/theme/tokens';
 
+/** Style màn Tổng quan — bám sát file thiết kế timo_style_trang_ch.html. */
 export const dashboardStyles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -11,29 +12,216 @@ export const dashboardStyles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 28,
-    gap: 20,
   },
 
-  /* Greeting */
-  greeting: {
-    gap: 4,
+  /* ===== Header: avatar + greeting + chuông ===== */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingBottom: 12,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  avatarText: {
+    ...type.titleMd,
+    color: colors.onSecondaryContainer,
+  },
+  greetingWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   greetingTitle: {
-    ...type.titleLg,
+    ...type.titleMd,
     color: colors.onSurface,
   },
   greetingDate: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+  },
+  bell: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.header,
+  },
+  bellDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: radius.full,
+    backgroundColor: colors.error,
+  },
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
   },
 
-  /* 2×2 stat grid */
-  statRow: {
+  /* ===== Nội dung chính ===== */
+  main: {
+    gap: 20,
+  },
+
+  /* ===== Hero card gradient Tổng tài sản ===== */
+  hero: {
+    borderRadius: radius.card,
+    padding: 20,
+    gap: 12,
+    ...shadow.hero,
+  },
+  heroTop: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  heroLabel: {
+    ...type.labelMd,
+    color: colors.onPrimaryContainer,
+  },
+  heroBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.whiteSoft,
+  },
+  heroBadgeText: {
+    ...type.labelSm,
+    color: colors.onPrimary,
+  },
+  heroValue: {
+    ...type.displayLg,
+    color: colors.onPrimary,
+  },
+  heroTrend: {
+    ...type.labelMd,
+    color: colors.onPrimaryContainer,
+  },
+
+  /* ===== Ô chức năng nhanh ===== */
+  quickCard: {
+    padding: 12,
+    borderWidth: 0,
+  },
+  quickRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  quickItem: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  quickIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickLabel: {
+    ...type.labelSm,
+    color: colors.onSurface,
+    textAlign: 'center',
+  },
+
+  /* ===== Thẻ chỉ số ===== */
+  statsSection: {
     gap: 12,
   },
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 12,
+  },
+  statCard: {
+    flex: 1,
+    padding: 16,
+    gap: 8,
+    justifyContent: 'space-between',
+    borderWidth: 0,
+  },
+  statIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statBody: {
+    gap: 4,
+  },
+  statLabel: {
+    ...type.bodySm,
+    color: colors.onSurfaceVariant,
+  },
+  statValue: {
+    ...type.headlineMd,
+    color: colors.onSurface,
+  },
+  statTrend: {
+    ...type.labelSm,
+  },
 
-  /* Generic card header */
+  /* Thẻ Tiết kiệm nằm ngang */
+  savingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 16,
+    borderWidth: 0,
+  },
+  savingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  savingInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+  savingBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryContainer,
+  },
+  savingBadgeText: {
+    ...type.labelSm,
+    color: colors.onSecondaryContainer,
+  },
+
+  /* ===== Card chung ===== */
+  card: {
+    borderWidth: 0,
+  },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -41,15 +229,15 @@ export const dashboardStyles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
-    ...type.titleSm,
+    ...type.titleMd,
     color: colors.onSurface,
   },
-  viewAll: {
+  cardTotal: {
     ...type.labelMd,
-    color: colors.primary,
+    color: colors.onSurfaceVariant,
   },
 
-  /* Chart legend */
+  /* ===== Legend dòng tiền ===== */
   legend: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -63,159 +251,48 @@ export const dashboardStyles = StyleSheet.create({
   legendDot: {
     width: 10,
     height: 10,
-    borderRadius: 2,
+    borderRadius: radius.full,
   },
   legendText: {
-    ...type.badge,
-    color: colors.muted,
+    ...type.labelSm,
+    color: colors.onSurfaceVariant,
   },
 
-  /* Donut */
-  donutWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  donutCenterLabel: {
-    ...type.badge,
-    color: colors.muted,
-    textTransform: 'uppercase',
-  },
-  donutCenterValue: {
-    ...type.titleSm,
-    color: colors.onSurface,
-  },
-  donutLegend: {
+  /* ===== Cơ cấu chi tiêu (danh sách) ===== */
+  catList: {
     gap: 8,
   },
-  donutRow: {
+  catRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  donutName: {
+  catName: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minWidth: 0,
+    flexShrink: 1,
   },
-  donutNameText: {
-    ...type.bodySm,
-    color: colors.onSurface,
-  },
-  donutValue: {
-    ...type.bodySm,
-    color: colors.muted,
-  },
-  donutValueStrong: {
-    fontFamily: 'JetBrainsMono_600SemiBold',
-    color: colors.onSurface,
-  },
-
-  /* Recent transactions */
-  txList: {
-    marginTop: 4,
-  },
-  txRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  txRowFirst: {
-    borderTopWidth: 0,
-    paddingTop: 4,
-  },
-  txLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-  },
-  txInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  txTitle: {
-    ...type.labelLg,
-    color: colors.onSurface,
-  },
-  txSub: {
-    ...type.bodySm,
-    color: colors.muted,
-  },
-  txRight: {
-    alignItems: 'flex-end',
-    gap: 2,
-  },
-  txAmount: {
-    ...type.labelLg,
-    fontFamily: 'JetBrainsMono_700Bold',
-  },
-  txTime: {
-    ...type.badge,
-    color: colors.muted,
-  },
-
-  /* Budgets */
-  budgetList: {
-    gap: 12,
-  },
-  budgetRow: {
-    gap: 4,
-  },
-  budgetTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  budgetName: {
-    ...type.bodySm,
-    fontFamily: 'JetBrainsMono_600SemiBold',
-    color: colors.onSurface,
-  },
-  budgetMeta: {
-    ...type.bodySm,
-    color: colors.muted,
-  },
-  budgetPercent: {
-    fontFamily: 'JetBrainsMono_600SemiBold',
-  },
-
-  /* Floating AI button */
-  fab: {
-    position: 'absolute',
-    right: 16,
-    bottom: 92,
-    width: 52,
-    height: 52,
+  catDot: {
+    width: 10,
+    height: 10,
     borderRadius: radius.full,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.32,
-    shadowRadius: 18,
-    elevation: 8,
+    flexShrink: 0,
   },
-  fabOnline: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.success,
-    borderWidth: 2,
-    borderColor: colors.surface,
+  catNameText: {
+    ...type.bodySm,
+    color: colors.onSurface,
   },
-  fabPressed: {
-    transform: [{ scale: 0.96 }],
+  catValue: {
+    ...type.bodySm,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
+  },
+  catValueStrong: {
+    ...type.bodySm,
+    fontFamily: fonts.semibold,
+    color: colors.onSurface,
   },
 });

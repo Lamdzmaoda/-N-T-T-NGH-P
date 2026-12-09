@@ -19,7 +19,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Tổng quan' }} />
       <Tabs.Screen name="wallets" options={{ title: 'Ví' }} />
       <Tabs.Screen name="transactions" options={{ title: 'Giao dịch' }} />
-      <Tabs.Screen name="savings" options={{ title: 'Tiết kiệm' }} />
+      <Tabs.Screen name="reports" options={{ title: 'Báo cáo' }} />
       <Tabs.Screen name="profile" options={{ title: 'Tôi' }} />
     </Tabs>
   );

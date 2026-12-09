@@ -153,7 +153,7 @@ export default function VerifyOtpScreen() {
   };
 
   const timerLabel =
-    seconds > 0 ? `00:${String(seconds).padStart(2, '0')}` : 'Chưa nhận được mã?';
+    seconds > 0 ? `00:${String(seconds).padStart(2, '0')}` : 'Hết hạn';
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -172,8 +172,8 @@ export default function VerifyOtpScreen() {
                 <View style={styles.topLeft}>
                   <View style={styles.iconTile}>
                     <ShieldCheck
-                      size={16}
-                      color={colors.primary}
+                      size={18}
+                      color={colors.onSecondaryContainer}
                       strokeWidth={1.75}
                     />
                   </View>
@@ -189,7 +189,7 @@ export default function VerifyOtpScreen() {
                     styles.closeBtn,
                     pressed && styles.pressed,
                   ]}>
-                  <X size={16} color={colors.muted} strokeWidth={1.75} />
+                  <X size={18} color={colors.onSurfaceVariant} strokeWidth={1.75} />
                 </Pressable>
               </View>
 
@@ -200,43 +200,44 @@ export default function VerifyOtpScreen() {
                 </Text>
               </Text>
 
-              <View style={styles.otpRow}>
-                {digits.map((digit, index) => (
-                  <TextInput
-                    key={index}
-                    ref={(node) => {
-                      inputs.current[index] = node;
-                    }}
-                    value={digit}
-                    onChangeText={(text) => handleChange(text, index)}
-                    onKeyPress={(event) =>
-                      handleKeyPress(event.nativeEvent.key, index)
-                    }
-                    onFocus={() => setFocused(index)}
-                    onBlur={() =>
-                      setFocused((current) =>
-                        current === index ? null : current,
-                      )
-                    }
-                    maxLength={OTP_LENGTH}
-                    keyboardType="number-pad"
-                    inputMode="numeric"
-                    textContentType="oneTimeCode"
-                    autoComplete="one-time-code"
-                    selectTextOnFocus
-                    placeholder="•"
-                    placeholderTextColor={colors.faint}
-                    accessibilityLabel={`Chữ số OTP thứ ${index + 1}`}
-                    style={[
-                      styles.otpInput,
-                      focused === index && styles.otpInputFocused,
-                      !!error && !digit && styles.otpInputError,
-                    ]}
-                  />
-                ))}
-              </View>
+              <View style={styles.fieldGroup}>
+                <View style={styles.otpRow}>
+                  {digits.map((digit, index) => (
+                    <TextInput
+                      key={index}
+                      ref={(node) => {
+                        inputs.current[index] = node;
+                      }}
+                      value={digit}
+                      onChangeText={(text) => handleChange(text, index)}
+                      onKeyPress={(event) =>
+                        handleKeyPress(event.nativeEvent.key, index)
+                      }
+                      onFocus={() => setFocused(index)}
+                      onBlur={() =>
+                        setFocused((current) =>
+                          current === index ? null : current,
+                        )
+                      }
+                      maxLength={OTP_LENGTH}
+                      keyboardType="number-pad"
+                      inputMode="numeric"
+                      textContentType="oneTimeCode"
+                      autoComplete="one-time-code"
+                      selectTextOnFocus
+                      placeholder="•"
+                      placeholderTextColor={colors.outline}
+                      accessibilityLabel={`Chữ số OTP thứ ${index + 1}`}
+                      style={[
+                        styles.otpInput,
+                        focused === index && styles.otpInputFocused,
+                      ]}
+                    />
+                  ))}
+                </View>
 
-              {!!error && <Text style={styles.errorText}>{error}</Text>}
+                {!!error && <Text style={styles.errorText}>{error}</Text>}
+              </View>
 
               <View style={styles.resendRow}>
                 <Text style={styles.timer}>{timerLabel}</Text>
@@ -268,7 +269,7 @@ export default function VerifyOtpScreen() {
                   submitting && styles.submitDisabled,
                 ]}>
                 <Text style={styles.submitText}>
-                  {submitting ? 'Đang xác thực...' : 'Xác nhận →'}
+                  {submitting ? 'Đang xác thực...' : 'Xác nhận'}
                 </Text>
               </Pressable>
             </View>

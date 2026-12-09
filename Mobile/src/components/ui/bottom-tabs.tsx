@@ -1,8 +1,8 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import {
   ArrowLeftRight,
+  BarChart3,
   LayoutDashboard,
-  PiggyBank,
   User,
   Wallet,
   type LucideIcon,
@@ -17,7 +17,7 @@ const TAB_META: Record<string, TabMeta> = {
   index: { label: 'Tổng quan', icon: LayoutDashboard },
   wallets: { label: 'Ví', icon: Wallet },
   transactions: { label: 'Giao dịch', icon: ArrowLeftRight },
-  savings: { label: 'Tiết kiệm', icon: PiggyBank },
+  reports: { label: 'Báo cáo', icon: BarChart3 },
   profile: { label: 'Tôi', icon: User },
 };
 
@@ -49,9 +49,9 @@ export function BottomTabs({ state, insets, navigateToTab }: BottomTabBarProps) 
               pressed && styles.pressed,
             ]}>
             <Icon
-              size={20}
-              strokeWidth={1.75}
-              color={isActive ? colors.primaryDark : colors.muted}
+              size={22}
+              strokeWidth={isActive ? 2.25 : 1.75}
+              color={isActive ? colors.primary : colors.muted}
             />
             <Text
               style={[styles.label, isActive && styles.labelActive]}
@@ -69,12 +69,16 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: 8,
     paddingTop: 8,
     backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    shadowColor: colors.onSurface,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    elevation: 12,
   },
   item: {
     flex: 1,
@@ -83,17 +87,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 4,
-    borderRadius: radius.control,
   },
-  itemActive: {
-    backgroundColor: colors.primaryTint,
-  },
+  itemActive: {},
   label: {
-    ...type.badge,
+    ...type.labelSm,
     color: colors.muted,
   },
   labelActive: {
-    color: colors.primaryDark,
+    color: colors.primary,
   },
   pressed: {
     opacity: 0.8,

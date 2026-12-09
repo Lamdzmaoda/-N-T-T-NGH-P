@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radius, shadow, type } from '@/theme/tokens';
+import { colors, fonts, radius, shadow, type } from '@/theme/tokens';
 
-/** Style dùng chung cho 2 màn đăng nhập / đăng ký (pft_ng_nh_p_hi_n_i.html). */
+/** Style dùng chung cho màn Đăng nhập / Đăng ký (timo_style_ng_nh_p.html / timo_style_ng_k.html). */
 export const authStyles = StyleSheet.create({
   container: {
     flex: 1,
@@ -10,12 +10,21 @@ export const authStyles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 24,
-    gap: 16,
+    // Bố cục gốc: header ở trên, form ở giữa, link chuyển màn ở đáy.
+    justifyContent: 'space-between',
+    paddingHorizontal: 16, // px-lg
+    paddingTop: 20, // pt-xl (đăng ký)
+    paddingBottom: 24, // pb-2xl
+    gap: 16, // my-lg
+  },
+  scrollLogin: {
+    paddingTop: 24, // pt-2xl (đăng nhập)
   },
 
+  /* ===== Đăng nhập: Brand & Greeting ===== */
+  header: {
+    gap: 12, // gap-md
+  },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -25,144 +34,113 @@ export const authStyles = StyleSheet.create({
   brandLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 8, // gap-sm
   },
   logo: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.control,
-    backgroundColor: colors.primary,
+    width: 40, // w-10
+    height: 40, // h-10
+    borderRadius: radius.DEFAULT,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.primaryButton,
   },
   logoText: {
     ...type.titleMd,
-    fontFamily: 'JetBrainsMono_800ExtraBold',
     color: colors.onPrimary,
   },
-  brandInfo: {
-    gap: 2,
-  },
   brandName: {
-    ...type.titleSm,
+    ...type.titleMd,
     color: colors.onSurface,
   },
-  brandSub: {
-    ...type.badge,
-    color: colors.muted,
-  },
   secureBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.badge,
-    backgroundColor: colors.successTint,
-    borderWidth: 1,
-    borderColor: 'rgba(5,150,105,0.20)',
-  },
-  secureDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.success,
+    paddingHorizontal: 12, // px-md
+    paddingVertical: 4, // py-xs
+    borderRadius: radius.full,
+    backgroundColor: colors.successContainer,
   },
   secureText: {
-    ...type.badge,
-    color: colors.successText,
+    ...type.labelSm,
+    color: colors.onSuccessContainer,
   },
 
   headline: {
-    gap: 4,
+    gap: 4, // gap-xs
+  },
+  headlineLogin: {
+    paddingTop: 8, // pt-sm (chỉ màn đăng nhập)
   },
   heading: {
     ...type.displaySm,
     color: colors.onSurface,
   },
   subheading: {
-    ...type.bodySm,
-    color: colors.muted,
+    ...type.bodyMd,
+    color: colors.onSurfaceVariant,
   },
 
-  segmented: {
-    flexDirection: 'row',
-    gap: 4,
-    padding: 4,
+  /* ===== Đăng ký: nút quay lại ===== */
+  backBtn: {
+    width: 44, // w-touch-min
+    height: 44, // h-touch-min
+    borderRadius: radius.full,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    ...shadow.card,
-  },
-  segment: {
-    flex: 1,
-    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
-  },
-  segmentActive: {
-    backgroundColor: colors.primary,
-    ...shadow.primaryButton,
-  },
-  segmentText: {
-    ...type.labelLg,
-    color: colors.muted,
-  },
-  segmentTextActive: {
-    color: colors.onPrimary,
+    alignSelf: 'flex-start',
+    ...shadow.header,
   },
 
+  /* ===== Form card ===== */
   card: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sheet,
-    padding: 20,
-    gap: 16,
-    ...shadow.popover,
+    borderRadius: radius.card,
+    padding: 20, // p-xl
+    gap: 12, // gap-md
+    ...shadow.card,
   },
 
   field: {
-    gap: 4,
+    gap: 4, // gap-xs
   },
   label: {
-    ...type.fieldLabel,
-    color: colors.label,
-    textTransform: 'uppercase',
+    ...type.labelMd,
+    color: colors.onSurfaceVariant,
   },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 44,
-    paddingHorizontal: 12,
+    minHeight: 44, // h-touch-min
+    paddingHorizontal: 16, // px-lg
     backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.control,
+    borderRadius: radius.DEFAULT,
+    // Viền trong suốt để focus ring không làm nhảy layout.
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  inputWrapFocused: {
+    borderColor: colors.primary, // focus:ring-2 focus:ring-primary
   },
   inputWrapError: {
-    borderColor: colors.danger,
+    borderColor: colors.error,
   },
   input: {
     flex: 1,
-    minHeight: 42,
-    paddingVertical: 10,
+    minHeight: 40,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
     ...type.bodyMd,
     color: colors.onSurface,
   },
   eyeBtn: {
     width: 32,
-    height: 44,
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
   },
   errorText: {
-    ...type.badge,
-    color: colors.dangerText,
+    ...type.bodySm,
+    color: colors.error,
   },
 
   rowBetween: {
@@ -174,15 +152,15 @@ export const authStyles = StyleSheet.create({
   rememberRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    minHeight: 44,
+    gap: 8, // gap-sm
+    minHeight: 44, // min-h-touch-min
   },
   checkbox: {
-    width: 18,
-    height: 18,
+    width: 16, // w-4
+    height: 16, // h-4
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -205,9 +183,9 @@ export const authStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 20,
+    paddingHorizontal: 20, // px-2xl
     backgroundColor: colors.primary,
-    borderRadius: radius.control,
+    borderRadius: radius.full,
     ...shadow.primaryButton,
   },
   submitText: {
@@ -221,38 +199,34 @@ export const authStyles = StyleSheet.create({
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginVertical: 2,
+    gap: 12, // gap-md
+    paddingVertical: 4, // py-xs
   },
   divider: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: colors.outlineVariant,
   },
   orText: {
-    ...type.badge,
-    color: colors.faint,
+    ...type.labelSm,
+    color: colors.onSurfaceVariant,
   },
 
-  googleBtn: {
-    minHeight: 44,
+  socialRow: {
     flexDirection: 'row',
+    gap: 8, // gap-sm
+  },
+  socialBtn: {
+    flex: 1,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.control,
-    backgroundColor: colors.surface,
+    borderRadius: radius.full,
+    backgroundColor: colors.background,
   },
-  googleIcon: {
-    ...type.labelLg,
-    fontFamily: 'JetBrainsMono_800ExtraBold',
-    color: '#4285F4',
-  },
-  googleText: {
+  socialText: {
     ...type.labelMd,
-    color: colors.label,
+    color: colors.onSurface,
   },
 
   footerRow: {
@@ -260,18 +234,19 @@ export const authStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexWrap: 'wrap',
-    gap: 4,
-    marginTop: 4,
+    gap: 4, // ml-xs
+    minHeight: 44, // min-h-touch-min
   },
   footerText: {
-    ...type.bodySm,
-    color: colors.muted,
+    ...type.bodyMd,
+    color: colors.onSurfaceVariant,
   },
   footerLink: {
-    ...type.labelMd,
+    ...type.labelLg,
     color: colors.primary,
   },
 
+  /* ===== Đăng ký: đồng ý điều khoản ===== */
   agreeRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -279,20 +254,20 @@ export const authStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   agreeCheckbox: {
-    marginTop: 1,
+    marginTop: 2,
   },
   agreeText: {
     flex: 1,
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
   },
   agreeLink: {
     color: colors.primary,
-    fontFamily: 'JetBrainsMono_700Bold',
+    fontFamily: fonts.semibold,
   },
 
   pressed: {
     opacity: 0.9,
-    transform: [{ scale: 0.98 }],
+    transform: [{ scale: 0.97 }],
   },
 });

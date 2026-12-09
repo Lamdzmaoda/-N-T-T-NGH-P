@@ -1,9 +1,9 @@
 import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
 
-const BASE_URL = import.meta.env.MODE === "development"
-    ? "http://localhost:8080/api"
-    : "/api";
+const BASE_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.MODE === "development" ? "http://localhost:8083/api" : "/api");
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,

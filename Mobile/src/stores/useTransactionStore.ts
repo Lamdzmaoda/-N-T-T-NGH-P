@@ -86,34 +86,38 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     },
     createTransaction: async( data) =>{
         try{
-            set({ loading: true});
+            set({ submitting: true});
             await transactionService.createTransaction(data);
             toast.success("Thêm giao dịch thành công");
             await syncWalletAndTransactions(
                 () => get().fetchTransactions(),
                 get().fetchRecentTransactions
             ); 
+            return true;
         }catch(error){
             console.error("Lỗi tạo giao dịch: ", error);
             toast.error(getErrorMessage(error,"Không thể tạo giao dịch"));
+            return false;
         }finally{
-            set({ loading: false});
+            set({ submitting: false});
         }
     },
     transferMoney: async(data) =>{
         try{
-            set({ loading: true});
+            set({ submitting: true});
             await transactionService.transferMoney(data);
             toast.success("Chuyển tiền giữa 2 ví thành công");
             await syncWalletAndTransactions(
                 () => get().fetchTransactions(),
                 get().fetchRecentTransactions
             ); 
+            return true;
         }catch(error){
             console.error("Lỗi chuyển tiền giữa 2 ví: ", error);
             toast.error(getErrorMessage(error,"Không thể chuyển tiền giữa 2 ví"));
+            return false;
         }finally{
-            set({ loading: false});
+            set({ submitting: false});
         }
     },
     updateTransaction: async(id, data) => {

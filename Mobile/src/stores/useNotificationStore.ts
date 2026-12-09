@@ -10,6 +10,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
   notifications: [], // Danh sách thông báo
   unreadCount: 0,    // Số lượng thông báo chưa đọc (badge đỏ)
   loading: false,    // Trạng thái đang tải
+  latestRealtime: null, // Thông báo realtime mới nhất cho banner tự thu
 
   // Tải danh sách thông báo từ Backend qua REST API
   fetchNotifications: async () => {
@@ -67,6 +68,10 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     set((state) => ({
       notifications: [notification, ...state.notifications],
       unreadCount: state.unreadCount + 1,
+      latestRealtime: {
+        notification,
+        seq: (state.latestRealtime?.seq ?? 0) + 1,
+      },
     }));
   },
 }));

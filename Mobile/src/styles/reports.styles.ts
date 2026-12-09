@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radius, type } from '@/theme/tokens';
+import { colors, fonts, radius, shadow, type } from '@/theme/tokens';
 
+/** Style màn Báo cáo — bám sát file thiết kế timo_style_th_ng_k.html. */
 export const reportsStyles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -11,21 +12,57 @@ export const reportsStyles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 28,
+  },
+
+  /* ===== Header: quay lại + tiêu đề + tải báo cáo ===== */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingBottom: 12,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  headerBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.header,
+  },
+  headerTitle: {
+    ...type.headlineMd,
+    color: colors.onSurface,
+    flexShrink: 1,
+  },
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
+  },
+
+  /* ===== Nội dung ===== */
+  main: {
     gap: 20,
   },
 
+  /* ===== Period switcher ===== */
   segmented: {
     flexDirection: 'row',
-    gap: 4,
     padding: 4,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
+    borderRadius: radius.full,
+    shadowColor: colors.onSurface,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
     elevation: 1,
   },
   segment: {
@@ -33,46 +70,49 @@ export const reportsStyles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
+    borderRadius: radius.full,
   },
   segmentActive: {
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.primary,
   },
   segmentText: {
     ...type.labelMd,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
   },
   segmentTextActive: {
-    color: colors.primaryDark,
+    color: colors.onPrimary,
   },
 
+  /* ===== KPI ===== */
   kpiRow: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     gap: 12,
   },
   kpiCard: {
     flex: 1,
     gap: 4,
+    padding: 16,
+    borderWidth: 0,
   },
   kpiLabel: {
-    ...type.fieldLabel,
-    color: colors.label,
-    textTransform: 'uppercase',
+    ...type.labelSm,
+    color: colors.onSurfaceVariant,
   },
   kpiValue: {
-    ...type.titleLg,
-    fontFamily: 'JetBrainsMono_800ExtraBold',
+    ...type.headlineMd,
     color: colors.onSurface,
   },
-  kpiCurrency: {
-    ...type.bodySm,
-    fontFamily: 'JetBrainsMono_700Bold',
-    color: colors.muted,
-  },
   kpiTrend: {
-    ...type.badge,
+    ...type.labelSm,
   },
 
+  /* ===== Card chung ===== */
+  card: {
+    gap: 16,
+    padding: 16,
+    borderWidth: 0,
+  },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -80,29 +120,31 @@ export const reportsStyles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
-    ...type.titleSm,
+    ...type.titleMd,
     color: colors.onSurface,
   },
   headerBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: radius.badge,
-    backgroundColor: colors.primaryTint,
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryContainer,
   },
   headerBadgeText: {
-    ...type.badge,
-    color: colors.primaryDark,
+    ...type.labelSm,
+    color: colors.onSecondaryContainer,
   },
   headerMuted: {
-    ...type.badge,
-    color: colors.successText,
+    ...type.labelMd,
+    color: colors.success,
+    fontVariant: ['tabular-nums'],
   },
 
+  /* ===== Thanh tỉ lệ ===== */
   ratioBar: {
     flexDirection: 'row',
     height: 12,
     borderRadius: radius.full,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surfaceContainer,
     overflow: 'hidden',
     gap: 2,
   },
@@ -110,8 +152,9 @@ export const reportsStyles = StyleSheet.create({
     height: '100%',
   },
 
+  /* ===== Chú giải cơ cấu ===== */
   legendList: {
-    marginTop: 4,
+    gap: 0,
   },
   legendRow: {
     flexDirection: 'row',
@@ -120,7 +163,7 @@ export const reportsStyles = StyleSheet.create({
     gap: 12,
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.outlineVariant,
   },
   legendRowFirst: {
     borderTopWidth: 0,
@@ -129,11 +172,14 @@ export const reportsStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 1,
+    minWidth: 0,
   },
-  legendSquare: {
+  legendDot: {
     width: 12,
     height: 12,
-    borderRadius: 3,
+    borderRadius: radius.full,
+    flexShrink: 0,
   },
   legendNameText: {
     ...type.labelMd,
@@ -141,18 +187,21 @@ export const reportsStyles = StyleSheet.create({
   },
   legendValue: {
     ...type.bodySm,
-    color: colors.muted,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   legendValueStrong: {
-    fontFamily: 'JetBrainsMono_700Bold',
+    ...type.bodySm,
+    fontFamily: fonts.semibold,
     color: colors.onSurface,
   },
 
+  /* ===== Biểu đồ tỷ lệ tiết kiệm ===== */
   bars: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
-    height: 132,
+    height: 128,
     paddingTop: 12,
   },
   barCol: {
@@ -169,16 +218,14 @@ export const reportsStyles = StyleSheet.create({
   },
   bar: {
     width: '100%',
-    borderTopLeftRadius: radius.sm,
-    borderTopRightRadius: radius.sm,
-    backgroundColor: colors.primary,
+    borderRadius: radius.full,
   },
   barLabel: {
-    ...type.badge,
-    color: colors.muted,
+    ...type.labelSm,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   barLabelActive: {
-    color: colors.successText,
-    fontFamily: 'JetBrainsMono_700Bold',
+    color: colors.success,
   },
 });
