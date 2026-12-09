@@ -1,24 +1,17 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import SigninPage from "./pages/User/SigninPage";
+import SignupPage from "./pages/User/SignupPage";
+import HomePage from "./pages/User/DashboardPage";
 import { Toaster } from "sonner";
-import BaoVeTuyen from "./components/bo-cuc/BaoVeTuyen";
-import DangNhap from "./pages/DangNhap";
-import DangKy from "./pages/DangKy";
-import XacThucOtp from "./pages/XacThucOtp";
-import XuLyOauth from "./pages/XuLyOauth";
-import TongQuan from "./pages/TongQuan";
-import ViCuaToi from "./pages/ViCuaToi";
-import GiaoDich from "./pages/GiaoDich";
-import BaoCao from "./pages/BaoCao";
-import ToiVaTienIch from "./pages/ToiVaTienIch";
-import ThongBao from "./pages/ThongBao";
-import NganSach from "./pages/NganSach";
-import TietKiem from "./pages/TietKiem";
-import SoNo from "./pages/SoNo";
-import TroLyAi from "./pages/TroLyAi";
-import ThongTinCaNhan from "./pages/ThongTinCaNhan";
-import AdminLayout from "./components/admin/layout/AdminLayout";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminUserListPage from "./pages/Admin/AdminUserListPage";
+import AdminLayout from "./components/admin/layout/AdminLayout";
 import AdminCategoryListPage from "./pages/Admin/AdminCategoryListPage";
+import OAuth2CallbackPage from "./pages/auth/OAuth2CallbackPage";
+import ProfilePage from "./pages/User/ProfilePage";
+import WalletsPage from "./pages/User/WalletsPage";
+import TransactionsPage from "./pages/User/TransactionsPage";
+import CategoriesPage from "./pages/User/CategoriesPage";
 
 function App() {
   return (
@@ -26,35 +19,28 @@ function App() {
       <Toaster richColors />
       <BrowserRouter>
         <Routes>
-          {/* Public routes */}
-          <Route path="/signin" element={<DangNhap />} />
-          <Route path="/signup" element={<DangKy />} />
-          <Route path="/xac-thuc-otp" element={<XacThucOtp />} />
-          <Route path="/oauth2/callback" element={<XuLyOauth />} />
+          {/* public routes */}
+          <Route path="/signin" element={<SigninPage />} />
 
-          {/* Private routes */}
-          <Route element={<BaoVeTuyen />}>
-            <Route path="/" element={<TongQuan />} />
-            <Route path="/wallets" element={<ViCuaToi />} />
-            <Route path="/transactions" element={<GiaoDich />} />
-            <Route path="/bao-cao" element={<BaoCao />} />
-            <Route path="/toi" element={<ToiVaTienIch />} />
-            <Route path="/thong-bao" element={<ThongBao />} />
-            <Route path="/ngan-sach" element={<NganSach />} />
-            <Route path="/tiet-kiem" element={<TietKiem />} />
-            <Route path="/so-no" element={<SoNo />} />
-            <Route path="/tro-ly-ai" element={<TroLyAi />} />
-            <Route path="/profile" element={<ThongTinCaNhan />} />
+          <Route path="/signup" element={<SignupPage />} />
 
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Navigate to="/admin/users" replace />} />
-              <Route path="users" element={<AdminUserListPage />} />
-              <Route path="categories" element={<AdminCategoryListPage />} />
-              <Route path="user/list" element={<AdminUserListPage />} />
-            </Route>
-          </Route>
+          <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* private routes */}
+          <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/wallets" element={<WalletsPage />} />
+              <Route path="/transactions" element={<TransactionsPage />} />
+              <Route path="/categories" element={<CategoriesPage />} /> 
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<Navigate to="/admin/users" replace />} />
+                <Route path="users" element={<AdminUserListPage />} />
+                <Route path="categories" element={<AdminCategoryListPage />} />
+                <Route path="user/list" element={<AdminUserListPage />} />
+
+              </Route>
+          </Route> 
         </Routes>
       </BrowserRouter>
     </>

@@ -2,8 +2,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
 
 const BASE_URL = import.meta.env.MODE === "development"
-  ? "http://localhost:8082/api"
-  : "/api";
+    ? "http://localhost:8080/api"
+    : "/api";
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
@@ -33,8 +33,7 @@ api.interceptors.response.use(
     }
 
     originalRequest._retryCount = originalRequest._retryCount || 0;
-    const trangThai = error.response?.status;
-    if ((trangThai === 401 || trangThai === 403) && originalRequest._retryCount < 4) {
+    if (error.response?.status === 401 || error.response?.status === 403 && originalRequest._retryCount < 4) {
       originalRequest._retryCount += 1;
 
       console.log("refresh", originalRequest._retryCount);
@@ -47,12 +46,12 @@ api.interceptors.response.use(
             "✅ Refresh token thành công! Token mới:",
             newAccessToken.substring(0, 20) + "...",
           );
+        
 
+        useAuthStore.getState().setAccessToken(newAccessToken);
 
-          useAuthStore.getState().setAccessToken(newAccessToken);
-
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          return api(originalRequest);
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        return api(originalRequest);
         }
       } catch (error) {
         useAuthStore.getState().clearState();
