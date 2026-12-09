@@ -36,7 +36,7 @@ public class GoogleIdentityClient {
 
     public GoogleUserInfoResponse fetchUserInfo(String code){
         try{
-            MultiValueMap<String, String> body =new LinkedMultiValueMap<>();
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
             body.add("code", code);
             body.add("client_id", clientId);
             body.add("client_secret", clientSecret);

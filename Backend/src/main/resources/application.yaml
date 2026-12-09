@@ -43,6 +43,10 @@ spring:
           api-key: ${GEMINI_API_KEY}
           text:
             model: gemini-embedding-001
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
     vectorstore:
       qdrant:
         host: localhost

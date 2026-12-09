@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AiChatResponse {
+    String sessionId;
+    String sessionTitle;
     String reply;
     TransactionDraftDto draft;
     LocalDateTime timestamp;

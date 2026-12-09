@@ -1,4 +1,4 @@
-import { RotateCcw, Sparkles } from "lucide-react";
+import { History, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AiQuotaResponse } from "@/types/ai";
@@ -6,15 +6,17 @@ import type { AiQuotaResponse } from "@/types/ai";
 interface AiHeaderBarProps {
   quota: AiQuotaResponse | null;
   isStreaming: boolean;
-  hasMessages: boolean;
-  onClearHistory: () => void;
+  sessionsCount: number;
+  onOpenSessions: () => void;
+  onNewSession: () => void;
 }
 
 export default function AiHeaderBar({
   quota,
   isStreaming,
-  hasMessages,
-  onClearHistory,
+  sessionsCount,
+  onOpenSessions,
+  onNewSession,
 }: AiHeaderBarProps) {
   return (
     <header className="shrink-0 border-b border-border bg-card px-4 py-3 md:px-6">
@@ -43,11 +45,20 @@ export default function AiHeaderBar({
             type="button"
             variant="outline"
             size="sm"
-            onClick={onClearHistory}
-            disabled={isStreaming || !hasMessages}
+            onClick={onOpenSessions}
           >
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Làm mới hội thoại
+            <History className="mr-1.5 h-3.5 w-3.5" />
+            Lịch sử ({sessionsCount})
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={onNewSession}
+            disabled={isStreaming}
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Cuộc trò chuyện mới
           </Button>
         </div>
       </div>

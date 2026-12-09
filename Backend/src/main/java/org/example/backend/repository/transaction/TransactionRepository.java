@@ -1,9 +1,11 @@
 package org.example.backend.repository.transaction;
 
+import jakarta.persistence.LockModeType;
 import org.example.backend.entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -72,6 +74,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             @Param("keyword") String keyword,
             Pageable pageable
     );
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Transaction> findLockedByIdAndUserIdAndIsDeletedFalse(String id, String userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Transaction> findLockedByIdAndUserIdAndIsDeletedTrue(String id, String userId);
     // Kiểm tra một kỳ của lịch đã được sinh giao dịch chưa (chống trùng khi chạy lại / nhiều instance)
     boolean existsByRecurringIdAndTransactionDate(String recurringId, LocalDateTime transactionDate);
 }

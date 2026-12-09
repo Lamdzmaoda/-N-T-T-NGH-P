@@ -264,17 +264,26 @@ public class RecurringTransactionService {
             if (request.getDestinationWalletId().equals(request.getWalletId())) {
                 throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
             }
+
             Wallet destinationWallet = walletRepository
                     .findByIdAndUserIdAndIsActiveTrue(request.getDestinationWalletId(), userId)
                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+            wallet.requireNonCreditWallet();
+            destinationWallet.requireNonCreditWallet();
             return new ScheduleParties(wallet, destinationWallet, null);
         }
 
+        if (request.getType() == TransactionType.INCOME) {
+            wallet.requireNonCreditWallet();
+        }
         if (request.getCategoryId() == null || request.getCategoryId().isBlank()) {
             throw new AppException(ErrorCode.CATEGORY_REQUIRED);
         }
+
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
+
         return new ScheduleParties(wallet, null, category);
     }
     private void validateDateRange(LocalDate startDate, LocalDate endDate) {

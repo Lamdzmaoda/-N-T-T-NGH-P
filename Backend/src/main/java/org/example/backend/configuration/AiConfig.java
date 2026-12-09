@@ -6,10 +6,9 @@ import com.google.genai.types.HttpRetryOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,12 +17,10 @@ import java.util.List;
 
 @Configuration
 public class AiConfig {
-    // 1. Khai báo bộ nhớ ChatMemory (Đã đổi tên hàm thành chatMemory)
+    // 1. Khai báo SessionMemoryAdvisor sử dụng SessionService được auto-configure bởi spring-ai-starter-model-session-jdbc
     @Bean
-    public ChatMemory chatMemory() {
-        return MessageWindowChatMemory.builder()
-                .chatMemoryRepository(new InMemoryChatMemoryRepository())
-                .maxMessages(20)
+    public SessionMemoryAdvisor sessionMemoryAdvisor(SessionService sessionService) {
+        return SessionMemoryAdvisor.builder(sessionService)
                 .build();
     }
 

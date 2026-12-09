@@ -266,7 +266,8 @@ public class SavingGoalService {
 
     private void executeTransfer(User user, String fromWalletId, Wallet toWallet, BigDecimal amount, String note){
         Wallet fromWallet = getActiveWallet(user.getId(), fromWalletId);
-
+        fromWallet.requireNonCreditWallet();
+        toWallet.requireNonCreditWallet();
         if(fromWallet.getId().equals(toWallet.getId())){
             throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
         }

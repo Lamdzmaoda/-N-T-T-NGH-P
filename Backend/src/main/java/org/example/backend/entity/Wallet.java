@@ -54,6 +54,11 @@ public class Wallet {
     @Column(name = "updated_at")
     LocalDateTime updatedAt;
 
+    public void requireNonCreditWallet() {
+        if (type == WalletType.CREDIT) {
+            throw new AppException(ErrorCode.CREDIT_WALLET_MANAGED_BY_DEBT_LEDGER);
+        }
+    }
 
     public void debit(BigDecimal amount) {
         if(amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {

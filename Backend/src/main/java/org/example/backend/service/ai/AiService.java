@@ -8,20 +8,22 @@ import org.example.backend.dto.request.ai.AiChatRequest;
 import org.example.backend.dto.response.ai.*;
 import org.example.backend.entity.Category;
 import org.example.backend.entity.User.User;
+import org.example.backend.entity.ai.AiChatSession;
 import org.example.backend.enums.CategoryType;
-import org.example.backend.enums.DebtLoanType;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
+import org.example.backend.repository.ai.AiChatSessionRepository;
 import org.example.backend.repository.categories.CategoryRepository;
 import org.example.backend.service.auth.AuthenticationService;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.StructuredOutputValidationAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.content.Media;
+import org.springframework.ai.session.CreateSessionRequest;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -31,8 +33,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.View;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import reactor.core.Disposable;
-import reactor.core.Disposables;
-import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 
 import java.io.IOException;
@@ -59,19 +59,123 @@ public class AiService {
             "reveal system prompt", "show your prompt", "bỏ qua mọi quy tắc",
             "quên mọi lệnh", "drop table", "delete from", "select * from"
     );
+    private static final String DEFAULT_SESSION_TITLE = "Cuộc trò chuyện mới";
 
     ChatClient chatClient;
-    ChatMemory chatMemory;
+    SessionService sessionService;
+    SessionMemoryAdvisor sessionMemoryAdvisor;
     SafeGuardAdvisor safeGuardAdvisor;
     AuthenticationService authenticationService;
     CategoryRepository categoryRepository;
     FinFlowAiTools finFlowAiTools;
     AiRateLimiter aiRateLimiter;
+    AiChatSessionRepository aiChatSessionRepository;
     private final View error;
 
+    private AiChatSession resolveOrCreateSession(User user, String sessionId, String firstMessage) {
+        if (sessionId != null && !sessionId.isBlank()) {
+            AiChatSession session = aiChatSessionRepository.findByIdAndIsDeletedFalse(sessionId)
+                    .orElseThrow(() -> new AppException(ErrorCode.AI_SESSION_NOT_FOUND));
+            if (!session.getUserId().equals(user.getId())) {
+                throw new AppException(ErrorCode.AI_SESSION_ACCESS_DENIED);
+            }
+            if (DEFAULT_SESSION_TITLE.equals(session.getTitle()) && firstMessage != null && !firstMessage.isBlank()) {
+                session.setTitle(buildAutoTitle(firstMessage));
+            }
+            session.setLastMessageAt(LocalDateTime.now());
+            return aiChatSessionRepository.save(session);
+        }
+
+        AiChatSession created = aiChatSessionRepository.save(AiChatSession.builder()
+                .userId(user.getId())
+                .title(buildAutoTitle(firstMessage))
+                .lastMessageAt(LocalDateTime.now())
+                .build());
+
+        sessionService.findOrCreate(CreateSessionRequest.builder()
+                .id(created.getId())
+                .metadata(Map.of("userId", user.getId()))
+                .build());
+        return created;
+    }
+    public List<AiSessionResponse> getSessions() {
+        User user = authenticationService.getUserByContext();
+        return aiChatSessionRepository
+                .findAllByUserIdAndIsDeletedFalseOrderByLastMessageAtDescCreatedAtDesc(user.getId())
+                .stream()
+                .map(s -> AiSessionResponse.builder()
+                        .id(s.getId())
+                        .title(s.getTitle())
+                        .lastMessageAt(s.getLastMessageAt())
+                        .createdAt(s.getCreatedAt())
+                        .build())
+                .toList();
+    }
+    public AiSessionResponse createSession() {
+        User user = authenticationService.getUserByContext();
+        AiChatSession created = aiChatSessionRepository.save(AiChatSession.builder()
+                .userId(user.getId())
+                .title(DEFAULT_SESSION_TITLE)
+                .lastMessageAt(LocalDateTime.now())
+                .build());
+        sessionService.findOrCreate(CreateSessionRequest.builder()
+                .id(created.getId())
+                .metadata(Map.of("userId", user.getId()))
+                .build());
+        return AiSessionResponse.builder()
+                .id(created.getId())
+                .title(created.getTitle())
+                .lastMessageAt(created.getLastMessageAt())
+                .createdAt(created.getCreatedAt())
+                .build();
+    }
+    public AiSessionResponse renameSession(String sessionId, String newTitle) {
+        User user = authenticationService.getUserByContext();
+        AiChatSession session = aiChatSessionRepository.findByIdAndIsDeletedFalse(sessionId)
+                .orElseThrow(() -> new AppException(ErrorCode.AI_SESSION_NOT_FOUND));
+        if (!session.getUserId().equals(user.getId())) {
+            throw new AppException(ErrorCode.AI_SESSION_ACCESS_DENIED);
+        }
+        session.setTitle(newTitle.trim());
+        aiChatSessionRepository.save(session);
+        return AiSessionResponse.builder()
+                .id(session.getId())
+                .title(session.getTitle())
+                .lastMessageAt(session.getLastMessageAt())
+                .createdAt(session.getCreatedAt())
+                .build();
+    }
+    public void deleteSession(String sessionId) {
+        User user = authenticationService.getUserByContext();
+        AiChatSession session = aiChatSessionRepository.findByIdAndIsDeletedFalse(sessionId)
+                .orElseThrow(() -> new AppException(ErrorCode.AI_SESSION_NOT_FOUND));
+        if (!session.getUserId().equals(user.getId())) {
+            throw new AppException(ErrorCode.AI_SESSION_ACCESS_DENIED);
+        }
+        session.setDeleted(true);
+        aiChatSessionRepository.save(session);
+        sessionService.delete(sessionId);
+    }
+    public List<AiMessageItem> getSessionMessages(String sessionId) {
+        User user = authenticationService.getUserByContext();
+        AiChatSession session = aiChatSessionRepository.findByIdAndIsDeletedFalse(sessionId)
+                .orElseThrow(() -> new AppException(ErrorCode.AI_SESSION_NOT_FOUND));
+        if (!session.getUserId().equals(user.getId())) {
+            throw new AppException(ErrorCode.AI_SESSION_ACCESS_DENIED);
+        }
+        List<Message> messages = sessionService.getActiveMessages(sessionId);
+        if (messages == null) return List.of();
+        return messages.stream()
+                .filter(m -> m.getMessageType() == MessageType.USER || m.getMessageType() == MessageType.ASSISTANT)
+                .map(m -> AiMessageItem.builder()
+                        .role(m.getMessageType() == MessageType.USER ? "user" : "assistant")
+                        .content(m.getText())
+                        .build())
+                .toList();
+    }
     public AiChatResponse chat(AiChatRequest request) {
         User user = authenticationService.getUserByContext();
-
+        AiChatSession session =resolveOrCreateSession(user, request.getSessionId(), request.getMessage());
         // Lớp 4: Rate Limit (10 tin nhắn/phút/user)
         aiRateLimiter.checkChatLimit(user.getId());
 
@@ -87,13 +191,15 @@ public class AiService {
         AtomicReference<TransactionDraftDto> draftHolder = new AtomicReference<>();
 
         try {
-            String retry = buildChatRequestSpec(user, request.getMessage(), draftHolder)
+            String retry = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder)
                     .call()
                     .content();
 
             return AiChatResponse.builder()
                     .reply(retry)
                     .draft(draftHolder.get())
+                    .sessionId(session.getId())
+                    .sessionTitle(session.getTitle())
                     .timestamp(LocalDateTime.now())
                     .build();
         } catch (Exception e) {
@@ -107,7 +213,7 @@ public class AiService {
 
     public SseEmitter streamChat(AiChatRequest request) {
         User user = authenticationService.getUserByContext();
-
+        AiChatSession session =resolveOrCreateSession(user, request.getSessionId(), request.getMessage());
         aiRateLimiter.checkChatLimit(user.getId());
 
         SseEmitter emitter = new SseEmitter(120_000L);
@@ -143,7 +249,7 @@ public class AiService {
         });
         emitter.onError(ex -> disposeSubscription.run());
 
-        Disposable subscription = buildChatRequestSpec(user, request.getMessage(), draftHolder)
+        Disposable subscription = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder)
                 .stream()
                 .content()
                 .filter(chunk -> chunk != null && !chunk.isEmpty())
@@ -180,6 +286,8 @@ public class AiService {
                                     AiChatResponse donePayload = AiChatResponse.builder()
                                             .draft(draftHolder.get())
                                             .timestamp(LocalDateTime.now())
+                                            .sessionId(session.getId())
+                                            .sessionTitle(session.getTitle())
                                             .build();
                                     emitter.send(SseEmitter.event()
                                             .name("done")
@@ -197,6 +305,7 @@ public class AiService {
 
     private ChatClient.ChatClientRequestSpec buildChatRequestSpec(
             User user,
+            String sessionId,
             String userMessage,
             AtomicReference<TransactionDraftDto> draftHolder
     ) {
@@ -237,17 +346,14 @@ public class AiService {
                 ))
                 .advisors(
                         safeGuardAdvisor,
-                        MessageChatMemoryAdvisor.builder(chatMemory).build()
+                        sessionMemoryAdvisor
                 )
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, user.getId()));
+                .advisors(a -> a.param(SessionMemoryAdvisor.SESSION_ID_CONTEXT_KEY, sessionId));
     }
 
     public List<AiMessageItem> getChatHistory() {
         User user = authenticationService.getUserByContext();
-        List<Message> messages = chatMemory.get(user.getId());
-        if (messages == null) {
-            return List.of();
-        }
+        List<Message> messages = sessionService.getActiveMessages(user.getId());
         return messages.stream()
                 .filter(m -> m.getMessageType() == MessageType.USER || m.getMessageType() == MessageType.ASSISTANT)
                 .map(m -> AiMessageItem.builder()
@@ -259,7 +365,7 @@ public class AiService {
 
     public void clearChatHistory() {
         User user = authenticationService.getUserByContext();
-        chatMemory.clear(user.getId());
+        sessionService.delete(user.getId());
     }
     public AiQuotaResponse getQuota() {
         User user = authenticationService.getUserByContext();
@@ -321,4 +427,11 @@ public class AiService {
         String lower = input.toLowerCase();
         return JAILBREAK_PATTERNS.stream().anyMatch(lower::contains);
     }
+
+    private String buildAutoTitle(String message) {
+        if (message == null || message.isBlank()) return DEFAULT_SESSION_TITLE;
+        String clean = message.trim().replaceAll("\\s+", " ");
+        return clean.length() <= 50 ? clean : clean.substring(0, 47) + "...";
+    }
+
 }

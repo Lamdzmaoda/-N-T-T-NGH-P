@@ -6,7 +6,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
-import { Target, PiggyBank, BarChart3, Sparkles } from "lucide-react"
+import { Target, PiggyBank, BarChart3, Sparkles, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Badge } from "../ui/badge"
 
@@ -86,6 +86,21 @@ const SidebarProjectMenu = () => {
                   Trợ lý MoniQ AI
                 </Link>
                 <Badge variant="secondary">AI</Badge>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={location.pathname === "/groups"}
+                className={cn(
+                  location.pathname === "/groups"
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                )}
+              >
+                <Users className="h-4 w-4 text-primary" />
+                <Link to="/groups" className="flex-1">
+                  Chi tiêu nhóm
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

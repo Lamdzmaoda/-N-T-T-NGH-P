@@ -18,6 +18,7 @@ import AiAssistantPage from "./pages/User/AiAssistantPage";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { AppMotion } from "./components/motion/AppMotion";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import GroupsPage from "./pages/User/GroupsPage";
 
 function App() {
   return (
@@ -44,7 +45,7 @@ function App() {
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/savings" element={<SavingsPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage/>} />
-              
+              <Route path="/groups" element={<GroupsPage />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Navigate to="/admin/users" replace />} />
                 <Route path="users" element={<AdminUserListPage />} />

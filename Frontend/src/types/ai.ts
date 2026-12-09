@@ -11,7 +11,16 @@ export interface TransactionDraftDto {
   warningMessage?: string;
 }
 
+export interface AiSessionItem {
+  id: string;
+  title: string;
+  lastMessageAt?: string;
+  createdAt?: string;
+}
+
 export interface AiChatResponse {
+  sessionId?: string;
+  sessionTitle?: string;
   reply?: string;
   draft?: TransactionDraftDto;
   timestamp?: string;

@@ -81,6 +81,8 @@ public enum ErrorCode {
     RECURRING_ALREADY_ENDED(1057, "Lịch giao dịch định kỳ đã kết thúc, vui lòng cập nhật ngày kết thúc mới", HttpStatus.BAD_REQUEST),
     RECURRING_SKIP_EXCEEDS_END(1058, "Không thể bỏ qua kỳ tiếp theo vì đã vượt quá ngày kết thúc của lịch", HttpStatus.BAD_REQUEST),
     RECURRING_INACTIVE(1059, "Lịch đang tạm dừng, không thể bỏ qua kỳ", HttpStatus.BAD_REQUEST),
+    AI_SESSION_NOT_FOUND(1060, "Không tìm thấy phiên trò chuyện AI", HttpStatus.NOT_FOUND),
+    AI_SESSION_ACCESS_DENIED(1061, "Bạn không có quyền truy cập phiên trò chuyện này", HttpStatus.FORBIDDEN),
     // Giao dịch định kỳ: không cho tạo lịch bắt đầu trong quá khứ
     RECURRING_START_DATE_IN_PAST(1064, "Ngày bắt đầu không được trong quá khứ", HttpStatus.BAD_REQUEST),
     // Khoản vay cố định: giải ngân vào ví tiêu dùng thật
@@ -91,7 +93,27 @@ public enum ErrorCode {
     RECEIVABLE_NOT_FOUND(1068, "Không tìm thấy khoản cho vay", HttpStatus.NOT_FOUND),
     RECEIVABLE_NAME_EXISTED(1069, "Tên khoản cho vay đã tồn tại", HttpStatus.BAD_REQUEST),
     RECEIVABLE_EXCEEDS_REMAINING(1070, "Số tiền thu hồi vượt quá số còn phải thu", HttpStatus.BAD_REQUEST),
-    RECEIVABLE_WALLET_INVALID(1071, "Chỉ cho vay từ ví tiền mặt, ngân hàng hoặc ví điện tử", HttpStatus.BAD_REQUEST)
+    RECEIVABLE_WALLET_INVALID(1071, "Chỉ cho vay từ ví tiền mặt, ngân hàng hoặc ví điện tử", HttpStatus.BAD_REQUEST),
+    EXPENSE_GROUP_NOT_FOUND(1072, "Không tìm thấy nhóm chi tiêu", HttpStatus.NOT_FOUND),
+    EXPENSE_GROUP_INVITE_INVALID(1073, "Lời mời không hợp lệ hoặc đã hết hạn", HttpStatus.NOT_FOUND),
+    EXPENSE_GROUP_REQUEST_NOT_FOUND(1074, "Không tìm thấy yêu cầu tham gia", HttpStatus.NOT_FOUND),
+    EXPENSE_GROUP_REQUEST_REVIEWED(1075, "Yêu cầu tham gia đã được xử lý", HttpStatus.CONFLICT),
+    CREDIT_WALLET_MANAGED_BY_DEBT_LEDGER(1076, "Hãy dùng Sổ nợ để quản lý và thanh toán ví tín dụng", HttpStatus.BAD_REQUEST),
+    CREDIT_DEBT_WOULD_BE_NEGATIVE(1077, "Thao tác làm dư nợ thẻ nhỏ hơn 0. Vui lòng kiểm tra các khoản đã trả", HttpStatus.CONFLICT),
+    GROUP_MEMBER_INVALID(1078, "Thành viên không hợp lệ trong nhóm", HttpStatus.BAD_REQUEST),
+    GROUP_AMOUNT_INVALID(1079, "Số tiền phải là số nguyên dương theo đơn vị đồng", HttpStatus.BAD_REQUEST),
+    GROUP_SPLIT_INVALID(1080, "Phần chia bị trùng, không hợp lệ hoặc không khớp tổng khoản chi", HttpStatus.BAD_REQUEST),
+    GROUP_REQUEST_ID_REUSED(1081, "requestId đã được dùng cho nội dung khác", HttpStatus.CONFLICT),
+    GROUP_EXPENSE_NOT_FOUND(1082, "Không tìm thấy khoản chi trong nhóm", HttpStatus.NOT_FOUND),
+    GROUP_EXPENSE_VOIDED(1083, "Khoản chi của requestId này đã bị hủy", HttpStatus.CONFLICT),
+    GROUP_LEDGER_FORBIDDEN(1084, "Bạn không có quyền thực hiện thao tác này trong nhóm", HttpStatus.FORBIDDEN),
+    GROUP_SETTLEMENT_NOT_FOUND(1085, "Không tìm thấy khoản hoàn trả trong nhóm", HttpStatus.NOT_FOUND),
+    GROUP_SETTLEMENT_EXCEEDS_BALANCE(1086, "Số tiền hoàn trả vượt số dư công nợ hiện tại", HttpStatus.CONFLICT),
+    GROUP_SETTLEMENT_INVALID_DECISION(1087, "Trạng thái xét duyệt hoàn trả không hợp lệ", HttpStatus.BAD_REQUEST),
+    GROUP_SETTLEMENT_REVIEWED(1088, "Khoản hoàn trả đã được xử lý", HttpStatus.CONFLICT),
+    GROUP_WALLET_INVALID(1089, "Chỉ dùng ví tiền mặt, ngân hàng hoặc ví điện tử cho hoàn trả nhóm", HttpStatus.BAD_REQUEST),
+    GROUP_MEMBER_HAS_OPEN_BALANCE(1090, "Thành viên vẫn còn công nợ hoặc yêu cầu hoàn trả đang chờ xử lý", HttpStatus.CONFLICT),
+    GROUP_OWNER_CANNOT_LEAVE(1091, "Chủ nhóm không thể rời nhóm", HttpStatus.BAD_REQUEST);
     ;
     ;
 

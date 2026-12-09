@@ -8,10 +8,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.example.backend.dto.ApiResponse;
 import org.example.backend.dto.request.ai.AiChatRequest;
-import org.example.backend.dto.response.ai.AiChatResponse;
-import org.example.backend.dto.response.ai.AiMessageItem;
-import org.example.backend.dto.response.ai.AiQuotaResponse;
-import org.example.backend.dto.response.ai.ReceiptScanResponse;
+import org.example.backend.dto.request.ai.RenameAiSessionRequest;
+import org.example.backend.dto.response.ai.*;
 import org.example.backend.service.ai.AiService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -75,6 +73,48 @@ public class AiController {
     public ApiResponse<AiQuotaResponse> getQuota() {
         return ApiResponse.<AiQuotaResponse>builder()
                 .result(aiService.getQuota())
+                .build();
+    }
+    @GetMapping("/sessions")
+    @Operation(summary = "Lấy danh sách phiên trò chuyện AI của người dùng hiện tại")
+    public ApiResponse<List<AiSessionResponse>> getSessions() {
+        return ApiResponse.<List<AiSessionResponse>>builder()
+                .result(aiService.getSessions())
+                .build();
+    }
+
+    @PostMapping("/sessions")
+    @Operation(summary = "Tạo phiên trò chuyện AI mới")
+    public ApiResponse<AiSessionResponse> createSession() {
+        return ApiResponse.<AiSessionResponse>builder()
+                .result(aiService.createSession())
+                .build();
+    }
+
+    @PatchMapping("/sessions/{sessionId}")
+    @Operation(summary = "Đổi tên phiên trò chuyện AI")
+    public ApiResponse<AiSessionResponse> renameSession(
+            @PathVariable String sessionId,
+            @RequestBody @Valid RenameAiSessionRequest request) {
+        return ApiResponse.<AiSessionResponse>builder()
+                .result(aiService.renameSession(sessionId, request.getTitle()))
+                .build();
+    }
+
+    @DeleteMapping("/sessions/{sessionId}")
+    @Operation(summary = "Xóa phiên trò chuyện AI")
+    public ApiResponse<Void> deleteSession(@PathVariable String sessionId) {
+        aiService.deleteSession(sessionId);
+        return ApiResponse.<Void>builder()
+                .message("Đã xóa phiên trò chuyện")
+                .build();
+    }
+
+    @GetMapping("/sessions/{sessionId}/messages")
+    @Operation(summary = "Lấy lịch sử tin nhắn của một phiên trò chuyện AI")
+    public ApiResponse<List<AiMessageItem>> getSessionMessages(@PathVariable String sessionId) {
+        return ApiResponse.<List<AiMessageItem>>builder()
+                .result(aiService.getSessionMessages(sessionId))
                 .build();
     }
 }

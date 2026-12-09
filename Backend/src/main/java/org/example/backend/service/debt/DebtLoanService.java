@@ -305,7 +305,7 @@ public class DebtLoanService {
         if (loan.getWallet() != null && paymentWallet.getId().equals(loan.getWallet().getId())) {
             throw new AppException(ErrorCode.SAME_WALLET_TRANSFER);
         }
-
+        paymentWallet.requireNonCreditWallet();
         // Kiểm tra đủ tổng tiền thanh toán (Gốc + Lãi) trước khi trừ ví
         paymentWallet.debit(totalPaid);
         walletRepository.save(paymentWallet);
@@ -319,28 +319,32 @@ public class DebtLoanService {
         Wallet loanWallet = loan.getWallet();
 
         // 1. Hạch toán Trả Gốc = TRANSFER (tránh tính trùng vào Chi tiêu tháng)
-        if (principalPaid.compareTo(BigDecimal.ZERO) > 0) {
+        // Ghi gốc là chuyển khoản để tránh tính trùng chi tiêu.
+        if (principalPaid.signum() > 0) {
             BigDecimal newRemaining = loan.getRemainingAmount().subtract(principalPaid);
             loan.setRemainingAmount(newRemaining);
-            if (newRemaining.compareTo(BigDecimal.ZERO) == 0) {
+
+            if (newRemaining.signum() == 0) {
                 loan.setStatus(DebtLoanStatus.PAID);
             }
 
+            Wallet destinationWallet = null;
             if (loan.getType() == DebtLoanType.CREDIT_LINE) {
-                // Thẻ tín dụng quay vòng: hồi lại hạn mức khả dụng (TRANSFER về ví tín dụng)
-                loanWallet.credit(principalPaid);
+                destinationWallet = loanWallet;
+                loanWallet.setBalance(loan.getPrincipalAmount().subtract(newRemaining));
                 walletRepository.save(loanWallet);
-                transactionRepository.save(Transaction.builder()
-                        .user(user)
-                        .wallet(paymentWallet)
-                        .destinationWallet(loanWallet)
-                        .amount(principalPaid)
-                        .type(TransactionType.TRANSFER)
-                        .transactionDate(repDate)
-                        .note(customNote != null ? "[Trả gốc] " + customNote : "Trả nợ gốc: " + loan.getName())
-                        .balanceAfter(paymentWallet.getBalance().add(interestPaid))
-                        .build());
             }
+
+            transactionRepository.save(Transaction.builder()
+                    .user(user)
+                    .wallet(paymentWallet)
+                    .destinationWallet(destinationWallet)
+                    .amount(principalPaid)
+                    .type(TransactionType.TRANSFER)
+                    .transactionDate(repDate)
+                    .note(customNote != null ? "[Trả gốc] " + customNote : "Trả nợ gốc: " + loan.getName())
+                    .balanceAfter(paymentWallet.getBalance().add(interestPaid))
+                    .build());
         } else {
             // Khoản vay cố định: trả gốc = giảm công nợ (TRANSFER, không tính vào chi tiêu tháng)
             transactionRepository.save(Transaction.builder()

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bot, ReceiptText } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import AiChatInputBar from "@/components/ai/AiChatInputBar";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useAiStore } from "@/stores/useAiStore";
+import AiSessionSheet from "@/components/ai/AiSessionSheet";
 
 export default function AiAssistantPage() {
   const {
@@ -19,10 +20,15 @@ export default function AiAssistantPage() {
     loadingHistory,
     isStreaming,
     isScanning,
+    sessions,
+    activeSessionId,
+    createSession,
+    selectSession,
+    renameSession,
     initAi,
     sendMessageStream,
     scanReceipt,
-    clearHistory,
+    deleteSession,
     dismissDraft,
     abortStream,
   } = useAiStore();
@@ -31,7 +37,7 @@ export default function AiAssistantPage() {
     initAi();
     return () => abortStream();
   }, [initAi, abortStream]);
-
+  const [sessionSheetOpen, setSessionSheetOpen] = useState(false);
   const activeDraftEntry = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i -= 1) {
       if (messages[i].draft) {
@@ -50,8 +56,20 @@ export default function AiAssistantPage() {
         <AiHeaderBar
           quota={quota}
           isStreaming={isStreaming}
-          hasMessages={messages.length > 0}
-          onClearHistory={clearHistory}
+          sessionsCount={sessions.length}
+          onOpenSessions={() => setSessionSheetOpen(true)}
+          onNewSession={createSession}
+        />
+        <AiSessionSheet
+          open={sessionSheetOpen}
+          onOpenChange={setSessionSheetOpen}
+          sessions={sessions}
+          activeSessionId={activeSessionId}
+          isStreaming={isStreaming}
+          onSelectSession={selectSession}
+          onCreateSession={createSession}
+          onRenameSession={renameSession}
+          onDeleteSession={deleteSession}
         />
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6 lg:overflow-hidden">

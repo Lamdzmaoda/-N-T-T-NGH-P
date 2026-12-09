@@ -1,8 +1,9 @@
 
-import type { AiMessageItem, AiQuotaResponse } from "./ai";
+import type { AiMessageItem, AiQuotaResponse, AiSessionItem } from "./ai";
 import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "./analytics";
 import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
+import type { ExpenseGroup, ExpenseGroupInvitation, ExpenseGroupMember, GroupBalancesResponse, GroupExpense, GroupExpenseInput, GroupMemberPaymentInfoInput, GroupReviewDecision, GroupSettlement, GroupSettlementInput, GroupSettlementStatus } from "./group";
 import type { NotificationResponse } from "./notification";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "./transaction";
 import type { AdminUserFilterParams, PageResponse, SignUpRequest, User, UserUpdateRequest } from "./User";
@@ -124,17 +125,54 @@ export interface NotificationState {
   addRealtimeNotification: (notification: NotificationResponse) => void;
 }
 export interface AiState {
+  sessions: AiSessionItem[];
+  activeSessionId: string | null;
   messages: AiMessageItem[];
   quota: AiQuotaResponse | null;
+  loadingSessions: boolean;
   loadingHistory: boolean;
   isStreaming: boolean;
   isScanning: boolean;
   initialized: boolean;
   initAi: (force?: boolean) => Promise<void>;
   fetchQuota: () => Promise<void>;
+  selectSession: (sessionId: string) => Promise<void>;
+  createSession: () => Promise<void>;
+  renameSession: (sessionId: string, title: string) => Promise<void>;
+  deleteSession: (sessionId: string) => Promise<void>;
   sendMessageStream: (text: string) => Promise<void>;
   scanReceipt: (file: File) => Promise<void>;
-  clearHistory: () => Promise<void>;
   dismissDraft: (index: number) => void;
   abortStream: () => void;
+}
+export interface GroupState {
+  groups: ExpenseGroup[];
+  selectedGroup: ExpenseGroup | null;
+  balances: GroupBalancesResponse | null;
+  expenses: GroupExpense[];
+  settlements: GroupSettlement[];
+  pendingRequests: ExpenseGroupMember[];
+  latestInvitation: ExpenseGroupInvitation | null;
+  loadingGroups: boolean;
+  loadingDetail: boolean;
+  submitting: boolean;
+  fetchGroups: () => Promise<void>;
+  selectGroup: (groupId: string) => Promise<void>;
+  createGroup: (name: string) => Promise<boolean>;
+  createInvitation: (groupId: string) => Promise<void>;
+  revokeInvitation: (groupId: string) => Promise<void>;
+  requestJoin: (token: string) => Promise<boolean>;
+  reviewJoinRequest: (groupId: string, requestId: string, decision: GroupReviewDecision) => Promise<void>;
+  updatePaymentInfo: (groupId: string, data: GroupMemberPaymentInfoInput) => Promise<boolean>;
+  leaveGroup: (groupId: string) => Promise<boolean>;
+  removeMember: (groupId: string, memberId: string) => Promise<void>;
+  createExpense: (groupId: string, data: GroupExpenseInput) => Promise<boolean>;
+  voidExpense: (groupId: string, expenseId: string) => Promise<void>;
+  createSettlement: (groupId: string, data: GroupSettlementInput) => Promise<boolean>;
+  reviewSettlement: (
+    groupId: string,
+    settlementId: string,
+    status: GroupSettlementStatus,
+    toWalletId?: string
+  ) => Promise<boolean>;
 }

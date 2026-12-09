@@ -8,8 +8,11 @@ import type { AiState } from "@/types/store";
 let activeAbortController: AbortController | null = null;
 
 export const useAiStore = create<AiState>((set, get) => ({
+  sessions: [],
+  activeSessionId: null,
   messages: [],
   quota: null,
+  loadingSessions: false,
   loadingHistory: false,
   isStreaming: false,
   isScanning: false,
@@ -18,12 +21,17 @@ export const useAiStore = create<AiState>((set, get) => ({
   initAi: async (force = false) => {
     if (!force && get().initialized) return;
     try {
-      set({ loadingHistory: true });
-      const [messages, quota] = await Promise.all([
-        aiService.getHistory(),
+      set({ loadingSessions: true });
+      const [sessions, quota] = await Promise.all([
+        aiService.getSessions(),
         aiService.getQuota(),
       ]);
-      set({ messages, quota, initialized: true });
+      set({ sessions, quota, initialized: true });
+      if( sessions.length > 0){
+        await get().selectSession(sessions[0].id);
+      }else{
+        
+      }
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể tải dữ liệu Trợ lý AI."));
     } finally {
@@ -45,9 +53,65 @@ export const useAiStore = create<AiState>((set, get) => ({
     activeAbortController = null;
     set({ isStreaming: false });
   },
+  selectSession: async (sessionId: string) => {
+    get().abortStream();
+    set({ activeSessionId: sessionId, loadingHistory: true });
+    try {
+      const messages = await aiService.getSessionMessages(sessionId);
+      set({ messages });
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể tải lịch sử phiên trò chuyện."));
+    } finally {
+      set({ loadingHistory: false });
+    }
+  },
+  createSession: async () => {
+    get().abortStream();
+    try {
+      const created = await aiService.createSession();
+      set((state) => ({
+        sessions: [created, ...state.sessions],
+        activeSessionId: created.id,
+        messages: [],
+      }));
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể tạo phiên trò chuyện mới."));
+    }
+  },
+  renameSession: async (sessionId: string, title: string) => {
+    try {
+      const updated = await aiService.renameSession(sessionId, title);
+      set((state) => ({
+        sessions: state.sessions.map((s) => (s.id === sessionId ? updated : s)),
+      }));
+      toast.success("Đã đổi tên phiên trò chuyện.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể đổi tên phiên trò chuyện."));
+    }
+  },
+  deleteSession: async (sessionId: string) => {
+    if (get().activeSessionId === sessionId) {
+      get().abortStream();
+    }
+    try {
+      await aiService.deleteSession(sessionId);
+      const remaining = get().sessions.filter((s) => s.id !== sessionId);
+      set({ sessions: remaining });
 
+      if (get().activeSessionId === sessionId) {
+        if (remaining.length > 0) {
+          await get().selectSession(remaining[0].id);
+        } else {
+          set({ activeSessionId: null, messages: [] });
+        }
+      }
+      toast.success("Đã xóa phiên trò chuyện.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể xóa phiên trò chuyện."));
+    }
+  },
   sendMessageStream: async (text: string) => {
-    const { isStreaming, quota } = get();
+    const { isStreaming, quota, activeSessionId } = get();
     if (isStreaming) return;
     if (quota && quota.dailyChatRemaining <= 0) {
       toast.error("Bạn đã hết lượt hỏi AI trong ngày hôm nay.");
@@ -77,7 +141,7 @@ export const useAiStore = create<AiState>((set, get) => ({
     activeAbortController = controller;
 
     try {
-      await aiService.streamChat(text, {
+      await aiService.streamChat(text, activeSessionId, {
         signal: controller.signal,
         onChunk: (chunkText) => {
           set((state) => ({
@@ -87,13 +151,49 @@ export const useAiStore = create<AiState>((set, get) => ({
           }));
         },
         onDone: (payload) => {
-          set((state) => ({
-            messages: state.messages.map((m) =>
-              m.id === assistantId
-                ? { ...m, isStreaming: false, draft: payload.draft }
-                : m
-            ),
-          }));
+          set((state) => {
+            const resolvedId = payload.sessionId ?? state.activeSessionId;
+            const resolvedTitle = payload.sessionTitle;
+            let nextSessions = state.sessions;
+
+            if (resolvedId) {
+              const exists = state.sessions.some((s) => s.id === resolvedId);
+              if (exists) {
+                nextSessions = state.sessions
+                  .map((s) =>
+                    s.id === resolvedId
+                      ? {
+                          ...s,
+                          title: resolvedTitle || s.title,
+                          lastMessageAt: payload.timestamp || new Date().toISOString(),
+                        }
+                      : s
+                  )
+                  .sort((a, b) =>
+                    (b.lastMessageAt || "").localeCompare(a.lastMessageAt || "")
+                  );
+              } else {
+                nextSessions = [
+                  {
+                    id: resolvedId,
+                    title: resolvedTitle || text.slice(0, 50),
+                    lastMessageAt: payload.timestamp || new Date().toISOString(),
+                  },
+                  ...state.sessions,
+                ];
+              }
+            }
+
+            return {
+              activeSessionId: resolvedId,
+              sessions: nextSessions,
+              messages: state.messages.map((m) =>
+                m.id === assistantId
+                  ? { ...m, isStreaming: false, draft: payload.draft }
+                  : m
+              ),
+            };
+          });
           get().fetchQuota();
         },
         onError: (errMsg) => {
@@ -158,16 +258,6 @@ export const useAiStore = create<AiState>((set, get) => ({
       toast.error(getErrorMessage(error, "Không thể quét ảnh hóa đơn."));
     } finally {
       set({ isScanning: false });
-    }
-  },
-
-  clearHistory: async () => {
-    try {
-      await aiService.clearHistory();
-      set({ messages: [] });
-      toast.success("Đã làm mới cuộc trò chuyện.");
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể xóa lịch sử trò chuyện."));
     }
   },
 
