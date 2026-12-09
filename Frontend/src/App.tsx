@@ -51,17 +51,6 @@ function App() {
               <Route path="/debts" element={<DebtsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage/>} />
-<<<<<<< HEAD
-              <Route path="/groups" element={<GroupsPage />} />
-=======
->>>>>>> origin/main
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<Navigate to="/admin/users" replace />} />
-                <Route path="users" element={<AdminUserListPage />} />
-                <Route path="categories" element={<AdminCategoryListPage />} />
-                <Route path="user/list" element={<AdminUserListPage />} />
-
-              </Route>
           </Route>
         </Routes>
         </AppMotion>
