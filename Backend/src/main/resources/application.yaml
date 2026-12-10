@@ -1,0 +1,125 @@
+spring:
+  application:
+    name: personal_finance
+
+  # ==================== FILE CẤU HÌNH LOCAL (.env) ====================
+  # Tự đọc thêm file .env (đã bị gitignore) để khai báo Gmail App Password
+  # mà không sửa vào file này. Bỏ trống nếu không có file -> không lỗi.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:Backend/.env[.properties]
+      - optional:file:../.env[.properties]
+
+  # ==================== DATABASE ====================
+  datasource:
+    url: ${DBMS_CONNECTION:jdbc:mysql://localhost:3636/personal_finance}
+    username: ${DBMS_USERNAME:root}
+    password: ${DBMS_PASSWORD:lamdzbodoi}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ==================== JPA / HIBERNATE ====================
+  jpa:
+    hibernate:
+      ddl-auto: update          # tự tạo/cập nhật bảng khi chạy app
+    show-sql: true              # in ra SQL để kiểm tra
+    properties:
+      hibernate:
+        format_sql: true        # SQL đẹp hơn khi in
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  ai:
+    retry:
+      max-attempts: 5
+      initial-interval: 3000ms
+      max-interval: 8000ms
+      multiplier: 1.5
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: gemini-3.5-flash
+          temperature: 0.7
+          google-search-retrieval: false
+
+  # ==================== DOCKER COMPOSE (chỉ dùng khi dev local) ====================
+  docker:
+    compose:
+      enabled: true
+      file: compose.yaml
+
+  # ==================== MAIL SMTP ====================
+  # Bắt buộc set SPRING_MAIL_USERNAME / SPRING_MAIL_PASSWORD (Gmail App Password).
+  mail:
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:your-email@gmail.com}
+    password: ${SPRING_MAIL_PASSWORD:your-app-password}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+  # ==================== UPLOAD LIMIT ====================
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# ==================== EXTERNAL APIs ====================
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:dien_cloud_name_cua_ban_vao_day}
+  api-key: ${CLOUDINARY_API_KEY:dien_api_key_cua_ban_vao_day}
+  api-secret: ${CLOUDINARY_API_SECRET:dien_api_secret_cua_ban_vao_day}
+
+# ==================== SERVER ====================
+server:
+  port: 8083
+  servlet:
+    context-path: /api
+
+# ==================== JWT ====================
+jwt:
+  signerKey: "nH89dXg8G9QRuCdU8whHzp2F5fclyBtWyzfxTSaqMbsW6bqf4GUd3sBfNWP3/EW9O1gPMqJGBhn+tSrPdvdH6A=="
+  access-token-expiration: 900       # 15 phút (ms)
+  refresh-token-expiration: 604800   # 7 ngày (ms)
+
+# ==================== CORS ====================
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,https://travelai.id.vn,https://www.travelai.id.vn}
+
+# ==================== EXTERNAL APIs ====================
+
+
+
+# ==================== SPRINGDOC / SWAGGER ====================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+
+# ==================== LOGGING ====================
+logging:
+  file:
+    # Log ra file để dễ kiểm tra lỗi gửi mail kể cả khi chạy trong VS Code.
+    name: ${LOG_FILE:logs/backend.log}
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG
+    com.travelplanner: DEBUG
+
+  # ==================== OAUTH2 GOOGLE ====================
+outbound:
+  identity:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:439501246780-4ivum8o87k04h63qciepbec81p12ljn8.apps.googleusercontent.com}
+      client-secret: ${GOOGLE_CLIENT_SECRET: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}
+      redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:5173/oauth2/callback}

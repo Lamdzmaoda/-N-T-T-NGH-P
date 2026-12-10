@@ -1,0 +1,22 @@
+services:
+
+  mysql:
+    image: 'mysql:8.0'
+    container_name: pft_mysql
+    environment:
+      MYSQL_DATABASE: personal_finance
+      MYSQL_USER: root
+      MYSQL_PASSWORD: lamdzbodoi
+      MYSQL_ROOT_PASSWORD: lamdzbodoi
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - '3636:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
