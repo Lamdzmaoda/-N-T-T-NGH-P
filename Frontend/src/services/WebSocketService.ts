@@ -2,12 +2,13 @@ import { useBudgetStore } from "@/stores/useBudgetStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 import type { NotificationResponse } from "@/types/notification";
 import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import { toast } from "sonner";
 
-// Địa chỉ WebSocket: Trong môi trường dev trỏ về cổng backend 8080 qua đường dẫn /api/ws
+// Địa chỉ WebSocket thuần: dùng trực tiếp /api/ws-native thay cho SockJS
 const WS_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api/ws" : "/api/ws";
+  import.meta.env.MODE === "development"
+    ? "ws://localhost:8083/api/ws-native"
+    : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/api/ws-native`;
 
 /**
  * Service quản lý kết nối STOMP Client qua WebSocket/SockJS.
@@ -30,8 +31,8 @@ class WebSocketService {
 
     // Khởi tạo STOMP Client
     this.client = new Client({
-      // Sử dụng SockJS để tạo kết nối fallback an toàn
-      webSocketFactory: () => new SockJS(WS_URL),
+      // Dùng WebSocket thuần của trình duyệt (không qua SockJS)
+      webSocketFactory: () => new WebSocket(WS_URL),
       // Gửi token xác thực ngay trong frame CONNECT
       connectHeaders: {
         Authorization: `Bearer ${token}`,

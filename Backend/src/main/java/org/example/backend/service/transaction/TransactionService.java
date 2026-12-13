@@ -194,6 +194,7 @@ public class TransactionService {
     }
 
     // 4. Lấy danh sách giao dịch trong thùng rác
+    @Transactional(readOnly = true)
     public List<TransactionResponse> getTrashTransactions() {
         User user = authenticationService.getUserByContext();
         return transactionRepository.findByUserIdAndIsDeletedTrueOrderByDeletedAtDesc(user.getId())
@@ -325,6 +326,7 @@ public class TransactionService {
 
     }
 
+    @Transactional(readOnly = true)
     public List<TransactionResponse> getRecentTransaction() {
         User user = authenticationService.getUserByContext();
         return transactionRepository.findTop5ByUserIdAndIsDeletedIsFalseOrderByTransactionDateDesc(user.getId())
@@ -334,6 +336,7 @@ public class TransactionService {
     }
 
 
+    @Transactional(readOnly = true)
     public Page<TransactionResponse> getTransactionsWithFilter(TransactionFilterRequest filter, Pageable pageable) {
         User user = authenticationService.getUserByContext();
 
@@ -359,6 +362,7 @@ public class TransactionService {
         ).map(transactionMapper::toTransactionResponse);
     }
 
+    @Transactional(readOnly = true)
     public byte[] exportTransactionsToExcel(TransactionFilterRequest filter) throws IOException {
         User user = authenticationService.getUserByContext();
         LocalDateTime startDateTime = filter.getStartDate() != null ? filter.getStartDate().atStartOfDay() : null;

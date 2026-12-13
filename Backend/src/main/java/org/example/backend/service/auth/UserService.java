@@ -6,9 +6,12 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.example.backend.client.GoogleIdentityClient;
 import org.example.backend.constrant.PredefinedRole;
+import org.example.backend.dto.request.auth.ChangeCurrencyRequest;
 import org.example.backend.dto.request.auth.ChangePasswordRequest;
+import org.example.backend.dto.request.auth.ChangeUsernameRequest;
 import org.example.backend.dto.request.auth.UserRequest;
 import org.example.backend.dto.request.auth.UserUpdateRequest;
+import org.example.backend.dto.request.auth.VerifyOtpRequest;
 import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.UserResponse;
 import org.example.backend.entity.RBAC.Role;
@@ -52,6 +55,7 @@ public class UserService {
     PasswordEncoder passwordEncoder;
     EmailService emailService;
     EmailVerificationRepository emailVerificationRepository;
+    OtpService otpService;
     CloudinaryService cloudinaryService;
 
     private final AuthenticationService authenticationService;
@@ -100,16 +104,19 @@ public class UserService {
         return userMapper.toUserResponse(user);
     }
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
         return userRepository.findAll().stream().map(userMapper :: toUserResponse).toList();
 
     }
     @PostAuthorize("returnObject.username == authentication.name")
+    @Transactional(readOnly = true)
     public UserResponse getUser(String userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         return userMapper.toUserResponse(user);
     }
 
+    @Transactional(readOnly = true)
     public UserResponse getMyInfo() {
         var context = SecurityContextHolder.getContext();
         String name = context.getAuthentication().getName();
@@ -119,6 +126,7 @@ public class UserService {
         return userMapper.toUserResponse(user);
     }
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     public UserResponse updateUser(UserUpdateRequest request, String userId) {
         User user = userRepository.findById(userId).orElseThrow();
 
@@ -134,6 +142,7 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @Transactional
     public UserResponse uploadAvatar(MultipartFile file) {
         User user = authenticationService.getUserByContext();
 
@@ -166,6 +175,46 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional
+    public AuthenticationResponse updateUsername(ChangeUsernameRequest request) {
+        var user = authenticationService.getUserByContext();
+        String nextUsername = request.getUsername().trim();
+        if (!nextUsername.equals(user.getUsername()) && userRepository.existsByUsername(nextUsername)) {
+            throw new AppException(ErrorCode.USER_EXISTED);
+        }
+        user.setUsername(nextUsername);
+        user = userRepository.save(user);
+        return authenticationService.issueTokensForUser(user);
+    }
+
+    @Transactional
+    public UserResponse updateCurrency(ChangeCurrencyRequest request) {
+        var user = authenticationService.getUserByContext();
+        user.setCurrency(request.getCurrency().trim().toUpperCase());
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    public void sendChangeEmailOtp(String newEmail) {
+        String normalized = newEmail.trim().toLowerCase();
+        if (userRepository.existsByEmail(normalized)) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+        otpService.createAndSendOtp(normalized);
+    }
+
+    @Transactional
+    public UserResponse verifyChangeEmail(VerifyOtpRequest request) {
+        String normalized = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalized)) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+        authenticationService.verifyOtpCode(normalized, request.getOtp().trim());
+        var user = authenticationService.getUserByContext();
+        user.setEmail(normalized);
+        user.setIsEmailVerified(true);
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
 
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -177,6 +226,7 @@ public class UserService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     public UserResponse toggleUserStatus(String userId){
         User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
@@ -187,6 +237,7 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
     public Page<UserResponse> getUsersWithFilters(
             String keyword,
             String role,

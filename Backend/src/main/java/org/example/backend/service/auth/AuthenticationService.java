@@ -76,15 +76,10 @@ public class AuthenticationService {
         if (!authenticated) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        if (Boolean.FALSE.equals(user.getIsEmailVerified())) {
-            try{
-                resendOtp(user.getEmail());
-            }catch (Exception e){
-                log.error("Lỗi khi tự động gửi OTP lúc đăng nhập: {}", e.getMessage());
-            }
-            throw new AppException(ErrorCode.EMAIL_NOT_VERIFIED, user.getEmail());
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            throw new AppException(ErrorCode.USER_LOCKED);
         }
-        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.MILLIS).toEpochMilli());
+        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
         var token = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user, expiryTime);
 
@@ -225,19 +220,20 @@ public class AuthenticationService {
     }
 
     @Transactional
-    public AuthenticationResponse verifyEmailOtp(VerifyOtpRequest request){
-        EmailVerification verification = emailVerificationRepository.findByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfter(
-                request.getEmail(),request.getOtp(), LocalDateTime.now()
-        ).orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
+    public void verifyOtpCode(String email, String otp) {
+        EmailVerification verification = emailVerificationRepository
+                .findFirstByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfterOrderByCreatedAtDesc(
+                        email, otp, LocalDateTime.now()
+                )
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
 
+        var pending = emailVerificationRepository.findByEmailAndIsUsedFalse(email);
+        pending.forEach(v -> v.setUsed(true));
         verification.setUsed(true);
-        emailVerificationRepository.save(verification);
+        emailVerificationRepository.saveAll(pending);
+    }
 
-        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        user.setIsEmailVerified(true);
-        userRepository.save(user);
-
+    public AuthenticationResponse issueTokensForUser(User user) {
         Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
         var token = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user, expiryTime);
@@ -248,6 +244,23 @@ public class AuthenticationService {
                 .authenticated(true)
                 .build();
     }
+
+    @Transactional
+    public AuthenticationResponse verifyEmailOtp(VerifyOtpRequest request){
+        verifyOtpCode(request.getEmail(), request.getOtp());
+
+        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        user.setIsEmailVerified(true);
+        userRepository.save(user);
+        log.info("Đã xác thực email: {}", request.getEmail());
+        return issueTokensForUser(user);
+    }
+    /**
+     * Gửi lại OTP. Không cần @Transactional ở đây vì OtpService tự mở
+     * transaction REQUIRES_NEW — nhờ vậy OTP vẫn được lưu kể cả khi
+     * caller (vd. authenticate) ném AppException và rollback.
+     */
     public void resendOtp(String email){
         User user =userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 

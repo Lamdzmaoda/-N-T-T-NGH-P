@@ -51,6 +51,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .setAllowedOriginPatterns("*")
                 // Bật SockJS để tự động fallback sang HTTP polling nếu mạng/proxy chặn WebSocket thuần
                 .withSockJS();
+
+        // Endpoint WebSocket thuần cho Frontend/Mobile (không dùng SockJS để tránh lỗi unload trên Chrome)
+        registry.addEndpoint("/ws-native")
+                .setAllowedOriginPatterns("*");
     }
 
     /**

@@ -6,9 +6,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.example.backend.dto.ApiResponse;
+import org.example.backend.dto.request.auth.ChangeCurrencyRequest;
 import org.example.backend.dto.request.auth.ChangePasswordRequest;
+import org.example.backend.dto.request.auth.ChangeUsernameRequest;
+import org.example.backend.dto.request.auth.ResendOtpRequest;
 import org.example.backend.dto.request.auth.UserRequest;
 import org.example.backend.dto.request.auth.UserUpdateRequest;
+import org.example.backend.dto.request.auth.VerifyOtpRequest;
+import org.example.backend.dto.response.auth.AuthenticationResponse;
 import org.example.backend.dto.response.auth.UserResponse;
 import org.example.backend.service.auth.UserService;
 import org.springframework.data.domain.Page;
@@ -54,6 +59,35 @@ public class UserController {
     public ApiResponse<Void> changePassword(@RequestBody @Valid ChangePasswordRequest request) {
         userService.updatePassword(request);
         return ApiResponse.<Void>builder()
+                .build();
+    }
+
+    @PutMapping("/changeUsername")
+    public ApiResponse<AuthenticationResponse> changeUsername(@RequestBody @Valid ChangeUsernameRequest request) {
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(userService.updateUsername(request))
+                .build();
+    }
+
+    @PutMapping("/currency")
+    public ApiResponse<UserResponse> changeCurrency(@RequestBody @Valid ChangeCurrencyRequest request) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateCurrency(request))
+                .build();
+    }
+
+    @PostMapping("/email/send-otp")
+    public ApiResponse<Void> sendChangeEmailOtp(@RequestBody @Valid ResendOtpRequest request) {
+        userService.sendChangeEmailOtp(request.getEmail());
+        return ApiResponse.<Void>builder()
+                .message("Đã gửi mã OTP tới email mới")
+                .build();
+    }
+
+    @PostMapping("/email/verify-change")
+    public ApiResponse<UserResponse> verifyChangeEmail(@RequestBody @Valid VerifyOtpRequest request) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.verifyChangeEmail(request))
                 .build();
     }
 

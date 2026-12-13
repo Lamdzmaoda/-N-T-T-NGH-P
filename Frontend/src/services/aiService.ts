@@ -11,7 +11,7 @@ import type {
 } from "@/types/ai";
 
 const BASE_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api" : "/api";
+import.meta.env.MODE === "development" ? "http://localhost:8083/api" : "/api";
 
 interface StreamHandlers {
   onChunk: (text: string) => void;
@@ -34,7 +34,7 @@ async function openStreamRequest(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     credentials: "include",
-    body: JSON.stringify({ message , sessionId}),
+    body: JSON.stringify({ message, sessionId }),
     signal,
   });
 }
@@ -72,7 +72,7 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers) {
 }
 
 export const aiService = {
- getSessions: async (): Promise<AiSessionItem[]> => {
+  getSessions: async (): Promise<AiSessionItem[]> => {
     const res = await api.get<ApiResponse<AiSessionItem[]>>("/ai/sessions");
     return res.data.result ?? [];
   },
@@ -115,10 +115,10 @@ export const aiService = {
     );
     return res.data.result!;
   },
-  
-  streamChat: async (message: string,sessionId: string | null, handlers: StreamHandlers) => {
+
+  streamChat: async (message: string, sessionId: string | null, handlers: StreamHandlers) => {
     let token = useAuthStore.getState().token;
-     let response = await openStreamRequest(message, sessionId, token, handlers.signal);
+    let response = await openStreamRequest(message, sessionId, token, handlers.signal);
 
     if (response.status === 401) {
       const refreshRes = await axios.post(

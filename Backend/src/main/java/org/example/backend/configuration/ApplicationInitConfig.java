@@ -65,6 +65,7 @@ public class ApplicationInitConfig {
                         .username(ADMIN_USER_NAME)
                         .password(passwordEncoder.encode(ADMIN_PASSWORD))
                         .email(ADMIN_USER_NAME + "@example.com")
+                        .isEmailVerified(true)
                         .roles(roles)
                         .build();
                 userRepository.save(user);
@@ -72,6 +73,7 @@ public class ApplicationInitConfig {
                 // Đảm bảo mật khẩu admin luôn là "admin" được mã hóa BCrypt chính xác
                 User user = existingAdmin.get();
                 user.setPassword(passwordEncoder.encode(ADMIN_PASSWORD));
+                user.setIsEmailVerified(true);
                 userRepository.save(user);
             }
 
