@@ -1,15 +1,11 @@
 package org.example.backend.configuration;
 
-import com.google.genai.Client;
-import com.google.genai.types.HttpOptions;
-import com.google.genai.types.HttpRetryOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
-import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -43,19 +39,6 @@ public class AiConfig {
                 .build();
     }
 
-    @Bean
-    public Client googleGenAiClient(Environment env) {
-        String key = env.getProperty("spring.ai.google.genai.api-key");
-        return Client.builder()
-                .apiKey(key)
-                .httpOptions(HttpOptions.builder()
-                        .timeout(25_000)
-                        .retryOptions(HttpRetryOptions.builder()
-                                .attempts(1)
-                                .build())
-                        .build())
-                .build();
-    }
 
     // 2. Khai báo ChatClient và tiêm ChatMemory vào làm Advisor
     @Bean
