@@ -1,23 +1,40 @@
-import { RotateCcw, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { History, Plus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { AiQuotaResponse } from "@/types/ai";
 
 interface AiHeaderBarProps {
   quota: AiQuotaResponse | null;
   isStreaming: boolean;
-  hasMessages: boolean;
-  onClearHistory: () => void;
+  sessionsCount: number;
+  onOpenSessions: () => void;
+  onNewSession: () => void;
+}
+
+export function AiQuotaUsage({ quota }: { quota: AiQuotaResponse | null }) {
+  const usage = quota?.dailyTokenUsagePercent;
+  if (usage == null) return <p className="text-sm text-muted-foreground">Chưa tải được hạn mức AI.</p>;
+  return (
+    <div className="space-y-1.5 rounded-lg border border-border bg-muted/40 px-3 py-2">
+      <p className="flex items-center justify-between gap-3 text-sm font-medium">
+        Mức sử dụng AI hôm nay <span className="tabular-nums">{usage}%</span>
+      </p>
+      <progress aria-label="Hạn mức AI đã dùng hôm nay" value={usage} max={100} className="block h-1.5 w-full accent-primary" />
+      <p className="text-xs text-muted-foreground">
+        {usage === 100 ? "Đã hết hạn mức. Làm mới lúc 07:00 giờ Việt Nam." : "Làm mới lúc 07:00 giờ Việt Nam."}
+      </p>
+    </div>
+  );
 }
 
 export default function AiHeaderBar({
   quota,
   isStreaming,
-  hasMessages,
-  onClearHistory,
+  sessionsCount,
+  onOpenSessions,
+  onNewSession,
 }: AiHeaderBarProps) {
   return (
-    <header className="shrink-0 border-b border-border bg-card px-4 py-3 md:px-6">
+    <header className="hidden shrink-0 border-b border-border bg-card px-6 py-3 lg:block">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -34,20 +51,25 @@ export default function AiHeaderBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {quota && (
-            <Badge variant="secondary">
-              Chat: {quota.dailyChatRemaining}/{quota.dailyChatLimit} lượt hôm nay
-            </Badge>
-          )}
+          {quota?.dailyTokenUsagePercent != null && <AiQuotaUsage quota={quota} />}
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={onClearHistory}
-            disabled={isStreaming || !hasMessages}
+            onClick={onOpenSessions}
           >
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Làm mới hội thoại
+            <History className="mr-1.5 h-3.5 w-3.5" />
+            Lịch sử ({sessionsCount})
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={onNewSession}
+            disabled={isStreaming}
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Cuộc trò chuyện mới
           </Button>
         </div>
       </div>

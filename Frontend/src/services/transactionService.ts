@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import type { FinancialCalendar } from "@/types/financialCalendar";
 import type { ApiResponse } from "@/types/api";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "@/types/transaction";
 import type { PageResponse } from "@/types/User";
@@ -21,6 +22,11 @@ const buildFilterQuery = (params: TransactionFilterParams): string => {
 };
 
 export const transactionService = {
+    calendar: async (month: string, signal: AbortSignal): Promise<FinancialCalendar> => {
+        const res = await api.get<ApiResponse<FinancialCalendar>>("/transactions/calendar", { params: { month }, signal });
+        if (!res.data.result) throw new Error("Thiếu dữ liệu lịch tài chính");
+        return res.data.result;
+    },
     getRecentTransaction: async (): Promise<Transaction[]> =>{
         const res = await api.get<ApiResponse<Transaction[]>>("/transactions/recent");
         return res.data.result!;

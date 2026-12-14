@@ -3,6 +3,10 @@ import { Search, RotateCcw, Plus } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useAdminUserStore } from "@/stores/useAdminUserStore";
 
 interface UserFilterBarProps {
@@ -10,70 +14,118 @@ interface UserFilterBarProps {
 }
 
 export const UserFilterBar = ({ onOpenAdd }: UserFilterBarProps) => {
-  const { filters, setFilters, resetFilters, fetchUsers } = useAdminUserStore();
+  const { filters, roleOptions, setFilters, resetFilters, fetchUsers } =
+    useAdminUserStore();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     fetchUsers(0);
   };
 
+  const roleChoices =
+    roleOptions.length > 0
+      ? roleOptions
+      : [{ name: "USER" }, { name: "ADMIN" }];
+
   return (
     <Card>
-      <CardContent className="p-4">
-        <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-3">
-          {/* Từ ngày */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">Từ</span>
-            <Input
-              type="date"
-              value={filters.startDate || ""}
-              onChange={(e) => setFilters({ startDate: e.target.value })}
-              className="w-36 h-8 text-xs"
-            />
-          </div>
+      <CardContent className="p-3">
+        <form
+          onSubmit={handleSearch}
+          className="flex flex-wrap items-center gap-2"
+        >
+          {/* Khoảng ngày */}
+          <Input
+            type="date"
+            value={filters.startDate || ""}
+            onChange={(e) => setFilters({ startDate: e.target.value })}
+            className="h-8 w-34 text-xs"
+            aria-label="Từ ngày"
+          />
+          <Input
+            type="date"
+            value={filters.endDate || ""}
+            onChange={(e) => setFilters({ endDate: e.target.value })}
+            className="h-8 w-34 text-xs"
+            aria-label="Đến ngày"
+          />
 
-          {/* Đến ngày */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">-</span>
-            <Input
-              type="date"
-              value={filters.endDate || ""}
-              onChange={(e) => setFilters({ endDate: e.target.value })}
-              className="w-36 h-8 text-xs"
-            />
-          </div>
-
-          {/* Lọc theo quyền */}
-          <select
+          {/* Vai trò */}
+          <NativeSelect
+            className="w-36"
+            aria-label="Lọc theo vai trò"
             value={filters.role || ""}
             onChange={(e) => {
               setFilters({ role: e.target.value, page: 0 });
               fetchUsers(0);
             }}
-            className="h-8 rounded-none border border-input bg-transparent px-2.5 text-xs text-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 outline-none cursor-pointer"
           >
-            <option value="">--- Tất cả quyền ---</option>
-            <option value="USER">ROLE_USER</option>
-            <option value="ADMIN">ROLE_ADMIN</option>
-          </select>
+            <NativeSelectOption value="">Tất cả vai trò</NativeSelectOption>
+            {roleChoices.map((role) => (
+              <NativeSelectOption key={role.name} value={role.name}>
+                {role.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
 
-          {/* Ô tìm kiếm */}
-          <div className="flex-1 min-w-48">
+          {/* Trạng thái tài khoản */}
+          <NativeSelect
+            className="w-36"
+            aria-label="Lọc theo trạng thái"
+            value={
+              filters.status === undefined ? "" : String(filters.status)
+            }
+            onChange={(e) => {
+              const value = e.target.value;
+              setFilters({
+                status: value === "" ? undefined : value === "true",
+                page: 0,
+              });
+              fetchUsers(0);
+            }}
+          >
+            <NativeSelectOption value="">Mọi trạng thái</NativeSelectOption>
+            <NativeSelectOption value="true">Đang hoạt động</NativeSelectOption>
+            <NativeSelectOption value="false">Đã khóa</NativeSelectOption>
+          </NativeSelect>
+
+          {/* Xác thực email */}
+          <NativeSelect
+            className="w-40"
+            aria-label="Lọc theo xác thực email"
+            value={
+              filters.emailVerified === undefined
+                ? ""
+                : String(filters.emailVerified)
+            }
+            onChange={(e) => {
+              const value = e.target.value;
+              setFilters({
+                emailVerified: value === "" ? undefined : value === "true",
+                page: 0,
+              });
+              fetchUsers(0);
+            }}
+          >
+            <NativeSelectOption value="">Mọi xác thực email</NativeSelectOption>
+            <NativeSelectOption value="true">Đã xác thực</NativeSelectOption>
+            <NativeSelectOption value="false">Chưa xác thực</NativeSelectOption>
+          </NativeSelect>
+
+          {/* Từ khoá */}
+          <div className="min-w-48 flex-1">
             <Input
               type="text"
-              placeholder="Tìm kiếm Email, Họ tên, SĐT..."
+              placeholder="Tìm Email, Họ tên, Username, SĐT..."
               value={filters.keyword || ""}
               onChange={(e) => setFilters({ keyword: e.target.value })}
               className="h-8 text-xs"
             />
           </div>
 
-          {/* Nút Tìm kiếm */}
           <Button type="submit" size="icon-sm" title="Tìm kiếm">
             <Search className="size-4" />
           </Button>
-
-          {/* Nút Làm mới */}
           <Button
             type="button"
             variant="secondary"
@@ -83,8 +135,6 @@ export const UserFilterBar = ({ onOpenAdd }: UserFilterBarProps) => {
           >
             <RotateCcw className="size-4" />
           </Button>
-
-          {/* Nút Thêm mới tài khoản */}
           <Button
             type="button"
             size="icon-sm"

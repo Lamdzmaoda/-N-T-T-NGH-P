@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { BarChart3 } from "lucide-react";
@@ -263,20 +263,15 @@ export function SignupForm({
         </button>
       </form>
 
-      <div className="relative my-6 text-center">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
-        </div>
-        <span className="relative bg-background px-3 text-xs text-muted-foreground">
-          hoặc
-        </span>
+      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+        hoặc
       </div>
 
       <Button
         type="button"
         variant="outline"
         onClick={handleGoogleLogin}
-        className="h-11 w-full gap-2 rounded-lg text-sm font-medium"
+        className="h-11 w-full gap-2 rounded-lg border-border bg-card text-sm font-medium text-foreground dark:border-border dark:bg-card"
       >
         <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -299,14 +294,14 @@ export function SignupForm({
         <span>Tiếp tục với Google</span>
       </Button>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-sm text-muted-foreground">
         Đã có tài khoản?{" "}
-        <a
-          href="/signin"
-          className="font-medium text-foreground underline-offset-4 hover:underline"
+        <Link
+          to="/signin"
+          className="inline-flex min-h-8 items-center rounded-sm font-semibold text-foreground underline underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
         >
           Đăng nhập
-        </a>
+        </Link>
       </p>
 
       <p className="sr-only" role="status" aria-live="polite">

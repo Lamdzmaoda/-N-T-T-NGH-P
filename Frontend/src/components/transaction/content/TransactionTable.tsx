@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Table,
   TableHeader,
   TableBody,
   TableHead,
@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  MoreHorizontal,
   Paperclip,
   Pencil,
   ReceiptText,
@@ -66,12 +67,54 @@ export const TransactionTable = ({
   };
 
   return (
-    <Card className="flex-1 min-h-0 flex flex-col border border-slate-200/80 bg-white shadow-xs rounded-2xl overflow-hidden">
+    <Card className="flex min-h-48 flex-1 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card py-0 shadow-xs lg:min-h-0">
       {/* Vùng cuộn duy nhất cho bảng dữ liệu (Tuân thủ Rule 2 AGENTS.md) */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <table className="w-full caption-bottom text-xs">
-          <TableHeader className="sticky top-0 bg-slate-50 z-10 border-b border-slate-200">
-            <TableRow className="hover:bg-slate-50">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="lg:hidden">
+          {loading ? <div role="status" aria-label="Đang tải giao dịch" className="space-y-2 p-3">
+            {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-14 w-full" />)}
+          </div> : transactions.length === 0 ? (
+            <p className="p-5 text-center text-sm text-muted-foreground">Không tìm thấy giao dịch nào.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {transactions.map(tx => {
+                const income = tx.type === "INCOME";
+                const transfer = tx.type === "TRANSFER";
+                const title = tx.note || (transfer ? "Chuyển tiền nội bộ" : tx.categoryName || "Giao dịch");
+                const wallet = transfer ? `${tx.walletName} → ${tx.destinationWalletName || "Ví đích"}` : tx.walletName;
+                return (
+                  <li key={tx.id} className="flex items-center gap-1 p-2">
+                    <button type="button" onClick={() => onViewDetail(tx)}
+                      className="flex min-h-11 min-w-0 flex-1 items-start justify-between gap-2 rounded-lg p-1.5 text-left hover:bg-muted">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{title}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{wallet}</span>
+                        <span className="block text-xs text-muted-foreground">{formatDateTime(tx.transactionDate)}</span>
+                      </span>
+                      <span className={cn("max-w-32 shrink-0 break-all text-right text-sm font-semibold tabular-nums",
+                        transfer ? "text-primary" : income ? "text-success" : "text-destructive")}>
+                        {income ? "+" : transfer ? "" : "−"}{formatCurrency(tx.amount)}
+                      </span>
+                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger aria-label={`Thao tác với ${title}`} className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted">
+                        <MoreHorizontal className="size-5" aria-hidden="true" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="min-h-11" onClick={() => onViewDetail(tx)}><Eye />Xem chi tiết</DropdownMenuItem>
+                        <DropdownMenuItem className="min-h-11" onClick={() => onEdit(tx)}><Pencil />Chỉnh sửa</DropdownMenuItem>
+                        <DropdownMenuItem className="min-h-11" variant="destructive" onClick={() => onDelete(tx)}><Trash2 />Chuyển vào thùng rác</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <table className="hidden w-full caption-bottom text-xs lg:table">
+          <TableHeader className="sticky top-0 z-10 border-b border-border bg-muted/60 backdrop-blur-xs">
+            <TableRow className="hover:bg-muted/60">
               <TableHead className="text-[11px] font-bold text-slate-500 uppercase tracking-wider w-[28%]">
                 Giao dịch
               </TableHead>
@@ -98,19 +141,19 @@ export const TransactionTable = ({
               Array.from({ length: 5 }).map((_, idx) => (
                 <TableRow key={idx}>
                   <TableCell colSpan={6}>
-                    <Skeleton className="h-11 w-full rounded-lg bg-slate-100" />
+                    <Skeleton className="h-11 w-full rounded-lg bg-muted" />
                   </TableCell>
                 </TableRow>
               ))
             ) : transactions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-60 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
-                    <ReceiptText className="size-10 text-slate-300" />
-                    <p className="text-sm font-semibold text-slate-700">
+                  <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                    <ReceiptText className="size-10 text-muted-foreground/50" />
+                    <p className="text-sm font-semibold text-foreground">
                       Không tìm thấy giao dịch nào
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Thử thay đổi bộ lọc hoặc bấm "Thêm giao dịch" để tạo mới.
                     </p>
                   </div>
@@ -124,19 +167,19 @@ export const TransactionTable = ({
                 return (
                   <TableRow
                     key={tx.id}
-                    className="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0"
+                    className="border-b border-border transition-colors last:border-b-0 hover:bg-muted/40"
                   >
                     {/* Cột 1: Giao dịch (Icon + Ghi chú + Đính kèm hóa đơn) */}
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div
                           className={cn(
-                            "p-2 rounded-xl border shrink-0",
+                            "shrink-0 rounded-xl border p-2",
                             isTransfer
-                              ? "bg-blue-50 text-blue-600 border-blue-100"
+                              ? "border-primary/25 bg-primary/10 text-primary"
                               : isIncome
-                              ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                              : "bg-rose-50 text-rose-600 border-rose-100"
+                              ? "border-success/25 bg-success/10 text-success"
+                              : "border-destructive/25 bg-destructive/10 text-destructive"
                           )}
                         >
                           {isTransfer ? (
@@ -149,7 +192,7 @@ export const TransactionTable = ({
                           <div className="flex items-center gap-1.5">
                             <span
                               onClick={() => onViewDetail(tx)}
-                              className="text-xs font-bold text-slate-900 truncate cursor-pointer hover:text-blue-600 transition-colors"
+                              className="cursor-pointer truncate text-xs font-bold text-foreground transition-colors hover:text-primary"
                             >
                               {tx.note ||
                                 (isTransfer
@@ -161,7 +204,7 @@ export const TransactionTable = ({
                                 type="button"
                                 onClick={() => onViewDetail(tx)}
                                 title="Có đính kèm ảnh hóa đơn — Nhấn để xem"
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[10px] font-medium hover:bg-blue-100 cursor-pointer shrink-0"
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary hover:bg-primary/20"
                               >
                                 <Paperclip className="size-2.5" />
                                 <span>Hóa đơn</span>
@@ -175,16 +218,16 @@ export const TransactionTable = ({
                     {/* Cột 2: Danh mục */}
                     <TableCell>
                       {isTransfer ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        <span className="inline-flex items-center rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                           Chuyển khoản
                         </span>
                       ) : (
                         <span
                           className={cn(
-                            "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border",
+                            "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold",
                             isIncome
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : "bg-slate-100 text-slate-700 border-slate-200"
+                              ? "border-success/30 bg-success/10 text-success"
+                              : "border-border bg-muted text-foreground"
                           )}
                         >
                           {tx.categoryName || "Chưa phân loại"}
@@ -195,22 +238,22 @@ export const TransactionTable = ({
                     {/* Cột 3: Ví thanh toán */}
                     <TableCell>
                       {isTransfer ? (
-                        <div className="flex items-center gap-1 text-xs font-medium text-slate-700">
+                        <div className="flex items-center gap-1 text-xs font-medium text-foreground">
                           <span className="truncate max-w-24">{tx.walletName}</span>
-                          <ArrowRight className="size-3 text-blue-500 shrink-0" />
-                          <span className="truncate max-w-24 text-blue-700 font-semibold">
+                          <ArrowRight className="size-3 shrink-0 text-primary" />
+                          <span className="max-w-24 truncate font-semibold text-primary">
                             {tx.destinationWalletName || "Ví đích"}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-xs font-medium text-slate-700">
+                        <span className="text-xs font-medium text-foreground">
                           {tx.walletName}
                         </span>
                       )}
                     </TableCell>
 
                     {/* Cột 4: Thời gian */}
-                    <TableCell className="text-xs text-slate-500">
+                    <TableCell className="text-xs text-muted-foreground">
                       {formatDateTime(tx.transactionDate)}
                     </TableCell>
 
@@ -280,40 +323,43 @@ export const TransactionTable = ({
       </div>
 
       {/* Footer Phân trang ghim cố định ở đáy (shrink-0) */}
-      <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
-        <div className="flex items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border bg-card px-3 py-2 text-xs text-muted-foreground sm:px-4">
+        <div className="hidden items-center gap-2 sm:flex">
           <span>Hiển thị</span>
           <select
             value={pageSize}
+            aria-label="Số giao dịch mỗi trang"
             onChange={(e) => {
               const newSize = Number(e.target.value);
               setFilters({ size: newSize, page: 0 });
               fetchTransactions(0);
             }}
-            className="h-7 px-2 border border-slate-200 rounded-md bg-white text-xs font-semibold cursor-pointer outline-none focus:border-blue-600"
+            className="h-7 cursor-pointer rounded-md border border-border bg-background px-2 text-xs font-semibold text-foreground outline-none focus:border-ring"
           >
             <option value={10}>10</option>
             <option value={20}>20</option>
             <option value={50}>50</option>
           </select>
           <span>
-            trong tổng số <strong className="text-slate-900">{totalElements}</strong> giao dịch
+            trong tổng số <strong className="text-foreground">{totalElements}</strong> giao dịch
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <span className="sm:hidden">{totalElements} giao dịch</span>
+        <div className="ml-auto flex items-center gap-1">
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={currentPage <= 0 || loading}
             onClick={() => fetchTransactions(currentPage - 1)}
-            className="h-7 px-2.5 text-xs border-slate-200"
+            aria-label="Trang trước"
+            className="size-11 p-0 text-xs sm:h-8 sm:w-auto sm:px-2.5"
           >
-            <ChevronLeft className="size-3.5 mr-1" />
-            Trước
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Trước</span>
           </Button>
-          <span className="px-2 text-xs font-semibold text-slate-700">
+          <span className="px-1 text-xs font-semibold text-foreground">
             Trang {currentPage + 1} / {Math.max(totalPages, 1)}
           </span>
           <Button
@@ -322,10 +368,11 @@ export const TransactionTable = ({
             size="sm"
             disabled={currentPage + 1 >= totalPages || loading}
             onClick={() => fetchTransactions(currentPage + 1)}
-            className="h-7 px-2.5 text-xs border-slate-200"
+            aria-label="Trang sau"
+            className="size-11 p-0 text-xs sm:h-8 sm:w-auto sm:px-2.5"
           >
-            Sau
-            <ChevronRight className="size-3.5 ml-1" />
+            <span className="hidden sm:inline">Sau</span>
+            <ChevronRight className="size-4" aria-hidden="true" />
           </Button>
         </div>
       </div>

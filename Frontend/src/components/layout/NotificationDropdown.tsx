@@ -1,208 +1,315 @@
-import React, { useState, useRef, useEffect } from "react"
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertOctagon,
+  AlertTriangle,
   Bell,
   CheckCheck,
-  AlertTriangle,
-  AlertOctagon,
-  Users,
+  Clock,
+  Info,
   MessageSquare,
   Receipt,
-  Info,
-  Clock,
-} from "lucide-react"
-import { useNavigate } from "react-router"
-import { useNotificationStore } from "@/stores/useNotificationStore"
-import type { NotificationType } from "@/types/notification"
+  Sparkles,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { useNavigate } from "react-router";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useNotificationStore } from "@/stores/useNotificationStore";
+import type { NotificationResponse, NotificationType } from "@/types/notification";
 
-/**
- * Dropdown thông báo thời gian thực gắn trên Header Dashboard.
- * Hiển thị số lượng chưa đọc dạng badge đỏ, danh sách thông báo và tự động cập nhật khi WebSocket bắn tin.
- */
+type FilterTab = "all" | "unread" | "alerts";
+
+const ALERT_TYPES = new Set<NotificationType>([
+  "BUDGET_WARNING",
+  "BUDGET_EXCEEDED",
+  "AI_SPENDING_ANOMALY",
+  "AI_MONTHLY_REPORT",
+  "DEBT_DUE_SOON",
+]);
+
+function buildFallbackPrompt(n: NotificationResponse): string | null {
+  if (n.aiPrompt) return n.aiPrompt;
+  if (n.type === "BUDGET_WARNING" || n.type === "BUDGET_EXCEEDED") {
+    return `Tôi vừa nhận cảnh báo: "${n.title} — ${n.message}". Hãy phân tích ngân sách tháng này và gợi ý cách cân đối lại chi tiêu.`;
+  }
+  if (n.type === "DEBT_DUE_SOON") {
+    return `Tôi vừa nhận nhắc nợ: "${n.title} — ${n.message}". Hãy kiểm tra dòng tiền và đề xuất phương án thanh toán an toàn.`;
+  }
+  return null;
+}
+
 export function NotificationDropdown() {
-  const [isOpen, setIsOpen] = useState(false); // Quản lý mở/đóng popover
-  const dropdownRef = useRef<HTMLDivElement>(null); // Ref tham chiếu để bắt sự kiện click outside
+  const [isOpen, setIsOpen] = useState(false);
+  const [tab, setTab] = useState<FilterTab>("all");
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  // Lấy dữ liệu và các hàm thao tác từ Zustand store
-  const { notifications, unreadCount, fetchNotifications, markAsRead, markAllAsRead } = useNotificationStore();
+  const {
+    notifications,
+    unreadCount,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+  } = useNotificationStore();
 
-  // Tải danh sách thông báo ban đầu khi component được render
   useEffect(() => {
-    fetchNotifications()
-  }, [fetchNotifications])
+    fetchNotifications();
+  }, [fetchNotifications]);
 
-  // Lắng nghe sự kiện click chuột bên ngoài dropdown để tự động đóng menu
+  useEffect(() => {
+    const onToastNav = (e: Event) => {
+      const detail = (e as CustomEvent<{ to: string; state?: unknown }>).detail;
+      if (detail?.to) {
+        navigate(detail.to, { state: detail.state });
+      }
+    };
+    window.addEventListener("finflow:navigate", onToastNav);
+    return () => window.removeEventListener("finflow:navigate", onToastNav);
+  }, [navigate]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
+    };
+    document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [])
+  }, []);
 
-  // Xử lý khi nhấn vào 1 thông báo: Đánh dấu đã đọc và chuyển hướng đến trang liên quan
-  const handleItemClick = (id: string, actionUrl?: string) => {
-    markAsRead(id)
-    setIsOpen(false)
-    if (actionUrl) {
-      navigate(actionUrl)
+  const filtered = useMemo(() => {
+    if (tab === "unread") return notifications.filter((n) => !n.isRead);
+    if (tab === "alerts") return notifications.filter((n) => ALERT_TYPES.has(n.type));
+    return notifications;
+  }, [notifications, tab]);
+
+  const handleItemClick = (n: NotificationResponse) => {
+    if (!n.isRead) markAsRead(n.id);
+    setIsOpen(false);
+    if (n.aiPrompt && (!n.actionUrl || n.actionUrl === "/ai-assistant")) {
+      navigate("/ai-assistant", { state: { autoPrompt: n.aiPrompt } });
+      return;
     }
-  }
+    if (n.actionUrl) navigate(n.actionUrl);
+  };
 
-  // Đánh dấu tất cả thông báo là đã đọc
-  const handleMarkAllAsRead = () => {
-    markAllAsRead();
-    setIsOpen(false)
-  }
+  const handleAskAi = (e: React.MouseEvent, n: NotificationResponse, prompt: string) => {
+    e.stopPropagation();
+    if (!n.isRead) markAsRead(n.id);
+    setIsOpen(false);
+    navigate("/ai-assistant", { state: { autoPrompt: prompt } });
+  };
 
-  // Render icon và màu sắc phù hợp cho từng loại thông báo
   const renderIcon = (type: NotificationType) => {
     switch (type) {
-      case "BUDGET_WARNING":
-        return (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
-            <AlertTriangle className="h-4 w-4" />
-          </div>
-        )
       case "BUDGET_EXCEEDED":
+      case "AI_SPENDING_ANOMALY":
         return (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertOctagon className="h-4 w-4" />
           </div>
-        )
+        );
+      case "BUDGET_WARNING":
+      case "DEBT_DUE_SOON":
+      case "RECURRING_DUE_SOON":
+        return (
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+            <AlertTriangle className="h-4 w-4" />
+          </div>
+        );
+      case "AI_MONTHLY_REPORT":
+        return (
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Sparkles className="h-4 w-4" />
+          </div>
+        );
+      case "FRIEND_REQUEST":
+      case "GROUP_INVITATION":
+        return (
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Users className="h-4 w-4" />
+          </div>
+        );
       case "GROUP_EXPENSE_ADDED":
       case "SETTLEMENT_REMINDER":
+      case "RECURRING_EXECUTED":
         return (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
             <Receipt className="h-4 w-4" />
           </div>
-        )
+        );
       case "CHAT_MESSAGE":
         return (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 ring-1 ring-purple-100">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <MessageSquare className="h-4 w-4" />
           </div>
-        )
+        );
       default:
         return (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <Info className="h-4 w-4" />
           </div>
-        )
+        );
     }
-  }
+  };
 
-  // Định dạng thời gian hiển thị thân thiện (giờ:phút ngày-tháng, fallback "Vừa xong")
   const formatTime = (isoString?: string) => {
-    if (!isoString) return "Vừa xong"
+    if (!isoString) return "Vừa xong";
     try {
-      const date = new Date(isoString)
-      return date.toLocaleTimeString("vi-VN", {
+      return new Date(isoString).toLocaleTimeString("vi-VN", {
         hour: "2-digit",
         minute: "2-digit",
         day: "2-digit",
         month: "2-digit",
-      })
+      });
     } catch {
-      return "Vừa xong"
+      return "Vừa xong";
     }
-  }
+  };
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Nút Chuông có Badge đếm số */}
-      <button
+      <Button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs cursor-pointer focus:outline-none"
+        variant="outline"
+        size="icon"
+        className="relative size-11 rounded-xl md:size-9"
+        onClick={() => setIsOpen((v) => !v)}
         aria-label="Thông báo"
+        aria-expanded={isOpen}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white ring-2 ring-white animate-pulse">
-            {unreadCount}
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold leading-none text-destructive-foreground">
+            {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
-      </button>
+      </Button>
 
-      {/* Popover Danh Sách Thông Báo chuẩn shadcn/ui */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-84 sm:w-96 rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/5 z-50 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150">
-          {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-slate-50/70">
+        <div className="dashboard-notification-panel absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-card shadow-lg md:w-96">
+          <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-slate-900">Thông báo</span>
-              {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">
-                  {unreadCount} chưa đọc
-                </span>
-              )}
+              <span className="text-sm font-semibold text-foreground">Thông báo</span>
+              {unreadCount > 0 && <Badge variant="secondary">{unreadCount} mới</Badge>}
             </div>
-
             {unreadCount > 0 && (
-              <button
+              <Button
                 type="button"
-                onClick={handleMarkAllAsRead}
-                className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer transition"
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs text-primary"
+                onClick={() => markAllAsRead()}
               >
-                <CheckCheck className="h-3.5 w-3.5" />
-                <span>Đọc tất cả</span>
-              </button>
+                <CheckCheck className="mr-1 h-3.5 w-3.5" />
+                Đọc hết
+              </Button>
             )}
           </div>
 
-          {/* Danh sách thông báo */}
-          <div className="max-h-95 overflow-y-auto divide-y divide-slate-100">
-            {notifications.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-                <Bell className="h-8 w-8 stroke-[1.2] text-slate-300" />
-                <span className="text-xs font-medium">Bạn chưa có thông báo nào</span>
+          <div className="flex items-center gap-1 border-b border-border px-3 py-2">
+            {(
+              [
+                ["all", "Tất cả"],
+                ["unread", "Chưa đọc"],
+                ["alerts", "Cảnh báo AI"],
+              ] as const
+            ).map(([key, label]) => (
+              <Button
+                key={key}
+                type="button"
+                size="sm"
+                variant={tab === key ? "secondary" : "ghost"}
+                className="h-7 px-2.5 text-xs"
+                onClick={() => setTab(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="dashboard-notification-list max-h-96 divide-y divide-border overflow-y-auto overscroll-contain">
+            {filtered.length === 0 ? (
+              <div className="flex flex-col items-center gap-1.5 py-10 text-center">
+                <Bell className="h-6 w-6 text-muted-foreground" />
+                <p className="text-xs text-muted-foreground">Không có thông báo nào trong mục này.</p>
               </div>
             ) : (
-              notifications.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => handleItemClick(item.id, item.actionUrl)}
-                  className={`flex items-start gap-3 p-3.5 text-left transition cursor-pointer hover:bg-slate-50/80 ${
-                    !item.isRead ? "bg-blue-50/30" : "bg-white"
-                  }`}
-                >
-                  {renderIcon(item.type)}
+              filtered.map((n) => {
+                const aiPrompt = buildFallbackPrompt(n);
+                return (
+                  <div
+                    key={n.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleItemClick(n)}
+                    onKeyDown={(e) => e.key === "Enter" && handleItemClick(n)}
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/50",
+                      !n.isRead && "bg-primary/5"
+                    )}
+                  >
+                    {renderIcon(n.type)}
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-slate-900 truncate">
-                        {item.title}
-                      </span>
-                      <div className="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
-                        <Clock className="h-2.5 w-2.5" />
-                        <span>{formatTime(item.createdAt)}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-semibold text-foreground">{n.title}</p>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+                          aria-label="Xóa thông báo"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void deleteNotification(n.id);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-muted-foreground">{n.message}</p>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {formatTime(n.createdAt)}
+                        </span>
+
+                        {n.type === "AI_MONTHLY_REPORT" && n.actionUrl && (
+                          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              handleItemClick(n);
+                            }}>
+                            Xem báo cáo
+                          </Button>
+                        )}
+                        {aiPrompt && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-6 px-2 text-xs text-primary"
+                            onClick={(e) => handleAskAi(e, n, aiPrompt)}
+                          >
+                            <Sparkles className="mr-1 h-3 w-3" />
+                            Hỏi AI
+                          </Button>
+                        )}
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed font-normal">
-                      {item.message}
-                    </p>
                   </div>
-
-                  {/* Chấm tròn xanh báo hiệu chưa đọc */}
-                  {!item.isRead && (
-                    <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1.5" />
-                  )}
-                </div>
-              ))
+                );
+              })
             )}
-          </div>
-
-          {/* Footer */}
-          <div className="p-2 border-t border-slate-100 bg-slate-50/40 text-center">
-            <span className="text-[10px] font-medium text-slate-400">
-              Nhấn vào thông báo để chuyển đến nội dung
-            </span>
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

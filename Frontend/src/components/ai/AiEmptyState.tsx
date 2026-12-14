@@ -2,9 +2,11 @@ import { Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const QUICK_PROMPTS = [
-  "Tháng này mình đã tiêu bao nhiêu rồi?",
-  "So sánh chi tiêu tháng này với tháng trước",
-  "Tình hình các khoản vay và dư nợ tín dụng của tôi?",
+  "Phân tích điểm sức khỏe tài chính của tôi và cách cải thiện",
+  "Phát hiện các khoản chi tiêu bất thường tháng này",
+  "Phân tích thói quen chi tiêu 30 ngày qua của tôi",
+  "Nếu tháng này tôi mua laptop 20 triệu thì dòng tiền thế nào?",
+  "Tạo báo cáo tài chính tổng kết tháng này cho tôi",
   "Ghi chi ăn phở 45k hôm nay",
 ];
 

@@ -86,9 +86,19 @@ public class WalletService {
         if(!wallet.getName().equalsIgnoreCase(request.getName()) && walletRepository.existsByUserIdAndNameIgnoreCaseAndIsActiveTrue(user.getId(), request.getName())){
             throw new AppException(ErrorCode.WALLET_NAME_EXISTED);
         }
-
+        
         wallet.setName(request.getName().trim());
+        if (wallet.getType() == WalletType.CREDIT
+        && debtLoanRepository.existsByWalletIdAndIsActiveTrue(id)
+        && (request.getType() != WalletType.CREDIT
+                || Boolean.TRUE.equals(request.getIncludeInTotal()))) {
+    throw new AppException(ErrorCode.CREDIT_WALLET_MANAGED_BY_DEBT_LEDGER);
+}
         wallet.setType(request.getType());
+        if (wallet.getType() == WalletType.CREDIT
+        && debtLoanRepository.existsByWalletIdAndIsActiveTrue(id)) {
+    throw new AppException(ErrorCode.CREDIT_WALLET_MANAGED_BY_DEBT_LEDGER);
+}
         if(request.getIncludeInTotal() != null){
             wallet.setIncludeInTotal(request.getIncludeInTotal());
         }
@@ -98,7 +108,7 @@ public class WalletService {
     @Transactional
     public void transferState(String id){
         User user = authenticationService.getUserByContext();
-
+          
         Wallet wallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
         if(wallet.getIncludeInTotal() != null && wallet.getIncludeInTotal()){

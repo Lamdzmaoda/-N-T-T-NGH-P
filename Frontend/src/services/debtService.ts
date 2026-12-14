@@ -10,6 +10,8 @@ export interface DebtInput {
   type: DebtType;
   principalAmount: number;
   interestRate: number;
+  monthlyPayment?: number | null;
+  nextPaymentDate?: string;
   initialRemainingAmount?: number;
   disburseToWallet?: boolean;
   disbursementWalletId?: string;
@@ -20,12 +22,16 @@ export interface DebtInput {
   bankAccountName?: string;
 }
 
-export type DebtUpdate = Partial<Pick<DebtInput, "name" | "lenderName" | "principalAmount" | "interestRate" | "dueDate" | "note" | "bankName" | "bankAccount" | "bankAccountName">>;
+export type DebtUpdate = { clearMonthlyPayment?: boolean; clearNextPaymentDate?: boolean } & Partial<Pick<
+  DebtInput, "monthlyPayment" | "nextPaymentDate" | "name" | "lenderName" | "principalAmount" | "interestRate" |
+  "dueDate" | "note" | "bankName" | "bankAccount" | "bankAccountName"
+>>;
 
 export interface Debt extends DebtInput {
   id: string;
   walletId: string;
   remainingAmount: number;
+  currentInstallmentRemaining?: number | null;
   status: DebtStatus;
   availableLimit?: number;
   estimatedMonthlyInterest?: number;
@@ -38,6 +44,7 @@ export interface RepaymentInput {
   note?: string;
   paymentMethod?: string;
   repaymentDate?: string;
+  installmentDate?: string;
 }
 
 interface Repayment extends RepaymentInput {

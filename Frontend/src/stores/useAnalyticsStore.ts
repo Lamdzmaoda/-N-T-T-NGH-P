@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { analyticsService } from "@/services/analyticsService";
 import type { AnalyticsState } from "@/types/store";
 import { getErrorMessage } from "@/lib/errorHandler";
+let latestCashFlowRequest = 0;
+
 export const useAnalyticsStore = create<AnalyticsState>((set) => ({
   summary: null,
   cashFlow: [],
@@ -24,15 +26,17 @@ export const useAnalyticsStore = create<AnalyticsState>((set) => ({
     }
   },
   fetchCashFlow: async (year) =>{
+    const request = ++latestCashFlowRequest;
+    set({ isCashFlowLoading: true, cashFlowError: undefined, cashFlowYear: year });
     try{
-      set({isCashFlowLoading: true});
       const cashFlow = await analyticsService.getCashFlow(year);
-      set({cashFlow});
+      if (request === latestCashFlowRequest) set({ cashFlow });
     }catch (error) {
-      console.error("Lỗi tải dữ liệu dòng tiền:", error);
-      toast.error(getErrorMessage(error, "Không thể tải biểu đồ dòng tiền"));
+      if (request === latestCashFlowRequest) {
+        set({ cashFlowError: getErrorMessage(error, "Không thể tải biểu đồ dòng tiền") });
+      }
     } finally {
-      set({ isCashFlowLoading: false });
+      if (request === latestCashFlowRequest) set({ isCashFlowLoading: false });
     }
   },
   fetchCategoryExpenses: async (day, month, year) =>{

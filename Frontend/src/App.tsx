@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route } from "react-router";
 import SigninPage from "./pages/User/SigninPage";
 import SignupPage from "./pages/User/SignupPage";
 import HomePage from "./pages/User/DashboardPage";
@@ -7,6 +7,11 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminUserListPage from "./pages/Admin/AdminUserListPage";
 import AdminLayout from "./components/admin/layout/AdminLayout";
 import AdminCategoryListPage from "./pages/Admin/AdminCategoryListPage";
+import AdminRoleListPage from "./pages/Admin/AdminRoleListPage";
+import AdminAuditLogPage from "./pages/Admin/AdminAuditLogPage";
+import AdminBlogListPage from "./pages/Admin/AdminBlogListPage";
+import AdminContactListPage from "./pages/Admin/AdminContactListPage";
+import ContactPage from "./pages/Public/ContactPage";
 import OAuth2CallbackPage from "./pages/auth/OAuth2CallbackPage";
 import ProfilePage from "./pages/User/ProfilePage";
 import WalletsPage from "./pages/User/WalletsPage";
@@ -21,10 +26,17 @@ import AiAssistantPage from "./pages/User/AiAssistantPage";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { AppMotion } from "./components/motion/AppMotion";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import GroupsPage from "./pages/User/GroupsPage";
+import { usePreferencesStore } from "./stores/usePreferencesStore";
+import SettingsPage from "./pages/User/SettingsPage";
+import AdminRoute from "./components/auth/AdminRoute";
+import AdminDashboardPage from "./pages/Admin/AdminDashboardPage";
+import NotFoundPage from "./pages/User/NotFoundPage";
 
 function App() {
+  const motionEnabled = usePreferencesStore((s) => s.motionEnabled);
   return (
-    <AnimateUIProvider tempo={1.2} reducedMotion="never">
+    <AnimateUIProvider tempo={1.2} reducedMotion={motionEnabled ? "never" : "always"}>
       <Toaster richColors />
       <BrowserRouter>
         <AppMotion>
@@ -36,6 +48,7 @@ function App() {
 
           <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage/>}/>
+          <Route path="/contact" element={<ContactPage />} />
 
           {/* private routes */}
           <Route element={<ProtectedRoute />}>
@@ -50,14 +63,21 @@ function App() {
               <Route path="/debts" element={<DebtsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage/>} />
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<Navigate to="/admin/users" replace />} />
-                <Route path="users" element={<AdminUserListPage />} />
-                <Route path="categories" element={<AdminCategoryListPage />} />
-                <Route path="user/list" element={<AdminUserListPage />} />
-
+              <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminDashboardPage />} />
+                  <Route path="users" element={<AdminUserListPage />} />
+                  <Route path="categories" element={<AdminCategoryListPage />} />
+                  <Route path="roles" element={<AdminRoleListPage />} />
+                  <Route path="audit-logs" element={<AdminAuditLogPage />} />
+                  <Route path="blog-posts" element={<AdminBlogListPage />} />
+                  <Route path="contacts" element={<AdminContactListPage />} />
+                </Route>
               </Route>
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </AppMotion>
       </BrowserRouter>

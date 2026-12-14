@@ -43,6 +43,8 @@ public class Notification {
     // Đường dẫn chuyển hướng khi user click (ví dụ: "/budgets" hoặc "/groups/123")
     @Column(name = "action_url")
     String actionUrl;
+    @Column(name = "ai_prompt", columnDefinition = "TEXT")
+    String aiPrompt;
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     LocalDateTime createdAt;

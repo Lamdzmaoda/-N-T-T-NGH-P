@@ -7,25 +7,27 @@ import { create } from "zustand";
 const defaultFilters: AdminUserFilterParams = {
   keyword: "",
   role: "",
+  status: undefined,
+  emailVerified: undefined,
   startDate: "",
   endDate: "",
   page: 0,
-  size: 5,
+  size: 10,
 };
 
 export const useAdminUserStore = create<AdminUserState>((set, get) => ({
   userPage: null,
+  roleOptions: [],
   loading: false,
-  filters: defaultFilters,
+  submitting: false,
+  filters: { ...defaultFilters },
 
   setFilters: (newFilters) => {
-    set((state) => ({
-      filters: { ...state.filters, ...newFilters },
-    }));
+    set((state) => ({ filters: { ...state.filters, ...newFilters } }));
   },
 
   resetFilters: () => {
-    set({ filters: defaultFilters });
+    set({ filters: { ...defaultFilters } });
     get().fetchUsers(0);
   },
 
@@ -36,12 +38,10 @@ export const useAdminUserStore = create<AdminUserState>((set, get) => ({
       const targetPage =
         pageOverride !== undefined ? pageOverride : (currentFilters.page ?? 0);
 
-      const params: AdminUserFilterParams = {
+      const data = await adminService.getUsers({
         ...currentFilters,
         page: targetPage,
-      };
-
-      const data = await adminService.getUsers(params);
+      });
 
       set({
         userPage: data,
@@ -55,14 +55,32 @@ export const useAdminUserStore = create<AdminUserState>((set, get) => ({
     }
   },
 
-  toggleUserStatus: async (userId: string) => {
+  fetchRoleOptions: async () => {
+    if (get().roleOptions.length > 0) return;
     try {
-        await adminService.toggleUserStatus(userId);
-
-        await get().fetchUsers();
+      const data = await adminService.getRoleOptions();
+      set({ roleOptions: data });
     } catch (error) {
-        console.error("Lỗi đổi trạng thái tài khoản:", error);
-        throw error;
+      console.error("Không tải được danh sách vai trò:", error);
     }
-  }
+  },
+
+  setUserStatus: async (userId, active) => {
+    set({ submitting: true });
+    try {
+      await adminService.setUserStatus(userId, active);
+      await get().fetchUsers();
+    } finally {
+      set({ submitting: false });
+    }
+  },
+
+  resetUserPassword: async (userId) => {
+    set({ submitting: true });
+    try {
+      await adminService.resetUserPassword(userId);
+    } finally {
+      set({ submitting: false });
+    }
+  },
 }));

@@ -160,14 +160,7 @@ public class RecurringTransactionProcessor {
     }
 
     private LocalDate advance(LocalDate date, RecurringFrequency frequency) {
-        return switch (frequency) {
-            case DAILY -> date.plusDays(1);
-            case WEEKLY -> date.plusWeeks(1);
-            case BIWEEKLY -> date.plusWeeks(2);
-            case MONTHLY -> date.plusMonths(1);
-            case QUARTERLY -> date.plusMonths(3);
-            case YEARLY -> date.plusYears(1);
-        };
+        return frequency.next(date);
     }
 
     private String displayName(RecurringTransaction schedule) {

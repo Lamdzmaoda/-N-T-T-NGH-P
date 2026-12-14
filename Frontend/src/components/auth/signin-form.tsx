@@ -72,7 +72,14 @@ export function SigninForm({
       await signIn(data.username_or_email, data.password);
       setPhase("ok");
       await new Promise((resolve) => setTimeout(resolve, 520));
-      navigate("/");
+
+      const isAdmin = useAuthStore
+        .getState()
+        .user?.roles?.some(
+          (role) => role.name === "ADMIN" || role.name === "ROLE_ADMIN",
+        );
+
+      navigate(isAdmin ? "/admin" : "/", { replace: true });
     } catch (error: unknown) {
       setPhase("idle");
       const res = (
@@ -87,9 +94,7 @@ export function SigninForm({
       if (res?.code === 1034) {
         const target =
           res.result ||
-          (data.username_or_email.includes("@")
-            ? data.username_or_email
-            : "");
+          (data.username_or_email.includes("@") ? data.username_or_email : "");
         if (target) setUnverifiedEmail(target);
         return;
       }
@@ -137,24 +142,26 @@ export function SigninForm({
     );
   }
 
-  const message =
-    errors.username_or_email?.message ??
-    errors.password?.message ??
-    serverError;
+  const passwordMessage = errors.password?.message ?? serverError;
   const invalidId = Boolean(errors.username_or_email);
   const invalidPw = Boolean(errors.password) || Boolean(serverError);
 
   return (
     <div className={cn("w-full max-w-[400px]", className)} {...props}>
       <div className="signin-intro">
-        <div className="signin-brand"><span className="signin-brand-icon"><BarChart3 aria-hidden="true" /></span><span>MoniQ</span></div>
+        <div className="signin-brand">
+          <span className="signin-brand-icon">
+            <BarChart3 aria-hidden="true" />
+          </span>
+          <span>MoniQ</span>
+        </div>
         <h1>Chào mừng quay lại</h1>
         <p>Đăng nhập để tiếp tục quản lý tài chính của bạn.</p>
       </div>
 
       <form
         onSubmit={handleSubmit(onValid, onInvalid)}
-        className="auth-fields"
+        className="auth-fields space-y-3"
         noValidate
       >
         <div
@@ -170,7 +177,7 @@ export function SigninForm({
             autoComplete="username"
             spellCheck={false}
             aria-invalid={invalidId}
-            aria-describedby="signin-error"
+            aria-describedby={invalidId ? "signin-identity-error" : undefined}
             {...idReg}
             onFocus={() => setFocused("id")}
             onBlur={(e) => {
@@ -178,10 +185,14 @@ export function SigninForm({
               setFocused(null);
             }}
           />
-          <label htmlFor="username_or_email">
-            Email hoặc tên đăng nhập
-          </label>
+          <label htmlFor="username_or_email">Email hoặc tên đăng nhập</label>
         </div>
+
+        {invalidId && (
+          <p id="signin-identity-error" role="alert" className="text-xs font-medium text-destructive">
+            {errors.username_or_email?.message}
+          </p>
+        )}
 
         <div
           ref={pwField}
@@ -196,7 +207,7 @@ export function SigninForm({
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             aria-invalid={invalidPw}
-            aria-describedby="signin-error"
+            aria-describedby={invalidPw ? "signin-password-error" : undefined}
             {...pwReg}
             onFocus={() => setFocused("pw")}
             onBlur={(e) => {
@@ -224,23 +235,20 @@ export function SigninForm({
           </button>
         </div>
 
+        {passwordMessage && (
+          <p id="signin-password-error" role="alert" className="text-xs font-medium text-destructive">
+            {passwordMessage}
+          </p>
+        )}
+
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="inline-flex min-h-8 items-center rounded-sm text-sm font-semibold text-foreground underline underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
           >
             Quên mật khẩu?
           </Link>
         </div>
-
-        <p
-          id="signin-error"
-          className="msg"
-          data-on={Boolean(message)}
-          aria-live="polite"
-        >
-          {message ?? ""}
-        </p>
 
         <button
           type="submit"
@@ -257,20 +265,15 @@ export function SigninForm({
         </button>
       </form>
 
-      <div className="relative my-6 text-center">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
-        </div>
-        <span className="relative bg-background px-3 text-xs text-muted-foreground">
-          hoặc
-        </span>
+      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+        hoặc
       </div>
 
       <Button
         type="button"
         variant="outline"
         onClick={handleGoogleLogin}
-        className="h-11 w-full gap-2 rounded-lg text-sm font-medium"
+        className="h-11 w-full gap-2 rounded-lg border-border bg-card text-sm font-medium text-foreground dark:border-border dark:bg-card"
       >
         <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -293,14 +296,14 @@ export function SigninForm({
         <span>Tiếp tục với Google</span>
       </Button>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-sm text-muted-foreground">
         Chưa có tài khoản?{" "}
-        <a
-          href="/signup"
-          className="font-medium text-foreground underline-offset-4 hover:underline"
+        <Link
+          to="/signup"
+          className="inline-flex min-h-8 items-center rounded-sm font-semibold text-foreground underline underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
         >
           Đăng ký
-        </a>
+        </Link>
       </p>
 
       <p className="sr-only" role="status" aria-live="polite">

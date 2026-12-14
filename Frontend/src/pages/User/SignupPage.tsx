@@ -3,17 +3,16 @@ import "@/styles/auth/signin-page.css"
 
 const SignupPage = () => {
   return (
-    <main className="signin-page">
+    <main className="signin-page app-page-surface">
       <div className="signin-card signup-card">
-        <aside className="signin-card-visual" aria-label="Minh họa đăng ký">
+        <div className="signin-card-visual" aria-hidden="true">
           <img src="/placeholderSignUp.png" alt="" />
           <p>Bắt đầu hành trình quản lý tài chính cùng MoniQ</p>
-        </aside>
+        </div>
         <section className="signin-card-form signup-card-form" aria-label="Đăng ký MoniQ">
           <SignupForm />
         </section>
       </div>
-      <p className="signin-footer">MoniQ · Đồng hành cùng bạn trong mỗi kế hoạch tài chính</p>
     </main>
   )
 }

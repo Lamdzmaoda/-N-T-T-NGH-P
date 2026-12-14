@@ -18,8 +18,6 @@ import {
   FolderKanban,
   Plus,
   Search,
-  TrendingDown,
-  TrendingUp,
 } from "lucide-react";
 
 type FilterTab = "ALL" | CategoryType | "PERSONAL" | "SYSTEM";
@@ -108,17 +106,17 @@ const CategoriesPage = () => {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="h-screen overflow-hidden flex flex-col bg-slate-50/60">
+      <SidebarInset className="flex h-screen flex-col overflow-hidden bg-background">
         <DashboardHeader />
 
-        <div className="flex-1 min-h-0 flex flex-col p-4 md:p-6 gap-4 max-w-6xl w-full mx-auto">
+        <div className="mx-auto flex w-full max-w-6xl min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 md:gap-4 md:p-6">
           {/* 1. Header trang (ghim cố định) */}
-          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <div className="flex shrink-0 items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 Danh mục
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="mt-0.5 hidden text-xs text-muted-foreground md:block">
                 Quản lý danh mục thu chi cá nhân và sử dụng các danh mục mặc định từ FinFlow.
               </p>
             </div>
@@ -126,76 +124,49 @@ const CategoriesPage = () => {
               type="button"
               size="sm"
               onClick={() => setCreateOpen(true)}
-              className="h-9 gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-xs shadow-blue-500/20 shrink-0"
+              className="h-10 shrink-0 gap-1.5 rounded-lg"
             >
               <Plus className="size-4" />
               Thêm danh mục
             </Button>
           </div>
 
-          {/* 2. Summary Cards (ghim cố định) */}
-          <div className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Tổng danh mục khả dụng
-                </span>
-                <div className="text-xl font-black text-slate-900 mt-0.5">
-                  {categories.length}{" "}
-                  <span className="text-xs font-medium text-slate-400">
-                    ({stats.personalCount} cá nhân)
-                  </span>
-                </div>
+          <Card className="category-page-summary shrink-0 rounded-xl border border-border p-0 ring-0">
+            <dl className="grid grid-cols-3 divide-x divide-border">
+              <div className="min-w-0 px-2.5 py-2 md:px-4">
+                <dt className="text-muted-foreground">Tổng danh mục</dt>
+                <dd className="flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="text-lg font-bold tabular-nums">{categories.length}</span>
+                  <span className="text-muted-foreground">{stats.personalCount} cá nhân</span>
+                </dd>
               </div>
-              <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600">
-                <FolderKanban className="size-4" />
+              <div className="min-w-0 px-2.5 py-2 md:px-4">
+                <dt className="text-muted-foreground">Thu nhập</dt>
+                <dd className="text-lg font-bold text-success tabular-nums">{stats.incomeCount}</dd>
               </div>
-            </Card>
-
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Danh mục Thu nhập
-                </span>
-                <div className="text-xl font-black text-emerald-600 mt-0.5">
-                  {stats.incomeCount}
-                </div>
+              <div className="min-w-0 px-2.5 py-2 md:px-4">
+                <dt className="text-muted-foreground">Chi tiêu</dt>
+                <dd className="text-lg font-bold text-destructive tabular-nums">{stats.expenseCount}</dd>
               </div>
-              <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
-                <TrendingUp className="size-4" />
-              </div>
-            </Card>
-
-            <Card className="p-3.5 border border-slate-200/80 bg-white shadow-xs flex flex-row items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Danh mục Chi tiêu
-                </span>
-                <div className="text-xl font-black text-rose-600 mt-0.5">
-                  {stats.expenseCount}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
-                <TrendingDown className="size-4" />
-              </div>
-            </Card>
-          </div>
+            </dl>
+          </Card>
 
           {/* 3. Thanh Lọc Tabs + Instant Search (ghim cố định) */}
-          <div className="shrink-0 bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-1 overflow-x-auto bg-slate-100/80 p-1 rounded-xl w-fit">
+          <div className="flex min-w-0 shrink-0 flex-col justify-between gap-2 rounded-xl border border-border bg-card p-2 md:flex-row md:items-center">
+            <div role="group" aria-label="Lọc danh mục" className="grid grid-cols-5 gap-0.5 rounded-lg bg-muted p-0.5 md:flex md:w-fit md:gap-1 md:p-1">
               {FILTER_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => handleTabChange(tab.id)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer",
+                      "min-h-9 min-w-0 cursor-pointer rounded-md px-0.5 text-xs leading-tight font-medium focus-visible:outline-2 focus-visible:outline-ring md:px-3",
                       isActive
-                        ? "bg-blue-600 text-white font-semibold shadow-xs"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                        ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
                     )}
                   >
                     {tab.label}
@@ -205,31 +176,32 @@ const CategoriesPage = () => {
             </div>
 
             <div className="relative w-full md:w-72">
-              <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                aria-label="Tìm theo tên danh mục"
                 value={keyword}
                 onChange={(e) => handleKeywordChange(e.target.value)}
-                placeholder="Tìm nhanh theo tên danh mục..."
-                className="pl-9 h-9 text-xs border-slate-200 focus-visible:ring-blue-600 bg-slate-50/50"
+                placeholder="Tìm danh mục…"
+                className="h-9 rounded-lg bg-muted/50 pl-9"
               />
             </div>
           </div>
 
           {/* 4. Vùng cuộn lưới Thẻ Danh mục (chỉ vùng này cuộn) */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="h-20 rounded-2xl bg-slate-200/60" />
+                  <Skeleton key={i} className="h-20 rounded-xl" />
                 ))}
               </div>
             ) : paginatedCategories.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-slate-300 rounded-2xl bg-white">
-                <FolderKanban className="size-10 text-slate-300 mb-2" />
-                <h3 className="text-sm font-bold text-slate-800">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                <FolderKanban className="mb-2 size-10 text-muted-foreground/50" />
+                <h3 className="text-sm font-bold text-foreground">
                   Không tìm thấy danh mục nào
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                <p className="mt-1 max-w-sm text-xs text-muted-foreground">
                   {activeTab === "PERSONAL"
                     ? "Bạn chưa tự tạo danh mục cá nhân nào. Hãy tạo danh mục riêng đầu tiên!"
                     : "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc phía trên."}
@@ -238,7 +210,7 @@ const CategoriesPage = () => {
                   type="button"
                   size="sm"
                   onClick={() => setCreateOpen(true)}
-                  className="mt-4 gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                  className="mt-4 gap-1.5 rounded-lg"
                 >
                   <Plus className="size-3.5" /> Thêm danh mục mới
                 </Button>
@@ -258,41 +230,41 @@ const CategoriesPage = () => {
           </div>
 
           {/* 5. Footer Phân trang Client-side (ghim cố định ở đáy) */}
-          <div className="shrink-0 bg-white border border-slate-200/80 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 shadow-xs">
-            <div className="flex items-center gap-2">
-              <span>Hiển thị</span>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground sm:px-4">
+            <div className="flex min-w-0 items-center gap-1.5">
               <select
+                aria-label="Số danh mục mỗi trang"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setCurrentPage(0);
                 }}
-                className="h-7 px-2 border border-slate-200 rounded-md bg-white text-xs font-semibold cursor-pointer outline-none focus:border-blue-600"
+                className="h-7 cursor-pointer rounded-md border border-border bg-background px-2 text-xs font-semibold text-foreground outline-none focus:border-ring"
               >
                 <option value={12}>12</option>
                 <option value={24}>24</option>
                 <option value={48}>48</option>
               </select>
               <span>
-                trong tổng số{" "}
-                <strong className="text-slate-900">{totalElements}</strong> danh mục
+                / <strong className="text-foreground">{totalElements}</strong> danh mục
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 disabled={safePage <= 0}
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 0))}
-                className="h-7 px-2.5 text-xs border-slate-200"
+                aria-label="Trang trước"
+                className="size-9 rounded-lg p-0 sm:h-9 sm:w-auto sm:px-2.5"
               >
-                <ChevronLeft className="size-3.5 mr-1" />
-                Trước
+                <ChevronLeft aria-hidden="true" className="size-4" />
+                <span className="hidden sm:inline">Trước</span>
               </Button>
-              <span className="px-2 text-xs font-semibold text-slate-700">
-                Trang {safePage + 1} / {totalPages}
+              <span aria-live="polite" className="whitespace-nowrap px-1 text-xs font-semibold text-foreground tabular-nums">
+                <span className="sr-only">Trang </span>{safePage + 1} / {totalPages}
               </span>
               <Button
                 type="button"
@@ -300,10 +272,11 @@ const CategoriesPage = () => {
                 size="sm"
                 disabled={safePage + 1 >= totalPages}
                 onClick={() => setCurrentPage((p) => p + 1)}
-                className="h-7 px-2.5 text-xs border-slate-200"
+                aria-label="Trang sau"
+                className="size-9 rounded-lg p-0 sm:h-9 sm:w-auto sm:px-2.5"
               >
-                Sau
-                <ChevronRight className="size-3.5 ml-1" />
+                <span className="hidden sm:inline">Sau</span>
+                <ChevronRight aria-hidden="true" className="size-4" />
               </Button>
             </div>
           </div>

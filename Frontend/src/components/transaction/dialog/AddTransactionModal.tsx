@@ -1,3 +1,5 @@
+import { categories as familyCategories } from "@/types/family";
+import { CategoryOptions, familySelectStyle, privacy, useFamilies } from "./FamilySharing";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -5,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -43,8 +46,12 @@ const addTransactionSchema = z
     transactionDate: z.string().min(1, "Vui lòng chọn thời gian"),
     note: z.string().max(255, "Ghi chú tối đa 255 ký tự"),
     imageUrl: z.string(),
+    familyId: z.string(),
+    familyCategory: z.union([z.literal(""), z.enum(familyCategories)]),
   })
   .superRefine((data, ctx) => {
+    if (data.tabType === "EXPENSE" && data.familyId && !data.familyCategory)
+      ctx.addIssue({ code: "custom", path: ["familyCategory"], message: "Chọn danh mục chung" });
     if (!data.walletId) {
       ctx.addIssue({
         code: "custom",
@@ -80,6 +87,7 @@ type AddTransactionFormValues = z.infer<typeof addTransactionSchema>;
 
 interface AddTransactionModalProps {
   open: boolean;
+  initialDate?: string;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -89,11 +97,12 @@ const getLocalDatetimeString = () => {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) => {
+const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransactionModalProps) => {
   const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(open);
   const wallets = walletResult?.data;
   const { categories, fetchAllCategories } = useCategoryStore();
   const { createTransaction, transferMoney, submitting } = useTransactionStore();
+  const families = useFamilies(open);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const savingRef = useRef(false);
@@ -107,7 +116,14 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
     reset,
     formState: { errors },
   } = useForm<AddTransactionFormValues>({
-    resolver: zodResolver(addTransactionSchema),
+    resolver: zodResolver(addTransactionSchema.superRefine((data, ctx) => {
+      if (data.walletId && !wallets?.some(w => w.id === data.walletId))
+        ctx.addIssue({ code: "custom", path: ["walletId"], message: "Chọn ví khả dụng" });
+      if (data.tabType === "TRANSFER" && data.destinationWalletId && !wallets?.some(w => w.id === data.destinationWalletId))
+        ctx.addIssue({ code: "custom", path: ["destinationWalletId"], message: "Chọn ví nhận khả dụng" });
+      if (data.familyId && !families.groups.some(g => g.id === data.familyId))
+        ctx.addIssue({ code: "custom", path: ["familyId"], message: "Chọn lại nhóm gia đình" });
+    })),
     defaultValues: {
       tabType: "EXPENSE",
       amount: 0,
@@ -117,6 +133,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
       transactionDate: getLocalDatetimeString(),
       note: "",
       imageUrl: "",
+      familyId: "", familyCategory: "",
     },
   });
 
@@ -124,13 +141,17 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
     control,
     name: ["tabType", "walletId", "destinationWalletId", "imageUrl"],
   });
+  const familyId = useWatch({ control, name: "familyId" });
+  const transactionDate = useWatch({ control, name: "transactionDate" });
+  const future = transactionDate.slice(0, 10) > getLocalDatetimeString().slice(0, 10);
 
   useEffect(() => {
     if (open) {
       fetchAllCategories();
-      setValue("transactionDate", getLocalDatetimeString());
+      const now = getLocalDatetimeString();
+      setValue("transactionDate", initialDate ? initialDate + now.slice(10) : now);
     }
-  }, [open, fetchAllCategories, setValue]);
+  }, [open, initialDate, fetchAllCategories, setValue]);
 
   useEffect(() => {
     if (!wallets?.length || currentWalletId) return;
@@ -153,6 +174,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
       transactionDate: getLocalDatetimeString(),
       note: "",
       imageUrl: "",
+      familyId: "", familyCategory: "",
     });
     onOpenChange(false);
   };
@@ -175,11 +197,6 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
 
   const onSubmit = async (values: AddTransactionFormValues) => {
     if (savingRef.current) return;
-    if (!wallets?.some((wallet) => wallet.id === values.walletId)
-      || (values.tabType === "TRANSFER" && !wallets.some((wallet) => wallet.id === values.destinationWalletId))) {
-      toast.error("Vui lòng chọn ví khả dụng.");
-      return;
-    }
     const formattedDate =
       values.transactionDate.length === 16
         ? `${values.transactionDate}:00`
@@ -205,7 +222,9 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           transactionDate: formattedDate,
           note: values.note.trim() || undefined,
           imageUrl: values.imageUrl || undefined,
-        });
+        }, values.tabType === "EXPENSE" && values.familyId && values.familyCategory
+          ? { groupId: values.familyId, familyCategory: values.familyCategory }
+          : undefined);
       }
     } finally {
       savingRef.current = false;
@@ -215,12 +234,12 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg p-6 rounded-2xl bg-white border-slate-200 max-h-[90vh] flex flex-col">
+      <DialogContent className="mobile-transaction-dialog flex max-h-5/6 flex-col rounded-2xl border-border bg-card p-4 md:max-w-lg md:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">
+          <DialogTitle className="text-lg font-bold text-foreground">
             Thêm giao dịch mới
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
+          <DialogDescription className="text-xs text-muted-foreground">
             Ghi chép thu chi hàng ngày hoặc chuyển tiền nội bộ giữa các ví.
           </DialogDescription>
         </DialogHeader>
@@ -230,30 +249,32 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           onValueChange={(val) => {
             setValue("tabType", val as TabType);
             setValue("categoryId", "");
+            setValue("familyId", "");
+            setValue("familyCategory", "");
           }}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-3 h-10 p-1 rounded-xl bg-slate-100">
+          <TabsList className="grid w-full grid-cols-3 h-10 p-1 rounded-xl bg-muted">
             <TabsTrigger value="INCOME" className="text-xs gap-1.5 rounded-lg">
-              <ArrowUpRight className="size-3.5 text-emerald-500" /> Thu nhập
+              <ArrowUpRight className="size-3.5 text-primary" /> Thu nhập
             </TabsTrigger>
             <TabsTrigger value="EXPENSE" className="text-xs gap-1.5 rounded-lg">
-              <ArrowDownLeft className="size-3.5 text-rose-500" /> Chi tiêu
+              <ArrowDownLeft className="size-3.5 text-destructive" /> Chi tiêu
             </TabsTrigger>
             <TabsTrigger value="TRANSFER" className="text-xs gap-1.5 rounded-lg">
-              <ArrowLeftRight className="size-3.5 text-blue-500" /> Chuyển tiền
+              <ArrowLeftRight className="size-3.5 text-primary" /> Chuyển tiền
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
         <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex-1 overflow-y-auto flex flex-col gap-4 py-1 pr-1"
+          onSubmit={event => void handleSubmit(onSubmit)(event)}
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain py-1 pr-1"
         >
           {!wallets && <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />}
           {/* Số tiền */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="add-amount" className="text-xs font-semibold text-slate-700">
+            <Label htmlFor="add-amount" className="text-xs font-semibold text-foreground">
               Số tiền (VNĐ) <span className="text-destructive">*</span>
             </Label>
             <Controller
@@ -269,7 +290,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                   onValueChange={field.onChange}
                               id="add-amount"
                               placeholder="0"
-                              className="border-slate-200 focus-visible:ring-blue-600 text-base font-bold"
+                              className="border-border focus-visible:ring-primary text-base font-bold"
                               aria-invalid={!!errors.amount}
                 />
               )}
@@ -282,7 +303,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           {/* Ví & Danh mục / Ví nhận */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="add-wallet" className="text-xs font-semibold text-slate-700">
+              <Label htmlFor="add-wallet" className="text-xs font-semibold text-foreground">
                 {activeTab === "TRANSFER" ? "Từ ví" : "Ví thanh toán"}{" "}
                 <span className="text-destructive">*</span>
               </Label>
@@ -291,7 +312,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                 {...register("walletId")}
                 value={currentWalletId}
                 disabled={!wallets}
-                className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                className="h-9 w-full rounded-md border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="">-- Chọn ví --</option>
                 {wallets?.map((w) => (
@@ -307,7 +328,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
 
             {activeTab === "TRANSFER" ? (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="add-dest-wallet" className="text-xs font-semibold text-slate-700">
+                <Label htmlFor="add-dest-wallet" className="text-xs font-semibold text-foreground">
                   Đến ví <span className="text-destructive">*</span>
                 </Label>
                 <select
@@ -315,7 +336,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                   {...register("destinationWalletId")}
                   value={currentDestWalletId}
                   disabled={!wallets}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="h-9 w-full rounded-md border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">-- Chọn ví nhận --</option>
                   {wallets?.map((w) => (
@@ -332,13 +353,13 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
               </div>
             ) : (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="add-category" className="text-xs font-semibold text-slate-700">
+                <Label htmlFor="add-category" className="text-xs font-semibold text-foreground">
                   Danh mục <span className="text-destructive">*</span>
                 </Label>
                 <select
                   id="add-category"
                   {...register("categoryId")}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="h-9 w-full rounded-md border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">-- Chọn danh mục --</option>
                   {filteredCategories.map((c) => (
@@ -357,16 +378,19 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
           {/* Thời gian & Ghi chú */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="add-date" className="text-xs font-semibold text-slate-700">
+              <Label htmlFor="add-date" className="text-xs font-semibold text-foreground">
                 Thời gian <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="add-date"
                 type="datetime-local"
-                className="border-slate-200 focus-visible:ring-blue-600 text-xs"
+                className="border-border focus-visible:ring-primary text-xs"
                 {...register("transactionDate")}
                 aria-invalid={!!errors.transactionDate}
               />
+              {future && <p className="text-xs font-medium text-destructive" role="alert">
+                Bạn đang chọn ngày tương lai. Lưu giao dịch sẽ cập nhật số dư ví ngay hôm nay.
+              </p>}
               {errors.transactionDate && (
                 <span className="text-xs text-destructive">
                   {errors.transactionDate.message}
@@ -375,13 +399,13 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="add-note" className="text-xs font-semibold text-slate-700">
+              <Label htmlFor="add-note" className="text-xs font-semibold text-foreground">
                 Ghi chú
               </Label>
               <Input
                 id="add-note"
                 placeholder="VD: Ăn trưa, Tiền điện..."
-                className="border-slate-200 focus-visible:ring-blue-600 text-xs"
+                className="border-border focus-visible:ring-primary text-xs"
                 {...register("note")}
                 aria-invalid={!!errors.note}
               />
@@ -391,10 +415,29 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
             </div>
           </div>
 
+          {activeTab === "EXPENSE" && families.error && <p className="text-xs text-destructive">{families.error}</p>}
+          {activeTab === "EXPENSE" && families.groups.length > 0 && (
+            <fieldset className="grid gap-2" disabled={submitting}>
+              <Label htmlFor="add-family">Chia sẻ với gia đình (tùy chọn)</Label>
+              <select id="add-family" className={familySelectStyle}
+                {...register("familyId", { onChange: () => setValue("familyCategory", "") })}>
+                <option value="">Chỉ mình tôi</option>
+                {families.groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+              {errors.familyId && <p className="text-xs text-destructive">{errors.familyId.message}</p>}
+              {familyId && <>
+                <select aria-label="Danh mục chung" className={familySelectStyle} {...register("familyCategory")}>
+                  <CategoryOptions />
+                </select>
+                {errors.familyCategory && <p className="text-xs text-destructive">{errors.familyCategory.message}</p>}
+                <p className="text-xs text-muted-foreground">{privacy}</p>
+              </>}
+            </fieldset>
+          )}
           {/* Upload Ảnh Hóa đơn Cloudinary */}
           {activeTab !== "TRANSFER" && (
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-semibold text-slate-700">
+              <Label className="text-xs font-semibold text-foreground">
                 Đính kèm ảnh hóa đơn (tùy chọn)
               </Label>
               <input
@@ -406,14 +449,14 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
               />
 
               {currentImageUrl ? (
-                <div className="flex items-center justify-between p-2 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="flex items-center justify-between p-2 rounded-xl border border-border bg-muted">
                   <div className="flex items-center gap-2.5">
                     <img
                       src={currentImageUrl}
                       alt="Hóa đơn"
-                      className="size-12 rounded-lg object-cover border border-slate-200"
+                      className="size-12 rounded-lg object-cover border border-border"
                     />
-                    <span className="text-xs font-medium text-emerald-700">
+                    <span className="text-xs font-medium text-primary">
                       Đã đính kèm ảnh hóa đơn
                     </span>
                   </div>
@@ -422,7 +465,7 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                     variant="ghost"
                     size="sm"
                     onClick={() => setValue("imageUrl", "")}
-                    className="h-8 text-rose-600 hover:bg-rose-50"
+                    className="h-8 text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
@@ -432,12 +475,12 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
                   type="button"
                   disabled={uploadingImage}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-600 hover:bg-slate-50 hover:border-blue-400 transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-border text-xs text-muted-foreground hover:bg-muted hover:border-primary transition-colors cursor-pointer"
                 >
                   {uploadingImage ? (
-                    <Loader2 className="size-4 animate-spin text-blue-600" />
+                    <Loader2 className="size-4 animate-spin text-primary" />
                   ) : (
-                    <ImagePlus className="size-4 text-blue-600" />
+                    <ImagePlus className="size-4 text-primary" />
                   )}
                   <span>
                     {uploadingImage ? "Đang tải lên Cloudinary..." : "Chọn ảnh hóa đơn"}
@@ -447,30 +490,30 @@ const AddTransactionModal = ({ open, onOpenChange }: AddTransactionModalProps) =
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <DialogFooter className="border-t border-border pt-2">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={submitting || uploadingImage}
-              className="border-slate-200 text-slate-700"
+              className="border-border text-foreground"
             >
               Hủy
             </Button>
             <Button
               type="submit"
               disabled={!wallets || submitting || uploadingImage}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
             >
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin mr-1.5" /> Đang lưu...
                 </>
               ) : (
-                "Lưu giao dịch"
+                future ? "Ghi vào ví ngay" : "Lưu giao dịch"
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

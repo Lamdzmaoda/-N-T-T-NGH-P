@@ -6,6 +6,7 @@ import type {
   AiChatResponse,
   AiMessageItem,
   AiQuotaResponse,
+  AiSessionItem,
   ReceiptScanResponse,
 } from "@/types/ai";
 
@@ -21,6 +22,7 @@ interface StreamHandlers {
 
 async function openStreamRequest(
   message: string,
+  sessionId: string | null,
   token: string | null,
   signal?: AbortSignal
 ): Promise<Response> {
@@ -32,10 +34,11 @@ async function openStreamRequest(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     credentials: "include",
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message , sessionId}),
     signal,
   });
 }
+
 
 function dispatchSseBlock(block: string, handlers: StreamHandlers) {
   let eventName = "message";
@@ -49,7 +52,7 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers) {
     }
   }
 
-  if (dataLines.length === 0) return;
+  if (dataLines.length === 0) return false;
   const rawData = dataLines.join("\n");
 
   try {
@@ -58,24 +61,46 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers) {
       if (typeof parsed?.text === "string") handlers.onChunk(parsed.text);
     } else if (eventName === "done") {
       handlers.onDone(parsed as AiChatResponse);
+      return true;
     } else if (eventName === "error") {
       handlers.onError(
         parsed?.message || "Trợ lý AI gặp sự cố khi xử lý yêu cầu."
       );
+      return true;
     }
   } catch {
     if (eventName === "chunk") handlers.onChunk(rawData);
   }
+  return false;
 }
 
 export const aiService = {
-  getHistory: async (): Promise<AiMessageItem[]> => {
-    const res = await api.get<ApiResponse<AiMessageItem[]>>("/ai/history");
+ getSessions: async (): Promise<AiSessionItem[]> => {
+    const res = await api.get<ApiResponse<AiSessionItem[]>>("/ai/sessions");
     return res.data.result ?? [];
   },
 
-  clearHistory: async (): Promise<void> => {
-    await api.delete("/ai/history");
+  createSession: async (): Promise<AiSessionItem> => {
+    const res = await api.post<ApiResponse<AiSessionItem>>("/ai/sessions");
+    return res.data.result!;
+  },
+  renameSession: async (sessionId: string, title: string): Promise<AiSessionItem> => {
+    const res = await api.patch<ApiResponse<AiSessionItem>>(
+      `/ai/sessions/${sessionId}`,
+      { title }
+    );
+    return res.data.result!;
+  },
+
+  deleteSession: async (sessionId: string): Promise<void> => {
+    await api.delete(`/ai/sessions/${sessionId}`);
+  },
+
+  getSessionMessages: async (sessionId: string): Promise<AiMessageItem[]> => {
+    const res = await api.get<ApiResponse<AiMessageItem[]>>(
+      `/ai/sessions/${sessionId}/messages`
+    );
+    return res.data.result ?? [];
   },
 
   getQuota: async (): Promise<AiQuotaResponse> => {
@@ -93,10 +118,10 @@ export const aiService = {
     );
     return res.data.result!;
   },
-
-  streamChat: async (message: string, handlers: StreamHandlers) => {
+  
+  streamChat: async (message: string,sessionId: string | null, handlers: StreamHandlers) => {
     let token = useAuthStore.getState().token;
-    let response = await openStreamRequest(message, token, handlers.signal);
+     let response = await openStreamRequest(message, sessionId, token, handlers.signal);
 
     if (response.status === 401) {
       const refreshRes = await axios.post(
@@ -108,7 +133,7 @@ export const aiService = {
       if (newToken) {
         useAuthStore.getState().setAccessToken(newToken);
         token = newToken;
-        response = await openStreamRequest(message, token, handlers.signal);
+        response = await openStreamRequest(message, sessionId, token, handlers.signal);
       }
     }
 
@@ -126,6 +151,7 @@ export const aiService = {
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
+    let receivedTerminalEvent = false;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -136,12 +162,14 @@ export const aiService = {
       buffer = blocks.pop() ?? "";
 
       for (const block of blocks) {
-        if (block.trim()) dispatchSseBlock(block, handlers);
+        if (block.trim() && dispatchSseBlock(block, handlers)) receivedTerminalEvent = true;
       }
     }
 
-    if (buffer.trim()) {
-      dispatchSseBlock(buffer, handlers);
+    buffer += decoder.decode();
+    if (buffer.trim() && dispatchSseBlock(buffer, handlers)) receivedTerminalEvent = true;
+    if (!receivedTerminalEvent && !handlers.signal?.aborted) {
+      handlers.onError("Kết nối kết thúc trước khi trợ lý trả lời xong. Vui lòng thử lại.");
     }
   },
 };

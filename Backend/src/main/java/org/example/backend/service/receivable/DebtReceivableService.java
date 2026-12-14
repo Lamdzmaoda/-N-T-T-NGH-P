@@ -204,6 +204,7 @@ public class DebtReceivableService {
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
         // Thu hồi = tiền vào ví (TRANSFER, không tính vào thu nhập tháng)
+        wallet.requireNonCreditWallet();
         wallet.credit(amount);
         walletRepository.save(wallet);
 

@@ -1,3 +1,4 @@
+import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import { useEffect, useState } from "react";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
@@ -23,6 +24,20 @@ function shouldReduce() {
  */
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(shouldReduce);
+  const motionEnabled = usePreferencesStore((s) => s.motionEnabled);
+  const [osReduced, setOsReduced] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(QUERY).matches : false
+  );
+
+  useEffect(() => {
+    const mql = window.matchMedia(QUERY);
+    const onChange = () => setOsReduced(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  if (!motionEnabled) return true;
+  return document.documentElement.dataset.motion === "force" ? false : osReduced;
 
   useEffect(() => {
     const mql = window.matchMedia(QUERY);

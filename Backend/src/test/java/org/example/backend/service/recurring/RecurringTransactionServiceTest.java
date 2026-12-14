@@ -211,7 +211,7 @@ class RecurringTransactionServiceTest {
 
         ArgumentCaptor<String> msg = ArgumentCaptor.forClass(String.class);
         verify(notificationPushService).notify(eq(user), eq("Kỳ định kỳ \"Tiền ăn\" sắp đến hạn"),
-                msg.capture(), eq(NotificationType.RECURRING_DUE_SOON), eq("/transactions"));
+                msg.capture(), eq(NotificationType.RECURRING_DUE_SOON), eq("/recurring-transactions"));
         assertThat(msg.getValue()).contains("còn 2 ngày");
     }
 

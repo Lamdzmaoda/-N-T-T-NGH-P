@@ -1,14 +1,37 @@
 
-import type { AiMessageItem, AiQuotaResponse } from "./ai";
+import type { AiMessageItem, AiQuotaResponse, AiSessionItem } from "./ai";
 import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "./analytics";
 import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
+import type { ExpenseGroupPageResponse } from "./group";
+import type { ExpenseGroup, ExpenseGroupInvitation, ExpenseGroupMember, GroupBalancesResponse, GroupExpense, GroupExpenseInput, GroupMemberPaymentInfoInput, GroupMessage, GroupReviewDecision, GroupSettlement, GroupSettlementInput, GroupSettlementStatus, ReceivedGroupInvitation } from "./group";
 import type { NotificationResponse } from "./notification";
 import type { SavingDepositRequest, SavingFulfillRequest, SavingGoal, SavingGoalRequest, SavingGoalUpdateRequest, SavingWithdrawRequest } from "./saving";
+import type { FriendRequestItem, FriendSummary, UserSearchResult } from "./social";
 import type { Transaction, TransactionFilterParams, TransactionRequest, TransactionUpdateRequest, TransferRequest, TransferUpdateRequest } from "./transaction";
-import type { AdminUserFilterParams, PageResponse, SignUpRequest, User, UserUpdateRequest } from "./User";
+import type { AdminRoleOption, AdminUserFilterParams, PageResponse, SignUpRequest, User, UserUpdateRequest } from "./User";
+import type {
+  PermissionCreateRequest,
+  PermissionItem,
+  RoleCreateRequest,
+  RoleDetail,
+  RoleUpdateRequest,
+} from "./rbac";
+import type {
+  AuditFilterOptions,
+  AuditFilterParams,
+  AuditLogItem,
+} from "./audit";
+import type { BlogPost, BlogPostFilterParams, BlogPostRequest } from "./blog";
+import type { ContactFilterParams, ContactMessage, ContactUpdateRequest } from "./contact";
 import type { TotalBalanceResponse, Wallet, WalletCreationRequest, WalletUpdateRequest } from "./wallet";
-
+import type {
+  AdminDashboardSummary,
+  AdminRegistrationPoint,
+  AdminSystemHealth,
+  AdminTopCategory,
+  AdminTransactionPoint,
+} from "@/types/admin";
 export interface AuthState {
   token: string | null;
   user: User | null;
@@ -35,19 +58,68 @@ export interface AuthState {
   uploadAvatar: (file: File) => Promise<void>;
   updateProfile: (data: UserUpdateRequest) => Promise<void>;
 }
-export interface AdminUserState {
-  userPage: PageResponse<User> | null;
-  loading: boolean;
-  filters: AdminUserFilterParams;
-  // Actions
-  setFilters: (newFilters: Partial<AdminUserFilterParams>) => void;
-  resetFilters: () => void;
-  fetchUsers: (pageOverride?: number) => Promise<void>;
-  toggleUserStatus: (userId: string) => Promise<void>;
-}
 /**
  * Interface định nghĩa State & Actions cho WalletStore (Quản lý ví và số dư)
  */
+export interface AdminUserState {
+  userPage: PageResponse<User> | null;
+  roleOptions: AdminRoleOption[];
+  loading: boolean;
+  submitting: boolean;
+  filters: AdminUserFilterParams;
+  setFilters: (newFilters: Partial<AdminUserFilterParams>) => void;
+  resetFilters: () => void;
+  fetchUsers: (pageOverride?: number) => Promise<void>;
+  fetchRoleOptions: () => Promise<void>;
+  setUserStatus: (userId: string, active: boolean) => Promise<void>;
+  resetUserPassword: (userId: string) => Promise<void>;
+}
+export interface RbacState {
+  roles: RoleDetail[];
+  permissions: PermissionItem[];
+  loading: boolean;
+  submitting: boolean;
+  fetchAll: () => Promise<void>;
+  createRole: (payload: RoleCreateRequest) => Promise<void>;
+  updateRole: (roleName: string, payload: RoleUpdateRequest) => Promise<void>;
+  deleteRole: (roleName: string) => Promise<void>;
+  createPermission: (payload: PermissionCreateRequest) => Promise<void>;
+  deletePermission: (permissionName: string) => Promise<void>;
+}
+export interface AuditLogState {
+  logPage: PageResponse<AuditLogItem> | null;
+  filterOptions: AuditFilterOptions;
+  loading: boolean;
+  filters: AuditFilterParams;
+  setFilters: (newFilters: Partial<AuditFilterParams>) => void;
+  resetFilters: () => void;
+  fetchLogs: (pageOverride?: number) => Promise<void>;
+  fetchFilterOptions: () => Promise<void>;
+}
+export interface BlogAdminState {
+  postPage: PageResponse<BlogPost> | null;
+  loading: boolean;
+  submitting: boolean;
+  filters: BlogPostFilterParams;
+  setFilters: (newFilters: Partial<BlogPostFilterParams>) => void;
+  resetFilters: () => void;
+  fetchPosts: (pageOverride?: number) => Promise<void>;
+  createPost: (payload: BlogPostRequest) => Promise<void>;
+  updatePost: (id: string, payload: BlogPostRequest) => Promise<void>;
+  updateStatus: (id: string, status: "DRAFT" | "PUBLISHED") => Promise<void>;
+  deletePost: (id: string) => Promise<void>;
+}
+export interface ContactAdminState {
+  contactPage: PageResponse<ContactMessage> | null;
+  loading: boolean;
+  submitting: boolean;
+  filters: ContactFilterParams;
+  setFilters: (newFilters: Partial<ContactFilterParams>) => void;
+  resetFilters: () => void;
+  fetchContacts: (pageOverride?: number) => Promise<void>;
+  updateContact: (id: string, payload: ContactUpdateRequest) => Promise<ContactMessage>;
+  deleteContact: (id: string) => Promise<void>;
+}
 export interface WalletState {
   wallets: Wallet[];
   totalBalance: TotalBalanceResponse | null;
@@ -75,7 +147,7 @@ export interface TransactionState {
   resetFilters: () => void;
   fetchRecentTransactions: () => Promise<void>;
   fetchTransactions: (pageOverride?: number) => Promise<void>;
-  createTransaction: (data: TransactionRequest) => Promise<boolean>;
+  createTransaction: (data: TransactionRequest, sharing?: import("./family").FamilyTarget) => Promise<boolean>;
   transferMoney: (data: TransferRequest) => Promise<boolean>;
   updateTransaction: (id: string, data: TransactionUpdateRequest) => Promise<boolean>;
   updateTransfer: (id: string, data: TransferUpdateRequest) => Promise<boolean>;
@@ -114,6 +186,8 @@ export interface SavingsState {
 export interface AnalyticsState {
   summary: DashboardSummaryResponse | null;
   cashFlow: CashFlowResponse[];
+  cashFlowYear?: number;
+  cashFlowError?: string;
   categoryExpenses: CategoryExpenseResponse[];
   loading: boolean;
   isCashFlowLoading: boolean;
@@ -136,22 +210,113 @@ export interface NotificationState {
   unreadCount: number;
   loading: boolean;
   fetchNotifications: () => Promise<void>;
+  deleteNotification: (id: string) => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   addRealtimeNotification: (notification: NotificationResponse) => void;
 }
 export interface AiState {
+  sessions: AiSessionItem[];
+  activeSessionId: string | null;
   messages: AiMessageItem[];
   quota: AiQuotaResponse | null;
+  loadingSessions: boolean;
   loadingHistory: boolean;
   isStreaming: boolean;
   isScanning: boolean;
   initialized: boolean;
   initAi: (force?: boolean) => Promise<void>;
   fetchQuota: () => Promise<void>;
+  selectSession: (sessionId: string) => Promise<void>;
+  createSession: () => Promise<boolean>;
+  renameSession: (sessionId: string, title: string) => Promise<void>;
+  deleteSession: (sessionId: string) => Promise<void>;
   sendMessageStream: (text: string) => Promise<void>;
-  scanReceipt: (file: File) => Promise<void>;
-  clearHistory: () => Promise<void>;
+  scanReceipt: (file: File) => Promise<boolean>;
   dismissDraft: (index: number) => void;
   abortStream: () => void;
+}
+export interface GroupState {
+  groups: ExpenseGroup[];
+  selectedGroup: ExpenseGroup | null;
+  balances: GroupBalancesResponse | null;
+  expenses: ExpenseGroupPageResponse<GroupExpense>;
+  settlements: ExpenseGroupPageResponse<GroupSettlement>;
+  historyLoading: boolean;
+  loadHistory: (
+    kind: "expenses" | "settlements",
+    page: number,
+    size: number
+  ) => Promise<void>;
+  pendingRequests: ExpenseGroupMember[];
+  latestInvitation: ExpenseGroupInvitation | null;
+  loadingGroups: boolean;
+  loadingDetail: boolean;
+  submitting: boolean;
+  messages: GroupMessage[];
+  sendingMessage: boolean;
+  messagePage: number;
+  hasMoreMessages: boolean;
+  loadingMoreMessages: boolean;
+  loadMoreMessages: (groupId: string) => Promise<void>;
+  receivedInvitations: ReceivedGroupInvitation[];
+  refreshGroupLedgerSilently: (groupId: string) => Promise<void>;
+  inviteFriend: (groupId: string, friendUserId: string) => Promise<boolean>;
+  sendMessage: (groupId: string, content: string, file?: File | null) => Promise<boolean>;
+  appendRealtimeMessage: (msg: GroupMessage) => void;
+  clearFamilyAccess: (groupId: string) => void;
+  fetchGroups: () => Promise<void>;
+  selectGroup: (groupId: string) => Promise<void>;
+  createGroup: (name: string, groupType?: NonNullable<ExpenseGroup["groupType"]>) => Promise<boolean>;
+  createInvitation: (groupId: string) => Promise<void>;
+  revokeInvitation: (groupId: string) => Promise<void>;
+  requestJoin: (token: string) => Promise<boolean>;
+  reviewJoinRequest: (groupId: string, requestId: string, decision: GroupReviewDecision) => Promise<void>;
+  updatePaymentInfo: (groupId: string, data: GroupMemberPaymentInfoInput) => Promise<boolean>;
+  leaveGroup: (groupId: string) => Promise<boolean>;
+  removeMember: (groupId: string, memberId: string) => Promise<void>;
+  createExpense: (groupId: string, data: GroupExpenseInput) => Promise<boolean>;
+  voidExpense: (groupId: string, expenseId: string) => Promise<void>;
+  createSettlement: (groupId: string, data: GroupSettlementInput) => Promise<boolean>;
+  renameGroup: (groupId: string, name: string) => Promise<boolean>;
+  deleteGroup: (groupId: string) => Promise<boolean>;
+  reviewSettlement: (
+    groupId: string,
+    settlementId: string,
+    status: GroupSettlementStatus,
+    toWalletId?: string
+  ) => Promise<boolean>;
+  fetchReceivedInvitations: () => Promise<void>;
+  respondToInvitation: (
+    invitationId: string,
+    decision: GroupReviewDecision,
+    groupId: string
+  ) => Promise<void>;
+}
+export interface FriendState {
+  friends: FriendSummary[];
+  incomingRequests: FriendRequestItem[];
+  outgoingRequests: FriendRequestItem[];
+  searchResults: UserSearchResult[];
+  loading: boolean;
+  searching: boolean;
+  submitting: boolean;
+  fetchAll: () => Promise<void>;
+  searchUsers: (keyword: string) => Promise<void>;
+  sendRequest: (targetUserId: string) => Promise<void>;
+  acceptRequest: (requestId: string) => Promise<void>;
+  rejectRequest: (requestId: string) => Promise<void>;
+  cancelSentRequest: (requestId: string) => Promise<void>;
+  unfriend: (friendUserId: string) => Promise<void>;
+}
+export interface AdminDashboardState {
+  summary: AdminDashboardSummary | null;
+  registrations: AdminRegistrationPoint[];
+  transactions: AdminTransactionPoint[];
+  topCategories: AdminTopCategory[];
+  health: AdminSystemHealth | null;
+  loading: boolean;
+  healthLoading: boolean;
+  fetchDashboard: (months?: number) => Promise<void>;
+  refreshHealth: () => Promise<void>;
 }

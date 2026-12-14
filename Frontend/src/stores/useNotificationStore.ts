@@ -69,4 +69,21 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       unreadCount: state.unreadCount + 1,
     }));
   },
+
+    deleteNotification: async (id) => {
+    try {
+      set((state) => {
+        const target = state.notifications.find((n) => n.id === id);
+        const wasUnread = target && !target.isRead;
+        return {
+          notifications: state.notifications.filter((n) => n.id !== id),
+          unreadCount: wasUnread ? Math.max(0, state.unreadCount - 1) : state.unreadCount,
+        };
+      });
+      await notificationService.deleteNotification(id);
+    } catch (error) {
+      console.error("Lỗi xóa thông báo:", error);
+      get().fetchNotifications();
+    }
+  },
 }));

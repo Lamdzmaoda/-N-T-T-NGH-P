@@ -108,19 +108,19 @@ export const UserCategoryCreateDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md bg-white border-slate-200">
+      <DialogContent className="border-border bg-card max-md:max-h-dvh max-md:overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">
+          <DialogTitle className="text-lg font-bold text-foreground">
             Tạo danh mục cá nhân
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
+          <DialogDescription className="text-xs text-muted-foreground">
             Thêm phân loại chi tiêu hoặc thu nhập riêng phù hợp với thói quen của bạn.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 py-1">
           {/* Xem trước Live Preview */}
-          <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/50 p-3">
             <div
               className="size-10 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0"
               style={{ backgroundColor: selectedColor || "#2563EB" }}
@@ -128,7 +128,7 @@ export const UserCategoryCreateDialog = ({
               {renderCategoryIcon(selectedIcon, "size-5")}
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-sm font-bold text-slate-900 truncate">
+              <span className="truncate text-sm font-bold text-foreground">
                 {previewName?.trim() || "Tên danh mục mẫu"}
               </span>
               <span
@@ -170,7 +170,7 @@ export const UserCategoryCreateDialog = ({
                   "py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer",
                   selectedType === "EXPENSE"
                     ? "border-rose-500 bg-rose-50 text-rose-700 shadow-xs"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    : "border-border bg-background text-muted-foreground hover:bg-muted"
                 )}
               >
                 Khoản chi tiêu
@@ -182,7 +182,7 @@ export const UserCategoryCreateDialog = ({
                   "py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer",
                   selectedType === "INCOME"
                     ? "border-emerald-500 bg-emerald-50 text-emerald-700 shadow-xs"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    : "border-border bg-background text-muted-foreground hover:bg-muted"
                 )}
               >
                 Khoản thu nhập
@@ -240,20 +240,19 @@ export const UserCategoryCreateDialog = ({
             )}
           </div>
 
-          <DialogFooter className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+          <DialogFooter className="border-t border-border pt-2">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={submitting}
-              className="border-slate-200 text-slate-700"
+              className="text-foreground"
             >
               Hủy
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
             >
               {submitting ? "Đang tạo..." : "Tạo danh mục"}
             </Button>

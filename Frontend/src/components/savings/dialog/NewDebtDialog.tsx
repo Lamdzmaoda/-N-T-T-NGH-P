@@ -7,9 +7,7 @@ import { Field as UiField, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { newDebtSchema } from "@/schemas/debt";
 import { useDebtStore } from "@/stores/useDebtStore";
-import { walletService } from "@/services/walletService";
-import { useRequest } from "../helpers";
-import { ActionDialog, AmountField, Field, LoadMessage } from "../shared";
+import { ActionDialog, AmountField, Field, WalletField } from "../shared";
 import BankSelect from "./BankSelect";
 
 export default function NewDebtDialog({ ownerId, close }: { ownerId: string; close: () => void }) {
@@ -18,35 +16,34 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
     resolver: zodResolver(newDebtSchema),
     defaultValues: {
       type: "TERM_LOAN", name: "", lenderName: "", principal: "", initial: "",
-      interestRate: "0", dueDate: "", disburse: false, disbursementWalletId: "", note: "", bankName: "", bankAccount: "", bankAccountName: "",
+      monthlyPayment: "", interestRate: "0", dueDate: "", nextPaymentDate: "", disburse: false, disbursementWalletId: "", note: "", bankName: "", bankAccount: "", bankAccountName: "",
     },
   });
   const type = useWatch({ control, name: "type" });
-  const credit = type === "CREDIT_LINE";
   const disburse = useWatch({ control, name: "disburse" });
+  const credit = type === "CREDIT_LINE";
   const initial = useWatch({ control, name: "initial" });
   const needsWallet = !credit && disburse && (initial === "" || Number(initial) > 0);
-  const { result: walletResult, refresh: refreshWallets } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
-  const eligibleWallets = walletResult?.data?.filter((wallet) => wallet.type !== "CREDIT" && wallet.type !== "SAVING");
 
   const submit = handleSubmit(async (values) => {
-    if (needsWallet && !eligibleWallets?.some((wallet) => wallet.id === values.disbursementWalletId)) {
-      throw new Error("Ví nhận tiền không còn khả dụng. Vui lòng chọn ví khác.");
-    }
+    const initialAmount = Number(values.initial || values.principal);
     await createDebt(ownerId, {
       name: values.name,
       lenderName: values.lenderName,
       type: values.type,
       principalAmount: Number(values.principal),
       interestRate: Number(values.interestRate),
+      monthlyPayment: values.monthlyPayment ? Number(values.monthlyPayment) : undefined,
+      nextPaymentDate: values.nextPaymentDate || undefined,
       initialRemainingAmount: values.initial ? Number(values.initial) : undefined,
       dueDate: values.dueDate || undefined,
       note: values.note || undefined,
       bankName: values.bankName || undefined,
       bankAccount: values.bankAccount || undefined,
       bankAccountName: values.bankAccountName || undefined,
+      disbursementWalletId: values.type === "TERM_LOAN" && values.disburse && initialAmount > 0
+        ? values.disbursementWalletId : undefined,
       disburseToWallet: values.type === "CREDIT_LINE" ? undefined : values.disburse,
-      disbursementWalletId: needsWallet ? values.disbursementWalletId : undefined,
     });
     toast.success("Đã thêm khoản nợ.");
     close();
@@ -75,25 +72,24 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
         <Field label="Lãi suất (%/năm)" error={errors.interestRate?.message}>
           {(props) => <Input {...props} {...register("interestRate")} type="number" min="0" max="500" step="any" />}
         </Field>
-        <Field label="Hạn trả (tùy chọn)" error={errors.dueDate?.message}>
+        <Field label="Hạn tất toán (tùy chọn)" error={errors.dueDate?.message}>
           {(props) => <Input {...props} {...register("dueDate")} type="date" />}
         </Field>
       </FieldGroup>
+      <AmountField label="Phải trả mỗi tháng (gốc và lãi, tùy chọn)" name="monthlyPayment" control={control} />
+      <Field label="Ngày trả kỳ tiếp theo (tùy chọn)" error={errors.nextPaymentDate?.message}>
+        {(props) => <Input {...props} {...register("nextPaymentDate")} type="date" />}
+      </Field>
       {!credit && (
         <UiField orientation="horizontal">
           <input id="debt-disburse" type="checkbox" {...register("disburse")} />
           <FieldLabel htmlFor="debt-disburse">Đưa tiền vay vào ví để chi tiêu</FieldLabel>
         </UiField>
       )}
-      {needsWallet && (eligibleWallets ? <>
-        <Field label="Ví nhận tiền giải ngân" error={errors.disbursementWalletId?.message}>
-          {(props) => <NativeSelect {...props} {...register("disbursementWalletId")} className="w-full">
-            <NativeSelectOption value="">{eligibleWallets.length ? "Chọn ví nhận tiền" : "Không có ví phù hợp"}</NativeSelectOption>
-            {eligibleWallets.map((wallet) => <NativeSelectOption key={wallet.id} value={wallet.id}>{wallet.name}</NativeSelectOption>)}
-          </NativeSelect>}
-        </Field>
-        <p className="text-xs text-muted-foreground">Tiền mặt, tài khoản ngân hàng hoặc ví điện tử có thể nhận tiền giải ngân.</p>
-      </> : <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />)}
+      {needsWallet && (
+        <WalletField label="Ví nhận tiền vay" registration={register("disbursementWalletId")}
+          error={errors.disbursementWalletId?.message} disbursement />
+      )}
       <Field label="Ghi chú (tùy chọn)" error={errors.note?.message}>
         {(props) => <Input {...props} {...register("note")} />}
       </Field>

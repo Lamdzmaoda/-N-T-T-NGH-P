@@ -10,8 +10,8 @@ export default function DebtsPage() {
       <AppSidebar />
       <SidebarInset className="savings-theme flex h-dvh min-w-0 flex-col overflow-hidden bg-background">
         <DashboardHeader />
-        <main className="debt-color-preview min-h-0 flex-1 overflow-y-auto bg-background px-4 py-5 md:p-6">
-          <div className="mx-auto grid max-w-7xl gap-5">
+        <main className="debt-color-preview min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 md:p-6">
+          <div className="mx-auto max-w-7xl">
             <DebtLedger />
           </div>
         </main>

@@ -29,4 +29,10 @@ public interface CategoryRepository extends JpaRepository<Category, String> {
     boolean existsByIsDefaultTrueAndNameIgnoreCase(String name);
 
     Optional<Category> findByNameAndIsDefaultTrue(String name);
+
+    @Query("SELECT COUNT(c) FROM Category c WHERE c.isDefault = true")
+    long countDefaultCategories();
+
+    @Query("SELECT COUNT(c) FROM Category c WHERE c.isDefault = true AND (c.isActive IS NULL OR c.isActive = true)")
+    long countActiveDefaultCategories();
 }

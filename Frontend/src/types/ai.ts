@@ -11,10 +11,20 @@ export interface TransactionDraftDto {
   warningMessage?: string;
 }
 
+export interface AiSessionItem {
+  id: string;
+  title: string;
+  lastMessageAt?: string;
+  createdAt?: string;
+}
+
 export interface AiChatResponse {
+  sessionId?: string;
+  sessionTitle?: string;
   reply?: string;
   draft?: TransactionDraftDto;
   timestamp?: string;
+  truncated?: boolean;
 }
 
 export interface AiMessageItem {
@@ -23,6 +33,8 @@ export interface AiMessageItem {
   content: string;
   draft?: TransactionDraftDto;
   isStreaming?: boolean;
+  truncated?: boolean;
+  interrupted?: boolean;
 }
 
 export interface AiQuotaResponse {
@@ -33,6 +45,8 @@ export interface AiQuotaResponse {
   dailyScanLimit: number;
   dailyScanUsed: number;
   dailyScanRemaining: number;
+  dailyTokenUsagePercent?: number;
+  resetsAt?: string;
 }
 
 export interface ReceiptScanResponse {

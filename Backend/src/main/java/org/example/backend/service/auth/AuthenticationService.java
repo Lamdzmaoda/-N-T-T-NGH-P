@@ -76,6 +76,10 @@ public class AuthenticationService {
         if (!authenticated) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
+        // Tài khoản bị khóa không được đăng nhập
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            throw new AppException(ErrorCode.USER_LOCKED);
+        }
         if (Boolean.FALSE.equals(user.getIsEmailVerified())) {
             try{
                 resendOtp(user.getEmail());

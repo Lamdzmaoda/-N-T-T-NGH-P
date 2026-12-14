@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -26,5 +27,6 @@ public class DebtRepaymentRequest {
 
     String paymentMethod;
     LocalDateTime repaymentDate;
+    LocalDate installmentDate;
     String note;
 }

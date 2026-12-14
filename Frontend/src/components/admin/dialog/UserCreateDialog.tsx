@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -15,15 +15,15 @@ import z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getErrorMessage } from "@/lib/errorHandler";
+import { useAdminUserStore } from "@/stores/useAdminUserStore";
+import { Switch } from "@/components/ui/switch";
+import { AdminRolePicker } from "../content/AdminRolePicker";
 
 const createUserSchema = z.object({
   username: z
     .string()
     .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
-    .regex(
-      /^[a-zA-Z0-9_]+$/,
-      "Tên đăng nhập chỉ gồm chữ cái, số và dấu gạch dưới",
-    ),
+    .regex(/^[a-zA-Z0-9_]+$/, "Tên đăng nhập chỉ gồm chữ cái, số và dấu gạch dưới"),
   email: z.string().email("Địa chỉ email không hợp lệ"),
   password: z.string().min(8, "Mật khẩu phải có tối thiểu 8 ký tự"),
   full_name: z.string().optional(),
@@ -40,11 +40,11 @@ const createUserSchema = z.object({
       const today = new Date();
       let age = today.getFullYear() - birthDate.getFullYear();
       const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
       return age >= 18;
     }, "Người dùng phải từ đủ 18 tuổi trở lên"),
+  roles: z.array(z.string()).min(1, "Chọn ít nhất một vai trò"),
+  sendVerificationEmail: z.boolean(),
 });
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>;
@@ -60,10 +60,13 @@ const UserCreateDialog = ({
   onOpenChange,
   onSuccess,
 }: UserCreateDialogProps) => {
+    const { roleOptions, fetchRoleOptions } = useAdminUserStore();
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
@@ -74,14 +77,23 @@ const UserCreateDialog = ({
       full_name: "",
       phone: "",
       dob: "",
+      roles: ["USER"],
+      sendVerificationEmail: true,
     },
   });
+
+  const selectedRoles = watch("roles");
+  const sendVerificationEmail = watch("sendVerificationEmail");
+
+  useEffect(() => {
+    if (open) fetchRoleOptions();
+  }, [open, fetchRoleOptions]);
   const handleClose = () => {
     reset();
     onOpenChange(false);
   };
 
-  const onSubmit = async (data: CreateUserFormValues) => {
+    const onSubmit = async (data: CreateUserFormValues) => {
     try {
       await adminService.createUser({
         ...data,
@@ -91,7 +103,7 @@ const UserCreateDialog = ({
       reset();
       onOpenChange(false);
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Lỗi tạo user:", error);
       toast.error(getErrorMessage(error, "Không thể tạo tài khoản"));
     }
@@ -219,6 +231,28 @@ const UserCreateDialog = ({
             <Button type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? "Đang tạo..." : "Xác nhận tạo"}
             </Button>
+                      {/* Vai trò */}
+          <AdminRolePicker
+            value={selectedRoles}
+            onChange={(next) => setValue("roles", next, { shouldValidate: true })}
+            options={roleOptions}
+            error={errors.roles?.message}
+          />
+
+          {/* Gửi email xác thực */}
+          <div className="flex items-center justify-between gap-3 border border-border bg-muted/30 px-2.5 py-2">
+            <div className="min-w-0">
+              <p className="font-semibold text-foreground">Gửi email xác thực (OTP)</p>
+              <p className="text-[11px] text-muted-foreground">
+                Tắt để tài khoản dùng được ngay, không cần xác thực email.
+              </p>
+            </div>
+            <Switch
+              checked={sendVerificationEmail}
+              onCheckedChange={(value) => setValue("sendVerificationEmail", value)}
+              aria-label="Gửi email xác thực cho tài khoản mới"
+            />
+          </div>
           </DialogFooter>
         </form>
       </DialogContent>

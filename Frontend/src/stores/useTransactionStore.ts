@@ -1,3 +1,4 @@
+import { familyService } from "@/services/familyService";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { transactionService } from "@/services/transactionService";
 import type { TransactionState } from "@/types/store";
@@ -83,15 +84,23 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       set({ loading: false });
     }
     },
-    createTransaction: async( data) =>{
+    createTransaction: async (data, sharing) => {
         try{
             set({ submitting: true });
-            await transactionService.createTransaction(data);
-            toast.success("Thêm giao dịch thành công");
+            const created = await transactionService.createTransaction(data);
+            if (sharing && data.type === "EXPENSE") {
+              try {
+                if (!created?.id) throw new Error("Thiếu mã giao dịch");
+                await familyService.share(created.id, sharing);
+                toast.success("Đã lưu và chia sẻ khoản chi");
+              } catch {
+                toast.warning("Đã lưu khoản chi. Mở chi tiết để kiểm tra hoặc thử lại chia sẻ. Không tạo lại giao dịch.");
+              }
+            } else toast.success("Thêm giao dịch thành công");
             await syncWalletAndTransactions(
                 () => get().fetchTransactions(),
                 get().fetchRecentTransactions
-            );
+            ).catch(() => toast.warning("Đã lưu giao dịch. Vui lòng tải lại danh sách."));
             return true;
         }catch(error){
             console.error("Lỗi tạo giao dịch: ", error);

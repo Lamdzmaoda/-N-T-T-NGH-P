@@ -1,0 +1,93 @@
+.not-found-page {
+  --error-action-shadow: var(--page-background-color);
+  --error-ink: #fff4e5;
+  --error-ink-muted: #dce7e3;
+  --error-action: #ffad82;
+  --error-action-hover: #ffc09f;
+  --error-action-ink: #3d1f19;
+  --error-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  grid-template-rows: minmax(1.5rem, 1fr) auto minmax(5.5rem, 1fr);
+  color: var(--error-ink);
+}
+
+:root:not(.dark) .not-found-page {
+  --error-action-shadow: color-mix(in oklab, var(--primary) 50%, transparent);
+  --error-ink: var(--foreground);
+  --error-ink-muted: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
+  --error-action: var(--primary);
+  --error-action-hover: color-mix(in oklab, var(--primary) 87%, var(--foreground));
+  --error-action-ink: var(--primary-foreground);
+}
+
+.not-found-content {
+  grid-row: 2;
+}
+
+.not-found-code {
+  font-size: clamp(4.5rem, 3rem + 9vw, 8.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.not-found-message {
+  margin-top: clamp(1rem, 3vh, 1.5rem);
+  color: var(--error-ink-muted);
+  font-size: clamp(1.125rem, 0.85rem + 1.4vw, 1.875rem);
+  line-height: 1.3;
+}
+
+.not-found-action {
+  margin-top: clamp(1.75rem, 6vh, 3.25rem);
+  background: var(--error-action);
+  color: var(--error-action-ink);
+  box-shadow: 0 10px 24px -14px var(--error-action-shadow);
+  transition: background-color 180ms ease, transform 220ms var(--error-ease), box-shadow 220ms var(--error-ease);
+}
+
+.not-found-action:hover {
+  background: var(--error-action-hover);
+  box-shadow: 0 14px 26px -14px var(--error-action-shadow);
+}
+
+.not-found-action:focus-visible,
+.not-found-mark:focus-visible {
+  outline-color: var(--error-ink);
+}
+
+.not-found-footer {
+  grid-row: 3;
+  padding-bottom: max(clamp(1rem, 5vh, 2.75rem), env(safe-area-inset-bottom));
+}
+
+.not-found-mark {
+  color: var(--error-ink);
+  transition: background-color 180ms ease, transform 220ms var(--error-ease);
+}
+
+.not-found-mark:hover {
+  background: color-mix(in oklab, var(--error-ink) 12%, transparent);
+}
+
+.not-found-emblem > span {
+  background: var(--error-action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .not-found-action:hover,
+  :root:not([data-motion="off"]) .not-found-mark:hover {
+    transform: translateY(-2px);
+  }
+
+  :root:not([data-motion="off"]) .not-found-action:active,
+  :root:not([data-motion="off"]) .not-found-mark:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-action,
+  .not-found-mark {
+    transition: none;
+  }
+}
