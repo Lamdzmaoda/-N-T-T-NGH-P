@@ -116,7 +116,7 @@ export function SigninForm({
   const handleGoogleLogin = () => {
     const clientId =
       "439501246780-4ivum8o87k04h63qciepbec81p12ljn8.apps.googleusercontent.com";
-    const redirectUri = "http://localhost:5173/oauth2/callback";
+    const redirectUri = `${window.location.origin}/oauth2/callback`;
     const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
 
     const params = new URLSearchParams({
