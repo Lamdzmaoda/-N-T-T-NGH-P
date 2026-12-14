@@ -13,13 +13,15 @@ export interface User {
   email: string;
   phone?: string | null;
   full_name?: string | null;
-  dob?: string | null;       // Chuỗi ngày nhận từ API (ISO format hoặc dd/MM/yyyy)
-  avatarUrl?: string | null; // Cần cho hiển thị avatar trên header / profile
+  dob?: string | null;
+  avatarUrl?: string | null;
   bio?: string | null;
-  roles?: Role[];            // Cần cho việc phân quyền (ADMIN, USER, ...)
-  isActive?: boolean;     // Trạng thái tài khoản (true: hoạt động, false: đã khóa)
-  provider?: string;      // NORMAL hoặc GOOGLE
-  create_at?: string;     // Ngày tạo
+  roles?: Role[];
+  isActive?: boolean;
+  isEmailVerified?: boolean;
+  provider?: string;
+  create_at?: string;
+  update_at?: string;
 }
 export interface SignUpRequest {
   username: string,
@@ -38,13 +40,40 @@ export interface PageResponse<T> {
   last: boolean;
   empty: boolean;
 }
-export interface AdminUserFilterParams{
+export interface AdminUserFilterParams {
   keyword?: string;
   role?: string;
+  status?: boolean;
+  emailVerified?: boolean;
   startDate?: string;
   endDate?: string;
   page?: number;
   size?: number;
+}
+
+export interface AdminRoleOption {
+  name: string;
+  description?: string | null;
+}
+
+export interface AdminUserCreatePayload {
+  username: string;
+  email: string;
+  password: string;
+  phone?: string;
+  full_name?: string;
+  dob?: string;
+  roles: string[];
+  sendVerificationEmail: boolean;
+}
+
+export interface AdminUserUpdatePayload {
+  phone?: string;
+  full_name?: string;
+  dob?: string;
+  bio?: string;
+  roles?: string[];
+  emailVerified?: boolean;
 }
 export interface UserUpdateRequest {
   full_name: string;

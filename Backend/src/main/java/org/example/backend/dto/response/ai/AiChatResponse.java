@@ -17,4 +17,5 @@ public class AiChatResponse {
     String reply;
     TransactionDraftDto draft;
     LocalDateTime timestamp;
+    Boolean truncated;
 }

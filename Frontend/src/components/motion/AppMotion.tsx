@@ -70,7 +70,7 @@ export function AppMotion({ children }: { children: ReactNode }) {
     // Tab ẩn thì GSAP ticker không chạy, bỏ qua để nội dung không bị kẹt ở trạng thái ẩn
     if (document.visibilityState !== "visible") return;
     const root = findRoot();
-    if (!root || root.classList.contains("dash-enter")) return;
+    if (!root || root.hasAttribute("data-disable-page-motion") || root.classList.contains("dash-enter")) return;
 
     const targets = collectRevealTargets(root);
     if (targets.length === 0) return;

@@ -92,19 +92,19 @@ const RecentTransactions = () => {
                 style={{ "--dash-index": index } as React.CSSProperties}
               >
                 {/* Bên trái: Icon + Tên giao dịch & Ví */}
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex min-w-0 flex-col">
                     <span className="text-xs sm:text-sm font-medium text-foreground leading-tight">
                       {isTransfer
                         ? "Chuyển tiền"
                         : tx.categoryName || "Giao dịch"}
                     </span>
-                    <span className="text-xs text-muted-foreground mt-0.5 truncate max-w-[200px] sm:max-w-[320px]">
+                    <span className="mt-0.5 truncate text-xs text-muted-foreground">
                       {isTransfer
                         ? `${tx.walletName} ➔ ${tx.destinationWalletName} 
                         ${tx.note && tx.note !== "string" ? `• ${tx.note}` : ""}`
@@ -114,7 +114,7 @@ const RecentTransactions = () => {
                   </div>
                 </div>
                 {/* Bên phải: Thời gian & Số tiền */}
-                <div className="flex flex-col items-end">
+                <div className="flex shrink-0 flex-col items-end text-right">
                   <span
                     className={`text-xs sm:text-sm font-semibold tabular-nums ${
                       isIncome

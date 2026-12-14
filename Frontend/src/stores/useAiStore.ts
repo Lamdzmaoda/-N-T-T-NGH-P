@@ -74,8 +74,10 @@ export const useAiStore = create<AiState>((set, get) => ({
         activeSessionId: created.id,
         messages: [],
       }));
+      return true;
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể tạo phiên trò chuyện mới."));
+      return false;
     }
   },
   renameSession: async (sessionId: string, title: string) => {
@@ -113,7 +115,8 @@ export const useAiStore = create<AiState>((set, get) => ({
   sendMessageStream: async (text: string) => {
     const { isStreaming, quota, activeSessionId } = get();
     if (isStreaming) return;
-    if (quota && quota.dailyChatRemaining <= 0) {
+    const quotaIsCurrent = !quota?.resetsAt || Date.parse(quota.resetsAt) > Date.now();
+    if (quotaIsCurrent && quota && quota.dailyChatRemaining <= 0) {
       toast.error("Bạn đã hết lượt hỏi AI trong ngày hôm nay.");
       return;
     }
@@ -189,7 +192,7 @@ export const useAiStore = create<AiState>((set, get) => ({
               sessions: nextSessions,
               messages: state.messages.map((m) =>
                 m.id === assistantId
-                  ? { ...m, isStreaming: false, draft: payload.draft }
+                  ? { ...m, isStreaming: false, draft: payload.draft, truncated: payload.truncated }
                   : m
               ),
             };
@@ -200,7 +203,7 @@ export const useAiStore = create<AiState>((set, get) => ({
           set((state) => ({
             messages: state.messages.map((m) =>
               m.id === assistantId
-                ? { ...m, isStreaming: false, content: m.content || errMsg }
+                ? { ...m, isStreaming: false, interrupted: Boolean(m.content), content: m.content || errMsg }
                 : m
             ),
           }));
@@ -214,11 +217,12 @@ export const useAiStore = create<AiState>((set, get) => ({
         set((state) => ({
           messages: state.messages.map((m) =>
             m.id === assistantId
-              ? { ...m, isStreaming: false, content: m.content || msg }
+                ? { ...m, isStreaming: false, interrupted: Boolean(m.content), content: m.content || msg }
               : m
           ),
         }));
         toast.error(msg);
+        get().fetchQuota();
       }
     } finally {
       if (activeAbortController === controller) {
@@ -231,7 +235,7 @@ export const useAiStore = create<AiState>((set, get) => ({
   scanReceipt: async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Ảnh hóa đơn tối đa 5MB.");
-      return;
+      return false;
     }
 
     set({ isScanning: true });
@@ -253,11 +257,13 @@ export const useAiStore = create<AiState>((set, get) => ({
         },
       };
       set((state) => ({ messages: [...state.messages, scanMsg] }));
-      get().fetchQuota();
+      return true;
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể quét ảnh hóa đơn."));
+      return false;
     } finally {
       set({ isScanning: false });
+      get().fetchQuota();
     }
   },
 

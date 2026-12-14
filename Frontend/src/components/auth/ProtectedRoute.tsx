@@ -1,11 +1,14 @@
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useAuthStore } from '@/stores/useAuthStore'
-import React, { useEffect, useRef, useState } from 'react'
-import { Navigate, Outlet } from 'react-router';
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, Outlet, useLocation } from 'react-router';
+import MobileNavigation from "@/components/layout/MobileNavigation";
+import "@/styles/mobile-layout.css";
 
 const ProtectedRoute = () => {
 
-    const {token, user, loading, refresh, fetchMe} = useAuthStore();
+    const {token, loading, refresh} = useAuthStore();
+    const { pathname } = useLocation();
     const [starting, setStarting] = useState(true);
     const hasCalledRef = useRef(false);
     
@@ -24,7 +27,7 @@ const ProtectedRoute = () => {
         }
       };
       init();
-    }, []);
+    }, [refresh]);
     
     if(starting || loading) {
       return <div className='flex h-screen items-center justify-center'>Đang tải ...</div>
@@ -35,9 +38,13 @@ const ProtectedRoute = () => {
             <Navigate to="/Signin" replace />
         )
     }
-  return (
-    <Outlet></Outlet>
-  )
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) return <Outlet />;
+    return (
+      <div className="mobile-user-layout">
+        <Outlet />
+        <MobileNavigation />
+      </div>
+    );
 }
 
 export default ProtectedRoute

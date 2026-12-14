@@ -111,7 +111,7 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <main className="signin-page">
+    <main className="signin-page app-page-surface">
       <section className="recovery-card" aria-label="Khôi phục mật khẩu">
       <div className="w-full max-w-md">
         <div className="recovery-brand"><span className="signin-brand-icon"><BarChart3 aria-hidden="true" /></span><span>MoniQ</span></div>

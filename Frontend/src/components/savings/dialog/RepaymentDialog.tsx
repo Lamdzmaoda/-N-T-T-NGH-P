@@ -7,7 +7,7 @@ import { getRepaymentSchema } from "@/schemas/debt";
 import type { Debt } from "@/services/debtService";
 import { savingsService } from "@/services/savingsService";
 import { useDebtStore } from "@/stores/useDebtStore";
-import { money, useRequest } from "../helpers";
+import { money, shortDate, useRequest } from "../helpers";
 import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "../shared";
 
 export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: string; debt: Debt; close: () => void }) {
@@ -19,10 +19,11 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
   const linkedWalletIds = goalsResult?.data
     ? new Set(goalsResult.data.map((goal) => goal.walletId))
     : undefined;
+  const installmentDate = debt.currentInstallmentRemaining != null ? debt.nextPaymentDate : undefined;
 
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<ReturnType<typeof getRepaymentSchema>>>({
     resolver: zodResolver(getRepaymentSchema(debt, linkedWalletIds)),
-    defaultValues: { principal: "", interest: "", walletId: "", note: "", paymentMethod: "", repaymentDate: "" },
+    defaultValues: { principal: "", interest: "", walletId: "", note: "", paymentMethod: "", repaymentDate: "", applyToInstallment: Boolean(installmentDate) },
   });
   const submit = handleSubmit(async (values) => {
     await repayDebt(ownerId, debt.id, {
@@ -32,6 +33,7 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
       note: values.note || undefined,
       paymentMethod: values.paymentMethod || undefined,
       repaymentDate: values.repaymentDate ? values.repaymentDate + ":00" : undefined,
+      installmentDate: values.applyToInstallment ? installmentDate : undefined,
     });
     toast.success("Đã ghi nhận trả nợ.");
     close();
@@ -49,7 +51,18 @@ export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: str
       )}
       <AmountField label="Tiền trả gốc (₫)" name="principal" control={control} />
       <AmountField label="Tiền trả lãi (₫)" name="interest" control={control} />
-      <Field label="Thời điểm trả (tùy chọn)">{(props) => <Input {...props} {...register("repaymentDate")} type="datetime-local" />}</Field>
+      {installmentDate && (
+        <label className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
+          <input type="checkbox" className="mt-1 accent-primary" {...register("applyToInstallment")} />
+          <span>
+            <span className="block font-medium">Tính vào kỳ trả ngày {shortDate(installmentDate)}</span>
+            <span className="block text-xs text-muted-foreground">Kỳ này còn {money(debt.currentInstallmentRemaining ?? 0)}.</span>
+          </span>
+        </label>
+      )}
+      <Field label="Thời điểm trả (tùy chọn)" error={errors.repaymentDate?.message}>
+        {(props) => <Input {...props} {...register("repaymentDate")} type="datetime-local" />}
+      </Field>
       <Field label="Phương thức thanh toán (tùy chọn)">{(props) => <Input {...props} {...register("paymentMethod")} placeholder="Ví dụ: Chuyển khoản" />}</Field>
       <Field label="Ghi chú (tùy chọn)" error={errors.note?.message}>
         {(props) => <Input {...props} {...register("note")} />}

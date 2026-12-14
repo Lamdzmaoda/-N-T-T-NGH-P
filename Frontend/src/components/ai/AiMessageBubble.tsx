@@ -16,25 +16,25 @@ export default function AiMessageBubble({ message }: AiMessageBubbleProps) {
   return (
     <div
       className={cn(
-        "flex items-start gap-3",
+        "flex min-w-0 items-start gap-2 sm:gap-3",
         isUser ? "justify-end" : "justify-start"
       )}
     >
       {!isUser && (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary lg:flex">
           <Bot className="h-4 w-4" />
         </div>
       )}
 
       <div
         className={cn(
-          "flex max-w-xl flex-col gap-1.5",
+          "flex min-w-0 max-w-full flex-col gap-1.5 sm:max-w-xl",
           isUser ? "items-end" : "items-start"
         )}
       >
-                <div
+        <div
           className={cn(
-            "rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+            "max-w-full break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed sm:px-4",
             isUser
               ? "whitespace-pre-wrap bg-primary text-primary-foreground"
               : "border border-border bg-muted/50 text-foreground"
@@ -57,16 +57,22 @@ export default function AiMessageBubble({ message }: AiMessageBubbleProps) {
           )}
         </div>
 
+        {message.interrupted && (
+          <p className="text-xs text-destructive">Câu trả lời bị gián đoạn giữa chừng.</p>
+        )}
+        {message.truncated && (
+          <p className="text-xs text-muted-foreground">Mô hình đã dừng vì chạm giới hạn token đầu ra.</p>
+        )}
         {message.draft && (
           <Badge variant="secondary">
             <FileCheck2 className="mr-1 h-3 w-3" />
-            Đã tạo bản nháp giao dịch ở bảng bên trái
+            Đã tạo bản nháp giao dịch
           </Badge>
         )}
       </div>
 
       {isUser && (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+        <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground lg:flex">
           <UserIcon className="h-4 w-4" />
         </div>
       )}

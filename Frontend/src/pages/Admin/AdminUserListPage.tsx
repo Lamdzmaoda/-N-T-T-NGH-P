@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-
 import { useAdminUserStore } from "@/stores/useAdminUserStore";
 import type { User } from "@/types/User";
 import { UserFilterBar } from "@/components/admin/sidebar/UserFilterBar";
 import { UserTable } from "@/components/admin/content/UserTable";
-import { toast } from "sonner";
 import UserDetailDialog from "@/components/admin/dialog/UserDetailDialog";
 import UserCreateDialog from "@/components/admin/dialog/UserCreateDialog";
 import UserEditDialog from "@/components/admin/dialog/UserEditDialog";
@@ -14,20 +12,31 @@ const AdminUserListPage = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
   useEffect(() => {
     fetchUsers(0);
   }, [fetchUsers]);
+
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-black text-foreground tracking-tight">
-        Quản lý Tài Khoản
-      </h1>
-      {/* 1. Khối bộ lọc */}
-      <UserFilterBar onOpenAdd={() => setIsAddOpen(true)} />
-      {/* 2. Bảng dữ liệu người dùng */}
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      {/* 1. Tiêu đề trang (ghim) */}
+      <div className="shrink-0">
+        <h1 className="text-2xl font-black tracking-tight text-foreground">
+          Quản lý Tài Khoản
+        </h1>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Khóa/mở khóa, phân quyền, xác thực email và đặt lại mật khẩu cho toàn bộ người dùng.
+        </p>
+      </div>
+
+      {/* 2. Bộ lọc (ghim) */}
+      <div className="shrink-0">
+        <UserFilterBar onOpenAdd={() => setIsAddOpen(true)} />
+      </div>
+
+      {/* 3. Bảng dữ liệu (chỉ rows cuộn) */}
       <UserTable
         onViewUser={(user) => {
           setSelectedUser(user);
@@ -38,13 +47,12 @@ const AdminUserListPage = () => {
           setIsEditOpen(true);
         }}
       />
-      {/* 3. Modal xem chi tiết */}
+
       <UserDetailDialog
         user={selectedUser}
         open={isViewOpen}
         onOpenChange={setIsViewOpen}
       />
-      {/* 4. Modal tạo tài khoản mới */}
       <UserCreateDialog
         open={isAddOpen}
         onOpenChange={setIsAddOpen}

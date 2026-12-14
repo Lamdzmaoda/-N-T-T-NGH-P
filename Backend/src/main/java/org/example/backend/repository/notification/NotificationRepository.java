@@ -25,4 +25,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
     void markAllAsRead(@Param("userId") String userId);
     boolean existsByUserIdAndTypeAndTitleAndCreatedAtBetween(String userId, NotificationType type,
                                                              String title, LocalDateTime start, LocalDateTime end);
+    boolean existsByUserIdAndTypeAndTitleAndCreatedAtAfter(
+            String userId,
+            org.example.backend.enums.NotificationType type,
+            String title,
+            java.time.LocalDateTime after
+    );
 }

@@ -1,6 +1,6 @@
 /*
  * Dashboard motion — antigravity: thẻ kính nổi, nghiêng 3D theo con trỏ,
- * nền aurora trôi chậm. Mọi hiệu ứng tắt khi prefers-reduced-motion: reduce.
+ * Mọi hiệu ứng tắt khi prefers-reduced-motion: reduce.
  */
 
 /* ---------- Vào trang: nâng + thu nhẹ, so le ---------- */
@@ -118,65 +118,11 @@
   }
 }
 
-/* ---------- Nền aurora trôi chậm (đặt dưới header 4rem) ---------- */
-.dashboard-aurora {
-  position: absolute;
-  inset: 4rem 0 0 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.dashboard-aurora__blob {
-  position: absolute;
-  width: 38rem;
-  height: 38rem;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.32;
-  will-change: transform;
-}
-
-.dashboard-aurora__blob--a {
-  top: -14rem;
-  right: -10rem;
-  background: color-mix(in oklab, var(--chart-2) 45%, transparent);
-  animation: aurora-a 20s ease-in-out infinite alternate;
-}
-
-.dashboard-aurora__blob--b {
-  bottom: -18rem;
-  left: -12rem;
-  background: color-mix(in oklab, var(--chart-4) 40%, transparent);
-  animation: aurora-b 26s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  to {
-    transform: translate3d(-4rem, 3rem, 0) scale(1.12);
-  }
-}
-
-@keyframes aurora-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.05);
-  }
-
-  to {
-    transform: translate3d(4rem, -2rem, 0) scale(0.95);
-  }
-}
-
 /* ---------- Tắt sạch khi giảm chuyển động (trừ khi bật cờ demo) ---------- */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="force"]) .dash-enter > *,
   html:not([data-motion="force"]) .dash-row,
-  html:not([data-motion="force"]) .budget-bar,
-  html:not([data-motion="force"]) .dashboard-aurora__blob {
+  html:not([data-motion="force"]) .budget-bar {
     animation: none;
   }
   html:not([data-motion="force"]) .floating-card,
@@ -187,4 +133,19 @@
   html:not([data-motion="force"]) .floating-card__glare {
     display: none;
   }
+}
+html[data-motion="off"] .dash-enter > *,
+html[data-motion="off"] .dash-row,
+html[data-motion="off"] .budget-bar {
+  animation: none;
+}
+
+html[data-motion="off"] .floating-card,
+html[data-motion="off"] .floating-card > :not(.floating-card__glare) {
+  transform: none;
+  will-change: auto;
+}
+
+html[data-motion="off"] .floating-card__glare {
+  display: none;
 }

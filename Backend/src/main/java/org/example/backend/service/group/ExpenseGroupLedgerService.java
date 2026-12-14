@@ -3,29 +3,28 @@ package org.example.backend.service.group;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.example.backend.dto.request.group.GroupExpenseRequest;
-import org.example.backend.dto.request.group.GroupExpenseShareRequest;
-import org.example.backend.dto.request.group.GroupSettlementRequest;
-import org.example.backend.dto.request.group.GroupSettlementReviewRequest;
+import org.example.backend.dto.request.group.*;
 import org.example.backend.dto.response.group.*;
 import org.example.backend.entity.Transaction;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.Wallet;
 import org.example.backend.entity.group.*;
 import org.example.backend.entity.group.ExpenseGroupMember.Status;
-import org.example.backend.enums.GroupSettlementStatus;
-import org.example.backend.enums.GroupSplitMode;
-import org.example.backend.enums.TransactionType;
-import org.example.backend.enums.WalletType;
+import org.example.backend.enums.*;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
 import org.example.backend.repository.group.*;
 import org.example.backend.repository.transaction.TransactionRepository;
 import org.example.backend.repository.wallet.WalletRepository;
 import org.example.backend.service.auth.AuthenticationService;
+import org.example.backend.service.notification.NotificationPushService;
+import org.example.backend.service.upload.CloudinaryService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -48,12 +47,16 @@ public class ExpenseGroupLedgerService {
     WalletRepository walletRepository;
     TransactionRepository transactionRepository;
     AuthenticationService authenticationService;
+    SimpMessagingTemplate simpMessagingTemplate;
+    GroupMessageRepository groupMessageRepository;
+    CloudinaryService cloudinaryService;
 
     @Transactional
     public GroupExpenseResponse createExpense(String groupId, GroupExpenseRequest request) {
         User currentUser = authenticationService.getUserByContext();
         ExpenseGroup group = lockGroup(groupId);
         ExpenseGroupMember payer = requireActiveMember(groupId, currentUser.getId());
+        requireBillSplit(group);
 
         String reqId = request.getRequestId().toString();
         BigDecimal totalAmount = requirePositiveWholeAmount(request.getAmount());
@@ -75,7 +78,8 @@ public class ExpenseGroupLedgerService {
                 throw new AppException(ErrorCode.GROUP_EXPENSE_VOIDED);
             }
             if (matchesExpense(existing, trimmedName, request.getSpentOn(), totalAmount, request.getSplitMode(), computedShares)) {
-                return expenseView(existing);
+                Instant latestConfirmedAt = settlementRepository.findLatestSettlementTime(groupId, GroupSettlementStatus.CONFIRMED);
+                return expenseView(existing, group, payer, latestConfirmedAt);
             }
             throw new AppException(ErrorCode.GROUP_REQUEST_ID_REUSED);
         }
@@ -99,15 +103,28 @@ public class ExpenseGroupLedgerService {
                     .build());
         }
 
-        return expenseView(expenseRepository.save(expense));
+        GroupExpense saved = expenseRepository.save(expense);
+        pushSystemMessage(
+                group,
+                payer,
+                ExpenseGroupService.displayName(currentUser)
+                        + " đã thêm khoản chi \"" + trimmedName + "\" • "
+                        + formatVnd(totalAmount) + " ₫ (" + computedShares.size() + " người)"
+        );
+        Instant latestConfirmedAt = settlementRepository.findLatestSettlementTime(groupId, GroupSettlementStatus.CONFIRMED);
+        return expenseView(saved, group, payer, latestConfirmedAt);
     }
 
     public ExpenseGroupPageResponse<GroupExpenseResponse> listExpenses(String groupId, Pageable pageable) {
         String userId = authenticationService.getUserByContext().getId();
-        requireActiveGroupAndMember(groupId, userId);
+        ExpenseGroup group = requireActiveGroupAndMember(groupId, userId);
+        requireBillSplit(group);
+        ExpenseGroupMember actor = requireActiveMember(groupId, userId);
+        Instant latestConfirmedAt = settlementRepository.findLatestSettlementTime(groupId, GroupSettlementStatus.CONFIRMED);
+
         return ExpenseGroupPageResponse.from(
-                expenseRepository.findByGroup_IdAndIsDeletedFalseOrderBySpentOnDescCreatedAtDesc(groupId, pageable)
-                        .map(this::expenseView)
+                expenseRepository.findByGroup_IdOrderBySpentOnDescCreatedAtDesc(groupId, pageable)
+                        .map(e -> expenseView(e, group, actor, latestConfirmedAt))
         );
     }
 
@@ -116,6 +133,7 @@ public class ExpenseGroupLedgerService {
         String userId = authenticationService.getUserByContext().getId();
         ExpenseGroup group = lockGroup(groupId);
         ExpenseGroupMember actor = requireActiveMember(groupId, userId);
+        requireBillSplit(group);
 
         GroupExpense expense = expenseRepository.findByIdAndGroup_Id(expenseId, groupId)
                 .orElseThrow(() -> new AppException(ErrorCode.GROUP_EXPENSE_NOT_FOUND));
@@ -126,28 +144,116 @@ public class ExpenseGroupLedgerService {
             throw new AppException(ErrorCode.GROUP_LEDGER_FORBIDDEN);
         }
 
-        expense.setDeleted(true);
+        if (!expense.isDeleted()) {
+            Instant latestConfirmedAt = settlementRepository.findLatestSettlementTime(groupId, GroupSettlementStatus.CONFIRMED);
+            if (isExpenseLocked(expense, latestConfirmedAt)) {
+                throw new AppException(ErrorCode.GROUP_EXPENSE_LOCKED_BY_SETTLEMENT);
+            }
+
+            expense.setDeleted(true);
+            expense.setVoidedByName(ExpenseGroupService.displayName(actor.getUser()));
+            expense.setVoidedAt(Instant.now());
+            expenseRepository.flush();
+
+            List<ExpenseGroupMember> activeMembers = memberRepository
+                    .findByExpenseGroup_IdAndStatusOrderByIdAsc(groupId, Status.ACTIVE);
+            Map<String, BigDecimal> confirmedNets = computeNetBalances(groupId, activeMembers, false);
+
+            List<GroupSettlement> pendingSettlements = settlementRepository
+                    .findByGroup_IdAndStatusOrderByCreatedAtAsc(groupId, GroupSettlementStatus.PENDING);
+            int autoCancelled = 0;
+            for (GroupSettlement s : pendingSettlements) {
+                BigDecimal fromNet = confirmedNets.getOrDefault(s.getFromMember().getId(), BigDecimal.ZERO);
+                BigDecimal toNet = confirmedNets.getOrDefault(s.getToMember().getId(), BigDecimal.ZERO);
+                boolean stillValid = fromNet.compareTo(BigDecimal.ZERO) < 0
+                        && toNet.compareTo(BigDecimal.ZERO) > 0
+                        && s.getAmount().compareTo(fromNet.abs().min(toNet)) <= 0;
+                if (!stillValid) {
+                    s.setStatus(GroupSettlementStatus.CANCELLED);
+                    s.setReviewedAt(Instant.now());
+                    autoCancelled++;
+                }
+            }
+
+            String suffix = autoCancelled > 0
+                    ? " (đã tự động hủy " + autoCancelled + " yêu cầu hoàn trả chờ duyệt liên quan)"
+                    : "";
+            pushSystemMessage(
+                    group,
+                    actor,
+                    ExpenseGroupService.displayName(actor.getUser())
+                            + " đã hủy khoản chi \"" + expense.getName() + "\"" + suffix
+            );
+        }
     }
 
     public GroupBalancesResponse getBalances(String groupId) {
         String userId = authenticationService.getUserByContext().getId();
         ExpenseGroup group = requireActiveGroupAndMember(groupId, userId);
+        requireBillSplit(group);
 
         List<ExpenseGroupMember> members = memberRepository.findByExpenseGroup_IdAndStatusOrderByIdAsc(groupId, Status.ACTIVE);
-        Map<String, BigDecimal> nets = computeNetBalances(groupId, members, false);
 
+        List<GroupMemberAmount> paidRows = expenseRepository.sumPaid(groupId);
+        List<GroupMemberAmount> shareRows = expenseRepository.sumShares(groupId);
+        List<GroupMemberAmount> confirmedSentRows = settlementRepository.sumSent(groupId, GroupSettlementStatus.CONFIRMED);
+        List<GroupMemberAmount> confirmedReceivedRows = settlementRepository.sumReceived(groupId, GroupSettlementStatus.CONFIRMED);
+        List<GroupMemberAmount> pendingSentRows = settlementRepository.sumSent(groupId, GroupSettlementStatus.PENDING);
+        List<GroupMemberAmount> pendingReceivedRows = settlementRepository.sumReceived(groupId, GroupSettlementStatus.PENDING);
+
+        Map<String, BigDecimal> paidMap = toAmountMap(paidRows);
+        Map<String, BigDecimal> shareMap = toAmountMap(shareRows);
+        Map<String, BigDecimal> sentMap = toAmountMap(confirmedSentRows);
+        Map<String, BigDecimal> receivedMap = toAmountMap(confirmedReceivedRows);
+        Map<String, BigDecimal> pendingSentMap = toAmountMap(pendingSentRows);
+        Map<String, BigDecimal> pendingReceivedMap = toAmountMap(pendingReceivedRows);
+
+        BigDecimal totalSpent = sumRows(paidRows);
+        BigDecimal totalConfirmedSettled = sumRows(confirmedSentRows);
+        BigDecimal totalPendingSettlement = sumRows(pendingSentRows);
+        BigDecimal totalOutstanding = BigDecimal.ZERO;
+
+        Map<String, BigDecimal> effectiveNets = new LinkedHashMap<>();
         List<GroupBalanceResponse> balances = new ArrayList<>();
+
         for (ExpenseGroupMember m : members) {
+            String mid = m.getId();
+            BigDecimal paid = paidMap.getOrDefault(mid, BigDecimal.ZERO);
+            BigDecimal share = shareMap.getOrDefault(mid, BigDecimal.ZERO);
+            BigDecimal sent = sentMap.getOrDefault(mid, BigDecimal.ZERO);
+            BigDecimal received = receivedMap.getOrDefault(mid, BigDecimal.ZERO);
+            BigDecimal pendingSent = pendingSentMap.getOrDefault(mid, BigDecimal.ZERO);
+            BigDecimal pendingReceived = pendingReceivedMap.getOrDefault(mid, BigDecimal.ZERO);
+
+            BigDecimal net = paid.subtract(share).add(sent).subtract(received);
+            if (net.compareTo(BigDecimal.ZERO) > 0) {
+                totalOutstanding = totalOutstanding.add(net);
+            }
+            BigDecimal effectiveNet = net.add(pendingSent).subtract(pendingReceived);
+            effectiveNets.put(mid, effectiveNet);
+
             balances.add(GroupBalanceResponse.builder()
-                    .memberId(m.getId())
+                    .memberId(mid)
+                    .userId(m.getUser().getId())
+                    .avatarUrl(ExpenseGroupService.avatarUrl(m.getUser()))
                     .displayName(ExpenseGroupService.displayName(m.getUser()))
-                    .netAmount(nets.getOrDefault(m.getId(), BigDecimal.ZERO))
+                    .paidAmount(paid)
+                    .shareAmount(share)
+                    .sentAmount(sent)
+                    .receivedAmount(received)
+                    .pendingSentAmount(pendingSent)
+                    .pendingReceivedAmount(pendingReceived)
+                    .netAmount(net)
                     .build());
         }
 
         return GroupBalancesResponse.builder()
+                .totalSpent(totalSpent)
+                .totalConfirmedSettled(totalConfirmedSettled)
+                .totalPendingSettlement(totalPendingSettlement)
+                .totalOutstanding(totalOutstanding)
                 .balances(balances)
-                .suggestions(buildSuggestions(group, members, nets))
+                .suggestions(buildSuggestions(group, members, effectiveNets))
                 .build();
     }
 
@@ -156,6 +262,7 @@ public class ExpenseGroupLedgerService {
         User currentUser = authenticationService.getUserByContext();
         ExpenseGroup group = lockGroup(groupId);
         ExpenseGroupMember fromMember = requireActiveMember(groupId, currentUser.getId());
+        requireBillSplit(group);
 
         String reqId = request.getRequestId().toString();
         BigDecimal amount = requirePositiveWholeAmount(request.getAmount());
@@ -169,6 +276,12 @@ public class ExpenseGroupLedgerService {
         }
 
         String fromWalletId = trimToNull(request.getFromWalletId());
+        if (fromWalletId != null) {
+            Wallet fromWallet = validateUsableWallet(fromWalletId, currentUser.getId());
+            if (fromWallet.getBalance().compareTo(amount) < 0) {
+                throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
+            }
+        }
         if (fromWalletId != null) {
             validateUsableWallet(fromWalletId, currentUser.getId());
         }
@@ -208,13 +321,20 @@ public class ExpenseGroupLedgerService {
                 .fromWalletId(fromWalletId)
                 .status(GroupSettlementStatus.PENDING)
                 .build());
-
+        pushSystemMessage(
+                group,
+                fromMember,
+                ExpenseGroupService.displayName(currentUser)
+                        + " đã tạo yêu cầu hoàn trả " + formatVnd(amount) + " ₫ cho "
+                        + ExpenseGroupService.displayName(toMember.getUser())
+        );
         return settlementView(group, saved);
     }
 
     public ExpenseGroupPageResponse<GroupSettlementResponse> listSettlements(String groupId, Pageable pageable) {
         String userId = authenticationService.getUserByContext().getId();
         ExpenseGroup group = requireActiveGroupAndMember(groupId, userId);
+        requireBillSplit(group);
         return ExpenseGroupPageResponse.from(
                 settlementRepository.findByGroup_IdOrderByCreatedAtDesc(groupId, pageable)
                         .map(s -> settlementView(group, s))
@@ -226,6 +346,7 @@ public class ExpenseGroupLedgerService {
         String userId = authenticationService.getUserByContext().getId();
         ExpenseGroup group = lockGroup(groupId);
         ExpenseGroupMember actor = requireActiveMember(groupId, userId);
+        requireBillSplit(group);
 
         GroupSettlement settlement = settlementRepository.findByIdAndGroup_Id(settlementId, groupId)
                 .orElseThrow(() -> new AppException(ErrorCode.GROUP_SETTLEMENT_NOT_FOUND));
@@ -270,6 +391,26 @@ public class ExpenseGroupLedgerService {
 
         settlement.setStatus(decision);
         settlement.setReviewedAt(Instant.now());
+
+        if (decision == GroupSettlementStatus.CONFIRMED) {
+            pushSystemMessage(
+                    group,
+                    actor,
+                    ExpenseGroupService.displayName(settlement.getToMember().getUser())
+                            + " đã xác nhận nhận " + formatVnd(settlement.getAmount()) + " ₫ hoàn trả từ "
+                            + ExpenseGroupService.displayName(settlement.getFromMember().getUser())
+            );
+        } else {
+            pushSystemMessage(
+                    group,
+                    actor,
+                    ExpenseGroupService.displayName(actor.getUser())
+                            + (decision == GroupSettlementStatus.REJECTED
+                            ? " đã từ chối yêu cầu hoàn trả "
+                            : " đã hủy yêu cầu hoàn trả ")
+                            + formatVnd(settlement.getAmount()) + " ₫"
+            );
+        }
         return settlementView(group, settlement);
     }
 
@@ -281,6 +422,67 @@ public class ExpenseGroupLedgerService {
         }
         return settlementRepository.existsForMemberWithStatus(groupId, memberId, GroupSettlementStatus.PENDING);
     }
+    public List<GroupMessageResponse> listMessages(String groupId, int page, int size) {
+        String userId = authenticationService.getUserByContext().getId();
+        requireActiveGroupAndMember(groupId, userId);
+
+        List<GroupMessage> desc = groupMessageRepository
+                .findByGroup_IdOrderByCreatedAtDesc(groupId, PageRequest.of(page, size))
+                .getContent();
+        List<GroupMessageResponse> asc = new ArrayList<>(desc.stream().map(this::messageView).toList());
+        Collections.reverse(asc);
+        return asc;
+    }
+
+    @Transactional
+    public GroupMessageResponse sendMessage(
+            String groupId,
+            String content,
+            MultipartFile file) {
+        String userId = authenticationService.getUserByContext().getId();
+        ExpenseGroup group = requireActiveGroupAndMember(groupId, userId);
+        ExpenseGroupMember sender = requireActiveMember(groupId, userId);
+
+        String trimmed = content == null ? "" : content.trim();
+        boolean hasFile = file != null && !file.isEmpty();
+        if (trimmed.isEmpty() && !hasFile) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+        if (trimmed.length() > 2000) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+
+        String imageUrl = hasFile
+                ? cloudinaryService.uploadGroupMessageImage(file, groupId, userId)
+                : null;
+
+        GroupMessage saved = groupMessageRepository.save(GroupMessage.builder()
+                .group(group)
+                .sender(sender)
+                .content(trimmed)
+                .imageUrl(imageUrl)
+                .build());
+
+        GroupMessageResponse payload = messageView(saved);
+        simpMessagingTemplate.convertAndSend("/topic/groups/" + groupId + "/messages", payload);
+        return payload;
+    }
+
+
+    private GroupMessageResponse messageView(GroupMessage m) {
+        return GroupMessageResponse.builder()
+                .id(m.getId())
+                .groupId(m.getGroup().getId())
+                .senderMemberId(m.getSender().getId())
+                .senderUserId(m.getSender().getUser().getId())
+                .senderDisplayName(ExpenseGroupService.displayName(m.getSender().getUser()))
+                .content(m.getContent())
+                .imageUrl(m.getImageUrl())
+                .systemMessage(Boolean.TRUE.equals(m.getSystemMessage()))
+                .senderAvatarUrl(ExpenseGroupService.avatarUrl(m.getSender().getUser()))
+                .createdAt(m.getCreatedAt())
+                .build();
+    }
 
     private void applyWalletSyncOnConfirm(ExpenseGroup group, GroupSettlement settlement) {
         BigDecimal amount = settlement.getAmount();
@@ -289,18 +491,27 @@ public class ExpenseGroupLedgerService {
 
         if (settlement.getFromWalletId() != null) {
             User fromUser = settlement.getFromMember().getUser();
-            Wallet fromWallet = validateUsableWallet(settlement.getFromWalletId(), fromUser.getId());
-            fromWallet.debit(amount);
-            walletRepository.save(fromWallet);
-            transactionRepository.save(Transaction.builder()
-                    .user(fromUser)
-                    .wallet(fromWallet)
-                    .amount(amount)
-                    .type(TransactionType.TRANSFER)
-                    .transactionDate(LocalDateTime.now())
-                    .note("Hoàn trả nhóm [" + group.getName() + "] cho " + toName)
-                    .balanceAfter(fromWallet.getBalance())
-                    .build());
+            Wallet fromWallet = walletRepository
+                    .findByIdAndUserIdAndIsActiveTrue(settlement.getFromWalletId(), fromUser.getId())
+                    .filter(w -> w.getType() != WalletType.CREDIT && w.getType() != WalletType.SAVING)
+                    .orElse(null);
+
+            if (fromWallet != null && fromWallet.getBalance().compareTo(amount) >= 0) {
+                fromWallet.debit(amount);
+                walletRepository.save(fromWallet);
+                transactionRepository.save(Transaction.builder()
+                        .user(fromUser)
+                        .wallet(fromWallet)
+                        .amount(amount)
+                        .type(TransactionType.TRANSFER)
+                        .transactionDate(LocalDateTime.now())
+                        .note("Hoàn trả nhóm [" + group.getName() + "] cho " + toName)
+                        .balanceAfter(fromWallet.getBalance())
+                        .build());
+            } else {
+                // Không chặn người nhận xác nhận tiền đã chuyển ngoài ngân hàng
+                settlement.setFromWalletId(null);
+            }
         }
 
         if (settlement.getToWalletId() != null) {
@@ -524,15 +735,52 @@ public class ExpenseGroupLedgerService {
         }
         return amount.setScale(0, RoundingMode.UNNECESSARY);
     }
+    private boolean isExpenseLocked(GroupExpense expense, Instant latestConfirmedAt) {
+        if (latestConfirmedAt == null || expense.getCreatedAt() == null) {
+            return false;
+        }
+        return !expense.getCreatedAt().isAfter(latestConfirmedAt);
+    }
 
-    private GroupExpenseResponse expenseView(GroupExpense e) {
+    private Map<String, BigDecimal> toAmountMap(List<GroupMemberAmount> rows) {
+        Map<String, BigDecimal> map = new HashMap<>();
+        for (GroupMemberAmount row : rows) {
+            if (row.getMemberId() != null && row.getAmount() != null) {
+                map.put(row.getMemberId(), row.getAmount());
+            }
+        }
+        return map;
+    }
+    private BigDecimal sumRows(List<GroupMemberAmount> rows) {
+        BigDecimal sum = BigDecimal.ZERO;
+        for (GroupMemberAmount row : rows) {
+            if (row.getAmount() != null) {
+                sum = sum.add(row.getAmount());
+            }
+        }
+        return sum;
+    }
+
+    private GroupExpenseResponse expenseView(
+            GroupExpense e,
+            ExpenseGroup group,
+            ExpenseGroupMember actor,
+            Instant latestConfirmedAt) {
+        boolean isOwner = group.getOwner().getId().equals(actor.getUser().getId());
+        boolean isPayer = e.getPayer().getId().equals(actor.getId());
+        boolean canVoid = !e.isDeleted() && (isOwner || isPayer) && !isExpenseLocked(e, latestConfirmedAt);
+
         return GroupExpenseResponse.builder()
                 .id(e.getId())
                 .payerMemberId(e.getPayer().getId())
+                .payerDisplayName(ExpenseGroupService.displayName(e.getPayer().getUser()))
                 .name(e.getName())
                 .spentOn(e.getSpentOn())
                 .amount(e.getAmount())
                 .splitMode(e.getSplitMode())
+                .canVoid(canVoid)
+                .voidedByDisplayName(e.getVoidedByName())
+                .voidedAt(e.getVoidedAt())
                 .shares(e.getShares().stream()
                         .map(s -> GroupExpenseShareResponse.builder()
                                 .memberId(s.getMember().getId())
@@ -546,7 +794,9 @@ public class ExpenseGroupLedgerService {
         return GroupSettlementResponse.builder()
                 .id(s.getId())
                 .fromMemberId(s.getFromMember().getId())
+                .fromDisplayName(ExpenseGroupService.displayName(s.getFromMember().getUser()))
                 .toMemberId(s.getToMember().getId())
+                .toDisplayName(ExpenseGroupService.displayName(s.getToMember().getUser()))
                 .amount(s.getAmount())
                 .fromWalletId(s.getFromWalletId())
                 .toWalletId(s.getToWalletId())
@@ -556,8 +806,25 @@ public class ExpenseGroupLedgerService {
                 .reviewedAt(s.getReviewedAt())
                 .build();
     }
+    private void pushSystemMessage(ExpenseGroup group, ExpenseGroupMember actor, String content) {
+        GroupMessage saved = groupMessageRepository.save(GroupMessage.builder()
+                .group(group)
+                .sender(actor)
+                .content(content)
+                .systemMessage(true)
+                .build());
+        simpMessagingTemplate.convertAndSend("/topic/groups/" + group.getId() + "/messages", messageView(saved));
+    }
 
+    private static String formatVnd(BigDecimal amount) {
+        return java.text.NumberFormat.getInstance(Locale.forLanguageTag("vi-VN")).format(amount);
+    }
     private String trimToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
+    }
+    private void requireBillSplit(ExpenseGroup group) {
+        if (group.getGroupType() != ExpenseGroupType.BILL_SPLIT) {
+            throw new AppException(ErrorCode.GROUP_LEDGER_FORBIDDEN);
+        }
     }
 }

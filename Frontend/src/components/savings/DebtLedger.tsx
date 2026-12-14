@@ -26,6 +26,7 @@ const groupLabels: Record<DebtGroup, string> = {
   CREDIT: "Tín dụng",
   OTHER: "Khác",
 };
+const tabTriggerClass = "h-10 min-w-0 rounded-lg px-1 text-center leading-tight whitespace-normal data-active:bg-primary data-active:text-primary-foreground sm:px-3 dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground";
 
 export default function DebtLedger() {
   const ownerId = useAuthStore((state) => state.user?.id);
@@ -71,6 +72,7 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
     }
   };
   const unpaidDebts = debts?.filter((debt) => debt.status !== "PAID");
+  const activeCount = unpaidDebts?.filter((debt) => debt.status === "ACTIVE").length;
   const paidDebts = debts?.filter((debt) => debt.status === "PAID");
   const overdueCount = debts?.filter((debt) => debt.status === "OVERDUE").length;
   const remaining = debts?.reduce((sum, debt) => sum + debt.remainingAmount, 0);
@@ -85,50 +87,47 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
   const visibleDebts = filteredDebts?.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <section className="grid gap-4" aria-label="Quản lý khoản nợ">
-      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="gap-4">
-      <header className="flex flex-wrap items-center gap-4 lg:flex-nowrap">
-        <div className="grid w-full gap-5 lg:w-1/3 lg:shrink-0">
-          <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Theo dõi các khoản phải trả.</p>
-          </div>
-          <TabsList aria-label="Loại khoản nợ" className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border bg-card p-1 group-data-horizontal/tabs:h-auto sm:w-fit">
-            <TabsTrigger value="payable" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Bạn cần trả</TabsTrigger>
-            <TabsTrigger value="paid" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Đã tất toán</TabsTrigger>
-            <TabsTrigger value="receivable" className="h-8 flex-none rounded-lg px-3 data-active:bg-blue-50 data-active:text-blue-700">Người khác cần trả</TabsTrigger>
-          </TabsList>
-        </div>
-          <dl className="grid min-h-36 w-full min-w-0 grid-cols-2 items-center gap-x-6 gap-y-4 rounded-xl bg-muted/60 px-6 py-6 sm:grid-cols-3 lg:w-auto lg:flex-1">
-            <div className="col-span-2 min-w-0 sm:col-span-1">
-              <dt className="text-sm font-medium text-muted-foreground">Tổng dư nợ</dt>
-              <dd className="mt-2 break-words text-2xl font-bold text-foreground tabular-nums">{remaining === undefined ? (loadError ? "Chưa tải được" : "Đang tải…") : money(remaining)}</dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-1 text-sm text-muted-foreground"><ClockIcon className="size-4 text-primary" aria-hidden="true" /> Đang trả</dt>
-              <dd className="mt-2 text-2xl font-bold text-foreground tabular-nums">{unpaidDebts?.filter((debt) => debt.status === "ACTIVE").length ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-1 text-sm text-muted-foreground"><WarningCircleIcon className="size-4 text-destructive" aria-hidden="true" /> Quá hạn</dt>
-              <dd className="mt-2 text-2xl font-bold text-foreground tabular-nums">{overdueCount ?? "—"}</dd>
-            </div>
-          </dl>
-          <div className="ml-auto flex justify-end lg:ml-0 lg:w-36 lg:shrink-0 lg:self-end lg:pb-3">
+    <section className="min-w-0" aria-labelledby="debt-ledger-heading">
+      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="min-w-0 gap-3 md:gap-4">
+        <header className="flex items-center justify-between gap-2">
+          <h1 id="debt-ledger-heading" className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
           {activeTab === "payable" && (
-            <Button type="button" size="lg" className="shrink-0 rounded-xl shadow-sm shadow-primary/20 sm:ml-auto lg:ml-0" onClick={() => setAdding(true)}>
-              <PlusIcon data-icon="inline-start" /> Thêm khoản nợ
+            <Button type="button" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAdding(true)}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản nợ
             </Button>
           )}
           {activeTab === "receivable" && (
-            <Button type="button" size="lg" className="shrink-0 rounded-xl shadow-sm shadow-primary/20" onClick={() => setAddingReceivable(true)}>
-              <PlusIcon data-icon="inline-start" /> Thêm khoản cho vay
+            <Button type="button" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAddingReceivable(true)}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản cho vay
             </Button>
           )}
-          </div>
-      </header>
-        <TabsContent value={activeTab === "paid" ? "paid" : "payable"}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-xs">
-            <div className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1" role="group" aria-label="Lọc theo loại khoản nợ">
+        </header>
+        <TabsList aria-label="Loại khoản nợ" className="w-full min-w-0 gap-1 rounded-xl border border-border bg-muted p-0.5 group-data-horizontal/tabs:h-12 md:w-fit">
+          <TabsTrigger value="payable" className={tabTriggerClass}>Bạn cần trả</TabsTrigger>
+          <TabsTrigger value="paid" className={tabTriggerClass}>Đã tất toán</TabsTrigger>
+          <TabsTrigger value="receivable" className={tabTriggerClass}>Người khác cần trả</TabsTrigger>
+        </TabsList>
+        <TabsContent value={activeTab === "paid" ? "paid" : "payable"} className="min-w-0 space-y-2 md:space-y-4">
+          {activeTab === "payable" && (
+            <dl aria-label="Tổng quan dư nợ" className="grid min-w-0 grid-cols-4 overflow-hidden rounded-xl border border-border bg-card md:grid-cols-3">
+              <div className="col-span-2 min-w-0 border-r border-border bg-muted/50 px-2.5 py-2.5 md:col-span-1 md:px-3">
+                <dt className="text-xs font-medium text-muted-foreground">Tổng dư nợ</dt>
+                <dd className="mt-0.5 text-xl font-bold wrap-anywhere text-foreground tabular-nums">
+                  {remaining === undefined ? (loadError ? "Chưa tải được" : "Đang tải…") : money(remaining)}
+                </dd>
+              </div>
+              <div className="min-w-0 border-r border-border px-1.5 py-2.5 text-center md:px-3 md:text-left">
+                <dt className="text-xs text-muted-foreground md:flex md:items-center md:gap-1"><ClockIcon className="hidden size-4 shrink-0 text-primary md:block" aria-hidden="true" /> Đang trả</dt>
+                <dd className="mt-0.5 text-lg font-bold text-foreground tabular-nums">{activeCount ?? "—"}</dd>
+              </div>
+              <div className="min-w-0 px-1.5 py-2.5 text-center md:px-3 md:text-left">
+                <dt className="text-xs text-muted-foreground md:flex md:items-center md:gap-1"><WarningCircleIcon className="hidden size-4 shrink-0 text-destructive md:block" aria-hidden="true" /> Quá hạn</dt>
+                <dd className={`mt-0.5 text-lg font-bold tabular-nums ${overdueCount ? "text-destructive" : "text-foreground"}`}>{overdueCount ?? "—"}</dd>
+              </div>
+            </dl>
+          )}
+          <div className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-border bg-card p-2 lg:flex-row lg:items-center">
+            <div className="grid grid-cols-5 gap-0.5 rounded-lg bg-muted p-0.5 lg:flex lg:p-1" role="group" aria-label="Lọc theo loại khoản nợ">
               {([
                 { value: "ALL", label: "Tất cả" },
                 { value: "FRIENDS", label: "Bạn bè" },
@@ -136,21 +135,21 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
                 { value: "CREDIT", label: "Tín dụng" },
                 { value: "OTHER", label: "Khác" },
               ] as const).map(({ value, label }) => (
-                <Button key={value} type="button" size="sm" className="rounded-md" variant={typeFilter === value ? "default" : "ghost"}
+                <Button key={value} type="button" size="sm" className="h-9 min-w-0 rounded-md px-0.5 text-center leading-tight whitespace-normal lg:px-3" variant={typeFilter === value ? "default" : "ghost"}
                   aria-pressed={typeFilter === value} onClick={() => { setTypeFilter(value); setPage(1); }}>
                   {label}
                 </Button>
               ))}
             </div>
-            <div className="relative w-full sm:w-72">
+            <div className="relative w-full min-w-0 lg:w-72">
               <MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input aria-label="Tìm khoản nợ hoặc bên cho vay" placeholder="Tìm khoản nợ, bên cho vay…" value={search}
-                onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="rounded-lg bg-muted/30 pl-9" />
+                onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="h-9 rounded-lg bg-muted/30 pl-9" />
             </div>
           </div>
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
-              <h2 className="text-base font-bold text-foreground">{activeTab === "paid" ? "Khoản nợ đã tất toán" : "Khoản cần trả"}</h2>
+            <div className="debt-list-heading flex items-center justify-between gap-2 border-b border-border px-3 py-2.5 md:px-4">
+              <h2 className="text-sm font-semibold text-foreground">{activeTab === "paid" ? "Khoản nợ đã tất toán" : "Khoản cần trả"}</h2>
               {filteredDebts && <span className="text-xs text-muted-foreground">{filteredDebts.length} khoản</span>}
             </div>
             {!filteredDebts ? (
@@ -159,26 +158,34 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
               <>
                 <ul className="divide-y divide-border">
                   {visibleDebts?.map((debt) => (
-                    <li key={debt.id} className="flex flex-wrap items-center gap-2 p-4 sm:flex-nowrap">
+                    <li key={debt.id} className="grid min-w-0 gap-2 px-3 py-3 md:px-4 lg:grid-cols-5 lg:items-center lg:gap-4">
                       <button type="button" onClick={() => setSelectedId(debt.id)}
-                        className="group flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg text-left transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring sm:flex-nowrap">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><ReceiptIcon className="size-5" /></span>
-                        <span className="min-w-0 flex-1">
-                          <strong className="block break-words text-sm text-foreground">{debt.name}</strong>
-                          <span className="mt-1 block break-words text-xs text-muted-foreground">{debt.lenderName}</span>
+                        aria-label={`Xem chi tiết khoản nợ ${debt.name}`}
+                        className="grid w-full min-w-0 grid-cols-5 items-start gap-2 rounded-lg text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring lg:col-span-3">
+                        <span className="col-span-3 flex min-w-0 items-start gap-2">
+                          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary" aria-hidden="true"><ReceiptIcon className="size-4" /></span>
+                          <span className="min-w-0">
+                            <strong className="block text-sm wrap-anywhere text-foreground">{debt.name}</strong>
+                            <span className="mt-0.5 block text-xs wrap-anywhere text-muted-foreground">{debt.lenderName}</span>
+                          </span>
                         </span>
-                        <span className="w-full pl-13 text-xs text-muted-foreground sm:w-32 sm:pl-0">
-                          {debt.dueDate ? "Hạn " + shortDate(debt.dueDate) : "Không thời hạn"}
-                        </span>
-                        <span className="ml-auto grid justify-items-end gap-1 text-right">
-                          <strong className="text-sm text-foreground tabular-nums">{money(debt.remainingAmount)}</strong>
-                          <Badge className="rounded-full" variant={statusVariant[debt.status]}>{statusLabel[debt.status]}</Badge>
+                        <span className="col-span-2 grid min-w-0 justify-items-end gap-1 text-right">
+                          <strong className="text-sm wrap-anywhere text-foreground tabular-nums">{money(debt.remainingAmount)}</strong>
+                          <Badge className="h-auto max-w-full rounded-full text-right whitespace-normal" variant={statusVariant[debt.status]}>{statusLabel[debt.status]}</Badge>
                         </span>
                       </button>
-                      <NativeSelect className="debt-group-select" aria-label={"Nhóm khoản nợ " + debt.name} value={groups[debt.id] ?? (debt.type === "CREDIT_LINE" ? "CREDIT" : "OTHER")}
-                        onChange={(event) => changeGroup(debt.id, event.target.value as DebtGroup)}>
-                        {Object.entries(groupLabels).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
-                      </NativeSelect>
+                      <div className="flex min-w-0 items-center justify-between gap-2 lg:col-span-2">
+                        <span className="min-w-0 text-xs wrap-anywhere text-muted-foreground">
+                          {debt.dueDate ? "Hạn " + shortDate(debt.dueDate) : "Không thời hạn"}
+                          {debt.remainingAmount > 0 && debt.monthlyPayment != null && (
+                            <span className="block font-medium text-foreground tabular-nums">{money(debt.monthlyPayment)}/tháng</span>
+                          )}
+                        </span>
+                        <NativeSelect className="debt-group-select shrink-0 [&>select]:h-9" aria-label={"Nhóm khoản nợ " + debt.name} value={groups[debt.id] ?? (debt.type === "CREDIT_LINE" ? "CREDIT" : "OTHER")}
+                          onChange={(event) => changeGroup(debt.id, event.target.value as DebtGroup)}>
+                          {Object.entries(groupLabels).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+                        </NativeSelect>
+                      </div>
                     </li>
                   ))}
                 </ul>

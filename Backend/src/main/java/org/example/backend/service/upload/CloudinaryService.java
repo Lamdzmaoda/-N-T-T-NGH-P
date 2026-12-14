@@ -87,4 +87,8 @@ public class CloudinaryService {
             throw new RuntimeException("Không thể tải ảnh hóa đơn lên dịch vụ lưu trữ đám mây!");
         }
     }
+    public String uploadGroupMessageImage(MultipartFile file, String groupId, String userId) {
+        String publicId = "msg_" + userId + "_" + java.util.UUID.randomUUID().toString().substring(0, 8);
+        return uploadFile(file, "group-chat/" + groupId, publicId);
+    }
 }

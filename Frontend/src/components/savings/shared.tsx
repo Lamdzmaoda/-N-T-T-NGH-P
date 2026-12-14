@@ -115,10 +115,11 @@ export function ActionDialog({ title, description, children, onSubmit, onClose,
   );
 }
 
-export function WalletField({ label, registration, error, excludedId, excludedIds }: {
+export function WalletField({ label, registration, error, excludedId, excludedIds, disbursement }: {
   label: string;
   registration: UseFormRegisterReturn;
   error?: string;
+  disbursement?: boolean;
   excludedId?: string;
   excludedIds?: ReadonlySet<string>;
 }) {
@@ -127,7 +128,8 @@ export function WalletField({ label, registration, error, excludedId, excludedId
 
   // GET /wallets chỉ trả ví hoạt động và không gửi trường isActive.
   const wallets = (result.data ?? []).filter(
-    (wallet) => wallet.id !== excludedId && !excludedIds?.has(wallet.id),
+    (wallet) => wallet.id !== excludedId && !excludedIds?.has(wallet.id)
+      && (!disbursement || (wallet.type !== "CREDIT" && wallet.type !== "SAVING")),
   );
   return (
     <Field label={label} error={error}>

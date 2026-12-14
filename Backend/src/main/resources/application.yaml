@@ -90,6 +90,7 @@ server:
   servlet:
     context-path: /api
 
+
 # ==================== JWT ====================
 jwt:
   signerKey: "${JWT_SIGNER_KEY}"

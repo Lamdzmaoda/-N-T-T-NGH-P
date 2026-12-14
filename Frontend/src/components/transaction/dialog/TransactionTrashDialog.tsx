@@ -51,22 +51,22 @@ export const TransactionTrashDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl bg-white border-slate-200 max-h-[85vh] flex flex-col">
+      <DialogContent className="flex max-h-[85vh] flex-col border-border bg-card sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">
+          <DialogTitle className="text-lg font-bold text-foreground">
             Thùng rác giao dịch
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
+          <DialogDescription className="text-xs text-muted-foreground">
             Khôi phục giao dịch đã xóa (tự động cập nhật lại số dư ví) hoặc xóa vĩnh viễn.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 min-h-0 overflow-y-auto py-2 flex flex-col gap-2.5 pr-1">
           {trashTransactions.length === 0 ? (
-            <div className="py-12 flex flex-col items-center justify-center text-center text-slate-400">
-              <Inbox className="size-10 text-slate-300 mb-2" />
-              <p className="text-sm font-semibold text-slate-700">Thùng rác trống</p>
-              <p className="text-xs text-slate-500 mt-0.5">
+            <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+              <Inbox className="mb-2 size-10 text-muted-foreground/50" />
+              <p className="text-sm font-semibold text-foreground">Thùng rác trống</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Không có giao dịch nào đang nằm trong thùng rác.
               </p>
             </div>

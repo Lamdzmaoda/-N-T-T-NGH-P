@@ -17,5 +17,6 @@ public class NotificationResponse {
     NotificationType type;
     Boolean isRead;
     String actionUrl;
+    String aiPrompt;
     LocalDateTime createdAt;
 }

@@ -47,4 +47,13 @@ public interface GroupSettlementRepository extends JpaRepository<GroupSettlement
             @Param("groupId") String groupId,
             @Param("memberId") String memberId,
             @Param("status") GroupSettlementStatus status);
+    @Query("""
+            select max(coalesce(s.reviewedAt, s.createdAt))
+            from GroupSettlement s
+            where s.group.id = :groupId and s.status = :status
+            """)
+    java.time.Instant findLatestSettlementTime(
+            @Param("groupId") String groupId,
+            @Param("status") GroupSettlementStatus status);
+    List<GroupSettlement> findByGroup_IdAndStatusOrderByCreatedAtAsc(String groupId, GroupSettlementStatus status);
 }

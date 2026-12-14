@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { useAuthStore } from "@/stores/useAuthStore"
@@ -34,7 +34,7 @@ export function DashboardGreeting() {
         </p>
       </div>
       {/* Nút hành động chính: + Thêm giao dịch */}
-      <Button onClick={() => setOpenAddModal(true)} className="h-10 px-4 text-sm font-medium rounded-lg gap-2 self-start sm:self-auto">
+      <Button onClick={() => setOpenAddModal(true)} className="hidden h-10 gap-2 rounded-lg px-4 text-sm font-medium md:inline-flex">
         <Plus className="h-4 w-4" />
         <span>Thêm giao dịch</span>
       </Button>

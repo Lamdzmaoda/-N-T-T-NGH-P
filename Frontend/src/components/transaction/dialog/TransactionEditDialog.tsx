@@ -206,12 +206,12 @@ export const TransactionEditDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg bg-white border-slate-200 max-h-[90vh] flex flex-col">
+      <DialogContent className="flex max-h-[90vh] flex-col border-border bg-card sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">
+          <DialogTitle className="text-lg font-bold text-foreground">
             {isTransfer ? "Cập nhật chuyển tiền" : "Chỉnh sửa giao dịch"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
+          <DialogDescription className="text-xs text-muted-foreground">
             Số dư ví liên quan sẽ tự động được hoàn tác và tính lại chính xác.
           </DialogDescription>
         </DialogHeader>
@@ -260,7 +260,7 @@ export const TransactionEditDialog = ({
                 {...register("walletId")}
                 value={currentWalletId}
                 disabled={!wallets}
-                className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
               >
                 <option value="">-- Chọn ví --</option>
                 {originalWalletId && !wallets?.some((wallet) => wallet.id === originalWalletId) && (
@@ -287,7 +287,7 @@ export const TransactionEditDialog = ({
                   {...register("destinationWalletId")}
                   value={currentDestinationId}
                   disabled={!wallets}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
                 >
                   <option value="">-- Chọn ví nhận --</option>
                   {originalDestinationId && !wallets?.some((wallet) => wallet.id === originalDestinationId) && (
@@ -313,7 +313,7 @@ export const TransactionEditDialog = ({
                 <select
                   id="edit-category"
                   {...register("categoryId")}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
                 >
                   <option value="">-- Chọn danh mục --</option>
                   {filteredCategories.map((c) => (

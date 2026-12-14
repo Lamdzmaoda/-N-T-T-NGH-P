@@ -6,6 +6,9 @@ export interface DashboardSummaryResponse {
   expenseGrowthRate: number;    // % biến động chi tiêu so với tháng trước
   netWorthGrowthRate: number;
 }
+export interface ReportInsightsResponse {
+  insights: { title: string; detail: string }[];
+}
 export interface CashFlowResponse {
   month: string;          // "T1", "T2", ..., "T12"
   monthValue: number;    // 1 đến 12

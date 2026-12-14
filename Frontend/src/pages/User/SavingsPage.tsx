@@ -10,12 +10,8 @@ export default function SavingsPage() {
       <AppSidebar />
       <SidebarInset className="savings-theme flex h-dvh min-w-0 flex-col overflow-hidden bg-background">
         <DashboardHeader />
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:p-6">
-          <div className="mx-auto grid max-w-7xl gap-5">
-            <header>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">Tiết kiệm</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Theo dõi mục tiêu tiết kiệm của bạn.</p>
-            </header>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 md:p-6">
+          <div className="mx-auto max-w-7xl">
             <SavingGoals />
           </div>
         </main>

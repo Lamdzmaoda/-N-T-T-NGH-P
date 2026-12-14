@@ -31,13 +31,16 @@ import javax.crypto.spec.SecretKeySpec;
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {
             "/users","/auth/token","/auth/introspect","/auth/logout","/auth/refresh", "/auth/outbound/**", "/auth/verify-otp", "/auth/resend-otp",
-            "/auth/forgot-password", "/auth/reset-password" , "/auth/verify-reset-otp"
+            "/auth/forgot-password", "/auth/reset-password" , "/auth/verify-reset-otp",
+            "/contact"
     };
     private final String[] PUBLIC_GET_ENDPOINTS = {
             "/swagger-ui.html",
             "/swagger-ui/**",
             "/v3/api-docs/**",
             "/api-docs/**",
+            "/blog/posts",
+            "/blog/posts/**",
 
     };
     @Value("${jwt.signerKey}")
@@ -55,6 +58,7 @@ public class SecurityConfig {
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated());
         http.oauth2ResourceServer(oauth2 -> oauth2
                 .bearerTokenResolver(request -> {

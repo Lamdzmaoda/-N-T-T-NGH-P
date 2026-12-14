@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,9 +83,9 @@ export const CategoryEditDialog = ({
       toast.success(`Đã cập nhật danh mục: ${data.name}`);
       onOpenChange(false);
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      toast.error(getErrorMessage(error)  || "Không thể cập nhật danh mục");
+      toast.error(getErrorMessage(error, "Không thể cập nhật danh mục"));
     }
   };
 

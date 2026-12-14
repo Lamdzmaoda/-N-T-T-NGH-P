@@ -1,6 +1,19 @@
 package org.example.backend.controller.analytics;
 
-import com.cloudinary.Api;
+import jakarta.validation.Valid;
+import org.example.backend.service.analytics.HealthService;
+import org.example.backend.service.analytics.MonthlyReportService;
+import org.example.backend.service.analytics.ReportInsightsService;
+import org.example.backend.dto.request.analytics.ReportInsightsRequest;
+import org.example.backend.dto.response.analytics.ReportInsightsResponse;
+import org.example.backend.dto.response.analytics.MonthlyReportResponse;
+import org.example.backend.dto.response.analytics.HealthResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import org.example.backend.dto.request.analytics.ForecastRequest;
+import org.example.backend.dto.response.analytics.ForecastResponse;
+import org.example.backend.service.analytics.ForecastService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 @Slf4j // Hỗ trợ ghi log ra console
@@ -28,6 +42,44 @@ import java.util.List;
 public class AnalyticsController {
 
     AnalyticsService analyticsService;
+    ForecastService forecastService;
+    HealthService healthService;
+    MonthlyReportService monthlyReportService;
+    ReportInsightsService reportInsightsService;
+
+    @Operation(summary = "Chọn lọc các biến động đáng chú ý giữa hai kỳ báo cáo")
+    @PostMapping("/report-insights")
+    public ApiResponse<ReportInsightsResponse> reportInsights(@Valid @RequestBody ReportInsightsRequest request) {
+        return ApiResponse.<ReportInsightsResponse>builder().result(reportInsightsService.analyze(request)).build();
+    }
+
+    @Operation(summary = "Xem bản tổng kết tháng đã lưu của tài khoản hiện tại")
+    @GetMapping("/monthly-reports")
+    public ApiResponse<MonthlyReportResponse> monthlyReport(@RequestParam(required = false) YearMonth month) {
+        return ApiResponse.<MonthlyReportResponse>builder().result(monthlyReportService.currentUserReport(month)).build();
+    }
+
+    @Operation(summary = "Điểm sức khỏe tài chính tháng hiện tại")
+    @GetMapping("/health")
+    public ApiResponse<HealthResponse> health(@RequestParam(defaultValue = "false") boolean confirmNoDebt) {
+        return ApiResponse.<HealthResponse>builder().result(healthService.current(confirmNoDebt)).build();
+    }
+
+    @Operation(summary = "Dự báo dòng tiền trong 7, 30 hoặc 90 ngày")
+    @GetMapping("/forecast")
+    public ApiResponse<ForecastResponse> forecast(@RequestParam(defaultValue = "30") int days) {
+        return ApiResponse.<ForecastResponse>builder()
+                .result(forecastService.project(ForecastRequest.builder().days(days).build()))
+                .build();
+    }
+
+    @Operation(summary = "Tính thử dòng tiền, không ghi vào ví")
+    @PostMapping("/forecast/simulate")
+    public ApiResponse<ForecastResponse> simulate(@Valid @RequestBody ForecastRequest request) {
+        return ApiResponse.<ForecastResponse>builder()
+                .result(forecastService.project(request))
+                .build();
+    }
 
     /**
      * API: Lấy tổng quan Dashboard (Tổng thu, Tổng chi, Tiết kiệm, % tăng trưởng)

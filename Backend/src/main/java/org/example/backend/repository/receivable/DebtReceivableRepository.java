@@ -13,6 +13,8 @@ import java.util.Optional;
 
 @Repository
 public interface DebtReceivableRepository extends JpaRepository<DebtReceivable, String> {
+    List<DebtReceivable> findByUserIdAndIsActiveTrueAndDueDateGreaterThanEqualAndDueDateLessThan(
+            String userId, java.time.LocalDate start, java.time.LocalDate end);
 
     List<DebtReceivable> findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(String userId);
 

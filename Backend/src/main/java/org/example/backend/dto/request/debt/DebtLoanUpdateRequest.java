@@ -29,6 +29,13 @@ public class DebtLoanUpdateRequest {
     @DecimalMax(value = "500.0", message = "Lãi suất không hợp lệ")
     BigDecimal interestRate;
 
+    @jakarta.validation.constraints.Positive(message = "Số tiền trả mỗi tháng phải lớn hơn 0")
+    @jakarta.validation.constraints.Digits(integer = 15, fraction = 0, message = "Nhập số tiền nguyên tối đa 15 chữ số")
+    BigDecimal monthlyPayment;
+    boolean clearMonthlyPayment;
+    LocalDate nextPaymentDate;
+    boolean clearNextPaymentDate;
+
     LocalDate dueDate;
     String note;
     String bankName;

@@ -101,10 +101,10 @@ export const WalletEditDialog = ({ wallet, open, onOpenChange }: WalletEditDialo
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg bg-white border-slate-200">
+      <DialogContent className="border-border bg-card sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">Cập nhật ví</DialogTitle>
-          <DialogDescription className="text-slate-500 text-xs">
+          <DialogTitle className="text-lg font-bold text-foreground">Cập nhật ví</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
             Chỉnh sửa tên hiển thị hoặc trạng thái tính vào tổng tài sản.
           </DialogDescription>
         </DialogHeader>
@@ -144,8 +144,8 @@ export const WalletEditDialog = ({ wallet, open, onOpenChange }: WalletEditDialo
                     className={cn(
                       "flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer",
                       isSelected
-                        ? "border-blue-600 bg-blue-50/70 text-blue-900 shadow-xs ring-1 ring-blue-600/30"
-                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:border-slate-300"
+                        ? "border-primary bg-primary/10 text-foreground shadow-xs ring-1 ring-primary/30"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted"
                     )}
                   >
                     <div

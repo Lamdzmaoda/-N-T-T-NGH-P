@@ -36,4 +36,7 @@ public interface GroupExpenseRepository extends JpaRepository<GroupExpense, Stri
             group by s.member.id
             """)
     List<GroupMemberAmount> sumShares(@Param("groupId") String groupId);
+
+    Page<GroupExpense> findByGroup_IdOrderBySpentOnDescCreatedAtDesc(
+            String groupId, Pageable pageable);
 }

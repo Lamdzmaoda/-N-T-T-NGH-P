@@ -80,11 +80,11 @@ export const TransactionFilterBar = () => {
   );
 
   return (
-    <div className="shrink-0 bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs flex flex-col gap-2">
+    <div className="flex shrink-0 flex-col gap-2 rounded-2xl border border-border bg-card p-3 shadow-xs">
       {/* Hàng 1: Tabs lọc nhanh loại giao dịch + Tìm kiếm + Nút Bộ lọc nâng cao */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Tabs loại giao dịch */}
-        <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl w-fit shrink-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-1 rounded-xl bg-muted p-1 lg:w-fit">
           {TYPE_TABS.map((tab) => {
             const isActive = (filters.type || "") === tab.id;
             return (
@@ -93,10 +93,10 @@ export const TransactionFilterBar = () => {
                 type="button"
                 onClick={() => handleTypeChange(tab.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer",
+                  "min-h-9 cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium transition-all sm:px-3",
                   isActive
-                    ? "bg-blue-600 text-white font-semibold shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                    ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
                 )}
               >
                 {tab.label}
@@ -107,13 +107,14 @@ export const TransactionFilterBar = () => {
 
         {/* Tìm kiếm + Nút Bộ lọc nâng cao + Reset */}
         <div className="flex flex-wrap items-center gap-2 flex-1 lg:justify-end">
-          <div className="relative flex-1 min-w-52 lg:max-w-xs">
-            <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative min-w-0 flex-1 lg:min-w-52 lg:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={keywordInput}
               onChange={(e) => setKeywordInput(e.target.value)}
               placeholder="Tìm theo ghi chú..."
-              className="pl-9 h-9 text-xs border-slate-200 focus-visible:ring-blue-600 bg-slate-50/50"
+              aria-label="Tìm giao dịch theo ghi chú"
+              className="h-11 bg-muted/50 pl-9 text-base lg:h-9 lg:text-xs"
             />
           </div>
 
@@ -122,11 +123,10 @@ export const TransactionFilterBar = () => {
             variant="outline"
             size="sm"
             onClick={() => setShowAdvanced((prev) => !prev)}
+            aria-expanded={showAdvanced}
             className={cn(
-              "h-9 gap-1.5 text-xs border-slate-200",
-              showAdvanced
-                ? "bg-blue-50 text-blue-700 border-blue-200"
-                : "text-slate-700 hover:bg-slate-50"
+              "h-11 gap-1.5 text-xs lg:h-9",
+              showAdvanced && "border-primary/40 bg-primary/10 text-primary"
             )}
           >
             <SlidersHorizontal className="size-3.5" />
@@ -139,7 +139,7 @@ export const TransactionFilterBar = () => {
               variant="ghost"
               size="sm"
               onClick={handleReset}
-              className="h-9 gap-1 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+              className="h-9 gap-1 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <RotateCcw className="size-3.5" />
               Xóa lọc
@@ -149,12 +149,13 @@ export const TransactionFilterBar = () => {
       </div>
 
       {/* Hàng 2: Bộ lọc Ví, Danh mục, Khoảng ngày */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1.5 border-t border-slate-100">
+      <div className={cn("grid-cols-1 gap-2.5 border-t border-border pt-1.5 sm:grid-cols-2 lg:grid lg:grid-cols-4",
+        showAdvanced ? "grid" : "hidden")}>
         {/* Select Ví */}
         <select
           value={filters.walletId || ""}
           onChange={(e) => handleFilterChange("walletId", e.target.value)}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 cursor-pointer"
+          className="h-9 w-full cursor-pointer rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
         >
           <option value="">Tất cả ví</option>
           {wallets.map((w) => (
@@ -168,7 +169,7 @@ export const TransactionFilterBar = () => {
         <select
           value={filters.categoryId || ""}
           onChange={(e) => handleFilterChange("categoryId", e.target.value)}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 cursor-pointer"
+          className="h-9 w-full cursor-pointer rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
         >
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (

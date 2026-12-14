@@ -7,7 +7,7 @@ const optionalAmount = z.string().refine(
   "Nhập số tiền nguyên không âm.",
 );
 
-export const newDebtSchema = z.object({
+const debtFields = z.object({
   type: z.enum(["TERM_LOAN", "CREDIT_LINE"]),
   name: z.string().trim().min(1, "Nhập tên khoản nợ.").max(120, "Tên khoản nợ tối đa 120 ký tự."),
   lenderName: z.string().trim().min(1, "Nhập tên bên cho vay.").max(100, "Tên bên cho vay tối đa 100 ký tự."),
@@ -17,13 +17,42 @@ export const newDebtSchema = z.object({
     (value) => value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 500,
     "Nhập lãi suất từ 0 đến 500%.",
   ),
+  monthlyPayment: z.string().refine(
+    value => value === "" || (isVndAmount(value) && Number(value) > 0 && value.length <= 15),
+    "Nhập số tiền nguyên dương, tối đa 15 chữ số.",
+  ),
   dueDate: optionalDate,
+  nextPaymentDate: optionalDate,
   disburse: z.boolean(),
+  disbursementWalletId: z.string(),
   note: z.string().trim(),
   bankName: z.string().trim(),
   bankAccount: z.string().trim(),
   bankAccountName: z.string().trim(),
-}).superRefine(({ initial, principal }, context) => {
+});
+
+function checkPaymentDate(nextPaymentDate: string, dueDate: string, context: z.RefinementCtx) {
+  if (nextPaymentDate && dueDate && nextPaymentDate > dueDate) {
+    context.addIssue({ code: "custom", path: ["nextPaymentDate"], message: "Ngày trả kỳ tiếp theo phải vào hoặc trước hạn tất toán." });
+  }
+}
+
+export function editDebtSchema(debt: Debt) {
+  return debtFields.omit({ type: true, initial: true, disburse: true, disbursementWalletId: true }).extend({
+    principal: debtFields.shape.principal.refine(
+      value => debt.type !== "CREDIT_LINE" || Number(value) >= debt.remainingAmount,
+      "Hạn mức không được thấp hơn dư nợ.",
+    ),
+  }).superRefine((values, context) => {
+    checkPaymentDate(values.nextPaymentDate, values.dueDate || debt.dueDate || "", context);
+  });
+}
+
+export const newDebtSchema = debtFields.superRefine(({ initial, principal, type, disburse, disbursementWalletId, nextPaymentDate, dueDate }, context) => {
+  checkPaymentDate(nextPaymentDate, dueDate, context);
+  if (type === "TERM_LOAN" && disburse && Number(initial || principal) > 0 && !disbursementWalletId) {
+    context.addIssue({ code: "custom", path: ["disbursementWalletId"], message: "Chọn ví nhận tiền vay." });
+  }
   if (isVndAmount(principal) && isVndAmount(initial) && Number(initial) > Number(principal)) {
     context.addIssue({ code: "custom", path: ["initial"], message: "Dư nợ ban đầu phải từ 0 đến số tiền gốc hoặc hạn mức." });
   }
@@ -36,7 +65,8 @@ export function getRepaymentSchema(debt: Debt, linkedWalletIds?: ReadonlySet<str
     walletId: z.string().min(1, "Chọn ví thanh toán."),
     note: z.string().trim(),
     paymentMethod: z.string().trim(),
-    repaymentDate: z.string(),
+    repaymentDate: z.union([z.literal(""), z.iso.datetime({ local: true, error: "Chọn thời điểm trả hợp lệ." })]),
+    applyToInstallment: z.boolean(),
   }).superRefine((values, context) => {
     const principal = Number(values.principal);
     const interest = Number(values.interest);

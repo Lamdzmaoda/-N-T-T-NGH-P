@@ -46,8 +46,14 @@ export default function DebtDetailDialog({ ownerId, id, close }: { ownerId: stri
         {detail ? <>
           <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted p-4">
             <div><dt className="text-muted-foreground">Còn phải trả</dt><dd className="text-base font-bold tabular-nums">{money(detail.debtLoan.remainingAmount)}</dd></div>
-            <div><dt className="text-muted-foreground">Hạn trả</dt><dd className="text-base font-semibold">{shortDate(detail.debtLoan.dueDate)}</dd></div>
+            <div><dt className="text-muted-foreground">Hạn tất toán</dt><dd className="text-base font-semibold">{shortDate(detail.debtLoan.dueDate)}</dd></div>
+            <div><dt className="text-muted-foreground">Ngày trả kỳ tiếp theo</dt><dd className="text-base font-semibold">{shortDate(detail.debtLoan.nextPaymentDate)}</dd></div>
+            {detail.debtLoan.currentInstallmentRemaining != null && <div>
+              <dt className="text-muted-foreground">Còn phải trả kỳ này</dt>
+              <dd className="text-base font-semibold">{money(detail.debtLoan.currentInstallmentRemaining)}</dd>
+            </div>}
             <div><dt className="text-muted-foreground">Lãi suất / năm</dt><dd className="text-base font-semibold">{detail.debtLoan.interestRate}%</dd></div>
+            <div><dt className="text-muted-foreground">Phải trả mỗi tháng</dt><dd className="font-semibold">{detail.debtLoan.monthlyPayment == null ? "Chưa nhập" : money(detail.debtLoan.monthlyPayment)}</dd></div>
             {detail.debtLoan.estimatedMonthlyInterest != null && <div><dt className="text-muted-foreground">Lãi dự kiến / tháng</dt><dd className="text-base font-semibold">{money(detail.debtLoan.estimatedMonthlyInterest)}</dd></div>}
             {detail.debtLoan.type === "CREDIT_LINE" && detail.debtLoan.availableLimit != null && <div><dt className="text-muted-foreground">Hạn mức khả dụng</dt><dd className="text-base font-semibold">{money(detail.debtLoan.availableLimit)}</dd></div>}
           </dl>

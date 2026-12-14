@@ -6,27 +6,37 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ChevronDown, LogOut, Search, Settings, UserRound } from "lucide-react"
+import { ChevronDown, LayoutDashboard, LogOut, Search, Settings, UserRound } from "lucide-react"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { NotificationDropdown } from "./NotificationDropdown"
 import { useNavigate } from "react-router"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { LogoutDialog } from "@/components/auth/logout-dialog"
-const DashboardHeader = () => {
+const DashboardHeader = ({ compactTitle, compactActions }: {
+  compactTitle?: ReactNode
+  compactActions?: ReactNode
+}) => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const [logoutOpen, setLogoutOpen] = useState(false)
   const displayName = user?.full_name || user?.username || "Người dùng";
+  const isAdmin =
+    user?.roles?.some(
+      (role) => role.name === "ADMIN" || role.name === "ROLE_ADMIN",
+    ) ?? false;
   const initials = displayName.charAt(0).toUpperCase();
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-3 md:h-16 md:px-4 lg:px-6">
       {/* 1. Bên trái: Nút SidebarTrigger & Thanh Tìm Kiếm */}
-      <div className="flex items-center gap-3 flex-1 max-w-md">
-        <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+      <div className={cn("flex min-w-0 flex-1 items-center gap-2 max-w-md md:gap-3", compactTitle && "max-w-none")}>
+        <SidebarTrigger aria-label="Mở menu" className="-ml-1 size-11 text-muted-foreground hover:text-foreground md:size-7" />
+        {compactTitle ? <div className="min-w-0 lg:hidden">{compactTitle}</div>
+          : <span className="truncate text-base font-semibold md:hidden">MoniQ</span>}
         
         {/* Thanh tìm kiếm */}
-        <div className="relative w-full hidden sm:block">
+        <div className={cn("relative hidden w-full", compactTitle ? "lg:block lg:max-w-md" : "md:block")}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
@@ -39,12 +49,13 @@ const DashboardHeader = () => {
         </div>
       </div>
       {/* 2. Bên phải: Chuông thông báo & User Profile Badge */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      {compactActions && <div className="flex shrink-0 items-center gap-1 lg:hidden">{compactActions}</div>}
+      <div className={cn("flex shrink-0 items-center gap-2 md:gap-4", compactActions && "hidden lg:flex")}>
         <NotificationDropdown />
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Menu tài khoản"
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
             <Avatar className="size-9 rounded-xl">
               <AvatarImage src={user?.avatarUrl || undefined} alt="" className="object-cover" />
@@ -60,14 +71,23 @@ const DashboardHeader = () => {
                 {user?.provider === "GOOGLE" ? "Google Account" : "Tài khoản cá nhân"}
               </span>
             </div>
-            <ChevronDown className="size-4 text-muted-foreground md:ml-4" aria-hidden="true" />
+            <ChevronDown className="ml-4 hidden size-4 text-muted-foreground md:block" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className="w-56 rounded-xl p-2 shadow-lg">
+            {isAdmin && (
+              <DropdownMenuItem
+                className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm"
+                onClick={() => navigate("/admin")}
+              >{/*  */}
+                <LayoutDashboard className="size-5" aria-hidden="true" />
+                Trang quản trị
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => navigate("/profile")}>
               <UserRound className="size-5" aria-hidden="true" />
               Hồ sơ cá nhân
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => navigate("/profile#account-settings")}>
+            <DropdownMenuItem className="cursor-pointer gap-3 rounded-md px-3 py-3 text-sm" onClick={() => navigate("/settings")}>
               <Settings className="size-5" aria-hidden="true" />
               Cài đặt tài khoản
             </DropdownMenuItem>

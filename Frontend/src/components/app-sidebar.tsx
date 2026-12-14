@@ -37,7 +37,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <Sidebar
       collapsible="icon"
       {...props}
-      className="border-r border-slate-200/80 bg-white"
+      className="border-r border-border  bg-card"
     >
       {/* 1. Header: Logo PFT */}
       <SidebarBrand/>
@@ -50,7 +50,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarProjectMenu/>
       </SidebarContent>
       {/* 3. Footer: User Profile */}
-      <SidebarFooter className="border-t border-slate-100 p-2">
+      <SidebarFooter className="border-t border-border p-2">
         {/* <NavUser user={userData} /> */}
       </SidebarFooter>
       <SidebarRail />

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import {  Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,14 +14,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEffect } from "react";
-import type { GroupBalance, GroupExpenseInput, GroupSettlementInput } from "@/types/group";
+import type {
+  GroupBalance,
+  GroupExpenseInput,
+  GroupSettlementInput,
+} from "@/types/group";
 import { MoneyInput } from "@/components/ui/money-input";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
-
+import { VietQrCard } from "@/components/ui/VietQrCard";
 
 const settlementSchema = z.object({
   toMemberId: z.string().min(1, "Chọn người nhận hoàn trả"),
-  amount: z.number().int("Nhập số tiền nguyên").min(1, "Số tiền phải lớn hơn 0"),
+  amount: z
+    .number()
+    .int("Nhập số tiền nguyên")
+    .min(1, "Số tiền phải lớn hơn 0"),
   fromWalletId: z.string().optional(),
 });
 
@@ -35,12 +42,17 @@ export function CreateSettlementDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   members: GroupBalance[];
-  preset?: { toMemberId: string; amount: number; vietQrUrl?: string | null } | null;
+  preset?: {
+    toMemberId: string;
+    amount: number;
+    vietQrUrl?: string | null;
+  } | null;
   onSubmit: (data: GroupSettlementInput) => Promise<boolean>;
 }) {
-  
   const { result: walletResult } = useTransactionWallets(open);
-  const wallets = (walletResult?.data ?? []).filter((w) => w.type !== "CREDIT");
+  const wallets = (walletResult?.data ?? []).filter(
+    (w) => w.type !== "CREDIT" && w.type !== "SAVING",
+  );
 
   const {
     register,
@@ -66,7 +78,22 @@ export function CreateSettlementDialog({
       });
     }
   }, [open, preset, reset]);
+  const [toMemberId, amount] = useWatch({
+    control,
+    name: ["toMemberId", "amount"] as const,
+  });
 
+  const qrUrl =
+  preset?.vietQrUrl &&
+  toMemberId === preset.toMemberId &&
+  amount === preset.amount &&
+  members.some(
+    (m) =>
+      m.memberId === toMemberId &&
+      m.netAmount - (m.pendingReceivedAmount ?? 0) >= amount
+  )
+    ? preset.vietQrUrl
+    : null;
   const handleSave = async (values: z.infer<typeof settlementSchema>) => {
     const ok = await onSubmit({
       requestId: crypto.randomUUID(),
@@ -87,21 +114,28 @@ export function CreateSettlementDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {preset?.vietQrUrl && (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/30 p-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-              <QrCode className="h-4 w-4 text-primary" />
-              <span>Quét mã VietQR để chuyển khoản</span>
-            </div>
-            <img
-              src={preset.vietQrUrl}
-              alt="VietQR hoàn trả nhóm"
-              className="h-48 w-48 rounded-md border border-border object-contain"
-            />
+        {qrUrl && (
+          <VietQrCard
+            qrUrl={qrUrl}
+            amount={amount}
+          />
+        )}
+
+        {preset?.vietQrUrl && !qrUrl && (
+          <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-3">
+            <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Thông tin thanh toán đã thay đổi. Hãy gửi yêu cầu hoàn trả rồi mở
+              mã QR mới trong tab Hoàn trả để chuyển khoản.
+            </p>
           </div>
         )}
 
-        <form onSubmit={handleSubmit(handleSave)} className="flex flex-col gap-3">
+        <form
+          onSubmit={handleSubmit(handleSave)}
+          className="flex flex-col gap-3"
+        >
           <div className="flex flex-col gap-1.5">
             <Label>Người nhận tiền</Label>
             <select
@@ -117,7 +151,11 @@ export function CreateSettlementDialog({
                   </option>
                 ))}
             </select>
-            {errors.toMemberId && <p className="text-xs text-destructive">{errors.toMemberId.message}</p>}
+            {errors.toMemberId && (
+              <p className="text-xs text-destructive">
+                {errors.toMemberId.message}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -126,10 +164,19 @@ export function CreateSettlementDialog({
               name="amount"
               control={control}
               render={({ field }) => (
-                <MoneyInput asNumber value={field.value} onValueChange={field.onChange} placeholder="0" />
+                <MoneyInput
+                  asNumber
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder="0"
+                />
               )}
             />
-            {errors.amount && <p className="text-xs text-destructive">{errors.amount.message}</p>}
+            {errors.amount && (
+              <p className="text-xs text-destructive">
+                {errors.amount.message}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -148,11 +195,17 @@ export function CreateSettlementDialog({
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Hủy
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+              {isSubmitting && (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              )}
               Gửi yêu cầu hoàn trả
             </Button>
           </DialogFooter>

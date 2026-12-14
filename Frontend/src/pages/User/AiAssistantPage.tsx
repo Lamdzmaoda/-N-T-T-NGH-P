@@ -1,17 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
-import { Bot, ReceiptText } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bot, History, Plus, ReceiptText } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import AiChatInputBar from "@/components/ai/AiChatInputBar";
 import AiChatViewport from "@/components/ai/AiChatViewport";
-import AiHeaderBar from "@/components/ai/AiHeaderBar";
+import AiHeaderBar, { AiQuotaUsage } from "@/components/ai/AiHeaderBar";
 import AiReceiptScannerCard from "@/components/ai/AiReceiptScannerCard";
 import TransactionDraftCard from "@/components/ai/TransactionDraftCard";
 import DashboardHeader from "@/components/layout/DashboardHeader";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useAiStore } from "@/stores/useAiStore";
+import { useIsMobile } from "@/hooks/use-mobile";
 import AiSessionSheet from "@/components/ai/AiSessionSheet";
+import { useLocation, useNavigate } from "react-router";
 
 export default function AiAssistantPage() {
   const {
@@ -26,32 +29,84 @@ export default function AiAssistantPage() {
     selectSession,
     renameSession,
     initAi,
+    fetchQuota,
     sendMessageStream,
     scanReceipt,
     deleteSession,
     dismissDraft,
     abortStream,
   } = useAiStore();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const autoPrompt = (location.state as { autoPrompt?: string } | null)?.autoPrompt;
+
+  useEffect(() => () => abortStream(), [abortStream]);
+  useEffect(() => {
+    void fetchQuota();
+    const refresh = () => { void fetchQuota(); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [fetchQuota]);
+
+  const resetsAt = quota?.resetsAt;
+  useEffect(() => {
+    if (!resetsAt) return;
+    const delay = Date.parse(resetsAt) - Date.now();
+    const timer = window.setTimeout(() => { void fetchQuota(); }, Math.max(0, delay) + 500);
+    return () => window.clearTimeout(timer);
+  }, [fetchQuota, resetsAt]);
 
   useEffect(() => {
-    initAi();
-    return () => abortStream();
-  }, [initAi, abortStream]);
+    let cancelled = false;
+
+    const run = async () => {
+      await initAi();
+      if (cancelled || !autoPrompt) return;
+      const created = await createSession();
+      if (cancelled) return;
+      navigate(location.pathname, { replace: true, state: null });
+      if (created) void sendMessageStream(autoPrompt);
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [autoPrompt, initAi, createSession, sendMessageStream, navigate, location.key, location.pathname]);
   const [sessionSheetOpen, setSessionSheetOpen] = useState(false);
-  const activeDraftEntry = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      if (messages[i].draft) {
-        return { draft: messages[i].draft!, index: i };
-      }
-    }
-    return null;
-  }, [messages]);
+  const [panel, setPanel] = useState<"scan" | "draft" | "quota" | null>(null);
+  const compact = useIsMobile(1024);
+  const draftIndex = messages.findLastIndex(message => Boolean(message.draft));
+  const draft = messages[draftIndex]?.draft;
+  const usage = quota?.dailyTokenUsagePercent;
+  const closeDraft = () => {
+    dismissDraft(draftIndex);
+    setPanel(null);
+  };
 
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="flex h-screen min-w-0 flex-col overflow-hidden bg-background">
-        <DashboardHeader />
+        <DashboardHeader
+          compactTitle={<div className="flex min-w-0 flex-col">
+            <h1 className="truncate text-sm font-semibold">Trợ lý MoniQ AI</h1>
+            <button type="button" className="min-h-6 text-left text-xs text-muted-foreground hover:text-foreground"
+              aria-haspopup="dialog" onClick={() => setPanel("quota")}>
+              {usage == null ? "Hạn mức AI" : usage === 100 ? "Đã hết hạn mức" : `Đã dùng ${usage}% hôm nay`}
+            </button>
+          </div>}
+          compactActions={<>
+            <Button variant="ghost" size="icon" className="size-11 rounded-lg"
+              aria-label="Lịch sử trò chuyện" onClick={() => setSessionSheetOpen(true)}>
+              <History className="size-5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="size-11 rounded-lg"
+              disabled={isStreaming} aria-label="Cuộc trò chuyện mới" onClick={createSession}>
+              <Plus className="size-5" />
+            </Button>
+          </>}
+        />
 
         <AiHeaderBar
           quota={quota}
@@ -72,10 +127,10 @@ export default function AiAssistantPage() {
           onDeleteSession={deleteSession}
         />
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6 lg:overflow-hidden">
-          <div className="mx-auto grid h-full max-w-7xl grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="flex min-h-0 flex-1 overflow-hidden lg:p-6">
+          <div className="mx-auto flex min-w-0 flex-1 flex-col lg:grid lg:max-w-7xl lg:grid-cols-12 lg:gap-5">
             {/* Cột trái: Quét hóa đơn & Ghim bản nháp giao dịch */}
-            <section className="flex min-h-0 flex-col gap-4 lg:col-span-5 lg:overflow-y-auto lg:pr-1">
+            {!compact && <section className="hidden min-h-0 flex-col gap-4 lg:col-span-5 lg:flex lg:overflow-y-auto lg:pr-1">
               <AiReceiptScannerCard
                 quota={quota}
                 isScanning={isScanning}
@@ -83,11 +138,11 @@ export default function AiAssistantPage() {
                 onScanReceipt={scanReceipt}
               />
 
-              {activeDraftEntry ? (
+              {draft ? (
                 <TransactionDraftCard
-                  key={activeDraftEntry.index}
-                  draft={activeDraftEntry.draft}
-                  onDismiss={() => dismissDraft(activeDraftEntry.index)}
+                  key={draftIndex}
+                  draft={draft}
+                  onDismiss={closeDraft}
                 />
               ) : (
                 <Card className="rounded-xl border border-dashed border-border bg-muted/20">
@@ -102,11 +157,11 @@ export default function AiAssistantPage() {
                   </CardContent>
                 </Card>
               )}
-            </section>
+            </section>}
 
             {/* Cột phải: Khung chat Cố vấn tài chính */}
-            <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:col-span-7">
-              <div className="flex shrink-0 items-center justify-between border-b border-border bg-muted/30 px-4 py-3">
+            <section aria-label="Hội thoại AI" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background lg:col-span-7 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:shadow-xs">
+              <div className="hidden shrink-0 items-center justify-between border-b border-border bg-muted/30 px-4 py-3 lg:flex">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Bot className="h-4 w-4" />
@@ -120,23 +175,54 @@ export default function AiAssistantPage() {
                     </span>
                   </div>
                 </div>
-                <Badge variant="outline">SSE Realtime</Badge>
               </div>
 
               <AiChatViewport
+                key={activeSessionId ?? "new"}
                 messages={messages}
                 loadingHistory={loadingHistory}
                 isStreaming={isStreaming}
                 onSelectPrompt={sendMessageStream}
               />
 
+              {draft && (
+                <button type="button" aria-label="Xem bản nháp giao dịch" onClick={() => setPanel("draft")}
+                  className="flex min-h-11 shrink-0 items-center gap-2 border-t border-border bg-muted px-4 py-2 text-left text-sm lg:hidden">
+                  <ReceiptText className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 font-medium">Bản nháp giao dịch</span>
+                  <span className="font-semibold text-primary">Xem bản nháp</span>
+                </button>
+              )}
               <AiChatInputBar
                 isStreaming={isStreaming}
+                isScanning={isScanning}
+                onOpenScanner={() => setPanel("scan")}
                 onSendMessage={sendMessageStream}
               />
             </section>
           </div>
         </div>
+        {compact && (
+          <Sheet open={panel != null} onOpenChange={open => { if (!open) setPanel(null); }}>
+            <SheetContent side="bottom" className="mobile-ai-sheet overflow-y-auto overscroll-contain rounded-t-2xl">
+              <SheetHeader className="shrink-0 border-b border-border pr-12">
+                <SheetTitle>{panel === "scan" ? "Quét hóa đơn" : panel === "draft" ? "Bản nháp giao dịch" : "Hạn mức AI"}</SheetTitle>
+                <SheetDescription>
+                  {panel === "scan" ? "Chọn ảnh hóa đơn để tạo bản nháp." : panel === "draft" ? "Kiểm tra thông tin trước khi lưu." : "Mức sử dụng chung cho chat và quét hóa đơn."}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="p-4">
+                {panel === "scan" && <AiReceiptScannerCard
+                  compact quota={quota} isScanning={isScanning} disabled={isStreaming}
+                  onScanReceipt={async file => {
+                    if (await scanReceipt(file)) setPanel(current => current === "scan" ? "draft" : current);
+                  }} />}
+                {panel === "draft" && draft && <TransactionDraftCard key={draftIndex} draft={draft} onDismiss={closeDraft} />}
+                {panel === "quota" && <AiQuotaUsage quota={quota} />}
+              </div>
+            </SheetContent>
+          </Sheet>
+        )}
       </SidebarInset>
     </SidebarProvider>
   );

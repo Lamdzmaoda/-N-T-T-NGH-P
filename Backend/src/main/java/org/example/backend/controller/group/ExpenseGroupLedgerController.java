@@ -106,4 +106,29 @@ public class ExpenseGroupLedgerController {
                 .result(ledgerService.reviewSettlement(groupId, settlementId, request))
                 .build();
     }
+
+    @GetMapping("/messages")
+    @Operation(summary = "Lịch sử tin nhắn thảo luận trong nhóm")
+    public ApiResponse<java.util.List<org.example.backend.dto.response.group.GroupMessageResponse>> listMessages(
+            @PathVariable String groupId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return ApiResponse.<java.util.List<org.example.backend.dto.response.group.GroupMessageResponse>>builder()
+                .code(HttpStatus.OK.value())
+                .result(ledgerService.listMessages(groupId, page, size))
+                .build();
+    }
+
+    @PostMapping(value = "/messages", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Gửi tin nhắn (chữ và/hoặc ảnh) vào nhóm")
+    public ApiResponse<org.example.backend.dto.response.group.GroupMessageResponse> sendMessage(
+            @PathVariable String groupId,
+            @RequestParam(value = "content", required = false) String content,
+            @RequestParam(value = "file", required = false) org.springframework.web.multipart.MultipartFile file) {
+        return ApiResponse.<org.example.backend.dto.response.group.GroupMessageResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .result(ledgerService.sendMessage(groupId, content, file))
+                .build();
+    }
 }

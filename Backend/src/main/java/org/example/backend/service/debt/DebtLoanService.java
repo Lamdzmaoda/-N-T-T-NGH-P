@@ -38,6 +38,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.Objects;
 import java.util.List;
 
 @Service
@@ -55,6 +58,7 @@ public class DebtLoanService {
 
     @Transactional
     public DebtLoanResponse createDebtLoan(DebtLoanRequest request) {
+        validatePaymentDates(request.getNextPaymentDate(), request.getDueDate());
         User user = authenticationService.getUserByContext();
         String trimmedName = request.getName().trim();
 
@@ -131,6 +135,9 @@ public class DebtLoanService {
                 .interestRate(request.getInterestRate() != null ? request.getInterestRate() : BigDecimal.ZERO)
                 .disburseToWallet(disburseToWallet)
                 .status(status)
+                .monthlyPayment(request.getMonthlyPayment())
+                .nextPaymentDate(request.getNextPaymentDate())
+                .installmentDay(request.getNextPaymentDate() == null ? null : request.getNextPaymentDate().getDayOfMonth())
                 .dueDate(request.getDueDate())
                 .note(blankToNull(request.getNote()))
                 .bankName(blankToNull(request.getBankName()))
@@ -229,7 +236,7 @@ public class DebtLoanService {
     @Transactional
     public DebtLoanResponse updateDebtLoan(String id, DebtLoanUpdateRequest request) {
         User user = authenticationService.getUserByContext();
-        DebtLoan loan = debtLoanRepository.findByIdAndUserIdAndIsActiveTrue(id, user.getId())
+        DebtLoan loan = debtLoanRepository.findByIdAndUserIdForUpdate(id, user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.DEBT_LOAN_NOT_FOUND));
         Wallet wallet = loan.getWallet();
 
@@ -260,9 +267,17 @@ public class DebtLoanService {
         if (request.getInterestRate() != null) {
             loan.setInterestRate(request.getInterestRate());
         }
+        if (request.isClearMonthlyPayment() || request.getMonthlyPayment() != null) {
+            loan.setMonthlyPayment(request.isClearMonthlyPayment() ? null : request.getMonthlyPayment());
+        }
         if (request.getDueDate() != null) {
             loan.setDueDate(request.getDueDate());
         }
+        if (request.isClearNextPaymentDate() || request.getNextPaymentDate() != null) {
+            var next = request.isClearNextPaymentDate() ? null : request.getNextPaymentDate();
+            if (!Objects.equals(loan.getNextPaymentDate(), next)) setInstallmentDate(loan, next);
+        }
+        validatePaymentDates(loan.getNextPaymentDate(), loan.getDueDate());
         if (request.getNote() != null) {
             loan.setNote(blankToNull(request.getNote()));
         }
@@ -299,6 +314,16 @@ public class DebtLoanService {
         if (principalPaid.compareTo(loan.getRemainingAmount()) > 0) {
             throw new AppException(ErrorCode.INVALID_REPAYMENT_AMOUNT);
         }
+        var now = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var repDate = request.getRepaymentDate() != null ? request.getRepaymentDate() : now;
+        var installmentDate = request.getInstallmentDate();
+        if (installmentDate != null) {
+            if (!installmentDate.equals(loan.getNextPaymentDate())
+                    || DebtInstallmentSchedule.currentRemaining(loan) == null) {
+                throw new AppException(ErrorCode.DEBT_INSTALLMENT_CHANGED);
+            }
+            if (repDate.isAfter(now)) throw new AppException(ErrorCode.DEBT_REPAYMENT_IN_FUTURE);
+        }
 
         Wallet paymentWallet = walletRepository.findByIdAndUserIdAndIsActiveTrue(request.getPaymentWalletId(), user.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
@@ -310,7 +335,6 @@ public class DebtLoanService {
         paymentWallet.debit(totalPaid);
         walletRepository.save(paymentWallet);
 
-        LocalDateTime repDate = request.getRepaymentDate() != null ? request.getRepaymentDate() : LocalDateTime.now();
         String method = request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank()
                 ? request.getPaymentMethod().trim()
                 : "BANK_TRANSFER";
@@ -371,6 +395,12 @@ public class DebtLoanService {
                     .note(customNote != null ? "[Trả lãi] " + customNote : "Trả lãi vay: " + loan.getName())
                     .balanceAfter(paymentWallet.getBalance())
                     .build());
+        }
+
+        if (loan.getRemainingAmount().signum() == 0) {
+            setInstallmentDate(loan, null);
+        } else if (installmentDate != null) {
+            applyInstallmentPayment(loan, totalPaid);
         }
 
         DebtRepayment savedRepayment = debtRepaymentRepository.save(DebtRepayment.builder()
@@ -483,6 +513,9 @@ public class DebtLoanService {
                 .estimatedMonthlyInterest(calculateMonthlyInterest(loan))
                 .disburseToWallet(loan.getDisburseToWallet())
                 .status(resolveActualStatus(loan, today))
+                .monthlyPayment(loan.getMonthlyPayment())
+                .nextPaymentDate(loan.getNextPaymentDate())
+                .currentInstallmentRemaining(DebtInstallmentSchedule.currentRemaining(loan))
                 .dueDate(loan.getDueDate())
                 .note(loan.getNote())
                 .bankName(loan.getBankName())
@@ -497,5 +530,36 @@ public class DebtLoanService {
 
     private String blankToNull(String value) {
         return (value != null && !value.isBlank()) ? value.trim() : null;
+    }
+
+    private static void validatePaymentDates(LocalDate nextPaymentDate, LocalDate dueDate) {
+        if (nextPaymentDate != null && dueDate != null && nextPaymentDate.isAfter(dueDate)) {
+            throw new AppException(ErrorCode.DEBT_PAYMENT_DATE_INVALID);
+        }
+    }
+
+    private static void setInstallmentDate(DebtLoan loan, LocalDate date) {
+        loan.setNextPaymentDate(date);
+        loan.setInstallmentDay(date == null ? null : date.getDayOfMonth());
+        loan.setInstallmentPaid(BigDecimal.ZERO);
+    }
+
+    private static void applyInstallmentPayment(DebtLoan loan, BigDecimal totalPaid) {
+        var applied = DebtInstallmentSchedule.paid(loan).add(totalPaid);
+        if (applied.compareTo(loan.getMonthlyPayment()) < 0) {
+            loan.setInstallmentPaid(applied);
+            return;
+        }
+
+        int anchor = DebtInstallmentSchedule.anchor(loan);
+        var nextMonth = YearMonth.from(loan.getNextPaymentDate()).plusMonths(1);
+        var nextDate = DebtInstallmentSchedule.dateInMonth(nextMonth, anchor);
+        if (loan.getDueDate() != null && nextDate.isAfter(loan.getDueDate())) {
+            setInstallmentDate(loan, null);
+        } else {
+            loan.setInstallmentDay(anchor);
+            loan.setInstallmentPaid(BigDecimal.ZERO);
+            loan.setNextPaymentDate(nextDate);
+        }
     }
 }

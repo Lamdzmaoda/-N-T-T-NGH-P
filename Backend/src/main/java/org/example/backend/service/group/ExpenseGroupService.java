@@ -3,25 +3,23 @@ package org.example.backend.service.group;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.example.backend.dto.request.group.ExpenseGroupInvitationRequest;
-import org.example.backend.dto.request.group.ExpenseGroupRequest;
-import org.example.backend.dto.request.group.ExpenseGroupReviewRequest;
-import org.example.backend.dto.request.group.GroupMemberPaymentInfoRequest;
-import org.example.backend.dto.response.group.ExpenseGroupInvitationPreviewResponse;
-import org.example.backend.dto.response.group.ExpenseGroupInvitationResponse;
-import org.example.backend.dto.response.group.ExpenseGroupMemberResponse;
-import org.example.backend.dto.response.group.ExpenseGroupPageResponse;
-import org.example.backend.dto.response.group.ExpenseGroupResponse;
+import org.example.backend.dto.request.group.*;
+import org.example.backend.dto.response.group.*;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.group.ExpenseGroup;
 import org.example.backend.entity.group.ExpenseGroupMember;
 import org.example.backend.entity.group.ExpenseGroupMember.Status;
 import org.example.backend.enums.ExpenseGroupReviewDecision;
+import org.example.backend.enums.ExpenseGroupType;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
+import org.example.backend.repository.auth.UserRepository;
 import org.example.backend.repository.group.ExpenseGroupMemberRepository;
 import org.example.backend.repository.group.ExpenseGroupRepository;
+import org.example.backend.repository.group.FamilyTransactionShareRepository;
+import org.example.backend.repository.social.FriendshipRepository;
 import org.example.backend.service.auth.AuthenticationService;
+import org.example.backend.service.notification.NotificationPushService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +32,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +47,13 @@ public class ExpenseGroupService {
     ExpenseGroupMemberRepository memberRepository;
     AuthenticationService authenticationService;
     ExpenseGroupLedgerService ledgerService;
+    FriendshipRepository friendshipRepository;
+    UserRepository userRepository;
+    NotificationPushService notificationPushService;
+    FamilyTransactionShareRepository familyShareRepository;
+    FamilySnapshotService snapshots;
+    FamilyRealtimeService realtime;
+
 
     @Transactional
     public ExpenseGroupResponse create(ExpenseGroupRequest request) {
@@ -55,6 +61,8 @@ public class ExpenseGroupService {
         ExpenseGroup group = groupRepository.save(ExpenseGroup.builder()
                 .name(request.getName().strip())
                 .owner(owner)
+                .groupType(request.getGroupType() == null
+                        ? ExpenseGroupType.BILL_SPLIT : request.getGroupType())
                 .build());
 
         createMembership(group, owner, Status.ACTIVE);
@@ -74,10 +82,28 @@ public class ExpenseGroupService {
         ExpenseGroup group = groupRepository.findByIdAndIsDeletedFalse(groupId)
                 .orElseThrow(() -> new AppException(ErrorCode.EXPENSE_GROUP_NOT_FOUND));
 
-        if (!memberRepository.existsByExpenseGroup_IdAndUser_IdAndStatus(groupId, userId, Status.ACTIVE)) {
-            throw new AppException(ErrorCode.EXPENSE_GROUP_NOT_FOUND);
-        }
-        return groupView(group, userId);
+        ExpenseGroupMember me = memberRepository
+                .findByExpenseGroup_IdAndUser_IdAndStatus(groupId, userId, Status.ACTIVE)
+                .orElseThrow(() -> new AppException(ErrorCode.EXPENSE_GROUP_NOT_FOUND));
+
+        return ExpenseGroupResponse.builder()
+                .id(group.getId())
+                .name(group.getName())
+                .groupType(group.getGroupType())
+                .ownerDisplayName(displayName(group.getOwner()))
+                .owner(group.getOwner().getId().equals(userId))
+                .myBankName(me.getBankName())
+                .myBankAccount(me.getBankAccount())
+                .myBankAccountName(me.getBankAccountName())
+                .invitedUserIds(
+                        group.getOwner().getId().equals(userId)
+                                ? memberRepository.findByExpenseGroup_IdAndStatusOrderByIdAsc(groupId, Status.INVITED)
+                                .stream()
+                                .map(m -> m.getUser().getId())
+                                .toList()
+                                : List.of()
+                )
+                .build();
     }
 
     @Transactional
@@ -174,6 +200,7 @@ public class ExpenseGroupService {
         }
 
         membership.setStatus(target);
+        if (target == Status.ACTIVE) realtime.membershipChanged(membership.getExpenseGroup(), null);
         return memberView(membership);
     }
     @Transactional
@@ -199,11 +226,9 @@ public class ExpenseGroupService {
         }
         ExpenseGroupMember member = memberRepository.findByExpenseGroup_IdAndUser_IdAndStatus(groupId, userId, Status.ACTIVE)
                 .orElseThrow(() -> new AppException(ErrorCode.EXPENSE_GROUP_NOT_FOUND));
-        if (ledgerService.hasOpenBalanceOrPendingSettlement(groupId, member.getId())) {
-            throw new AppException(ErrorCode.GROUP_MEMBER_HAS_OPEN_BALANCE);
-        }
-        member.setStatus(Status.LEFT);
+        finishDeparture(group, member);
     }
+
     @Transactional
     public void removeMember(String groupId, String memberId) {
         ExpenseGroup group = findOwnedGroupForUpdate(groupId);
@@ -213,10 +238,140 @@ public class ExpenseGroupService {
         if (member.getUser().getId().equals(group.getOwner().getId())) {
             throw new AppException(ErrorCode.GROUP_OWNER_CANNOT_LEAVE);
         }
-        if (ledgerService.hasOpenBalanceOrPendingSettlement(groupId, member.getId())) {
+        finishDeparture(group, member);
+    }
+
+    private void finishDeparture(ExpenseGroup group, ExpenseGroupMember member) {
+        String groupId = group.getId();
+        if (group.getGroupType() == ExpenseGroupType.FAMILY_FINANCE) {
+            snapshots.archive(member);
+        } else if (ledgerService.hasOpenBalanceOrPendingSettlement(groupId, member.getId())) {
             throw new AppException(ErrorCode.GROUP_MEMBER_HAS_OPEN_BALANCE);
         }
         member.setStatus(Status.LEFT);
+        realtime.membershipChanged(group, member.getUser().getId());
+    }
+    @Transactional
+    public ExpenseGroupMemberResponse inviteFriend(String groupId, InviteFriendToGroupRequest request) {
+        ExpenseGroup group = findOwnedGroupForUpdate(groupId);
+        String ownerId = group.getOwner().getId();
+        String friendUserId = request.getFriendUserId();
+
+        if (!friendshipRepository.existsAcceptedBetween(ownerId, friendUserId)) {
+            throw new AppException(ErrorCode.FRIEND_NOT_ACCEPTED);
+        }
+
+        User friend = userRepository.findById(friendUserId)
+                .filter(u -> u.getIsActive() == null || u.getIsActive())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        ExpenseGroupMember existing = memberRepository.findByExpenseGroup_IdAndUser_Id(groupId, friendUserId)
+                .orElse(null);
+
+        ExpenseGroupMember member;
+        if (existing != null) {
+            if (existing.getStatus() == Status.ACTIVE) {
+                throw new AppException(ErrorCode.GROUP_MEMBER_ALREADY_EXISTS);
+            }
+            if (existing.getStatus() == Status.INVITED) {
+                throw new AppException(ErrorCode.GROUP_INVITATION_ALREADY_SENT);
+            }
+            // Nếu bạn bè đã gửi yêu cầu xin vào trước đó (PENDING), mời lại sẽ duyệt vào nhóm luôn
+            Status nextStatus = existing.getStatus() == Status.PENDING ? Status.ACTIVE : Status.INVITED;
+            existing.setStatus(nextStatus);
+            member = existing;
+        } else {
+            member = createMembership(group, friend, Status.INVITED);
+        }
+        if (member.getStatus() == Status.ACTIVE) realtime.membershipChanged(group, null);
+
+        notificationPushService.notify(
+                friend,
+                member.getStatus() == Status.ACTIVE
+                        ? "Bạn đã được duyệt vào nhóm " + group.getName()
+                        : "Lời mời tham gia nhóm " + group.getName(),
+                member.getStatus() == Status.ACTIVE
+                        ? displayName(group.getOwner()) + " đã chấp nhận bạn vào nhóm chi tiêu " + group.getName() + "."
+                        : displayName(group.getOwner()) + " đã mời bạn tham gia nhóm chi tiêu " + group.getName() + ".",
+                org.example.backend.enums.NotificationType.GROUP_INVITATION,
+                "/groups"
+        );
+        return memberView(member);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReceivedGroupInvitationResponse> listReceivedInvitations() {
+        String userId = authenticationService.getUserByContext().getId();
+        return memberRepository
+                .findByUser_IdAndStatusAndExpenseGroup_IsDeletedFalseOrderByCreatedAtDesc(userId, Status.INVITED)
+                .stream()
+                .map(m -> org.example.backend.dto.response.group.ReceivedGroupInvitationResponse.builder()
+                        .id(m.getId())
+                        .groupId(m.getExpenseGroup().getId())
+                        .groupName(m.getExpenseGroup().getName())
+                        .ownerDisplayName(displayName(m.getExpenseGroup().getOwner()))
+                        .createdAt(m.getCreatedAt())
+                        .build())
+                .toList();
+    }
+
+    @Transactional
+    public ExpenseGroupMemberResponse respondToInvitation(
+            String invitationId,
+            org.example.backend.dto.request.group.ExpenseGroupReviewRequest request) {
+        String userId = authenticationService.getUserByContext().getId();
+        ExpenseGroupMember member = memberRepository.findById(invitationId)
+                .filter(m -> m.getUser().getId().equals(userId))
+                .filter(m -> !m.getExpenseGroup().isDeleted())
+                .orElseThrow(() -> new AppException(ErrorCode.EXPENSE_GROUP_REQUEST_NOT_FOUND));
+
+        if (member.getStatus() != Status.INVITED) {
+            throw new AppException(ErrorCode.EXPENSE_GROUP_REQUEST_REVIEWED);
+        }
+
+        boolean approved = request.getDecision() == org.example.backend.enums.ExpenseGroupReviewDecision.APPROVE;
+        member.setStatus(approved ? Status.ACTIVE : Status.REJECTED);
+        if (approved) realtime.membershipChanged(member.getExpenseGroup(), null);
+
+        notificationPushService.notify(
+                member.getExpenseGroup().getOwner(),
+                approved ? "Thành viên mới đã vào nhóm" : "Lời mời nhóm bị từ chối",
+                displayName(member.getUser())
+                        + (approved ? " đã đồng ý tham gia nhóm " : " đã từ chối lời mời vào nhóm ")
+                        + member.getExpenseGroup().getName() + ".",
+                org.example.backend.enums.NotificationType.GROUP_INVITATION,
+                "/groups"
+        );
+        return memberView(member);
+    }
+    @Transactional
+    public ExpenseGroupResponse renameGroup(String groupId, ExpenseGroupRequest request) {
+        ExpenseGroup group = findOwnedGroupForUpdate(groupId);
+        group.setName(request.getName().strip());
+        return groupView(group, group.getOwner().getId());
+    }
+
+    @Transactional
+    public void deleteGroup(String groupId) {
+        ExpenseGroup group = findOwnedGroupForUpdate(groupId);
+
+        if (group.getGroupType() == ExpenseGroupType.FAMILY_FINANCE) {
+            realtime.disband(groupId);
+            snapshots.purge(groupId);
+            familyShareRepository.revokeForGroup(groupId, group.getOwner().getId());
+        } else {
+            List<ExpenseGroupMember> activeMembers = memberRepository
+                    .findByExpenseGroup_IdAndStatusOrderByIdAsc(groupId, Status.ACTIVE);
+            for (ExpenseGroupMember member : activeMembers) {
+                if (ledgerService.hasOpenBalanceOrPendingSettlement(groupId, member.getId())) {
+                    throw new AppException(ErrorCode.GROUP_MEMBER_HAS_OPEN_BALANCE);
+                }
+            }
+        }
+
+        group.setDeleted(true);
+        group.setInviteTokenHash(null);
+        group.setInviteExpiresAt(null);
     }
     private ExpenseGroupMember createMembership(ExpenseGroup group, User user, Status status) {
         return memberRepository.save(ExpenseGroupMember.builder()
@@ -252,6 +407,7 @@ public class ExpenseGroupService {
         return ExpenseGroupResponse.builder()
                 .id(group.getId())
                 .name(group.getName())
+                .groupType(group.getGroupType())
                 .ownerDisplayName(displayName(group.getOwner()))
                 .owner(group.getOwner().getId().equals(userId))
                 .build();
@@ -274,6 +430,9 @@ public class ExpenseGroupService {
 
         String username = user.getUsername();
         return username == null || username.contains("@") ? "Thành viên FinFlow" : username;
+    }
+    public static String avatarUrl(User user) {
+        return user.getProfile() != null ? user.getProfile().getAvatar_url() : null;
     }
 
     private static String hash(String token) {

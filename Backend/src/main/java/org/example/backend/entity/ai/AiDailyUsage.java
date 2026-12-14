@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -40,6 +41,10 @@ public class AiDailyUsage {
     @Builder.Default
     @Column(name = "scan_count", nullable = false)
     int scanCount = 0;
+
+    @Column(name = "token_count", nullable = false)
+    @ColumnDefault("0")
+    long tokenCount;
 
     @UpdateTimestamp
     @Column(name = "updated_at")

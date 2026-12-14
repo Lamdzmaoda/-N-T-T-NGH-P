@@ -4,6 +4,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.example.backend.dto.request.group.FamilyBudgetChanged;
+import org.example.backend.service.group.FamilyRealtimeService;
 import org.example.backend.dto.request.transaction.*;
 import org.example.backend.dto.response.transcation.TransactionResponse;
 import org.example.backend.entity.Category;
@@ -21,6 +23,7 @@ import org.example.backend.exception.ErrorCode;
 import org.example.backend.mapper.transaction.TransactionMapper;
 import org.example.backend.repository.categories.CategoryRepository;
 import org.example.backend.repository.debt.DebtLoanRepository;
+import org.example.backend.repository.group.FamilyTransactionShareRepository;
 import org.example.backend.repository.transaction.TransactionRepository;
 import org.example.backend.repository.wallet.WalletRepository;
 import org.example.backend.service.auth.AuthenticationService;
@@ -34,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 
 @Service // Đánh dấu là tầng Service, nơi xử lý logic nghiệp vụ
@@ -49,6 +53,8 @@ public class TransactionService {
     ApplicationEventPublisher eventPublisher;
     ExcelExportService excelExportService;
     DebtLoanRepository debtLoanRepository;
+    FamilyTransactionShareRepository familyShareRepository;
+    FamilyRealtimeService realtime;
 
     @Transactional
     public TransactionResponse createTransaction(TransactionRequest request) {
@@ -147,6 +153,11 @@ public class TransactionService {
             applyWalletBalanceDelta(wallet, getWalletDelta(transaction.getType(), amount).negate());
         }
         walletRepository.save(wallet);
+        if (transaction.getType() == TransactionType.EXPENSE) {
+            familyShareRepository.findOwnedShare(transaction.getId(), user.getId())
+                    .ifPresent(share -> realtime.dataChanged(share.getGroup().getId()));
+            familyShareRepository.revokeOwned(transaction.getId(), user.getId());
+        }
         transaction.setIsDeleted(true);
         transaction.setDeletedAt(LocalDateTime.now());
         transactionRepository.save(transaction);
@@ -212,7 +223,8 @@ public class TransactionService {
         Wallet oldWallet = transaction.getWallet();
         BigDecimal oldAmount = transaction.getAmount();
         TransactionType type = transaction.getType();
-
+        var oldDate = transaction.getTransactionDate();
+        var oldMonth = YearMonth.from(oldDate);
         BigDecimal newAmount = request.getAmount() != null ? request.getAmount() : oldAmount;
 
         Wallet newWallet = oldWallet;
@@ -257,6 +269,20 @@ public class TransactionService {
             transaction.setImageUrl(request.getImageUrl());
         }
         Transaction updatedTransaction = transactionRepository.save(transaction);
+        if (type == TransactionType.EXPENSE && (newAmount.compareTo(oldAmount) != 0
+                || !oldDate.equals(updatedTransaction.getTransactionDate()))) {
+            var newMonth = YearMonth.from(updatedTransaction.getTransactionDate());
+            familyShareRepository.findOwnedShare(updatedTransaction.getId(), user.getId())
+                    .ifPresent(share -> {
+                        String groupId = share.getGroup().getId();
+                        if (newAmount.compareTo(oldAmount) > 0 || !newMonth.equals(oldMonth)) {
+                            eventPublisher.publishEvent(new FamilyBudgetChanged(
+                                    groupId, newMonth, share.getFamilyCategory()));
+                        } else {
+                            realtime.dataChanged(groupId);
+                        }
+                    });
+        }
         log.info("User {} updated transaction {}", user.getUsername(), updatedTransaction.getId());
         return transactionMapper.toTransactionResponse(updatedTransaction);
     }
@@ -338,7 +364,7 @@ public class TransactionService {
         User user = authenticationService.getUserByContext();
 
         LocalDateTime startDateTime = filter.getStartDate() != null ? filter.getStartDate().atStartOfDay() : null;
-        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().atTime(23, 59, 59, 999999999) : null;
+        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().plusDays(1).atStartOfDay() : null;
         String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
         String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
         String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
@@ -362,7 +388,7 @@ public class TransactionService {
     public byte[] exportTransactionsToExcel(TransactionFilterRequest filter) throws IOException {
         User user = authenticationService.getUserByContext();
         LocalDateTime startDateTime = filter.getStartDate() != null ? filter.getStartDate().atStartOfDay() : null;
-        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().atTime(23, 59, 59, 999999999) : null;
+        LocalDateTime endDateTime = filter.getEndDate() != null ? filter.getEndDate().plusDays(1).atStartOfDay() : null;
         String keyword = filter.getKeyword() != null && !filter.getKeyword().isBlank() ? filter.getKeyword().trim() : null;
         String walletId = filter.getWalletId() != null && !filter.getWalletId().isBlank() ? filter.getWalletId().trim() : null;
         String categoryId = filter.getCategoryId() != null && !filter.getCategoryId().isBlank() ? filter.getCategoryId().trim() : null;
