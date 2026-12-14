@@ -5,6 +5,7 @@ export interface ContactMessage {
   name: string;
   email: string;
   subject?: string | null;
+  rating?: number | null;
   message: string;
   status: ContactStatus;
   adminNote?: string | null;
@@ -31,6 +32,7 @@ export interface ContactSubmitRequest {
   name: string;
   email: string;
   subject?: string;
+  rating?: number;
   message: string;
   website?: string; // honeypot
 }

@@ -16,6 +16,7 @@ public class ContactMessageResponse {
     String name;
     String email;
     String subject;
+    Integer rating;
     String message;
     ContactStatus status;
     String adminNote;

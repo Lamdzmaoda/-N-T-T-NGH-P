@@ -15,6 +15,15 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
 
     @Query("""
+        SELECT MIN(a.create_at) FROM AuditLog a
+        WHERE a.targetType = 'BLOG_POST'
+          AND a.targetId = :postId
+          AND (a.action = 'CONTENT_PUBLISH' OR
+               (a.action IN ('CONTENT_CREATE', 'CONTENT_UPDATE') AND a.detail LIKE '%(PUBLISHED)'))
+        """)
+    LocalDateTime findFirstBlogPublication(@Param("postId") String postId);
+
+    @Query("""
         SELECT a FROM AuditLog a
         WHERE (:keyword IS NULL OR :keyword = ''
                 OR LOWER(a.actorUsername) LIKE LOWER(CONCAT('%', :keyword, '%'))

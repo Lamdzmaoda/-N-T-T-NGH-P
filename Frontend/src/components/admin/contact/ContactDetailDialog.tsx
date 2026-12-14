@@ -95,6 +95,10 @@ const ContactDetailDialog = ({ contact, open, onOpenChange }: Props) => {
               <p className="text-foreground">{contact.subject || "—"}</p>
             </div>
 
+            {contact.rating != null && (
+              <p className="text-foreground">Đánh giá của người dùng · {contact.rating}/5 sao</p>
+            )}
+
             <div>
               <p className="text-[10px] font-semibold uppercase text-muted-foreground">Nội dung</p>
               <p className="whitespace-pre-wrap border border-border bg-muted/20 p-2 text-foreground">

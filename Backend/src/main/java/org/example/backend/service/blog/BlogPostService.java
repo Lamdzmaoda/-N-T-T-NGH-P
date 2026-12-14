@@ -12,17 +12,24 @@ import org.example.backend.dto.response.blog.BlogPostPublicResponse;
 import org.example.backend.entity.User.User;
 import org.example.backend.entity.blog.BlogPost;
 import org.example.backend.enums.BlogPostStatus;
+import org.example.backend.enums.NotificationType;
 import org.example.backend.exception.AppException;
 import org.example.backend.exception.ErrorCode;
+import org.example.backend.repository.audit.AuditLogRepository;
 import org.example.backend.repository.auth.UserRepository;
 import org.example.backend.repository.blog.BlogPostRepository;
 import org.example.backend.service.admin.AuditLogService;
+import org.example.backend.service.notification.NotificationPushService;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.text.Normalizer;
 import java.time.LocalDateTime;
@@ -37,6 +44,8 @@ public class BlogPostService {
     BlogPostRepository blogPostRepository;
     UserRepository userRepository;
     AuditLogService auditLogService;
+    AuditLogRepository auditLogRepository;
+    NotificationPushService notificationPushService;
 
     /* ==================== ADMIN ==================== */
 
@@ -65,19 +74,19 @@ public class BlogPostService {
                 .contentMarkdown(request.getContentMarkdown())
                 .thumbnailUrl(trimToNull(request.getThumbnailUrl()))
                 .tags(normalizeTags(request.getTags()))
-                .status(status)
-                .publishedAt(status == BlogPostStatus.PUBLISHED ? LocalDateTime.now() : null)
                 .authorId(actor != null ? actor.getId() : null)
                 .authorName(actor != null ? displayName(actor) : null)
                 .isDeleted(false)
                 .build();
 
+        boolean firstPublication = applyPublicationStatus(post, status);
         BlogPost saved = blogPostRepository.save(post);
-        auditLogService.record(
+        if (firstPublication) {
+            notifyPublication(saved);
+        }
+        auditAfterCommit(
                 AuditAction.CONTENT_CREATE,
-                "BLOG_POST",
-                saved.getId(),
-                saved.getTitle(),
+                saved,
                 "Tạo bài viết \"" + saved.getTitle() + "\" (" + saved.getStatus() + ")");
 
         return toAdminResponse(saved);
@@ -85,7 +94,7 @@ public class BlogPostService {
 
     @Transactional
     public AdminBlogPostResponse update(String id, AdminBlogPostRequest request) {
-        BlogPost post = findActiveById(id);
+        BlogPost post = lockActiveById(id);
         BlogPostStatus newStatus = parseStatusOrDefault(request.getStatus(), post.getStatus());
         String slug = resolveUniqueSlug(request.getSlug(), request.getTitle(), post.getId());
 
@@ -96,20 +105,14 @@ public class BlogPostService {
         post.setThumbnailUrl(trimToNull(request.getThumbnailUrl()));
         post.setTags(normalizeTags(request.getTags()));
 
-        if (newStatus == BlogPostStatus.PUBLISHED && post.getPublishedAt() == null) {
-            post.setPublishedAt(LocalDateTime.now());
-        }
-        if (newStatus == BlogPostStatus.DRAFT) {
-            post.setPublishedAt(null);
-        }
-        post.setStatus(newStatus);
-
+        boolean firstPublication = applyPublicationStatus(post, newStatus);
         BlogPost saved = blogPostRepository.save(post);
-        auditLogService.record(
+        if (firstPublication) {
+            notifyPublication(saved);
+        }
+        auditAfterCommit(
                 AuditAction.CONTENT_UPDATE,
-                "BLOG_POST",
-                saved.getId(),
-                saved.getTitle(),
+                saved,
                 "Cập nhật bài viết \"" + saved.getTitle() + "\" (" + saved.getStatus() + ")");
 
         return toAdminResponse(saved);
@@ -117,36 +120,34 @@ public class BlogPostService {
 
     @Transactional
     public AdminBlogPostResponse updateStatus(String id, AdminBlogStatusRequest request) {
-        BlogPost post = findActiveById(id);
+        BlogPost post = lockActiveById(id);
         BlogPostStatus newStatus = parseStatusRequired(request.getStatus());
 
-        post.setStatus(newStatus);
+        boolean firstPublication = applyPublicationStatus(post, newStatus);
+        BlogPost saved = blogPostRepository.save(post);
+        if (firstPublication) {
+            notifyPublication(saved);
+        }
         if (newStatus == BlogPostStatus.PUBLISHED) {
-            if (post.getPublishedAt() == null) {
-                post.setPublishedAt(LocalDateTime.now());
-            }
-            auditLogService.record(AuditAction.CONTENT_PUBLISH, "BLOG_POST", post.getId(), post.getTitle(),
+            auditAfterCommit(AuditAction.CONTENT_PUBLISH, saved,
                     "Xuất bản bài viết \"" + post.getTitle() + "\"");
         } else {
-            post.setPublishedAt(null);
-            auditLogService.record(AuditAction.CONTENT_UNPUBLISH, "BLOG_POST", post.getId(), post.getTitle(),
+            auditAfterCommit(AuditAction.CONTENT_UNPUBLISH, saved,
                     "Gỡ xuất bản bài viết \"" + post.getTitle() + "\"");
         }
 
-        return toAdminResponse(blogPostRepository.save(post));
+        return toAdminResponse(saved);
     }
 
     @Transactional
     public void delete(String id) {
-        BlogPost post = findActiveById(id);
+        BlogPost post = lockActiveById(id);
         post.setIsDeleted(true);
         blogPostRepository.save(post);
 
-        auditLogService.record(
+        auditAfterCommit(
                 AuditAction.CONTENT_DELETE,
-                "BLOG_POST",
-                post.getId(),
-                post.getTitle(),
+                post,
                 "Xóa (mềm) bài viết \"" + post.getTitle() + "\"");
     }
 
@@ -165,7 +166,74 @@ public class BlogPostService {
         return toPublicResponse(post);
     }
 
+    @Transactional(readOnly = true)
+    public BlogPostPublicResponse getPublishedById(String id) {
+        return blogPostRepository.findByIdAndStatusAndIsDeletedFalse(id, BlogPostStatus.PUBLISHED)
+                .map(this::toPublicResponse)
+                .orElseThrow(() -> new AppException(ErrorCode.BLOG_POST_NOT_FOUND));
+    }
+
     /* ==================== HELPERS ==================== */
+
+    private BlogPost lockActiveById(String id) {
+        return blogPostRepository.lockActiveById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.BLOG_POST_NOT_FOUND));
+    }
+
+    private boolean applyPublicationStatus(BlogPost post, BlogPostStatus newStatus) {
+        if (post.getFirstPublishedAt() == null && post.getStatus() == BlogPostStatus.PUBLISHED) {
+            // Bài đã xuất bản trước khi có tính năng thông báo.
+            post.setFirstPublishedAt(post.getPublishedAt() != null ? post.getPublishedAt() : LocalDateTime.now());
+        }
+        post.setStatus(newStatus);
+        if (newStatus != BlogPostStatus.PUBLISHED) {
+            post.setPublishedAt(null);
+            return false;
+        }
+        if (post.getPublishedAt() == null) {
+            post.setPublishedAt(LocalDateTime.now());
+        }
+        if (post.getFirstPublishedAt() != null) {
+            return false;
+        }
+        if (post.getId() != null) {
+            LocalDateTime previousPublication = auditLogRepository.findFirstBlogPublication(post.getId());
+            if (previousPublication != null) {
+                post.setFirstPublishedAt(previousPublication);
+                return false;
+            }
+        }
+        post.setFirstPublishedAt(post.getPublishedAt());
+        return true;
+    }
+
+    private void auditAfterCommit(String action, BlogPost post, String detail) {
+        String postId = post.getId();
+        String title = post.getTitle();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    auditLogService.record(action, "BLOG_POST", postId, title, detail);
+                } catch (RuntimeException ex) {
+                    log.warn("Không ghi được nhật ký bài viết {}", postId, ex);
+                }
+            }
+        });
+    }
+
+    private void notifyPublication(BlogPost post) {
+        String actionUrl = "/blog/" + post.getId();
+        Slice<User> recipients = userRepository.findActiveNotificationRecipients(PageRequest.of(0, 100));
+        while (true) {
+            recipients.forEach(user -> notificationPushService.notifyAfterCommit(
+                    user, "Bài viết mới", post.getTitle(), NotificationType.SYSTEM, actionUrl));
+            if (!recipients.hasNext()) {
+                return;
+            }
+            recipients = userRepository.findActiveNotificationRecipients(recipients.nextPageable());
+        }
+    }
 
     private BlogPost findActiveById(String id) {
         return blogPostRepository.findByIdAndIsDeletedFalse(id)

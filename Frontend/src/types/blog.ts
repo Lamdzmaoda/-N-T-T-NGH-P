@@ -26,6 +26,11 @@ export interface BlogPostRequest {
   status: BlogPostStatus;
 }
 
+export type PublishedBlogPost = Pick<
+  BlogPost,
+  "id" | "title" | "slug" | "summary" | "contentMarkdown" | "thumbnailUrl" | "tags" | "publishedAt" | "authorName"
+>;
+
 export interface BlogPostFilterParams {
   keyword?: string;
   status?: BlogPostStatus | "";

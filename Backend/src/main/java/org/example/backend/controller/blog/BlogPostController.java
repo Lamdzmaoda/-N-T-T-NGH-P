@@ -44,4 +44,13 @@ public class BlogPostController {
                 .result(blogPostService.getPublishedBySlug(slug))
                 .build();
     }
+
+    @GetMapping("/id/{id}")
+    @Operation(summary = "Chi tiết bài viết theo mã bài")
+    public ApiResponse<BlogPostPublicResponse> getPostById(@PathVariable String id) {
+        return ApiResponse.<BlogPostPublicResponse>builder()
+                .code(HttpStatus.OK.value())
+                .result(blogPostService.getPublishedById(id))
+                .build();
+    }
 }

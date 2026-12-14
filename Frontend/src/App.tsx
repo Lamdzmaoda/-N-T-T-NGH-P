@@ -12,6 +12,7 @@ import AdminAuditLogPage from "./pages/Admin/AdminAuditLogPage";
 import AdminBlogListPage from "./pages/Admin/AdminBlogListPage";
 import AdminContactListPage from "./pages/Admin/AdminContactListPage";
 import ContactPage from "./pages/Public/ContactPage";
+import BlogPostPage from "./pages/Public/BlogPostPage";
 import OAuth2CallbackPage from "./pages/auth/OAuth2CallbackPage";
 import ProfilePage from "./pages/User/ProfilePage";
 import WalletsPage from "./pages/User/WalletsPage";
@@ -49,6 +50,7 @@ function App() {
           <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage/>}/>
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/blog/:postId" element={<BlogPostPage />} />
 
           {/* private routes */}
           <Route element={<ProtectedRoute />}>

@@ -4,6 +4,7 @@ import jakarta.persistence.LockModeType;
 import org.example.backend.entity.User.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -68,6 +69,13 @@ public interface UserRepository extends JpaRepository<User,String> {
 
     @Query("SELECT COUNT(u) FROM User u WHERE (u.isActive IS NULL OR u.isActive = true)")
     long countActiveUsers();
+
+    @Query("""
+            SELECT u FROM User u
+            WHERE (u.isActive IS NULL OR u.isActive = true)
+            ORDER BY u.id
+            """)
+    Slice<User> findActiveNotificationRecipients(Pageable pageable);
 
     @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = false")
     long countLockedUsers();

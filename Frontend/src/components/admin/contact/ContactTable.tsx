@@ -95,6 +95,7 @@ export const ContactTable = ({ onView }: Props) => {
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="truncate font-medium text-foreground">{item.subject || "(Không có chủ đề)"}</span>
+                        {item.rating != null && <span className="text-xs text-muted-foreground">{item.rating}/5 sao</span>}
                         <span className="max-w-md truncate text-[10px] text-muted-foreground">{item.message}</span>
                       </div>
                     </TableCell>

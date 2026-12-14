@@ -1,6 +1,8 @@
 package org.example.backend.dto.request.contact;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -24,6 +26,10 @@ public class ContactSubmitRequest {
 
     @Size(max = 200, message = "Chủ đề tối đa 200 ký tự")
     String subject;
+
+    @Min(value = 1, message = "Đánh giá phải từ 1 đến 5 sao")
+    @Max(value = 5, message = "Đánh giá phải từ 1 đến 5 sao")
+    Integer rating;
 
     @NotBlank(message = "Nội dung không được để trống")
     @Size(max = 5000, message = "Nội dung tối đa 5000 ký tự")

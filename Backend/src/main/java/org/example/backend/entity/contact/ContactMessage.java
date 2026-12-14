@@ -36,6 +36,8 @@ public class ContactMessage {
     @Column(length = 200)
     String subject;
 
+    Integer rating;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     String message;
 

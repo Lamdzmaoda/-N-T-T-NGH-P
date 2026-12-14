@@ -52,6 +52,9 @@ public class BlogPost {
 
     LocalDateTime publishedAt;
 
+    // Giữ mốc này khi gỡ xuất bản để bài viết chỉ phát thông báo một lần.
+    LocalDateTime firstPublishedAt;
+
     String authorId;
     String authorName;
 
