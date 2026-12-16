@@ -3,6 +3,7 @@ package org.example.backend.entity.group;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.example.backend.enums.ExpenseGroupType;
 import org.example.backend.enums.GroupSplitMode;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
@@ -61,6 +62,14 @@ public class GroupExpense {
 
     @Column(name = "is_deleted", nullable = false)
     boolean isDeleted;
+
+    @Column(name = "voided_by_name", length = 120)
+    String voidedByName;
+
+    @Column(name = "voided_at")
+    Instant voidedAt;
+
+
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

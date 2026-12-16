@@ -138,7 +138,7 @@ class RecurringTransactionProcessorTest {
 
         ArgumentCaptor<String> msg = ArgumentCaptor.forClass(String.class);
         verify(notificationPushService, times(1)).notify(eq(user), eq("Giao dịch định kỳ bị bỏ qua"),
-                msg.capture(), eq(NotificationType.SYSTEM), eq("/transactions"));
+                msg.capture(), eq(NotificationType.SYSTEM), eq("/recurring-transactions"));
         assertThat(msg.getValue()).contains("bỏ qua 3 kỳ");
         verify(notificationPushService, never()).notify(eq(user), eq("Đã tạo giao dịch định kỳ"),
                 anyString(), any(NotificationType.class), anyString());
@@ -163,7 +163,7 @@ class RecurringTransactionProcessorTest {
                 .contains("đã tạo 2 giao dịch")
                 .contains("bỏ qua 1 kỳ");
         verify(notificationPushService).notify(eq(user), eq("Giao dịch định kỳ bị bỏ qua"),
-                anyString(), eq(NotificationType.SYSTEM), eq("/transactions"));
+                anyString(), eq(NotificationType.SYSTEM), eq("/recurring-transactions"));
     }
 
     @Test
@@ -182,7 +182,7 @@ class RecurringTransactionProcessorTest {
         verify(transactionService, never()).createGeneratedTransaction(
                 any(), any(), any(), any(), any(), any(), any(), any());
         verify(notificationPushService).notify(eq(user), eq("Lịch giao dịch định kỳ đã tạm dừng"),
-                anyString(), eq(NotificationType.SYSTEM), eq("/transactions"));
+                anyString(), eq(NotificationType.SYSTEM), eq("/recurring-transactions"));
     }
 
     @Test
@@ -293,6 +293,6 @@ class RecurringTransactionProcessorTest {
         verify(transactionService, never()).createGeneratedTransfer(
                 any(), any(), any(), any(), any(), any(), any());
         verify(notificationPushService).notify(eq(user), eq("Lịch giao dịch định kỳ đã tạm dừng"),
-                anyString(), eq(NotificationType.SYSTEM), eq("/transactions"));
+                anyString(), eq(NotificationType.SYSTEM), eq("/recurring-transactions"));
     }
 }

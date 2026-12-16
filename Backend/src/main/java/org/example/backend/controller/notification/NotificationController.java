@@ -49,4 +49,12 @@ public class NotificationController {
                 .result("Đã đánh dấu tất cả là đã đọc")
                 .build();
     }
+
+    @DeleteMapping("/{id}")
+    public ApiResponse<String> deleteNotification(@PathVariable String id) {
+        notificationService.deleteNotification(id);
+        return ApiResponse.<String>builder()
+                .result("Đã xóa thông báo")
+                .build();
+    }
 }

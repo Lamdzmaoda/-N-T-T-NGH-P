@@ -40,7 +40,7 @@ export function GoalAppearancePicker({ icon, color, onIconChange, onColorChange 
           {icons.map(({ key, label, Icon }) => (
             <button key={key} type="button" aria-label={label} title={label} aria-pressed={icon === key}
               onClick={() => onIconChange(key)}
-              className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 aria-pressed:border-blue-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-700">
+              className="grid size-9 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-muted aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-foreground">
               <Icon className="size-4" aria-hidden="true" />
             </button>
           ))}
@@ -57,7 +57,7 @@ export function GoalAppearancePicker({ icon, color, onIconChange, onColorChange 
             </button>
           ))}
           <input type="color" aria-label="Chọn màu tùy chỉnh" value={color} onChange={(event) => onColorChange(event.target.value)}
-            className="h-7 w-9 cursor-pointer rounded border border-slate-200 bg-white" />
+            className="h-7 w-9 cursor-pointer rounded border border-border bg-card" />
         </div>
       </fieldset>
     </>

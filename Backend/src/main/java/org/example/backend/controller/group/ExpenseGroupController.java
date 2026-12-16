@@ -11,16 +11,14 @@ import org.example.backend.dto.request.group.ExpenseGroupInvitationRequest;
 import org.example.backend.dto.request.group.ExpenseGroupRequest;
 import org.example.backend.dto.request.group.ExpenseGroupReviewRequest;
 import org.example.backend.dto.request.group.GroupMemberPaymentInfoRequest;
-import org.example.backend.dto.response.group.ExpenseGroupInvitationPreviewResponse;
-import org.example.backend.dto.response.group.ExpenseGroupInvitationResponse;
-import org.example.backend.dto.response.group.ExpenseGroupMemberResponse;
-import org.example.backend.dto.response.group.ExpenseGroupPageResponse;
-import org.example.backend.dto.response.group.ExpenseGroupResponse;
+import org.example.backend.dto.response.group.*;
 import org.example.backend.service.group.ExpenseGroupService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/groups")
@@ -145,6 +143,54 @@ public class ExpenseGroupController {
             @PathVariable String groupId,
             @PathVariable String memberId) {
         expenseGroupService.removeMember(groupId, memberId);
+        return ApiResponse.<Void>builder()
+                .code(HttpStatus.OK.value())
+                .build();
+    }
+    @PostMapping("/{groupId}/invite-friend")
+    @Operation(summary = "Chủ nhóm thêm bạn bè vào nhóm")
+    public ApiResponse<ExpenseGroupMemberResponse> inviteFriend(
+            @PathVariable String groupId,
+            @RequestBody @Valid org.example.backend.dto.request.group.InviteFriendToGroupRequest request) {
+        return ApiResponse.<ExpenseGroupMemberResponse>builder()
+                .code(HttpStatus.OK.value())
+                .result(expenseGroupService.inviteFriend(groupId, request))
+                .build();
+    }
+    @GetMapping("/invitations/received")
+    @Operation(summary = "Danh sách lời mời vào nhóm mà tôi nhận được")
+    public ApiResponse<List<ReceivedGroupInvitationResponse>> listReceivedInvitations() {
+        return ApiResponse.<List<org.example.backend.dto.response.group.ReceivedGroupInvitationResponse>>builder()
+                .code(HttpStatus.OK.value())
+                .result(expenseGroupService.listReceivedInvitations())
+                .build();
+    }
+
+    @PatchMapping("/invitations/{invitationId}")
+    @Operation(summary = "Người được mời xác nhận hoặc từ chối lời mời vào nhóm")
+    public ApiResponse<ExpenseGroupMemberResponse> respondToInvitation(
+            @PathVariable String invitationId,
+            @RequestBody @Valid org.example.backend.dto.request.group.ExpenseGroupReviewRequest request) {
+        return ApiResponse.<ExpenseGroupMemberResponse>builder()
+                .code(HttpStatus.OK.value())
+                .result(expenseGroupService.respondToInvitation(invitationId, request))
+                .build();
+    }
+    @PatchMapping("/{groupId}")
+    @Operation(summary = "Chủ nhóm đổi tên nhóm chi tiêu")
+    public ApiResponse<ExpenseGroupResponse> renameGroup(
+            @PathVariable String groupId,
+            @RequestBody @Valid ExpenseGroupRequest request) {
+        return ApiResponse.<ExpenseGroupResponse>builder()
+                .code(HttpStatus.OK.value())
+                .result(expenseGroupService.renameGroup(groupId, request))
+                .build();
+    }
+
+    @DeleteMapping("/{groupId}")
+    @Operation(summary = "Chủ nhóm giải tán nhóm (khi mọi thành viên đã tất toán công nợ)")
+    public ApiResponse<Void> deleteGroup(@PathVariable String groupId) {
+        expenseGroupService.deleteGroup(groupId);
         return ApiResponse.<Void>builder()
                 .code(HttpStatus.OK.value())
                 .build();

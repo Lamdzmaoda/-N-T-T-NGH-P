@@ -13,4 +13,6 @@ public enum NotificationType {
     DEBT_DUE_SOON,             // Khoản vay sắp đến hạn thanh toán
     RECURRING_DUE_SOON,        // Lịch giao dịch định kỳ sắp đến hạn
     RECURRING_EXECUTED,        // Đã sinh giao dịch định kỳ (tổng kết nhiều kỳ)
+    AI_SPENDING_ANOMALY,       // AI phát hiện chi tiêu bất thường
+    AI_MONTHLY_REPORT,         // AI nhắc xem báo cáo tài chính tổng kết tháng
 }

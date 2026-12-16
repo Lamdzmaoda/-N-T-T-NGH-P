@@ -42,5 +42,26 @@ export const ERROR_MESSAGES: Record<number, string> = {
   1034: "Tài khoản chưa được kích hoạt qua email. Vui lòng xác thực mã OTP!",
   1035: "Email này đã được sử dụng trong hệ thống",
   1038: "Số tiền rút vượt quá số dư của mục tiêu tiết kiệm.",
+    // Lỗi Quản trị người dùng
+  1111: "Không tìm thấy vai trò",
+  1112: "Bạn không thể khóa hoặc hạ quyền chính mình",
+  1113: "Hệ thống phải còn ít nhất một quản trị viên đang hoạt động",
+  // Lỗi phân quyền (RBAC)
+  1114: "Vai trò này đã tồn tại",
+  1115: "Không thể xóa vai trò đang được gán cho người dùng",
+  1116: "Không thể xóa vai trò hệ thống",
+  1117: "Không tìm thấy quyền",
+  1118: "Quyền này đã tồn tại",
+  1119: "Không thể xóa quyền đang được gán cho vai trò",
+  // Nhật ký hoạt động
+  1120: "Không tìm thấy bản ghi nhật ký",
+  // Blog CMS
+  1121: "Không tìm thấy bài viết",
+  1122: "Slug bài viết đã tồn tại",
+  1123: "Trạng thái bài viết không hợp lệ",
+  // Liên hệ
+  1124: "Không tìm thấy tin nhắn liên hệ",
+  1125: "Bạn gửi liên hệ quá nhanh, vui lòng thử lại sau vài phút",
+  1126: "Trạng thái liên hệ không hợp lệ",
   9999: "Lỗi hệ thống! Vui lòng thử lại sau",
 };

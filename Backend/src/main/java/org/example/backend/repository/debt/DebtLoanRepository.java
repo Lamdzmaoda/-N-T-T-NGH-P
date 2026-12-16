@@ -15,6 +15,8 @@ import java.util.Optional;
 
 @Repository
 public interface DebtLoanRepository extends JpaRepository<DebtLoan, String> {
+    List<DebtLoan> findByUserIdAndIsActiveTrueAndDueDateGreaterThanEqualAndDueDateLessThan(
+            String userId, LocalDate start, LocalDate end);
 
     List<DebtLoan> findByUserIdAndIsActiveTrueOrderByCreatedAtDesc(String userId);
 

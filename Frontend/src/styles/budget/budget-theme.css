@@ -1,11 +1,9 @@
-/* Dùng bảng màu của Tổng quan và Giao dịch trong phạm vi màn Ngân sách. */
-.budget-theme,
-.savings-theme {
-  --background: color-mix(in oklab, var(--color-slate-50) 60%, white);
+/* Chỉ áp dụng bảng màu sáng cho Ngân sách / Tiết kiệm / Ví / Sổ nợ / Báo cáo khi không ở Dark Mode */
+:root:not(.dark) .budget-theme,
+:root:not(.dark) .savings-theme {
   --foreground: var(--color-slate-900);
   --card: white;
   --card-foreground: var(--color-slate-900);
-  --muted-foreground: var(--color-slate-500);
   --muted: var(--color-slate-100);
   --border: var(--color-slate-200);
   --input: var(--color-slate-200);

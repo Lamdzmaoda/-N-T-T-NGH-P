@@ -4,7 +4,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.example.backend.dto.request.analytics.ForecastRequest;
 import org.example.backend.dto.response.ai.TransactionDraftDto;
+import org.example.backend.dto.response.analytics.ForecastResponse;
+import org.example.backend.dto.response.analytics.HealthResponse;
 import org.example.backend.entity.*;
 import org.example.backend.entity.debt.DebtLoan;
 import org.example.backend.enums.CategoryType;
@@ -17,6 +20,10 @@ import org.example.backend.repository.debt.DebtLoanRepository;
 import org.example.backend.repository.saving.SavingGoalRepository;
 import org.example.backend.repository.transaction.TransactionRepository;
 import org.example.backend.repository.wallet.WalletRepository;
+import org.example.backend.service.analytics.ForecastService;
+import org.example.backend.service.analytics.HealthService;
+import org.example.backend.service.analytics.SpendingAnomalyService;
+import org.example.backend.service.analytics.MonthlyReportService;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tool.annotation.Tool;
@@ -29,10 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -49,6 +55,10 @@ public class FinFlowAiTools {
     SavingGoalRepository savingGoalRepository;
     DebtLoanRepository debtLoanRepository;
     VectorStore vectorStore;
+    HealthService healthService;
+    ForecastService forecastService;
+    SpendingAnomalyService spendingAnomalyService;
+    MonthlyReportService monthlyReportService;
 
     private String getUserId(ToolContext toolContext) {
         Object userId = toolContext.getContext().get("userId");
@@ -479,6 +489,254 @@ public class FinFlowAiTools {
                 limit, currentYm.getMonthValue(), currentYm.getYear(), top3
         );
     }
+    @Transactional(readOnly = true)
+    @Tool(description = "Lấy điểm Sức khỏe tài chính hiện tại (thang 100), xếp loại, độ bao phủ dữ liệu và điểm chi tiết từng tiêu chí trong 5 tiêu chí để giải thích và gợi ý cải thiện")
+    public String getFinancialHealthAnalysis(
+            @ToolParam(description = "Chỉ truyền true nếu người dùng nói rõ hiện không có nợ. Nếu chưa xác nhận thì để trống.", required = false) Boolean confirmNoDebt,
+            ToolContext toolContext
+    ) {
+        String userId = getUserId(toolContext);
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        HealthResponse health = healthService.calculate(userId, today, Boolean.TRUE.equals(confirmNoDebt));
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("Sức khỏe tài chính tạm tính đến %s:\n", today));
+        if (health.getScore() == null) {
+            sb.append("- Tổng điểm: chưa đủ dữ liệu để chấm.\n");
+        } else {
+            sb.append(String.format("- Tổng điểm: %d/100 (%s), làm tròn %d ÷ %d × 100.\n",
+                    health.getScore(), health.getLevel(), health.getEarned(), health.getAvailable()));
+        }
+        sb.append(String.format("- Điểm đạt: %d/%d (Độ bao phủ dữ liệu: %d%%)\n",
+                health.getEarned(), health.getAvailable(), health.getAvailable()));
+        sb.append("- Chi tiết 5 tiêu chí:\n");
+        for (HealthResponse.Criterion c : health.getCriteria()) {
+            String points = c.available() > 0 ? "%d/%d điểm".formatted(c.earned(), c.available()) : "chưa chấm";
+            sb.append(String.format("  • %s: %s (tối đa %d) — %s\n",
+                    c.name(), points, c.weight(), c.detail()));
+        }
+        return sb.toString();
+    }
+
+    @Tool(description = "Kiểm tra danh mục chi tiêu tăng bất thường so với cùng kỳ và liệt kê tối đa 3 khoản chi lớn nhất tháng")
+    public String detectSpendingAnomalies(ToolContext toolContext) {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var report = spendingAnomalyService.analyze(getUserId(toolContext), today);
+
+        if (report.largestExpenses().isEmpty()) {
+            return "Tháng này chưa có khoản chi theo danh mục để phân tích.";
+        }
+
+        var result = new StringBuilder("Phân tích chi tiêu đến ngày %s\n".formatted(report.through()));
+        if (report.comparableCategories() == 0) {
+            result.append("Chưa có dữ liệu cùng kỳ để đánh giá mức tăng.\n");
+        } else if (report.anomalies().isEmpty()) {
+            result.append("Chưa có danh mục nào vượt cả hai ngưỡng 20% và 100.000 ₫ trong phần có dữ liệu đối chiếu.\n");
+        } else {
+            report.anomalies().forEach(anomaly ->
+                    result.append("- ").append(anomaly.summary()).append('\n'));
+        }
+
+        result.append("\nCác khoản chi lớn nhất tháng này\n");
+        for (var expense : report.largestExpenses()) {
+            result.append("- %s · %s · %s\n".formatted(
+                    expense.description(), formatVnd(expense.amount()), expense.date()));
+        }
+        return result.toString();
+    }
+
+    @Transactional(readOnly = true)
+    @Tool(description = "Phân tích hành vi và tần suất chi tiêu trong 30 ngày gần nhất (số lần chi, tổng tiền theo danh mục, chi cuối tuần vs ngày thường, hoặc lọc theo từ khóa như 'đặt đồ ăn', 'cà phê', 'grab')")
+    public String analyzeSpendingBehavior(
+            @ToolParam(description = "Từ khóa cụ thể muốn lọc trên danh mục/ghi chú (để trống nếu muốn phân tích tổng thể 30 ngày)", required = false) String keyword,
+            ToolContext toolContext
+    ) {
+        String userId = getUserId(toolContext);
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        LocalDate start = today.minusDays(29);
+
+        List<Transaction> txs = transactionRepository.findDashboardTransactionsBetween(
+                userId, start.atStartOfDay(), today.atTime(23, 59, 59));
+
+        String kw = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+        int kwCount = 0;
+        BigDecimal kwTotal = BigDecimal.ZERO;
+
+        Map<String, Integer> countByCat = new HashMap<>();
+        Map<String, BigDecimal> sumByCat = new HashMap<>();
+        BigDecimal weekendSum = BigDecimal.ZERO;
+        BigDecimal weekdaySum = BigDecimal.ZERO;
+        int totalCount = 0;
+
+        for (Transaction tx : txs) {
+            if (tx.getType() != TransactionType.EXPENSE) continue;
+            totalCount++;
+            String catName = tx.getCategory() != null ? tx.getCategory().getName() : "Khác";
+            String note = tx.getNote() != null ? tx.getNote() : "";
+
+            countByCat.merge(catName, 1, Integer::sum);
+            sumByCat.merge(catName, tx.getAmount(), BigDecimal::add);
+
+            DayOfWeek dow = tx.getTransactionDate().getDayOfWeek();
+            if (dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY) {
+                weekendSum = weekendSum.add(tx.getAmount());
+            } else {
+                weekdaySum = weekdaySum.add(tx.getAmount());
+            }
+
+            if (!kw.isEmpty() && (catName.toLowerCase(Locale.ROOT).contains(kw)
+                    || note.toLowerCase(Locale.ROOT).contains(kw))) {
+                kwCount++;
+                kwTotal = kwTotal.add(tx.getAmount());
+            }
+        }
+
+        if (totalCount == 0) {
+            return "Trong 30 ngày qua chưa có giao dịch chi tiêu nào.";
+        }
+
+        StringBuilder sb = new StringBuilder(String.format("Hành vi chi tiêu 30 ngày gần nhất (%s đến %s):\n", start, today));
+        if (!kw.isEmpty()) {
+            BigDecimal avg = kwCount > 0
+                    ? kwTotal.divide(BigDecimal.valueOf(kwCount), 0, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO;
+            sb.append(String.format("- Khớp từ khóa \"%s\": %d lần, tổng %s (TB %s/lần)\n",
+                    keyword.trim(), kwCount, formatVnd(kwTotal), formatVnd(avg)));
+        }
+
+        List<Map.Entry<String, Integer>> topFreq = new ArrayList<>(countByCat.entrySet());
+        topFreq.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+        sb.append("- Top danh mục chi thường xuyên nhất:\n");
+        for (int i = 0; i < Math.min(5, topFreq.size()); i++) {
+            String cat = topFreq.get(i).getKey();
+            int c = topFreq.get(i).getValue();
+            BigDecimal sum = sumByCat.getOrDefault(cat, BigDecimal.ZERO);
+            BigDecimal avg = sum.divide(BigDecimal.valueOf(c), 0, RoundingMode.HALF_UP);
+            sb.append(String.format("  • %s: %d lần, tổng %s (TB %s/lần)\n", cat, c, formatVnd(sum), formatVnd(avg)));
+        }
+
+        sb.append(String.format("- Phân bổ thời điểm: Ngày thường %s | Cuối tuần (T7–CN) %s",
+                formatVnd(weekdaySum), formatVnd(weekendSum)));
+        return sb.toString();
+    }
+
+    @Transactional(readOnly = true)
+    @Tool(description = "Mô phỏng khoản mua vào ngày người dùng yêu cầu, so số dư có và không mua, kèm các kỳ trả nợ và khoản chi định kỳ trong kỳ dự báo")
+    public String simulateLargePurchase(
+            @ToolParam(description = "Tên khoản mua dự kiến (VD: Mua laptop, Đi du lịch)") String itemName,
+            @ToolParam(description = "Số tiền dự kiến bằng VNĐ (số nguyên dương, VD: 20000000)") long amountVnd,
+            @ToolParam(description = "Ngày mua dự kiến theo yyyy-MM-dd, giờ Việt Nam. Chỉ bỏ trống nếu người dùng không nêu ngày và chấp nhận mua hôm nay.", required = false) String purchaseDate,
+            @ToolParam(description = "Số ngày dự báo: chỉ nhận 7, 30 hoặc 90 (mặc định 30)", required = false) Integer horizonDays,
+            ToolContext toolContext
+    ) {
+        String userId = getUserId(toolContext);
+        if (amountVnd <= 0 || amountVnd > 999_999_999_999_999L) {
+            return "Số tiền mô phỏng phải là số nguyên dương, tối đa 15 chữ số.";
+        }
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        LocalDate purchaseDay;
+        try {
+            purchaseDay = purchaseDate == null || purchaseDate.isBlank() ? today : LocalDate.parse(purchaseDate.trim());
+        } catch (DateTimeParseException error) {
+            return "Vui lòng cho biết ngày mua hợp lệ theo định dạng yyyy-MM-dd.";
+        }
+        if (purchaseDay.isBefore(today)) return "Ngày mua phải từ hôm nay trở đi.";
+        if (purchaseDay.isAfter(today.plusDays(89))) return "Ngày mua nằm ngoài kỳ dự báo tối đa 90 ngày.";
+
+        int days = horizonDays != null && Set.of(7, 30, 90).contains(horizonDays) ? horizonDays : 30;
+        if (purchaseDay.isAfter(today.plusDays(days - 1L))) {
+            days = purchaseDay.isAfter(today.plusDays(29)) ? 90 : 30;
+        }
+        String safeName = (itemName == null || itemName.isBlank()) ? "Khoản mua dự kiến" : itemName.trim();
+        if (safeName.length() > 100) return "Tên khoản mua tối đa 100 ký tự.";
+
+        ForecastRequest req = ForecastRequest.builder()
+                .days(days)
+                .livingCosts(true)
+                .smoothSpikes(true)
+                .savings(true)
+                .expense(new ForecastRequest.Expense(safeName, purchaseDay, BigDecimal.valueOf(amountVnd)))
+                .build();
+
+        ForecastResponse res = forecastService.project(userId, today, req);
+        ForecastResponse.Totals base = res.getBaseline();
+        ForecastResponse.Totals proj = res.getProjected();
+        ForecastResponse.Outflows out = res.getOutflows();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("Mô phỏng mua \"%s\" (%s) vào %s trong kỳ %d ngày (%s → %s):\n",
+                safeName, formatVnd(BigDecimal.valueOf(amountVnd)), purchaseDay, days, res.getStart(), res.getEnd()));
+        sb.append(String.format("- Số dư khả dụng hiện tại: %s\n", formatVnd(res.getOpening())));
+        sb.append(String.format("- Số dư cuối kỳ nếu KHÔNG mua: %s\n", formatVnd(base.closing())));
+        sb.append(String.format("- Số dư cuối kỳ nếu MUA: %s\n", formatVnd(proj.closing())));
+        res.getDays().stream().filter(day -> day.date().equals(purchaseDay)).findFirst().ifPresent(day ->
+                sb.append(String.format("- Số dư cuối ngày mua: %s nếu mua, %s nếu không mua.\n",
+                        formatVnd(day.balance()), formatVnd(day.baseline()))));
+        sb.append(String.format("- Các khoản chi dự kiến trong %d ngày: Sinh hoạt %s | Định kỳ %s | Khoản vay %s | Góp tiết kiệm %s\n",
+                days, formatVnd(out.living()), formatVnd(out.recurring()),
+                formatVnd(out.loans()), formatVnd(out.savings())));
+        sb.append(String.format("- Hạn mức chi tiêu còn lại mỗi ngày sau khi mua: %s/ngày\n",
+                formatVnd(proj.dailyAllowance())));
+        if (proj.firstShortfall() != null) {
+            sb.append(String.format("- CẢNH BÁO THIẾU HỤT DÒNG TIỀN: Có nguy cơ âm quỹ từ ngày %s, mức thiếu hụt tối đa %s.\n",
+                    proj.firstShortfall(), formatVnd(proj.maxShortfall())));
+        } else {
+            sb.append("- Nguy cơ thiếu hụt dòng tiền: Không bị âm quỹ trong kỳ dự báo.\n");
+        }
+        if (base.firstShortfall() != null) {
+            sb.append("- Kịch bản chưa mua cũng có nguy cơ thiếu hụt từ ngày ").append(base.firstShortfall()).append(".\n");
+        }
+
+        int paymentCount = 0;
+        for (var day : res.getDays()) {
+            for (var entry : day.entries()) {
+                if (entry.amount().signum() >= 0 || !Set.of("RECURRING", "LOAN").contains(entry.kind())) continue;
+                if (paymentCount++ == 0) sb.append("Lịch các khoản phải trả dự kiến\n");
+                if (paymentCount <= 15) {
+                    sb.append("- %s · %s · %s\n".formatted(day.date(), entry.name(), formatVnd(entry.amount().abs())));
+                }
+            }
+        }
+        if (paymentCount > 15) sb.append("- Còn ").append(paymentCount - 15).append(" khoản trong kỳ.\n");
+        if (!res.getNotices().isEmpty()) {
+            sb.append("Lưu ý về dữ liệu dự báo\n");
+            res.getNotices().forEach(notice -> sb.append("- ").append(notice).append('\n'));
+        }
+        return sb.toString();
+    }
+
+    @Transactional(readOnly = true)
+    @Tool(description = "Tạo báo cáo tài chính tổng kết tháng tự động gồm thu chi, so sánh tháng trước, danh mục chi mạnh nhất, tiến độ ngân sách, mục tiêu tiết kiệm và sức khỏe tài chính")
+    public String generateMonthlyFinancialReport(
+            @ToolParam(description = "Tháng cần tổng kết (1-12)") int month,
+            @ToolParam(description = "Năm cần tổng kết (VD: 2026)") int year,
+            ToolContext toolContext
+    ) {
+        if (month < 1 || month > 12 || year < 1 || year > 9999) {
+            return "Tháng hoặc năm cần tổng kết không hợp lệ.";
+        }
+        var requestedMonth = YearMonth.of(year, month);
+        var saved = monthlyReportService.findSaved(getUserId(toolContext), requestedMonth);
+        if (saved.isPresent()) {
+            return "Bản tổng kết đã chốt kỳ " + requestedMonth
+                    + ". Dùng dữ liệu sau để diễn giải. Giá trị null biểu thị thiếu dữ liệu. "
+                    + "Bản này chưa có số liệu tiến độ tiết kiệm tại ngày chốt.\n" + saved.get();
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("=== BÁO CÁO TÀI CHÍNH THÁNG %d/%d ===\n\n", month, year));
+        sb.append(getMonthOverMonthComparison(month, year, toolContext)).append("\n\n");
+        sb.append(getCategoryExpenseBreakdown(month, year, toolContext)).append("\n");
+        sb.append(getBudgetStatus(month, year, toolContext)).append("\n");
+        sb.append("\nTiến độ mục tiêu tiết kiệm hiện tại\n")
+                .append(getSavingGoalsProgress(toolContext)).append("\n");
+        if (YearMonth.now(ZoneId.of("Asia/Ho_Chi_Minh")).equals(requestedMonth)) {
+            sb.append(getFinancialHealthAnalysis(null, toolContext));
+        } else {
+            sb.append("FinFlow chưa có điểm sức khỏe tài chính đã lưu cho kỳ này.");
+        }
+        return sb.toString();
+    }
+
     private String formatGrowthText(BigDecimal prev, BigDecimal curr) {
         if (prev.compareTo(BigDecimal.ZERO) == 0) {
             return curr.compareTo(BigDecimal.ZERO) > 0 ? "tăng mới so với 0 đ" : "không đổi (0%)";

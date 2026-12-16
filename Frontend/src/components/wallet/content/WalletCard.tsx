@@ -27,20 +27,29 @@ export function WalletCard({ wallet, onEdit, onDelete, onToggleIncludeInTotal }:
   const Icon = config.icon;
   const balance = new Intl.NumberFormat("vi-VN", { style: "currency", currency: wallet.currency || "VND" }).format(wallet.balance);
   return (
-    <Card className="wallet-tile overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-      <CardContent className="flex h-full flex-col gap-5 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="wallet-tile-icon flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground" data-type={wallet.type}><Icon className="size-5" aria-hidden="true" /></div>
+    <Card className="wallet-tile min-w-0 overflow-hidden rounded-xl border border-border bg-card py-0 shadow-xs">
+      <CardContent className="flex h-full min-w-0 flex-col gap-2 p-3 md:gap-3 md:p-5">
+        <div className="flex min-w-0 items-start gap-2">
+          <div className="wallet-tile-icon flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground md:size-11" data-type={wallet.type}><Icon className="size-5" aria-hidden="true" /></div>
+          <div className="min-w-0 flex-1">
+            <h3><button type="button" onClick={() => onEdit(wallet)}
+              className="max-w-full break-words rounded text-left text-sm font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={`Chỉnh sửa ví ${wallet.name}`}>{wallet.name}</button></h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">{config.label}</p>
+            <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground md:text-xl">{balance}</p>
+          </div>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Thao tác với ví ${wallet.name}`} />}><MoreHorizontal className="size-5" /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 shrink-0 md:size-9" aria-label={`Thao tác với ví ${wallet.name}`} />}><MoreHorizontal className="size-5" /></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onEdit(wallet)}><Pencil className="size-4" /> Chỉnh sửa</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDelete(wallet)}><Trash2 className="size-4" /> Xóa ví</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 md:min-h-8" onClick={() => onEdit(wallet)}><Pencil className="size-4" /> Chỉnh sửa</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 md:min-h-8" variant="destructive" onClick={() => onDelete(wallet)}><Trash2 className="size-4" /> Xóa ví</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground">{config.label}</p><h3 className="mt-1 break-words text-sm font-medium text-foreground">{wallet.name}</h3><p className="mt-3 break-words text-xl font-semibold tabular-nums text-foreground">{balance}</p></div>
-        <div className="flex items-center justify-between gap-3 border-t border-border pt-4"><span className="text-xs text-muted-foreground">{wallet.currency || "VND"}</span><div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Tính vào tổng</span><Switch checked={wallet.includeInTotal} disabled={toggling} onCheckedChange={async () => { if (toggling) return; setToggling(true); try { await onToggleIncludeInTotal(wallet); } finally { setToggling(false); } }} aria-label={`Tính ví ${wallet.name} vào tổng tài sản`} /></div></div>
+        <label className="flex min-h-9 items-center justify-between gap-2 border-t border-border pt-1 text-xs text-muted-foreground">
+          Tính vào tổng số dư
+          <Switch checked={wallet.includeInTotal} disabled={toggling} onCheckedChange={async () => { if (toggling) return; setToggling(true); try { await onToggleIncludeInTotal(wallet); } finally { setToggling(false); } }} aria-label={`Tính ví ${wallet.name} vào tổng số dư`} />
+        </label>
       </CardContent>
     </Card>
   );

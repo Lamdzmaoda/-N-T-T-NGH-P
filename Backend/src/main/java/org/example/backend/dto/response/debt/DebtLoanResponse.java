@@ -30,6 +30,10 @@ public class DebtLoanResponse {
     BigDecimal remainingAmount;
     BigDecimal availableLimit; // Số dư khả dụng còn lại trong Ví CREDIT để tiêu
     BigDecimal interestRate;
+
+    BigDecimal monthlyPayment;
+    LocalDate nextPaymentDate;
+    BigDecimal currentInstallmentRemaining;
     BigDecimal estimatedMonthlyInterest;
     Boolean disburseToWallet;
     DebtLoanStatus status;

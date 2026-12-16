@@ -1,4 +1,3 @@
-import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -80,9 +79,9 @@ export const CategoryCreateDialog = ({
       reset();
       onOpenChange(false);
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      toast.error(getErrorMessage(error) || "Không thể tạo danh mục");
+      toast.error(getErrorMessage(error, "Không thể tạo danh mục"));
     }
   };
 

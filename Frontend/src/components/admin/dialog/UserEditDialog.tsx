@@ -16,6 +16,9 @@ import { Input } from "@/components/ui/input";
 import { adminService } from "@/services/adminService";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandler";
+import { useAdminUserStore } from "@/stores/useAdminUserStore";
+import { Switch } from "@/components/ui/switch";
+import { AdminRolePicker } from "../content/AdminRolePicker";
 // Schema validate dữ liệu cập nhật
 const editUserSchema = z.object({
   full_name: z.string().optional(),
@@ -32,12 +35,12 @@ const editUserSchema = z.object({
       const today = new Date();
       let age = today.getFullYear() - birthDate.getFullYear();
       const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
       return age >= 18;
     }, "Người dùng phải từ đủ 18 tuổi trở lên"),
   bio: z.string().optional(),
+  roles: z.array(z.string()).min(1, "Chọn ít nhất một vai trò"),
+  emailVerified: z.boolean(),
 });
 type EditUserFormValues = z.infer<typeof editUserSchema>;
 interface UserEditDialogProps {
@@ -53,10 +56,13 @@ const UserEditDialog = ({
   onOpenChange,
   onSuccess,
 }: UserEditDialogProps) => {
+    const { roleOptions, fetchRoleOptions } = useAdminUserStore();
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<EditUserFormValues>({
     resolver: zodResolver(editUserSchema),
@@ -65,34 +71,45 @@ const UserEditDialog = ({
       phone: "",
       dob: "",
       bio: "",
+      roles: ["USER"],
+      emailVerified: false,
     },
   });
+
+  const selectedRoles = watch("roles");
+  const emailVerified = watch("emailVerified");
+
   useEffect(() => {
+    if (!open) return;
+    fetchRoleOptions();
     if (user) {
       reset({
         full_name: user.full_name || "",
         phone: user.phone || "",
         dob: user.dob || "",
         bio: user.bio || "",
+        roles:
+          user.roles && user.roles.length > 0
+            ? user.roles.map((r) => r.name)
+            : ["USER"],
+        emailVerified: user.isEmailVerified === true,
       });
     }
-  }, [user, reset]);
-
-  const onSubmit = async (data: EditUserFormValues) => {
+  }, [open, user, reset, fetchRoleOptions]);
+  
+    const onSubmit = async (data: EditUserFormValues) => {
     if (!user) return;
     try {
       await adminService.updateUser(user.id, {
         ...data,
         dob: data.dob ? data.dob : undefined,
       });
-      toast.success(
-        `Cập nhật thông tin tài khoản ${user.username} thành công!`,
-      );
+      toast.success(`Cập nhật thông tin tài khoản ${user.username} thành công!`);
       onOpenChange(false);
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Lỗi cập nhật user:", error);
-      toast.error(getErrorMessage(error || "Không thể cập nhật tài khoản"));
+      toast.error(getErrorMessage(error, "Không thể cập nhật tài khoản"));
     }
   };
   return (
@@ -199,6 +216,26 @@ const UserEditDialog = ({
               <Button type="submit" size="sm" disabled={isSubmitting}>
                 {isSubmitting ? "Đang lưu..." : "Lưu thay đổi"}
               </Button>
+                          <AdminRolePicker
+              value={selectedRoles}
+              onChange={(next) => setValue("roles", next, { shouldValidate: true })}
+              options={roleOptions}
+              error={errors.roles?.message}
+            />
+
+            <div className="flex items-center justify-between gap-3 border border-border bg-muted/30 px-2.5 py-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground">Email đã xác thực</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Bật để bỏ qua bước OTP khi người dùng đăng nhập.
+                </p>
+              </div>
+              <Switch
+                checked={emailVerified}
+                onCheckedChange={(value) => setValue("emailVerified", value)}
+                aria-label="Trạng thái xác thực email"
+              />
+            </div>
             </DialogFooter>
           </form>
         )}

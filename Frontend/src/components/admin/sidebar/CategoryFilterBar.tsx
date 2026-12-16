@@ -1,4 +1,3 @@
-import React from "react";
 import { Plus, RotateCcw } from "lucide-react";
 import type { CategoryType } from "@/types/category";
 import { Card, CardContent } from "@/components/ui/card";

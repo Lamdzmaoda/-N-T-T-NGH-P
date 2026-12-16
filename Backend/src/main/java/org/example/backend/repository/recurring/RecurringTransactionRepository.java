@@ -13,6 +13,17 @@ import java.util.Optional;
 @Repository
 public interface RecurringTransactionRepository extends JpaRepository<RecurringTransaction, String> {
 
+    @Query("""
+            select r from RecurringTransaction r join fetch r.wallet w
+            left join fetch r.category left join fetch r.destinationWallet d
+            where r.user.id = :userId and r.isDeleted = false and r.isActive = true
+              and w.isActive = true and (r.destinationWallet is null or d.isActive = true)
+              and r.nextRunDate < :end and (r.endDate is null or r.endDate >= :start)
+            order by r.id
+            """)
+    List<RecurringTransaction> findCalendarSchedules(@Param("userId") String userId,
+            @Param("start") LocalDate start, @Param("end") LocalDate end);
+
     List<RecurringTransaction> findByUserIdAndIsDeletedFalseOrderByCreatedAtDesc(String userId);
 
     Optional<RecurringTransaction> findByIdAndUserIdAndIsDeletedFalse(String id, String userId);

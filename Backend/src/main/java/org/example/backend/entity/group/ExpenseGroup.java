@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.example.backend.entity.User.User;
+import org.example.backend.enums.ExpenseGroupType;
 
 
 import java.time.Instant;
@@ -24,6 +25,11 @@ public class ExpenseGroup {
 
     @Column(nullable = false, length = 120)
     String name;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "group_type", nullable = false, length = 24, updatable = false)
+    ExpenseGroupType groupType = ExpenseGroupType.BILL_SPLIT;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)

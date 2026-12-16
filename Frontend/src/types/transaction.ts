@@ -2,6 +2,7 @@ export type TransactionType = "EXPENSE" | "INCOME" | "TRANSFER";
 
 export interface Transaction {
   id: string;
+  recurringId?: string;
   walletId: string;
   walletName: string;
   destinationWalletId?: string;

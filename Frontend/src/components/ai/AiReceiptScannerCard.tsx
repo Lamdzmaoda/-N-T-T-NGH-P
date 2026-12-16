@@ -16,7 +16,8 @@ interface AiReceiptScannerCardProps {
   quota: AiQuotaResponse | null;
   isScanning: boolean;
   disabled: boolean;
-  onScanReceipt: (file: File) => Promise<void>;
+  onScanReceipt: (file: File) => Promise<unknown>;
+  compact?: boolean;
 }
 
 export default function AiReceiptScannerCard({
@@ -24,6 +25,7 @@ export default function AiReceiptScannerCard({
   isScanning,
   disabled,
   onScanReceipt,
+  compact = false,
 }: AiReceiptScannerCardProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -50,7 +52,7 @@ export default function AiReceiptScannerCard({
 
   return (
     <Card className="rounded-xl border border-border bg-card shadow-xs">
-      <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3">
+      {!compact && <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <ScanLine className="h-4 w-4" />
@@ -69,9 +71,10 @@ export default function AiReceiptScannerCard({
             {quota.dailyScanRemaining}/{quota.dailyScanLimit} lượt
           </Badge>
         )}
-      </CardHeader>
+      </CardHeader>}
 
       <CardContent>
+        {compact && quota && <p className="mb-3 text-sm text-muted-foreground">Còn {quota.dailyScanRemaining}/{quota.dailyScanLimit} lượt quét hôm nay.</p>}
         <input
           ref={fileInputRef}
           type="file"
@@ -106,7 +109,7 @@ export default function AiReceiptScannerCard({
             <p className="text-sm font-medium text-foreground">
               {isScanning
                 ? "Đang phân tích hóa đơn..."
-                : "Kéo thả ảnh vào đây"}
+                : compact ? "Ảnh hóa đơn" : "Kéo thả ảnh vào đây"}
             </p>
             <p className="text-xs text-muted-foreground">
               {selectedName
@@ -119,6 +122,7 @@ export default function AiReceiptScannerCard({
             type="button"
             variant="outline"
             size="sm"
+            className={compact ? "h-11 w-full" : undefined}
             disabled={isScanning || disabled}
             onClick={() => fileInputRef.current?.click()}
           >

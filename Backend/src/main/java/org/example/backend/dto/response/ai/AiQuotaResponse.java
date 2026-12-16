@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 @Data
 @Builder
@@ -18,4 +19,6 @@ public class AiQuotaResponse {
     int dailyScanLimit;
     int dailyScanUsed;
     int dailyScanRemaining;
+    int dailyTokenUsagePercent;
+    OffsetDateTime resetsAt;
 }

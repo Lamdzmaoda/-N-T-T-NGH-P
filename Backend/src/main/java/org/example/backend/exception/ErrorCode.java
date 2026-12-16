@@ -62,6 +62,9 @@ public enum ErrorCode {
     AI_INVALID_RECEIPT_FILE(1041, "File hóa đơn phải là ảnh JPEG, PNG hoặc WEBP và tối đa 5MB", HttpStatus.BAD_REQUEST),
     // Khoản vay & Tín dụng (Credit & Debt)
     DEBT_LOAN_NOT_FOUND(1042, "Không tìm thấy khoản vay", HttpStatus.NOT_FOUND),
+    DEBT_PAYMENT_DATE_INVALID(1199, "Ngày trả kỳ tiếp theo phải vào hoặc trước hạn tất toán.", HttpStatus.BAD_REQUEST),
+    DEBT_INSTALLMENT_CHANGED(1200, "Kỳ trả đã thay đổi hoặc chưa đủ thông tin. Hãy mở lại khoản vay để xem dữ liệu mới.", HttpStatus.CONFLICT),
+    DEBT_REPAYMENT_IN_FUTURE(1201, "Không thể ghi nhận đã trả nợ vào thời điểm trong tương lai.", HttpStatus.BAD_REQUEST),
     DEBT_LOAN_NAME_EXISTED(1043, "Tên khoản vay đã tồn tại", HttpStatus.BAD_REQUEST),
     INVALID_REPAYMENT_AMOUNT(1044, "Số tiền trả gốc vượt quá dư nợ còn lại", HttpStatus.BAD_REQUEST),
     REPAYMENT_AMOUNT_REQUIRED(1045, "Số tiền trả gốc hoặc trả lãi phải lớn hơn 0", HttpStatus.BAD_REQUEST),
@@ -69,8 +72,9 @@ public enum ErrorCode {
     CANNOT_REDUCE_LIMIT_BELOW_DEBT(1047, "Hạn mức mới không được nhỏ hơn dư nợ hiện tại", HttpStatus.BAD_REQUEST),
     WALLET_LINKED_TO_LOAN(1048, "Ví tín dụng đang liên kết với khoản vay, vui lòng xóa từ mục Khoản vay & Tín dụng", HttpStatus.BAD_REQUEST),
     WALLET_LINKED_TO_SAVING(1049, "Ví tiết kiệm đang liên kết với mục tiêu tiết kiệm, vui lòng xóa từ mục Tiết kiệm", HttpStatus.BAD_REQUEST),
-    AI_DAILY_CHAT_LIMIT_EXCEEDED(1050, "Bạn đã dùng hết 30 lượt trò chuyện PFT AI trong ngày hôm nay. Vui lòng quay lại vào ngày mai!", HttpStatus.TOO_MANY_REQUESTS),
-    AI_DAILY_SCAN_LIMIT_EXCEEDED(1051, "Bạn đã dùng hết 10 lượt quét hóa đơn trong ngày hôm nay. Vui lòng quay lại vào ngày mai!", HttpStatus.TOO_MANY_REQUESTS),
+    AI_DAILY_CHAT_LIMIT_EXCEEDED(1050, "Bạn đã dùng hết lượt trò chuyện AI trong kỳ này. Hạn mức được làm mới lúc 07:00 giờ Việt Nam.", HttpStatus.TOO_MANY_REQUESTS),
+    AI_DAILY_SCAN_LIMIT_EXCEEDED(1051, "Bạn đã dùng hết lượt quét hóa đơn trong kỳ này. Hạn mức được làm mới lúc 07:00 giờ Việt Nam.", HttpStatus.TOO_MANY_REQUESTS),
+    AI_DAILY_TOKEN_LIMIT_EXCEEDED(1198, "Bạn đã dùng hết hạn mức AI trong kỳ này. Hạn mức được làm mới lúc 07:00 giờ Việt Nam.", HttpStatus.TOO_MANY_REQUESTS),
     BUDGET_PAST_MONTH_NOT_ALLOWED(1052, "Không thể tạo hoặc chỉnh sửa ngân sách cho tháng trong quá khứ", HttpStatus.BAD_REQUEST),
     BUDGET_ONLY_FOR_EXPENSE(1053, "Chỉ có thể thiết lập ngân sách cho danh mục chi tiêu (EXPENSE)", HttpStatus.BAD_REQUEST),
     // Đặt lại mật khẩu (Reset password)
@@ -113,9 +117,51 @@ public enum ErrorCode {
     GROUP_SETTLEMENT_REVIEWED(1088, "Khoản hoàn trả đã được xử lý", HttpStatus.CONFLICT),
     GROUP_WALLET_INVALID(1089, "Chỉ dùng ví tiền mặt, ngân hàng hoặc ví điện tử cho hoàn trả nhóm", HttpStatus.BAD_REQUEST),
     GROUP_MEMBER_HAS_OPEN_BALANCE(1090, "Thành viên vẫn còn công nợ hoặc yêu cầu hoàn trả đang chờ xử lý", HttpStatus.CONFLICT),
-    GROUP_OWNER_CANNOT_LEAVE(1091, "Chủ nhóm không thể rời nhóm", HttpStatus.BAD_REQUEST);
-    ;
-    ;
+    GROUP_OWNER_CANNOT_LEAVE(1091, "Chủ nhóm không thể rời nhóm", HttpStatus.BAD_REQUEST),
+    FRIEND_REQUEST_SELF(1092, "Không thể tự kết bạn với chính mình", HttpStatus.BAD_REQUEST),
+    FRIEND_REQUEST_EXISTS(1093, "Đã tồn tại lời mời kết bạn hoặc hai bạn đã là bạn bè", HttpStatus.CONFLICT),
+    FRIEND_REQUEST_NOT_FOUND(1094, "Không tìm thấy lời mời kết bạn", HttpStatus.NOT_FOUND),
+    FRIEND_FORBIDDEN(1095, "Bạn không có quyền xử lý lời mời kết bạn này", HttpStatus.FORBIDDEN),
+    FRIEND_NOT_ACCEPTED(1096, "Chỉ có thể mời người đã là bạn bè vào nhóm", HttpStatus.BAD_REQUEST),
+    GROUP_MEMBER_ALREADY_EXISTS(1097, "Bạn bè này đã là thành viên trong nhóm", HttpStatus.CONFLICT),
+    GROUP_INVITATION_ALREADY_SENT(1098, "Đã gửi lời mời cho bạn bè này, đang chờ xác nhận", HttpStatus.CONFLICT),
+    GROUP_EXPENSE_LOCKED_BY_SETTLEMENT(1099, "Khoản chi này đã nằm trong đợt hoàn trả được xác nhận nên không thể hủy. Hãy tạo khoản chi mới để điều chỉnh nếu cần", HttpStatus.CONFLICT),
+    FAMILY_GROUP_REQUIRED(1100, "Nhóm này không hỗ trợ tài chính gia đình", HttpStatus.BAD_REQUEST),
+    FAMILY_OWNER_REQUIRED(1101, "Chỉ chủ gia đình được thay đổi ngân sách", HttpStatus.FORBIDDEN),
+    FAMILY_EXPENSE_REQUIRED(1102, "Chỉ chia sẻ được giao dịch chi tiêu", HttpStatus.BAD_REQUEST),
+    FAMILY_SHARE_CONFLICT(1103, "Khoản chi đã được chia sẻ với gia đình khác", HttpStatus.CONFLICT),
+    FAMILY_MONTH_INVALID(1104, "Tháng phải có dạng yyyy-MM, ví dụ 2026-12", HttpStatus.BAD_REQUEST),
+    FAMILY_CATEGORY_INVALID(1105, "Danh mục gia đình không hợp lệ", HttpStatus.BAD_REQUEST),
+    FAMILY_LIMIT_INVALID(1106, "Hạn mức phải là số đồng nguyên dương, tối đa 15 chữ số", HttpStatus.BAD_REQUEST),
+    FAMILY_LIMIT_STALE(1107, "Ngân sách đã thay đổi. Hãy tải lại trước khi lưu", HttpStatus.CONFLICT),
+    FORECAST_INVALID(1109, "Kiểm tra lại kỳ dự báo, ngày và số tiền mô phỏng", HttpStatus.BAD_REQUEST),
+    CALENDAR_MONTH_INVALID(1110, "Tháng phải có dạng yyyy-MM, từ năm 1000 đến 9998", HttpStatus.BAD_REQUEST),
+    FAMILY_LIMIT_NOT_FOUND(1108, "Chưa đặt hạn mức cho danh mục trong tháng này", HttpStatus.NOT_FOUND),
+    ROLE_NOT_FOUND(1111, "Không tìm thấy vai trò", HttpStatus.BAD_REQUEST),
+    CANNOT_MODIFY_SELF(1112, "Bạn không thể khóa hoặc hạ quyền chính mình", HttpStatus.BAD_REQUEST),
+    LAST_ADMIN_PROTECTED(1113, "Hệ thống phải còn ít nhất một quản trị viên đang hoạt động", HttpStatus.BAD_REQUEST),
+
+    // Phân quyền (RBAC)
+    ROLE_ALREADY_EXISTS(1114, "Vai trò này đã tồn tại", HttpStatus.BAD_REQUEST),
+    ROLE_IN_USE(1115, "Không thể xóa vai trò đang được gán cho người dùng", HttpStatus.BAD_REQUEST),
+    SYSTEM_ROLE_PROTECTED(1116, "Không thể xóa vai trò hệ thống", HttpStatus.BAD_REQUEST),
+    PERMISSION_NOT_FOUND(1117, "Không tìm thấy quyền", HttpStatus.BAD_REQUEST),
+    PERMISSION_ALREADY_EXISTS(1118, "Quyền này đã tồn tại", HttpStatus.BAD_REQUEST),
+    PERMISSION_IN_USE(1119, "Không thể xóa quyền đang được gán cho vai trò", HttpStatus.BAD_REQUEST),
+
+    // Nhật ký hoạt động
+    AUDIT_LOG_NOT_FOUND(1120, "Không tìm thấy bản ghi nhật ký", HttpStatus.NOT_FOUND),
+
+    // Blog CMS
+    BLOG_POST_NOT_FOUND(1121, "Không tìm thấy bài viết", HttpStatus.NOT_FOUND),
+    BLOG_SLUG_EXISTS(1122, "Slug bài viết đã tồn tại", HttpStatus.BAD_REQUEST),
+    BLOG_STATUS_INVALID(1123, "Trạng thái bài viết không hợp lệ", HttpStatus.BAD_REQUEST),
+
+    // Liên hệ
+    CONTACT_NOT_FOUND(1124, "Không tìm thấy tin nhắn liên hệ", HttpStatus.NOT_FOUND),
+    CONTACT_RATE_LIMITED(1125, "Bạn gửi liên hệ quá nhanh, vui lòng thử lại sau vài phút", HttpStatus.TOO_MANY_REQUESTS),
+    CONTACT_INVALID_STATUS(1126, "Trạng thái liên hệ không hợp lệ", HttpStatus.BAD_REQUEST),
+    AI_REPORT_INSIGHTS_UNAVAILABLE(1127, "Chưa thể phân tích biến động. Vui lòng thử lại.", HttpStatus.SERVICE_UNAVAILABLE);
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {
         this.code = code;

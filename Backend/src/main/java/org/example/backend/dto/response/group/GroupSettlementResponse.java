@@ -3,7 +3,6 @@ package org.example.backend.dto.response.group;
 import org.example.backend.enums.GroupSettlementStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
-
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -15,7 +14,9 @@ import lombok.experimental.FieldDefaults;
 public class GroupSettlementResponse {
     String id;
     String fromMemberId;
+    String fromDisplayName;
     String toMemberId;
+    String toDisplayName;
     BigDecimal amount;
     GroupSettlementStatus status;
     Instant createdAt;

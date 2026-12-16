@@ -25,7 +25,7 @@ import java.time.Instant;
 public class ExpenseGroupMember {
 
     public enum Status {
-        PENDING, ACTIVE, REJECTED, LEFT
+        PENDING, ACTIVE, INVITED, REJECTED, LEFT
     }
 
     @Id

@@ -72,13 +72,16 @@ public class NotificationService {
         User user = authenticationService.getUserByContext();
         notificationRepository.markAllAsRead(user.getId());
     }
-
+    @Transactional
+    public Notification createNotification(User user, String title, String message, NotificationType type, String actionUrl) {
+        return createNotification(user, title, message, type, actionUrl, null);
+    }
     /**
      * Tạo và lưu một bản ghi thông báo mới vào cơ sở dữ liệu.
      * Gán luôn thời điểm hiện tại để trả về ngay cho WebSocket mà không phải đợi Hibernate flush.
      */
     @Transactional
-    public Notification createNotification(User user, String title, String message, NotificationType type, String actionUrl) {
+    public Notification createNotification(User user, String title, String message, NotificationType type, String actionUrl, String aiPrompt) {
         LocalDateTime now = LocalDateTime.now();
         Notification notification = Notification.builder()
                 .user(user)
@@ -86,10 +89,19 @@ public class NotificationService {
                 .message(message)
                 .type(type)
                 .actionUrl(actionUrl)
+                .aiPrompt(aiPrompt)
                 .isRead(false)
-                .createdAt(now) // Gán thời gian tạo tức thì
+                .createdAt(now)
                 .build();
         return notificationRepository.save(notification);
+    }
+
+    @Transactional
+    public void deleteNotification(String notificationId) {
+        User user = authenticationService.getUserByContext();
+        Notification notification = notificationRepository.findByIdAndUserId(notificationId, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
+        notificationRepository.delete(notification);
     }
 
     /**
@@ -103,7 +115,13 @@ public class NotificationService {
                 .type(n.getType())
                 .isRead(n.getIsRead())
                 .actionUrl(n.getActionUrl())
+                .aiPrompt(n.getAiPrompt())
                 .createdAt(n.getCreatedAt())
                 .build();
+    }
+
+    public boolean existsToday(String userId, NotificationType type, String title) {
+        return notificationRepository.existsByUserIdAndTypeAndTitleAndCreatedAtAfter(
+                userId, type, title, java.time.LocalDate.now().atStartOfDay());
     }
 }

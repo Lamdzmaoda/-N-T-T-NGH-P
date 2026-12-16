@@ -20,10 +20,7 @@ export const CategoryCard = ({
   const isSystem = Boolean(category.isDefault);
 
   return (
-    <Card className="flex flex-row items-center 
-    justify-between gap-3 py-3.5 px-4 rounded-2xl 
-    border border-slate-200/80 bg-white shadow-xs
-     hover:border-blue-200 hover:shadow-md transition-all">
+    <Card className="flex flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md">
       {/* Trái: Icon màu + Tên + Badges */}
       <div className="flex items-center gap-3 min-w-0">
         <div
@@ -34,17 +31,17 @@ export const CategoryCard = ({
         </div>
 
         <div className="flex flex-col min-w-0">
-          <span className="text-sm font-bold text-slate-900 truncate">
+          <span className="truncate text-sm font-bold text-foreground">
             {category.name}
           </span>
 
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
             <span
               className={cn(
-                "text-[10px] font-semibold px-2 py-0.5 rounded-md border",
+                "rounded-md border px-2 py-0.5 text-xs font-semibold",
                 isIncome
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-rose-50 text-rose-700 border-rose-200"
+                  ? "border-success/30 bg-success/10 text-success"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
               )}
             >
               {isIncome ? "Thu nhập" : "Chi tiêu"}
@@ -53,13 +50,13 @@ export const CategoryCard = ({
             {isSystem ? (
               <span
                 title="Danh mục mặc định của hệ thống — không thể chỉnh sửa"
-                className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200"
+                className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
               >
                 <LockIcon className="size-2.5" />
                 Mặc định
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                 <UserIcon className="size-2.5" />
                 Cá nhân
               </span>
@@ -77,7 +74,7 @@ export const CategoryCard = ({
             size="sm"
             onClick={() => onEdit(category)}
             title="Chỉnh sửa danh mục"
-            className="size-8 p-0 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+            className="size-8 rounded-lg p-0 text-muted-foreground hover:bg-primary/10 hover:text-primary"
           >
             <Pencil className="size-3.5" />
           </Button>
@@ -87,7 +84,7 @@ export const CategoryCard = ({
             size="sm"
             onClick={() => onDelete(category)}
             title="Xóa danh mục"
-            className="size-8 p-0 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+            className="size-8 rounded-lg p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="size-3.5" />
           </Button>

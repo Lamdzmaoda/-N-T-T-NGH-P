@@ -35,7 +35,7 @@ public class DebtLoan {
     User user;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "wallet_id", nullable = false)
+    @JoinColumn(name = "wallet_id")
     Wallet wallet;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "disbursement_wallet_id")
@@ -62,6 +62,18 @@ public class DebtLoan {
     @Builder.Default
     @Column(name = "interest_rate", nullable = false, precision = 6, scale = 2)
     BigDecimal interestRate = BigDecimal.ZERO;
+
+    @Column(name = "monthly_payment", precision = 15, scale = 0)
+    BigDecimal monthlyPayment;
+
+    @Column(name = "next_payment_date")
+    LocalDate nextPaymentDate;
+
+    @Column(name = "installment_day")
+    Integer installmentDay;
+
+    @Column(name = "installment_paid", precision = 19, scale = 4)
+    BigDecimal installmentPaid;
 
     // Chỉ dùng cho TERM_LOAN: true = còn tiền giải ngân vào ví để tiêu, false = nợ cũ đã tiêu hết
     @Builder.Default

@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 
 const createGroupSchema = z.object({
   name: z.string().trim().min(1, "Vui lòng nhập tên nhóm").max(100, "Tối đa 100 ký tự"),
+  groupType: z.enum(["BILL_SPLIT", "FAMILY_FINANCE"]),
 });
 
 export function CreateGroupDialog({
@@ -26,7 +27,7 @@ export function CreateGroupDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (name: string) => Promise<boolean>;
+  onSubmit: (name: string, groupType: z.infer<typeof createGroupSchema>["groupType"]) => Promise<boolean>;
 }) {
   const {
     register,
@@ -35,11 +36,11 @@ export function CreateGroupDialog({
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof createGroupSchema>>({
     resolver: zodResolver(createGroupSchema),
-    defaultValues: { name: "" },
+    defaultValues: { name: "", groupType: "BILL_SPLIT" },
   });
 
   const handleSave = async (values: z.infer<typeof createGroupSchema>) => {
-    const ok = await onSubmit(values.name);
+    const ok = await onSubmit(values.name, values.groupType);
     if (ok) {
       reset();
       onOpenChange(false);
@@ -51,9 +52,18 @@ export function CreateGroupDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Tạo nhóm chi tiêu mới</DialogTitle>
-          <DialogDescription>Tạo sổ chung cho chuyến đi, ăn uống hoặc phòng trọ.</DialogDescription>
+          <DialogDescription>Chọn cách theo dõi chi tiêu. Loại nhóm được cố định sau khi tạo.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(handleSave)} className="flex flex-col gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="group-type">Loại nhóm</Label>
+            <select id="group-type" className="h-9 rounded-md border border-input bg-background px-3 text-sm" {...register("groupType")}>
+              <option value="BILL_SPLIT">Chia tiền và hoàn trả</option>
+              <option value="FAMILY_FINANCE">Gia đình · Theo dõi ngân sách</option>
+            </select>
+            {errors.groupType && <p className="text-xs text-destructive">{errors.groupType.message}</p>}
+            <p className="text-xs text-muted-foreground">Nhóm gia đình chỉ tổng hợp các khoản chi được chia sẻ từ ví cá nhân. Không giữ tiền hay tạo công nợ.</p>
+          </div>
           <div className="flex flex-col gap-1.5">
             <Label>Tên nhóm</Label>
             <Input {...register("name")} placeholder="Ví dụ: Đà Lạt 3N2Đ" />

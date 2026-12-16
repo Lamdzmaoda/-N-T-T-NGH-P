@@ -21,4 +21,5 @@ public interface ExpenseGroupRepository extends JpaRepository<ExpenseGroup, Stri
 
     @Query("select g.id from ExpenseGroup g where g.inviteTokenHash = :tokenHash and g.isDeleted = false")
     Optional<String> findIdByInviteTokenHash(@Param("tokenHash") String tokenHash);
+    long countByIsDeletedFalse();
 }

@@ -33,6 +33,7 @@ const TransactionsPage = () => {
   } = useTransactionStore();
 
   const [addOpen, setAddOpen] = useState(false);
+  const [calendarDate, setCalendarDate] = useState<string>();
   const [trashOpen, setTrashOpen] = useState(false);
   const [view, setView] = useState<"list" | "calendar">("list");
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
@@ -86,38 +87,40 @@ const TransactionsPage = () => {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="h-screen overflow-hidden flex flex-col bg-slate-50/60">
+      <SidebarInset className="h-screen min-w-0 overflow-hidden flex flex-col bg-background">
         <DashboardHeader />
 
         {/* Container cố định chiều cao màn hình, chỉ Table rows cuộn bên trong */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto p-4 md:px-6 md:py-4 gap-3 max-w-7xl w-full mx-auto lg:overflow-y-hidden">
+        <div className={cn("flex-1 min-h-0 flex flex-col p-3 md:px-6 md:py-4 gap-3 max-w-7xl w-full mx-auto",
+          view === "calendar" ? "overflow-hidden" : "overflow-y-auto lg:overflow-y-hidden")}>
           {/* 1. Header trang (ghim cố định) */}
           <div className="shrink-0 flex flex-col gap-4 lg:flex-row lg:items-center">
-            <div className="min-w-0 lg:w-1/4 lg:shrink-0">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <div className={cn("min-w-0", view === "list" ? "lg:w-1/4 lg:shrink-0" : "flex w-full flex-wrap items-center justify-between gap-2")}>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 Giao dịch
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              {view === "list" && <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                 Theo dõi, lọc đa tiêu chí, đối soát số dư và xuất sao kê Excel mọi khoản thu chi.
-              </p>
-              <div className="mt-3 inline-flex gap-1 rounded-lg bg-muted p-1" aria-label="Chế độ xem giao dịch">
+              </p>}
+              <div className={cn("inline-flex gap-1 rounded-lg bg-muted p-1", view === "list" && "mt-3")} aria-label="Chế độ xem giao dịch">
                 <Button size="sm" variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => setView("list")}>Danh sách</Button>
-                <Button size="sm" variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Lịch</Button>
+                <Button size="sm" variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Lịch tài chính</Button>
               </div>
             </div>
 
-            <dl className="grid min-w-0 flex-1 grid-cols-1 gap-4 rounded-xl bg-slate-100/80 px-5 py-4 sm:grid-cols-3 sm:gap-0">
+            {view === "list" && <>
+            <dl className="grid min-w-0 flex-1 grid-cols-3 gap-2 rounded-xl bg-muted p-3 sm:gap-0 sm:px-5 sm:py-4">
               <div className="min-w-0 sm:pr-4">
-                <dt className="text-xs font-medium text-slate-500">Tổng thu tháng {month}/{year}</dt>
-                <dd className="mt-2 break-words text-xl font-bold tabular-nums text-emerald-600">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `+${formatCurrency(monthlySummary.totalIncome)}`}</dd>
+                <dt className="text-xs font-medium text-muted-foreground">Tổng thu tháng {month}/{year}</dt>
+                <dd className="mt-1 break-all text-sm font-bold tabular-nums text-success sm:text-xl">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `+${formatCurrency(monthlySummary.totalIncome)}`}</dd>
               </div>
-              <div className="min-w-0 sm:border-l sm:border-slate-200 sm:px-4">
-                <dt className="text-xs font-medium text-slate-500">Tổng chi tháng {month}/{year}</dt>
-                <dd className="mt-2 break-words text-xl font-bold tabular-nums text-rose-600">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `-${formatCurrency(monthlySummary.totalExpense)}`}</dd>
+              <div className="min-w-0 sm:border-l sm:border-border sm:px-4">
+                <dt className="text-xs font-medium text-muted-foreground">Tổng chi tháng {month}/{year}</dt>
+                <dd className="mt-1 break-all text-sm font-bold tabular-nums text-destructive sm:text-xl">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `-${formatCurrency(monthlySummary.totalExpense)}`}</dd>
               </div>
-              <div className="min-w-0 sm:border-l sm:border-slate-200 sm:pl-4">
-                <dt className="text-xs font-medium text-slate-500">Chênh lệch tháng {month}/{year}</dt>
-                <dd className={cn("mt-2 break-words text-xl font-bold tabular-nums", monthlySummary && monthlySummary.totalSavings < 0 ? "text-rose-600" : "text-blue-600")}>
+              <div className="min-w-0 sm:border-l sm:border-border sm:pl-4">
+                <dt className="text-xs font-medium text-muted-foreground">Chênh lệch tháng {month}/{year}</dt>
+                <dd className={cn("mt-1 break-all text-sm font-bold tabular-nums sm:text-xl", monthlySummary && monthlySummary.totalSavings < 0 ? "text-destructive" : "text-primary")}>
                   {summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `${monthlySummary.totalSavings >= 0 ? "+" : ""}${formatCurrency(monthlySummary.totalSavings)}`}
                 </dd>
               </div>
@@ -129,9 +132,9 @@ const TransactionsPage = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setTrashOpen(true)}
-                className="h-8 gap-1.5 text-xs border-slate-200 text-slate-700 hover:bg-slate-100 lg:order-3"
+                className="h-8 gap-1.5 text-xs border-border text-foreground hover:bg-accent lg:order-3"
               >
-                <Trash2 className="size-3.5 text-slate-500" />
+                <Trash2 className="size-3.5 text-muted-foreground" />
                 Thùng rác
               </Button>
 
@@ -141,7 +144,7 @@ const TransactionsPage = () => {
                 size="sm"
                 disabled={exporting}
                 onClick={exportExcel}
-                className="h-8 gap-1.5 text-xs border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 lg:order-2"
+                className="h-8 gap-1.5 text-xs border-success/30 bg-success/5 text-success hover:bg-success/10 hover:text-success lg:order-2"
               >
                 {exporting ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -154,13 +157,14 @@ const TransactionsPage = () => {
               <Button
                 type="button"
                 size="sm"
-                onClick={() => setAddOpen(true)}
-                className="h-8 gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-xs shadow-blue-500/20 lg:order-1"
+                onClick={() => { setCalendarDate(undefined); setAddOpen(true); }}
+                className="hidden h-8 gap-1.5 bg-primary text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90 md:inline-flex lg:order-1"
               >
                 <Plus className="size-4" />
                 Thêm giao dịch
               </Button>
             </div>
+            </>}
           </div>
 
           {/* 3. Thanh Bộ lọc đa tiêu chí (ghim cố định) */}
@@ -171,12 +175,13 @@ const TransactionsPage = () => {
             onViewDetail={handleViewDetail}
             onEdit={handleEdit}
             onDelete={handleDelete}
-          /> : <TransactionCalendar onViewDetail={handleViewDetail} revision={transactionPage} />}
+          /> : <TransactionCalendar key={ownerId} onViewDetail={handleViewDetail} revision={transactionPage}
+            onAdd={date => { setCalendarDate(date); setAddOpen(true); }} />}
         </div>
       </SidebarInset>
 
       {/* Modal Thêm giao dịch */}
-      <AddTransactionModal open={addOpen} onOpenChange={setAddOpen} />
+      <AddTransactionModal open={addOpen} onOpenChange={setAddOpen} initialDate={calendarDate} />
       <TransactionDetailDialog
         transaction={detailTx}
         open={!!detailTx}

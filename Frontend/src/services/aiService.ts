@@ -52,7 +52,7 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers) {
     }
   }
 
-  if (dataLines.length === 0) return;
+  if (dataLines.length === 0) return false;
   const rawData = dataLines.join("\n");
 
   try {
@@ -61,14 +61,17 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers) {
       if (typeof parsed?.text === "string") handlers.onChunk(parsed.text);
     } else if (eventName === "done") {
       handlers.onDone(parsed as AiChatResponse);
+      return true;
     } else if (eventName === "error") {
       handlers.onError(
         parsed?.message || "Trợ lý AI gặp sự cố khi xử lý yêu cầu."
       );
+      return true;
     }
   } catch {
     if (eventName === "chunk") handlers.onChunk(rawData);
   }
+  return false;
 }
 
 export const aiService = {
@@ -148,6 +151,7 @@ export const aiService = {
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
+    let receivedTerminalEvent = false;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -158,12 +162,14 @@ export const aiService = {
       buffer = blocks.pop() ?? "";
 
       for (const block of blocks) {
-        if (block.trim()) dispatchSseBlock(block, handlers);
+        if (block.trim() && dispatchSseBlock(block, handlers)) receivedTerminalEvent = true;
       }
     }
 
-    if (buffer.trim()) {
-      dispatchSseBlock(buffer, handlers);
+    buffer += decoder.decode();
+    if (buffer.trim() && dispatchSseBlock(buffer, handlers)) receivedTerminalEvent = true;
+    if (!receivedTerminalEvent && !handlers.signal?.aborted) {
+      handlers.onError("Kết nối kết thúc trước khi trợ lý trả lời xong. Vui lòng thử lại.");
     }
   },
 };

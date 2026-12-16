@@ -8,6 +8,8 @@ import lombok.experimental.FieldDefaults;
 import org.example.backend.dto.ApiResponse;
 import org.example.backend.dto.request.transaction.*;
 import org.example.backend.dto.response.transcation.TransactionResponse;
+import org.example.backend.dto.response.transcation.FinancialCalendarResponse;
+import org.example.backend.service.transaction.FinancialCalendarService;
 
 import org.example.backend.service.transaction.TransactionService;
 import org.springframework.data.domain.Page;
@@ -28,6 +30,16 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransactionController {
     TransactionService transactionService;
+    FinancialCalendarService calendarService;
+
+    @GetMapping("/calendar")
+    @Operation(summary = "Tổng hợp giao dịch đã ghi và sự kiện tài chính theo tháng")
+    public ApiResponse<FinancialCalendarResponse> calendar(@RequestParam String month) {
+        return ApiResponse.<FinancialCalendarResponse>builder()
+                .result(calendarService.month(month))
+                .build();
+    }
+
     // 1. Tạo giao dịch Thu / Chi
     @PostMapping
     public ApiResponse<TransactionResponse> createTransaction(@RequestBody @Valid TransactionRequest request) {

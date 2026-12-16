@@ -3,12 +3,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import type { ExpenseGroup } from "@/types/group";
+import type { ExpenseGroup, GroupReviewDecision, ReceivedGroupInvitation } from "@/types/group";
 
 interface GroupListSidebarProps {
   groups: ExpenseGroup[];
+  receivedInvitations: ReceivedGroupInvitation[];
+  submitting: boolean;
   selectedGroupId?: string;
   loading: boolean;
+  onRespondInvitation: (invitationId: string, decision: GroupReviewDecision, groupId: string) => void;
   onSelect: (groupId: string) => void;
   onOpenCreate: () => void;
   onOpenJoin: () => void;
@@ -17,7 +20,10 @@ interface GroupListSidebarProps {
 export default function GroupListSidebar({
   groups,
   selectedGroupId,
+  receivedInvitations,
+  submitting,
   loading,
+  onRespondInvitation,
   onSelect,
   onOpenCreate,
   onOpenJoin,
@@ -40,7 +46,49 @@ export default function GroupListSidebar({
           </Button>
         </div>
       </div>
-
+            {receivedInvitations.length > 0 && (
+        <div className="flex shrink-0 flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <p className="text-xs font-semibold text-primary">
+            Lời mời vào nhóm ({receivedInvitations.length})
+          </p>
+          <div className="flex max-h-44 flex-col gap-2 overflow-y-auto">
+            {receivedInvitations.map((inv) => (
+              <div
+                key={inv.id}
+                className="flex flex-col gap-2 rounded-md border border-border bg-card p-2.5 text-xs"
+              >
+                <div>
+                  <p className="font-medium text-foreground">{inv.groupName}</p>
+                  <p className="text-muted-foreground">
+                    {inv.ownerDisplayName} mời bạn tham gia
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-7 flex-1 text-xs"
+                    disabled={submitting}
+                    onClick={() => onRespondInvitation(inv.id, "APPROVE", inv.groupId)}
+                  >
+                    Đồng ý
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 flex-1 text-xs"
+                    disabled={submitting}
+                    onClick={() => onRespondInvitation(inv.id, "REJECT", inv.groupId)}
+                  >
+                    Từ chối
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex flex-col gap-2">
@@ -73,7 +121,7 @@ export default function GroupListSidebar({
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-medium">{group.name}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      Chủ nhóm: {group.ownerDisplayName}
+                      {group.groupType === "FAMILY_FINANCE" ? "Gia đình" : "Chia tiền"} · {group.ownerDisplayName}
                     </span>
                   </div>
                   {group.owner && <Badge variant="secondary">Chủ nhóm</Badge>}

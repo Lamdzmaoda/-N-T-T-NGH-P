@@ -77,7 +77,7 @@ export default function AiSessionSheet({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="flex w-80 flex-col sm:w-96">
+        <SheetContent side="right" className="flex w-full max-w-full flex-col sm:w-96">
           <SheetHeader className="shrink-0 border-b border-border pb-3">
             <SheetTitle>Lịch sử trò chuyện</SheetTitle>
             <SheetDescription>
