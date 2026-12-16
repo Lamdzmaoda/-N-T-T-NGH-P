@@ -61,6 +61,7 @@ public class UserService {
     private final AuthenticationService authenticationService;
 
 
+    @Transactional
     public UserResponse createUser(UserRequest userRequest) {
         if(userRepository.existsByUsername(userRequest.getUsername())){
             throw new AppException(ErrorCode.USER_EXISTED);
