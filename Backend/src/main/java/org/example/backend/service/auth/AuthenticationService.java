@@ -229,6 +229,32 @@ public class AuthenticationService {
     }
 
     @Transactional
+    public void verifyOtpCode(String email, String otp) {
+        EmailVerification verification = emailVerificationRepository
+                .findFirstByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfterOrderByCreatedAtDesc(
+                        email, otp, LocalDateTime.now()
+                )
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
+
+        var pending = emailVerificationRepository.findByEmailAndIsUsedFalse(email);
+        pending.forEach(v -> v.setUsed(true));
+        verification.setUsed(true);
+        emailVerificationRepository.saveAll(pending);
+    }
+
+    public AuthenticationResponse issueTokensForUser(User user) {
+        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
+        var token = generateAccessToken(user);
+        var refreshToken = generateRefreshToken(user, expiryTime);
+
+        return AuthenticationResponse.builder()
+                .accessToken(token)
+                .refreshToken(refreshToken)
+                .authenticated(true)
+                .build();
+    }
+
+    @Transactional
     public AuthenticationResponse verifyEmailOtp(VerifyOtpRequest request){
         EmailVerification verification = emailVerificationRepository.findByEmailAndOtpAndIsUsedFalseAndExpiryTimeAfter(
                 request.getEmail(),request.getOtp(), LocalDateTime.now()
