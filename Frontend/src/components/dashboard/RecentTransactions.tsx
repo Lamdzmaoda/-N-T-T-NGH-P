@@ -71,6 +71,13 @@ const RecentTransactions = () => {
           recentTransactions.map((tx, index) => {
             const isIncome = tx.type === "INCOME";
             const isTransfer = tx.type === "TRANSFER";
+            const note = tx.note && tx.note !== "string" ? tx.note : "";
+            const wallets = [tx.walletName, isTransfer && tx.destinationWalletName]
+              .filter(Boolean)
+              .join(" ➔ ");
+            const description = (isTransfer ? [wallets, note] : [note, wallets])
+              .filter(Boolean)
+              .join(" • ");
 
             // Chọn icon và màu sắc tương ứng với từng loại giao dịch
             const iconBg = isIncome
@@ -105,11 +112,7 @@ const RecentTransactions = () => {
                         : tx.categoryName || "Giao dịch"}
                     </span>
                     <span className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {isTransfer
-                        ? `${tx.walletName} ➔ ${tx.destinationWalletName} 
-                        ${tx.note && tx.note !== "string" ? `• ${tx.note}` : ""}`
-                        : // Nếu là thu/chi: Ghi chú (nếu có) • Tên ví
-                          `${tx.note && tx.note !== "string" ? `${tx.note} • ` : ""}${tx.walletName}`}
+                      {description}
                     </span>
                   </div>
                 </div>

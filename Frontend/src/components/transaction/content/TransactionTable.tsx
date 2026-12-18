@@ -81,7 +81,7 @@ export const TransactionTable = ({
                 const income = tx.type === "INCOME";
                 const transfer = tx.type === "TRANSFER";
                 const title = tx.note || (transfer ? "Chuyển tiền nội bộ" : tx.categoryName || "Giao dịch");
-                const wallet = transfer ? `${tx.walletName} → ${tx.destinationWalletName || "Ví đích"}` : tx.walletName;
+                const wallet = transfer && tx.destinationWalletName ? `${tx.walletName} → ${tx.destinationWalletName}` : tx.walletName;
                 return (
                   <li key={tx.id} className="flex items-center gap-1 p-2">
                     <button type="button" onClick={() => onViewDetail(tx)}
@@ -237,12 +237,12 @@ export const TransactionTable = ({
 
                     {/* Cột 3: Ví thanh toán */}
                     <TableCell>
-                      {isTransfer ? (
+                      {isTransfer && tx.destinationWalletName ? (
                         <div className="flex items-center gap-1 text-xs font-medium text-foreground">
                           <span className="truncate max-w-24">{tx.walletName}</span>
                           <ArrowRight className="size-3 shrink-0 text-primary" />
                           <span className="max-w-24 truncate font-semibold text-primary">
-                            {tx.destinationWalletName || "Ví đích"}
+                            {tx.destinationWalletName}
                           </span>
                         </div>
                       ) : (

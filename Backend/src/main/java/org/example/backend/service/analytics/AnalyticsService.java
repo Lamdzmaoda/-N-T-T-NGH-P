@@ -35,6 +35,12 @@ public class AnalyticsService {
     AuthenticationService authenticationService;
     WalletRepository walletRepository;
 
+    // Thu chi theo lịch sử giao dịch. Trạng thái ví chỉ quyết định số dư hiện tại.
+    private List<Transaction> history(String userId, LocalDateTime start, LocalDateTime end) {
+        return transactionRepository.findByUserIdAndIsDeletedIsFalseAndTransactionDateBetweenOrderByTransactionDateDesc(
+                userId, start, end);
+    }
+
     public DashboardSummaryResponse getDashboardSummary(int month, int year) {
         User user = authenticationService.getUserByContext();
 
@@ -46,10 +52,8 @@ public class AnalyticsService {
         LocalDateTime prevStart = prevYearMonth.atDay(1).atStartOfDay();
         LocalDateTime prevEnd = prevYearMonth.atEndOfMonth().atTime(23, 59, 59, 999999999);
 
-        List<Transaction> currentTxs = transactionRepository
-                .findDashboardTransactionsBetween(user.getId(), currentStart, currentEnd);
-        List<Transaction> prevTsx = transactionRepository
-                .findDashboardTransactionsBetween(user.getId(), prevStart, prevEnd);
+        List<Transaction> currentTxs = history(user.getId(), currentStart, currentEnd);
+        List<Transaction> prevTsx = history(user.getId(), prevStart, prevEnd);
 
         BigDecimal currentIncome = calculateTotal(currentTxs, TransactionType.INCOME);
         BigDecimal currentExpense = calculateTotal(currentTxs, TransactionType.EXPENSE);
@@ -88,7 +92,7 @@ public class AnalyticsService {
         LocalDateTime currentStart = LocalDateTime.of(year, 1, 1, 0, 0, 0);
         LocalDateTime currentEnd = LocalDateTime.of(year, 12, 31, 23, 59, 59, 999999999);
 
-        List<Transaction> yearTxs = transactionRepository.findDashboardTransactionsBetween(user.getId(), currentStart, currentEnd);
+        List<Transaction> yearTxs = history(user.getId(), currentStart, currentEnd);
 
         List<CashFlowResponse> result = new ArrayList<>();
 
@@ -135,7 +139,7 @@ public class AnalyticsService {
             end = LocalDateTime.of(queryYear, 12, 31, 23, 59, 59, 999999999);
         }
 
-        List<Transaction> transactions = transactionRepository.findDashboardTransactionsBetween(user.getId(), start, end);
+        List<Transaction> transactions = history(user.getId(), start, end);
 
         List<Transaction> expenseTxs = transactions.stream()
                 .filter(tx -> tx.getType() == TransactionType.EXPENSE && tx.getCategory() != null).toList();

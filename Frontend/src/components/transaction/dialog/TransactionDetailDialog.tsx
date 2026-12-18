@@ -133,7 +133,7 @@ export const TransactionDetailDialog = ({
               <span className="text-muted-foreground flex items-center gap-1">
                 <Wallet className="size-3.5" /> Ví thực hiện
               </span>
-              {isTransfer ? (
+              {isTransfer && transaction.destinationWalletName ? (
                 <div className="font-semibold text-foreground flex items-center gap-1 flex-wrap">
                   <span>{transaction.walletName}</span>
                   <ArrowRight className="size-3 text-primary" />
