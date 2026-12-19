@@ -54,14 +54,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signOut: async () => {
     try {
       await authService.signOut();
-      get().clearState();
-      localStorage.removeItem("token");
-
-      toast.success("Đăng xuất thành công!");
     } catch (error) {
-      console.error(error);
       toast.error(getErrorMessage(error, "Đăng xuất thất bại"));
+      throw error;
     }
+    get().clearState();
+    localStorage.removeItem("token");
+    toast.success("Đăng xuất thành công!");
   },
 
   fetchMe: async () => {

@@ -116,7 +116,7 @@ const UserCreateDialog = ({
             Thêm tài khoản mới
           </DialogTitle>
           <DialogDescription>
-            Tạo tài khoản người dùng mới vào hệ thống FinFlow.
+            Tạo tài khoản người dùng mới vào hệ thống MoniQ.
           </DialogDescription>
         </DialogHeader>
         <form

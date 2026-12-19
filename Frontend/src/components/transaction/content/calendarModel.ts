@@ -13,10 +13,7 @@ export const frequencies = {
 export const money = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 4 }) + " ₫";
 export const shortMoney = new Intl.NumberFormat("vi-VN", { notation: "compact", maximumFractionDigits: 1 });
 export const labelDate = (date: string) => date.split("-").reverse().join("/");
-export function localToday() {
-  const date = new Date();
-  return [String(date.getFullYear()), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
-}
+export { localToday } from "@/lib/localToday";
 export function nextMonth(month: string, step: number) {
   const [year, index] = month.split("-").map(Number);
   const next = new Date(year, index - 1 + step, 1);

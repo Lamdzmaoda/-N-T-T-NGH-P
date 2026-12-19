@@ -202,7 +202,7 @@ function Result({
               ? `Ưu tiên cải thiện: ${weakCriteria.join(", ")}.`
               : score != null
                 ? "Các tiêu chí chính của bạn đang ở mức ổn định."
-                : "Hãy tiếp tục ghi nhận thu chi để FinFlow đủ dữ liệu chấm điểm."}
+                : "Hãy tiếp tục ghi nhận thu chi để MoniQ đủ dữ liệu chấm điểm."}
           </p>
         </div>
       </div>

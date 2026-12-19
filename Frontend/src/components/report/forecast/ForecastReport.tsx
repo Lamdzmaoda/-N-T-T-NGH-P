@@ -111,7 +111,7 @@ export default function ForecastReport() {
             <div className="mt-2 space-y-1">
               <p>Chỉ tính tiền mặt, ngân hàng và ví điện tử đang hoạt động, có tính vào tổng số dư. Chuyển giữa các ví này không làm đổi số dư chung.</p>
               <p>Giả định các lịch định kỳ và kỳ trả nợ được thực hiện đúng hạn. Tất toán toàn bộ chỉ được tính khi bạn chọn. Khoản phải thu được tính khi bật tùy chọn.</p>
-              <p>Để tính hạn mức, FinFlow kiểm tra từng ngày, lấy tiền khả dụng sau các khoản đã lên kế hoạch và dự phòng chia cho số ngày đã qua kể từ đầu kỳ. Mức thấp nhất, làm tròn xuống, là trần chi sinh hoạt mỗi ngày. Chi sinh hoạt ước tính không bị trừ thêm khi tính trần này.</p>
+              <p>Để tính hạn mức, MoniQ kiểm tra từng ngày, lấy tiền khả dụng sau các khoản đã lên kế hoạch và dự phòng chia cho số ngày đã qua kể từ đầu kỳ. Mức thấp nhất, làm tròn xuống, là trần chi sinh hoạt mỗi ngày. Chi sinh hoạt ước tính không bị trừ thêm khi tính trần này.</p>
               <p>Dự báo tính số dư cuối ngày, chưa xét thứ tự thu và chi trong ngày hoặc số dư từng ví.</p>
             </div>
           </details>

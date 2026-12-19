@@ -109,7 +109,7 @@ export const UserTable = ({ onViewUser, onEditUser }: UserTableProps) => {
     }
     return {
       title: "Mở khóa tài khoản",
-      description: `Cho phép ${user.email} đăng nhập trở lại hệ thống FinFlow.`,
+      description: `Cho phép ${user.email} đăng nhập trở lại hệ thống MoniQ.`,
       label: "Mở khóa",
       destructive: false,
     };

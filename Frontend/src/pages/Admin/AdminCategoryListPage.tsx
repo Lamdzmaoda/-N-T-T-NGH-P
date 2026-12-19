@@ -103,7 +103,7 @@ const AdminCategoryListPage = () => {
           Quản lý Danh mục Hệ thống
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">
-          Cấu hình các danh mục chi tiêu &amp; thu nhập mặc định cho toàn bộ người dùng FinFlow.
+          Cấu hình các danh mục chi tiêu &amp; thu nhập mặc định cho toàn bộ người dùng MoniQ.
         </p>
       </div>
 

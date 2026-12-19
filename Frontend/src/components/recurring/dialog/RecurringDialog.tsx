@@ -40,7 +40,13 @@ export default function RecurringDialog({ ownerId, item, close }: { ownerId: str
     await save(ownerId, { type: v.type, walletId: v.walletId, categoryId: v.type === "TRANSFER" ? undefined : v.categoryId, destinationWalletId: v.type === "TRANSFER" ? v.destinationWalletId : undefined, amount: Number(v.amount), frequency: v.frequency, startDate: v.startDate, endDate: v.endDate || undefined, reminderDaysBefore: v.reminderDaysBefore === "" ? undefined : Number(v.reminderDaysBefore), note: v.note || undefined }, item?.id);
     toast.success(item ? "Đã cập nhật lịch định kỳ." : "Đã tạo lịch định kỳ."); close();
   });
-  return <ActionDialog title={item ? "Chỉnh sửa lịch định kỳ" : "Tạo giao dịch định kỳ"} description="Giao dịch có thể được tự động tạo khi đến kỳ. Hãy kiểm tra ví, số tiền và ngày bắt đầu." onSubmit={submit} onClose={close} pending={isSubmitting} blocked={!walletResult?.data || !categoryResult?.data} action={item ? "Lưu thay đổi" : "Tạo lịch"}>
+  return <ActionDialog
+    title={item ? "Chỉnh sửa lịch định kỳ" : "Tạo giao dịch định kỳ"}
+    description="Giao dịch có thể được tự động tạo khi đến kỳ. Hãy kiểm tra ví, số tiền và ngày bắt đầu."
+    onSubmit={submit} onClose={close} pending={isSubmitting}
+    blocked={!walletResult?.data || !categoryResult?.data}
+    action={item ? "Lưu thay đổi" : "Tạo lịch"}
+  >
     <Field label="Loại giao dịch">{(p) => <NativeSelect {...p} {...register("type")} className="w-full"><NativeSelectOption value="EXPENSE">Chi tiêu</NativeSelectOption><NativeSelectOption value="INCOME">Thu nhập</NativeSelectOption><NativeSelectOption value="TRANSFER">Chuyển tiền</NativeSelectOption></NativeSelect>}</Field>
     {walletResult?.data ? <Field label="Ví nguồn" error={errors.walletId?.message}>{(p) => <NativeSelect {...p} {...register("walletId")} className="w-full"><NativeSelectOption value="">Chọn ví</NativeSelectOption>{walletResult.data?.map((w) => <NativeSelectOption key={w.id} value={w.id}>{w.name}</NativeSelectOption>)}</NativeSelect>}</Field> : <LoadMessage error={walletResult?.error} retry={refreshWallets} />}
     {type === "TRANSFER" ? <Field label="Ví nhận" error={errors.destinationWalletId?.message}>{(p) => <NativeSelect {...p} {...register("destinationWalletId")} className="w-full"><NativeSelectOption value="">Chọn ví nhận</NativeSelectOption>{walletResult?.data?.map((w) => <NativeSelectOption key={w.id} value={w.id}>{w.name}</NativeSelectOption>)}</NativeSelect>}</Field> : categoryResult?.data ? <Field label="Danh mục" error={errors.categoryId?.message}>{(p) => <NativeSelect {...p} {...register("categoryId")} className="w-full"><NativeSelectOption value="">Chọn danh mục</NativeSelectOption>{categoryResult.data.filter((c) => c.type === type).map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>)}</NativeSelect>}</Field> : <LoadMessage error={categoryResult?.error} retry={refreshCategories} />}

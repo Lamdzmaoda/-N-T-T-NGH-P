@@ -42,7 +42,7 @@ const UserDetailDialog = ({
         <DialogHeader>
           <DialogTitle className="text-base font-bold">Chi tiết tài khoản</DialogTitle>
           <DialogDescription>
-            Thông tin chi tiết của người dùng trong hệ thống FinFlow.
+            Thông tin chi tiết của người dùng trong hệ thống MoniQ.
           </DialogDescription>
         </DialogHeader>
         {user && (

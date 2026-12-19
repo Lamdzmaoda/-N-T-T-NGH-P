@@ -91,7 +91,7 @@ export const CategoryCreateDialog = ({
         <DialogHeader>
           <DialogTitle className="text-base font-bold">Thêm danh mục hệ thống</DialogTitle>
           <DialogDescription>
-            Tạo danh mục chi tiêu mẫu dùng chung cho toàn bộ người dùng FinFlow.
+            Tạo danh mục chi tiêu mẫu dùng chung cho toàn bộ người dùng MoniQ.
           </DialogDescription>
         </DialogHeader>
 

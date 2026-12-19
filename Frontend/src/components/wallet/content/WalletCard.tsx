@@ -16,12 +16,13 @@ const walletTypes: Record<WalletType, { label: string; icon: typeof Banknote }> 
 
 interface WalletCardProps {
   wallet: Wallet;
+  hiddenBalance: boolean;
   onEdit: (wallet: Wallet) => void;
   onDelete: (wallet: Wallet) => void;
   onToggleIncludeInTotal: (wallet: Wallet) => Promise<boolean>;
 }
 
-export function WalletCard({ wallet, onEdit, onDelete, onToggleIncludeInTotal }: WalletCardProps) {
+export function WalletCard({ wallet, hiddenBalance, onEdit, onDelete, onToggleIncludeInTotal }: WalletCardProps) {
   const config = walletTypes[wallet.type] ?? walletTypes.CASH;
   const [toggling, setToggling] = useState(false);
   const Icon = config.icon;
@@ -36,7 +37,7 @@ export function WalletCard({ wallet, onEdit, onDelete, onToggleIncludeInTotal }:
               className="max-w-full break-words rounded text-left text-sm font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={`Chỉnh sửa ví ${wallet.name}`}>{wallet.name}</button></h3>
             <p className="mt-0.5 text-xs text-muted-foreground">{config.label}</p>
-            <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground md:text-xl">{balance}</p>
+            <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground md:text-xl">{hiddenBalance ? <span aria-label="Đã ẩn số dư">••••••</span> : balance}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 shrink-0 md:size-9" aria-label={`Thao tác với ví ${wallet.name}`} />}><MoreHorizontal className="size-5" /></DropdownMenuTrigger>

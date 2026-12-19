@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import "@/styles/auth/auth-fields.css";
 
-function EyeGlyph() {
+export function EyeGlyph() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <g className="lid">

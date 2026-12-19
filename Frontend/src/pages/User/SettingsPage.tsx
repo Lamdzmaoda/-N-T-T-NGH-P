@@ -59,7 +59,7 @@ export default function SettingsPage() {
             <header className="flex flex-col gap-1 border-b border-border pb-4">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">Cài đặt</h1>
               <p className="text-sm text-muted-foreground">
-                Tùy chỉnh giao diện sáng/tối, hiệu ứng chuyển động và thông tin tài khoản FinFlow.
+                Tùy chỉnh giao diện sáng/tối, hiệu ứng chuyển động và thông tin tài khoản MONIQ.
               </p>
             </header>
 
@@ -161,7 +161,7 @@ export default function SettingsPage() {
                         <CardHeader>
                           <CardTitle className="text-base">Đăng nhập qua Google</CardTitle>
                           <CardDescription>
-                            Tài khoản của bạn đang xác thực bằng Google OAuth2 nên không cần mật khẩu riêng trên FinFlow.
+                            Tài khoản của bạn đang xác thực bằng Google OAuth2 nên không cần mật khẩu riêng trên MONIQ.
                           </CardDescription>
                         </CardHeader>
                       </Card>

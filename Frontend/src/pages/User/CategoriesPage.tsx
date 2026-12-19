@@ -117,7 +117,7 @@ const CategoriesPage = () => {
                 Danh mục
               </h1>
               <p className="mt-0.5 hidden text-xs text-muted-foreground md:block">
-                Quản lý danh mục thu chi cá nhân và sử dụng các danh mục mặc định từ FinFlow.
+                Quản lý danh mục thu chi cá nhân và sử dụng các danh mục mặc định từ MoniQ.
               </p>
             </div>
             <Button

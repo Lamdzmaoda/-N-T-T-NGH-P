@@ -92,7 +92,7 @@ export const transactionService = {
         const url = window.URL.createObjectURL(new Blob([res.data]));
         const link = document.createElement("a");
         link.href = url;
-        link.setAttribute("download", "sao_ke_giao_dich_finflow.xlsx");
+        link.setAttribute("download", "sao_ke_giao_dich_moniq.xlsx");
         document.body.appendChild(link);
         link.click();
         link.remove();

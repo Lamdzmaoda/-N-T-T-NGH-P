@@ -1,3 +1,4 @@
+import { filterError } from "@/lib/transactionFilters";
 import { familyService } from "@/services/familyService";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { transactionService } from "@/services/transactionService";
@@ -30,6 +31,8 @@ const syncWalletAndTransactions = async (
     useWalletStore.getState().fetchTotalBalance(),
   ]);
 };
+let latestListRequest = 0;
+
 export const useTransactionStore = create<TransactionState>((set, get) => ({
     recentTransactions: [],
     transactionPage: null,
@@ -50,39 +53,36 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     },
 
 
-    fetchRecentTransactions: async () =>{
-        try{
-            set({ loading: true});
-            const recentTransactions = await transactionService.getRecentTransaction();
-            set({ recentTransactions});
-        }catch (error){
-            console.error("Lỗi lấy giao dịch gần đây: ", error);
-            toast.error(getErrorMessage(error,"Không thể tải giao dịch gần đây"));
-        }finally{
-            set({ loading: false});
-        }
+    fetchRecentTransactions: async () => {
+      try {
+        const recentTransactions = await transactionService.getRecentTransaction();
+        set({ recentTransactions });
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Không thể tải giao dịch gần đây"));
+      }
     },
 
     fetchTransactions: async (pageOverride) => {
-        try {
-            set({ loading: true });
-            const currentFilters = get().filters;
-            const targetPage = pageOverride !== undefined ? pageOverride : (currentFilters.page ?? 0);
-
-            const params: TransactionFilterParams = {
-                ...currentFilters, page: targetPage,
-            }
-            const data = await transactionService.getTransactions(params);
-            set({
-                transactionPage: data,
-                filters: { ...currentFilters, page: targetPage},
-            })
-        } catch (error) {
-      console.error("Lỗi tải danh sách giao dịch:", error);
-      toast.error(getErrorMessage(error, "Không thể tải danh sách giao dịch"));
-    } finally {
-      set({ loading: false });
-    }
+      const request = ++latestListRequest;
+      const filters = get().filters;
+      if (filterError(filters)) {
+        set({ loading: false });
+        return;
+      }
+      const page = pageOverride ?? filters.page ?? 0;
+      set({ loading: true });
+      try {
+        const transactionPage = await transactionService.getTransactions({ ...filters, page });
+        if (request !== latestListRequest) return;
+        // Preserve amount fields the user may still be editing.
+        set((state) => ({ transactionPage, filters: { ...state.filters, page } }));
+      } catch (error) {
+        if (request === latestListRequest) {
+          toast.error(getErrorMessage(error, "Không thể tải danh sách giao dịch"));
+        }
+      } finally {
+        if (request === latestListRequest) set({ loading: false });
+      }
     },
     createTransaction: async (data, sharing) => {
         try{
@@ -228,6 +228,11 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     }
   },
   exportExcel: async() => {
+    const error = filterError(get().filters);
+    if (error) {
+      toast.error(error);
+      return;
+    }
     try {
         set({exporting: true});
         await transactionService.exportToExcel(get().filters);

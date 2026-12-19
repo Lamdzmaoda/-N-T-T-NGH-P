@@ -120,7 +120,7 @@ const UserEditDialog = ({
             Chỉnh sửa tài khoản
           </DialogTitle>
           <DialogDescription>
-            Cập nhật thông tin người dùng trong hệ thống FinFlow.
+            Cập nhật thông tin người dùng trong hệ thống MoniQ.
           </DialogDescription>
         </DialogHeader>
         {user && (

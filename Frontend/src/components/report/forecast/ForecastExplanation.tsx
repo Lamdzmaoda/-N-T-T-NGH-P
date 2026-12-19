@@ -42,7 +42,7 @@ export function ForecastExplanation({ data, options }: Props) {
     <div className="space-y-1 rounded-lg bg-muted/50 p-4 leading-relaxed">
       <p>{!enabled ? "Bạn đã tắt ước tính chi sinh hoạt."
         : !hasHistory ? `Mới có ${historyDays}/7 ngày lịch sử cần thiết. Dự báo chưa tính chi sinh hoạt.`
-        : <>Dựa trên lịch sử chi tiêu, FinFlow ước tính bạn chi
+        : <>Dựa trên lịch sử chi tiêu, MoniQ ước tính bạn chi
           <strong> {money(dailyLiving)}/ngày</strong> cho sinh hoạt.</>}
         {" "}Đến {dateLabel(data.end)}, {projected.closing < 0 ? "bạn có thể thiếu" : "bạn dự kiến còn"} <strong>{money(Math.abs(projected.closing))}</strong>.</p>
       <p className="text-xs text-muted-foreground">Số dư ban đầu {money(data.opening)} + tiền vào {money(projected.income)} − tổng chi {money(projected.expense)} = {money(projected.closing)}.</p>
@@ -73,7 +73,7 @@ export function ForecastExplanation({ data, options }: Props) {
           <p>{history.weighted
             ? "Tính trung bình mỗi ngày của ba tháng đã kết thúc, kể cả ngày không chi. Tháng gần nhất chiếm 50%, hai tháng trước đó lần lượt chiếm 30% và 20%."
             : "Lấy tổng chi trong khoảng lịch sử chia cho số ngày, gồm cả ngày không chi."} Đổi kỳ dự báo chỉ thay đổi số ngày phía trước.</p>
-          {history.cap != null && <p>Từ các ngày có chi, FinFlow tính được ngưỡng {money(history.cap)}/ngày.
+          {history.cap != null && <p>Từ các ngày có chi, MoniQ tính được ngưỡng {money(history.cap)}/ngày.
             {" "}Khi bật điều chỉnh, phần vượt ngưỡng được bỏ qua để một lần mua sắm lớn ít ảnh hưởng đến ước tính hằng ngày.</p>}
           {history.spikes.map(spike => <p key={spike.date}>{dateLabel(spike.date)} · Thực chi {money(spike.amount)}
             {adjusted && history.cap != null && <> · Chỉ dùng {money(history.cap)} để dự báo</>}</p>)}

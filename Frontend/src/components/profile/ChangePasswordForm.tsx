@@ -1,6 +1,7 @@
 import { getErrorMessage } from "@/lib/errorHandler";
 import { authService } from "@/services/authService";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { EyeGlyph } from "../auth/authField";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -28,14 +29,20 @@ const changePasswordSchema = z
   });
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 
+const passwordFields = [
+  { name: "oldPassword", label: "Mật khẩu hiện tại", placeholder: "••••••••" },
+  { name: "newPassword", label: "Mật khẩu mới", placeholder: "Ít nhất 8 ký tự" },
+  { name: "confirmPassword", label: "Xác nhận mật khẩu mới", placeholder: "Nhập lại mật khẩu mới" },
+] as const;
+
 const ChangePasswordForm = () => {
-  const [isChanging, setIsChanging] = useState(false);
+  const [visible, setVisible] = useState<Partial<Record<keyof ChangePasswordFormValues, boolean>>>({});
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting: isChanging },
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -52,6 +59,7 @@ const ChangePasswordForm = () => {
         confirmPassword: data.confirmPassword,
       });
       toast.success("Đổi mật khẩu thành công!");
+      setVisible({});
       reset();
     } catch (error) {
       toast.error(getErrorMessage(error, "Đổi mật khẩu thất bại!"));
@@ -68,55 +76,41 @@ const ChangePasswordForm = () => {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-foreground">
-              Mật khẩu hiện tại
-            </Label>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              {...register("oldPassword")}
-              className="bg-background"
-            />
-            {errors.oldPassword && (
-              <p className="text-xs text-destructive">
-                {errors.oldPassword.message}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-foreground">
-                Mật khẩu mới
-              </Label>
-              <Input
-                type="password"
-                placeholder="Ít nhất 8 ký tự"
-                {...register("newPassword")}
-                className="bg-background"
-              />
-              {errors.newPassword && (
-                <p className="text-xs text-destructive">
-                  {errors.newPassword.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-foreground">
-                Xác nhận mật khẩu mới
-              </Label>
-              <Input
-                type="password"
-                placeholder="Nhập lại mật khẩu mới"
-                {...register("confirmPassword")}
-                className="bg-background"
-              />
-              {errors.confirmPassword && (
-                <p className="text-xs text-destructive">
-                  {errors.confirmPassword.message}
-                </p>
-              )}
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {passwordFields.map(({ name, label, placeholder }) => {
+              const shown = visible[name] ?? false;
+              const error = errors[name];
+              return (
+                <div key={name} className={name === "oldPassword" ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}>
+                  <Label htmlFor={name} className="text-xs font-medium text-foreground">
+                    {label}
+                  </Label>
+                  <div className="auth-fields relative">
+                    <Input
+                      id={name}
+                      type={shown ? "text" : "password"}
+                      autoComplete={name === "oldPassword" ? "current-password" : "new-password"}
+                      placeholder={placeholder}
+                      {...register(name)}
+                      aria-invalid={!!error}
+                      aria-describedby={error ? name + "-error" : undefined}
+                      className="bg-background pr-10"
+                    />
+                    <button
+                      type="button"
+                      className="eye top-0! right-1!"
+                      aria-label={(shown ? "Ẩn " : "Hiện ") + label.toLowerCase()}
+                      aria-pressed={shown}
+                      aria-controls={name}
+                      onClick={() => setVisible((prev) => ({ ...prev, [name]: !prev[name] }))}
+                    >
+                      <EyeGlyph />
+                    </button>
+                  </div>
+                  {error && <p id={name + "-error"} className="text-xs text-destructive">{error.message}</p>}
+                </div>
+              );
+            })}
           </div>
           <div className="pt-2 flex justify-end">
             <Button

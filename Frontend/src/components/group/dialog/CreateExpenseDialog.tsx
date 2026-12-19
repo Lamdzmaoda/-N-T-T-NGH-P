@@ -1,3 +1,4 @@
+import { localToday } from "@/lib/localToday";
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
 import { Controller, useForm } from "react-hook-form";
@@ -95,7 +96,7 @@ export function CreateExpenseDialog({
     resolver: zodResolver(createExpenseSchema),
     defaultValues: {
       name: "",
-      spentOn: new Date().toISOString().slice(0, 10),
+      spentOn: localToday(),
       amount: 0,
       splitMode: "EQUAL",
       selectedMemberIds: members.map((m) => m.memberId),
@@ -107,7 +108,7 @@ export function CreateExpenseDialog({
     if (open) {
       reset({
         name: "",
-        spentOn: new Date().toISOString().slice(0, 10),
+        spentOn: localToday(),
         amount: 0,
         splitMode: "EQUAL",
         selectedMemberIds: members.map((m) => m.memberId),

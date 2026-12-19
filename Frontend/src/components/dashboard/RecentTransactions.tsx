@@ -17,7 +17,7 @@ import {
 import { useTransactionStore } from "@/stores/useTransactionStore";
 
 const RecentTransactions = () => {
-  const { recentTransactions, fetchRecentTransactions, loading } =
+  const { recentTransactions, fetchRecentTransactions } =
     useTransactionStore();
 
   useEffect(() => {

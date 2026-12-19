@@ -1,3 +1,4 @@
+import { filterError } from "@/lib/transactionFilters";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
@@ -29,6 +30,7 @@ export const TransactionFilterBar = () => {
   const { wallets, fetchMyWallets } = useWalletStore();
   const { categories, fetchAllCategories } = useCategoryStore();
 
+  const error = filterError(filters);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [keywordInput, setKeywordInput] = useState(filters.keyword || "");
 
@@ -228,6 +230,7 @@ export const TransactionFilterBar = () => {
           <Button
             type="button"
             size="sm"
+            disabled={Boolean(error)}
             onClick={() => fetchTransactions(0)}
             className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white shrink-0"
           >
@@ -235,6 +238,7 @@ export const TransactionFilterBar = () => {
           </Button>
         </div>
       )}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     </div>
   );
 };

@@ -23,7 +23,7 @@ function readInitialMotion(): boolean {
   } catch {
     // ignore
   }
-  return true;
+  return typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function applyPreferencesToDom(theme: ThemeMode, motionEnabled: boolean) {
@@ -80,6 +80,15 @@ export function initPreferences() {
   applyPreferencesToDom(theme, motionEnabled);
 
   if (typeof window !== "undefined") {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.addEventListener("change", () => {
+      const current = usePreferencesStore.getState();
+      const enabled = readInitialMotion();
+      if (enabled !== current.motionEnabled) {
+        applyPreferencesToDom(current.theme, enabled);
+        usePreferencesStore.setState({ motionEnabled: enabled });
+      }
+    });
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     mql.addEventListener("change", () => {
       const current = usePreferencesStore.getState();

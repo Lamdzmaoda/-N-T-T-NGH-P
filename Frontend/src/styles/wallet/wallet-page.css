@@ -7,3 +7,19 @@
 .wallet-tile-icon[data-type="E_WALLET"] { background: var(--chart-5); color: white; }
 .wallet-tile-icon[data-type="CREDIT"] { background: var(--foreground); color: var(--background); }
 .wallet-tile-icon[data-type="SAVING"] { background: var(--chart-3); color: white; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .wallet-tile {
+    transition: translate 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  :root:not([data-motion="off"]) .wallet-tile:has(:focus-visible) {
+    translate: 0 -2px;
+    box-shadow: var(--shadow-md);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-motion="off"]) .wallet-tile:hover {
+      translate: 0 -2px;
+      box-shadow: var(--shadow-md);
+    }
+  }
+}

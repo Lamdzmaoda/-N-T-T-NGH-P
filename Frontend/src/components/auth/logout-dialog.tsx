@@ -1,6 +1,5 @@
 /* Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 */
 import { useState } from "react";
-import { useNavigate } from "react-router";
 import { LogOut } from "lucide-react";
 import {
   Dialog,
@@ -19,17 +18,21 @@ type LogoutDialogProps = {
 
 export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
   const { signOut } = useAuthStore();
-  const navigate = useNavigate();
   const [phase, setPhase] = useState<"idle" | "busy" | "leaving">("idle");
 
   const handleConfirm = async () => {
     if (phase !== "idle") return;
     setPhase("busy");
-    await signOut();
+    try {
+      await signOut();
+    } catch {
+      setPhase("idle");
+      return;
+    }
     setPhase("leaving");
     await new Promise((resolve) => setTimeout(resolve, 420));
     onOpenChange(false);
-    navigate("/signin");
+    window.location.replace("/signin");
     setPhase("idle");
   };
 
@@ -51,7 +54,7 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
 
           <DialogHeader className="gap-1.5">
             <DialogTitle className="auth436-title">
-              Đăng xuất khỏi FinFlow?
+              Đăng xuất khỏi MoniQ?
             </DialogTitle>
             <DialogDescription className="auth436-desc">
               Phiên làm việc hiện tại sẽ kết thúc. Bạn cần đăng nhập lại để tiếp

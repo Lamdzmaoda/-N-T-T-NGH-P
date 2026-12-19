@@ -40,7 +40,7 @@ function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMon
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Tổng kết tháng</h1>
-          <p className="text-sm text-muted-foreground">Số liệu được lưu khi FinFlow chốt kỳ báo cáo.</p>
+          <p className="text-sm text-muted-foreground">Số liệu được lưu khi MoniQ chốt kỳ báo cáo.</p>
         </div>
         {!!data?.months.length && (
           <label className="space-y-1 text-sm">
@@ -59,7 +59,7 @@ function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMon
         </div>
       ) : !data ? <p role="status" className="text-sm text-muted-foreground">Đang tải báo cáo…</p>
         : !report ? <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-          {month ? "Chưa có bản tổng kết đã lưu cho tháng này." : "Chưa có bản tổng kết đã lưu. FinFlow tự tổng kết sau khi tháng kết thúc."}
+          {month ? "Chưa có bản tổng kết đã lưu cho tháng này." : "Chưa có bản tổng kết đã lưu. MoniQ tự tổng kết sau khi tháng kết thúc."}
         </p> : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
