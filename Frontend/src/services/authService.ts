@@ -1,3 +1,4 @@
+import { refreshSession } from "@/lib/session";
 import api from "@/lib/axios";
 import type { ApiResponse } from "@/types/api";
 import type { ChangePasswordRequest, SignUpRequest, User, UserUpdateRequest } from "@/types/User";
@@ -24,10 +25,7 @@ export const authService = {
     const res = await api.get("/users/myInfo", { withCredentials: true });
     return res.data.result!;
   },
-  refresh: async (): Promise<string | undefined> => {
-    const res = await api.post("/auth/refresh");
-    return res.data.result?.accessToken; // Bắt buộc phải có chữ 'return' ở đây!
-  },
+  refresh: () => refreshSession(),
   outboundGoogleLogin: async (code: string) =>{
     const res =await api.post(`/auth/outbound/google?code=${code}`,{},
       { params: {code},

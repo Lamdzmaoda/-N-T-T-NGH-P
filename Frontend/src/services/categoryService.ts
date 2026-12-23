@@ -1,7 +1,6 @@
 import api from "@/lib/axios";
 import type { Category, CategoryRequest, CategoryType } from "@/types/category";
 import type { ApiResponse } from "@/types/api";
-import { data } from "react-router";
 
 export const categoryService = {
     getAllCategories: async() : Promise<Category[]> =>{
@@ -18,7 +17,7 @@ export const categoryService = {
         return res.data.result!;
     },
     updateCategory: async(id: string, data: CategoryRequest): Promise<Category> => {
-        const res = await api.put<ApiResponse<Category>>(`/categories/${id}`);
+        const res = await api.put<ApiResponse<Category>>(`/categories/${id}`, data);
         return res.data.result!;
     },
     deleteCategory: async(id: string): Promise<void> => {

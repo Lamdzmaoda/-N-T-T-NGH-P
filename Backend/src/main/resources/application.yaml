@@ -85,7 +85,7 @@ cloudinary:
 
 # ==================== SERVER ====================
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
     context-path: /api
 
@@ -127,3 +127,7 @@ outbound:
       client-id: ${GOOGLE_CLIENT_ID:id của bạn}
       client-secret: ${GOOGLE_CLIENT_SECRET:Secret của bạn}
       redirect-uri: ${GOOGLE_REDIRECT_URI:URL ??}
+    facebook:
+      app-id: ${FACEBOOK_APP_ID:}
+      app-secret: ${FACEBOOK_APP_SECRET:}
+      redirect-uri: ${FACEBOOK_REDIRECT_URI:}

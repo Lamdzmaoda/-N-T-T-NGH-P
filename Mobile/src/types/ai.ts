@@ -1,0 +1,54 @@
+export interface TransactionDraftDto {
+  type: "EXPENSE" | "INCOME";
+  amount: number;
+  walletId?: string;
+  walletName?: string;
+  categoryId?: string;
+  categoryName?: string;
+  note?: string;
+  transactionDate?: string;
+  sufficientBalance?: boolean;
+  warningMessage?: string;
+}
+
+export interface AiSessionItem {
+  id: string;
+  title: string;
+  lastMessageAt?: string;
+  createdAt?: string;
+}
+
+export interface AiChatResponse {
+  sessionId?: string;
+  sessionTitle?: string;
+  reply?: string;
+  draft?: TransactionDraftDto;
+  timestamp?: string;
+}
+
+export interface AiMessageItem {
+  id?: string;
+  role: "user" | "assistant";
+  content: string;
+  draft?: TransactionDraftDto;
+  isStreaming?: boolean;
+}
+
+export interface AiQuotaResponse {
+  usageDate: string;
+  dailyChatLimit: number;
+  dailyChatUsed: number;
+  dailyChatRemaining: number;
+  dailyScanLimit: number;
+  dailyScanUsed: number;
+  dailyScanRemaining: number;
+}
+
+export interface ReceiptScanResponse {
+  amount: number;
+  merchantName?: string;
+  note?: string;
+  suggestedCategoryId?: string;
+  suggestedCategoryName?: string;
+  transactionDate?: string;
+}

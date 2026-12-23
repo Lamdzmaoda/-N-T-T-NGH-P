@@ -1,4 +1,5 @@
-import axios from "axios";
+import { BASE_URL } from "@/lib/apiConfig";
+import { refreshSession } from "@/lib/session";
 import api from "@/lib/axios";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { ApiResponse } from "@/types/api";
@@ -10,8 +11,7 @@ import type {
   ReceiptScanResponse,
 } from "@/types/ai";
 
-const BASE_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api" : "/api";
+
 
 interface StreamHandlers {
   onChunk: (text: string) => void;
@@ -123,13 +123,11 @@ export const aiService = {
     let token = useAuthStore.getState().token;
      let response = await openStreamRequest(message, sessionId, token, handlers.signal);
 
-    if (response.status === 401) {
-      const refreshRes = await axios.post(
-        `${BASE_URL}/auth/refresh`,
-        {},
-        { withCredentials: true }
-      );
-      const newToken = refreshRes.data?.result?.accessToken;
+    if (response.status === 401 && token && useAuthStore.getState().token === token) {
+      const newToken = await refreshSession(token);
+      if (useAuthStore.getState().token !== token && useAuthStore.getState().token !== newToken) {
+        throw new Error("Phiên đăng nhập đã thay đổi");
+      }
       if (newToken) {
         useAuthStore.getState().setAccessToken(newToken);
         token = newToken;

@@ -1,8 +1,9 @@
+import { BASE_URL } from "@/lib/apiConfig";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { refreshSession } from "./session";
 import axios from "axios";
 
-const BASE_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api" : "/api";
+
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
@@ -44,19 +45,14 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    originalRequest._retryCount = originalRequest._retryCount || 0;
-    const status = error.response?.status;
-    if ((status === 401 || status === 403) && originalRequest._retryCount < 4) {
-      originalRequest._retryCount += 1;
+    const { token } = useAuthStore.getState();
+    if (error.response?.status === 401 && token && !originalRequest._retried) {
+      originalRequest._retried = true;
       try {
-        const res = await axios.post(
-          `${BASE_URL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        );
-        if (changedAccount(originalRequest)) return Promise.reject(error);
-        const newAccessToken = res.data.result?.accessToken;
-
+        const newAccessToken = originalRequest.headers.Authorization === `Bearer ${token}`
+          ? await refreshSession(token)
+          : token;
+        if (changedAccount(originalRequest) || !useAuthStore.getState().token) return Promise.reject(error);
         if (newAccessToken) {
           useAuthStore.getState().setAccessToken(newAccessToken);
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
@@ -64,8 +60,10 @@ api.interceptors.response.use(
         }
       } catch (error) {
         if (changedAccount(originalRequest)) return Promise.reject(error);
-        useAuthStore.getState().clearState();
-        window.location.href = "/signin"; // Chuyển về login ngay, chấm dứt vòng lặp!
+        if (useAuthStore.getState().token === token && axios.isAxiosError(error)
+          && [401, 403].includes(error.response?.status ?? 0)) {
+          useAuthStore.getState().clearState();
+        }
         return Promise.reject(error);
       }
     }

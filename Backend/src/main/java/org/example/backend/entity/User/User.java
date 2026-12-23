@@ -42,6 +42,8 @@ public class User {
     // Loại tài khoản: NORMAL (đăng ký bằng mật khẩu) hoặc GOOGLE
     @Builder.Default
     String provider = "NORMAL";
+    @Builder.Default
+    String currency = "VND";
     @CreationTimestamp
     LocalDateTime create_at;
     @UpdateTimestamp

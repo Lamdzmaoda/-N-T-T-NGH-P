@@ -41,7 +41,7 @@ public class SecurityConfig {
             "/api-docs/**",
             "/blog/posts",
             "/blog/posts/**",
-
+            "/auth/outbound/google/mobile-callback",
     };
     @Value("${jwt.signerKey}")
     private String jwtSignerKey;
@@ -55,7 +55,10 @@ public class SecurityConfig {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
         http.authorizeHttpRequests(requests -> requests
                 .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
-                .requestMatchers("/ws/**").permitAll()
+                // /ws dùng SockJS (web), /ws-native dùng WebSocket thuần (mobile).
+                // Việc xác thực JWT được WebSocketAuthInterceptor kiểm tra ở frame STOMP CONNECT,
+                // nên bước bắt tay HTTP (handshake) phải cho qua.
+                .requestMatchers("/ws/**", "/ws-native", "/ws-native/**").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")

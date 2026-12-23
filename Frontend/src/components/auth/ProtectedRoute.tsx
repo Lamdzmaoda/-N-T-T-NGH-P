@@ -1,3 +1,4 @@
+import { hasSessionHint } from "@/lib/session";
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useEffect, useRef, useState } from 'react'
@@ -18,8 +19,7 @@ const ProtectedRoute = () => {
       hasCalledRef.current = true;
       const init = async () => {
          try {
-          // Luôn gọi refresh khi load trang để khôi phục phiên đăng nhập
-          await refresh();
+          if (!token && hasSessionHint()) await refresh();
         } catch (error) {
           console.error("Phiên đăng nhập hết hạn:", error);
         } finally {
@@ -27,7 +27,7 @@ const ProtectedRoute = () => {
         }
       };
       init();
-    }, [refresh]);
+    }, [refresh, token]);
     
     if(starting || loading) {
       return <div className='flex h-screen items-center justify-center'>Đang tải ...</div>

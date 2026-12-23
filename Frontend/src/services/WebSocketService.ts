@@ -1,3 +1,4 @@
+import { BASE_URL } from "@/lib/apiConfig";
 import { useBudgetStore } from "@/stores/useBudgetStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 import type { NotificationResponse } from "@/types/notification";
@@ -5,10 +6,7 @@ import { Client, type StompSubscription } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { toast } from "sonner";
 
-// Địa chỉ WebSocket: Trong môi trường dev trỏ về cổng backend 8080 qua đường dẫn /api/ws
-const WS_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8080/api/ws" : "/api/ws";
-
+const WS_URL = BASE_URL + "/ws";
 type FamilySignal = { groupId: string; change: "DATA" | "MEMBERS" | "ACCESS_REMOVED" }
   | { change: "CONNECTED" };
 type FamilyListener = (signal: FamilySignal) => void;

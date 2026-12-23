@@ -31,16 +31,29 @@ public class GoogleIdentityClient {
     @NonFinal
     @Value("${outbound.identity.google.redirect-uri}")
     String redirectUri;
+    @NonFinal
+    @Value("${GOOGLE_MOBILE_REDIRECT_URI:https://moniq.id.vn/api/auth/outbound/google/mobile-callback}")
+    String mobileRedirectUri;
 
     final RestClient restClient = RestClient.create();
 
     public GoogleUserInfoResponse fetchUserInfo(String code){
+        return fetchUserInfo(code, null);
+    }
+
+    public GoogleUserInfoResponse fetchUserInfo(String code, String customRedirectUri){
+        String effectiveRedirectUri = (customRedirectUri != null && !customRedirectUri.isBlank())
+                ? customRedirectUri
+                : redirectUri;
+        if (!effectiveRedirectUri.equals(redirectUri) && !effectiveRedirectUri.equals(mobileRedirectUri)) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
         try{
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
             body.add("code", code);
             body.add("client_id", clientId);
             body.add("client_secret", clientSecret);
-            body.add("redirect_uri", redirectUri);
+            body.add("redirect_uri", effectiveRedirectUri);
             body.add("grant_type", "authorization_code");
 
             GoogleTokenResponse tokenResponse = restClient.post()

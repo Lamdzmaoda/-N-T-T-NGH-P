@@ -27,6 +27,7 @@ public class UserResponse{
     String bio;
     Boolean isActive;
     String provider;
+    String currency;
     LocalDateTime create_at;
 }
 

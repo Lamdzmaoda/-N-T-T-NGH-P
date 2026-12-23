@@ -1,3 +1,4 @@
+import { rememberSession } from "@/lib/session";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
@@ -11,10 +12,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   loading: false,
 
   clearState: () => {
+    rememberSession(false);
     set({ token: null, user: null, loading: false });
   },
 
   setAccessToken: (accessToken) => {
+    rememberSession(Boolean(accessToken));
     set({ token: accessToken });
   },
 
@@ -37,7 +40,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       set({ loading: true });
       const res = await authService.signIn(username, password);
-      const token = res.result?.token;
+      const token = res.result?.accessToken ?? res.result?.token;
+      if (!token) throw new Error("Thiếu access token");
 
       get().setAccessToken(token);
       await get().fetchMe();
@@ -71,8 +75,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ user });
     } catch (error) {
       console.error(error);
-      set({ user: null, token: null });
-      toast.error("Lỗi xảy ra khi lấy giữ liệu nguời dùng.Hãy thử lại");
+      get().clearState();
+      throw error;
     } finally {
       set({ loading: false });
     }
@@ -92,9 +96,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     } catch (error) {
       console.error(error);
-      toast.error(
-        getErrorMessage(error, "Phiên đăng nhập đã hết, hãy đăng nhập lại"),
-      );
+      toast.error("Không thể khôi phục phiên. Vui lòng đăng nhập lại.");
       get().clearState();
     } finally {
       set({ loading: false });

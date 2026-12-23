@@ -28,6 +28,11 @@ import java.text.ParseException;
 public class AuthenticationController {
     AuthenticationService authenticationService;
 
+    @lombok.experimental.NonFinal
+    @org.springframework.beans.factory.annotation.Value("${MONIQ_EXPO_CALLBACK:}")
+    String expoCallback;
+
+
     @PostMapping("/token")
     ApiResponse<AuthenticationResponse> login(
             @RequestBody AuthenticationRequest authenticationRequest,
@@ -110,11 +115,61 @@ public class AuthenticationController {
                 .result(result)
                 .build();
     }
+    @GetMapping(value = "/outbound/google/mobile-callback", produces = "text/html;charset=UTF-8")
+    public void outboundGoogleMobileCallback(
+            @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "error", required = false) String error,
+            @RequestParam(value = "error_description", required = false) String errorDescription,
+            @RequestParam(value = "state", required = false) String state,
+            HttpServletResponse response) throws java.io.IOException {
+        String appUrl = (state != null && !state.isBlank()) ? state.trim() : "mobile://oauth2/callback";
+        boolean allowed = "mobile://oauth2/callback".equals(appUrl)
+                || (appUrl.equals(expoCallback) && (appUrl.startsWith("exp://") || appUrl.startsWith("exps://")));
+        if (!allowed) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid mobile callback");
+            return;
+        }
+
+        StringBuilder target = new StringBuilder(appUrl);
+        char sep = appUrl.contains("?") ? '&' : '?';
+        if (error != null && !error.isBlank()) {
+            target.append(sep).append("error=").append(java.net.URLEncoder.encode(error, java.nio.charset.StandardCharsets.UTF_8));
+            if (errorDescription != null && !errorDescription.isBlank()) {
+                target.append("&error_description=").append(java.net.URLEncoder.encode(errorDescription, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } else if (code != null && !code.isBlank()) {
+            target.append(sep).append("code=").append(java.net.URLEncoder.encode(code, java.nio.charset.StandardCharsets.UTF_8));
+        } else {
+            target.append(sep).append("error=missing_code");
+        }
+
+        response.sendRedirect(target.toString());
+    }
+
     @PostMapping("/outbound/google")
     ApiResponse<AuthenticationResponse> outboundGoogleLogin(
             @RequestParam("code") String code,
+            @RequestParam(value = "redirectUri", required = false) String redirectUri,
             HttpServletResponse response) {
-        var result = authenticationService.outboundAuthenticate(code);
+        var result = authenticationService.outboundAuthenticate(code, redirectUri);
+        Cookie refreshCookie = new Cookie("refreshToken", result.getRefreshToken());
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(false);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(7 * 24 * 3600); // 7 ngày
+        response.addCookie(refreshCookie);
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(result)
+                .build();
+    }
+
+    @PostMapping("/outbound/facebook")
+    ApiResponse<AuthenticationResponse> outboundFacebookLogin(
+            @RequestParam(value = "accessToken", required = false) String accessToken,
+            @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "redirectUri", required = false) String redirectUri,
+            HttpServletResponse response) {
+        var result = authenticationService.outboundFacebookAuthenticate(accessToken, code, redirectUri);
         Cookie refreshCookie = new Cookie("refreshToken", result.getRefreshToken());
         refreshCookie.setHttpOnly(true);
         refreshCookie.setSecure(false);
