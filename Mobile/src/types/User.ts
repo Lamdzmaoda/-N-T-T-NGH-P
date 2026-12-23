@@ -18,7 +18,7 @@ export interface User {
   bio?: string | null;
   roles?: Role[];            // Cần cho việc phân quyền (ADMIN, USER, ...)
   isActive?: boolean;     // Trạng thái tài khoản (true: hoạt động, false: đã khóa)
-  provider?: string;      // NORMAL hoặc GOOGLE
+  provider?: string;      // NORMAL, GOOGLE hoặc FACEBOOK
   currency?: string;      // VND, USD, EUR, JPY...
   create_at?: string;     // Ngày tạo
 }

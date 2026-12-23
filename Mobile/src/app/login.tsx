@@ -23,6 +23,10 @@ import { z } from 'zod';
 import { ServerAddressModal } from '@/components/ui/server-address-modal';
 import { getServerHost } from '@/config/api';
 import { getErrorMessage } from '@/lib/errorHandler';
+import {
+  signInWithFacebookOAuth,
+  signInWithGoogleOAuth,
+} from '@/lib/socialAuth';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { authStyles as styles } from '@/styles/auth.styles';
 import { colors } from '@/theme/tokens';
@@ -40,9 +44,12 @@ type FocusedField = 'identifier' | 'password' | null;
 
 export default function LoginScreen() {
   const signIn = useAuthStore((s) => s.signIn);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
+  const loginWithFacebook = useAuthStore((s) => s.loginWithFacebook);
   const token = useAuthStore((s) => s.token);
 
   const [focused, setFocused] = useState<FocusedField>(null);
+  const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
   const [serverModalOpen, setServerModalOpen] = useState(false);
 
   const {
@@ -248,18 +255,58 @@ export default function LoginScreen() {
 
             <View style={styles.socialRow}>
               <Pressable
-                onPress={() =>
-                  Alert.alert('Google', 'Đăng nhập Google sẽ được tích hợp sau.')
-                }
-                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
-                <Text style={styles.socialText}>Google</Text>
+                disabled={socialLoading !== null || isSubmitting}
+                onPress={async () => {
+                  try {
+                    setSocialLoading('google');
+                    const oauth = await signInWithGoogleOAuth();
+                    if (!oauth) return;
+                    await loginWithGoogle(oauth.code, oauth.redirectUri);
+                    router.replace('/(tabs)');
+                  } catch (error) {
+                    const message = getErrorMessage(
+                      error,
+                      'Đăng nhập Google thất bại',
+                    );
+                    Alert.alert('Đăng nhập Google thất bại', message);
+                  } finally {
+                    setSocialLoading(null);
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.socialBtn,
+                  (pressed || socialLoading === 'google') && styles.pressed,
+                ]}>
+                <Text style={styles.socialText}>
+                  {socialLoading === 'google' ? 'Đang mở...' : 'Google'}
+                </Text>
               </Pressable>
               <Pressable
-                onPress={() =>
-                  Alert.alert('Facebook', 'Đăng nhập Facebook sẽ được tích hợp sau.')
-                }
-                style={({ pressed }) => [styles.socialBtn, pressed && styles.pressed]}>
-                <Text style={styles.socialText}>Facebook</Text>
+                disabled={socialLoading !== null || isSubmitting}
+                onPress={async () => {
+                  try {
+                    setSocialLoading('facebook');
+                    const oauth = await signInWithFacebookOAuth();
+                    if (!oauth) return;
+                    await loginWithFacebook(oauth);
+                    router.replace('/(tabs)');
+                  } catch (error) {
+                    const message = getErrorMessage(
+                      error,
+                      'Đăng nhập Facebook thất bại',
+                    );
+                    Alert.alert('Đăng nhập Facebook thất bại', message);
+                  } finally {
+                    setSocialLoading(null);
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.socialBtn,
+                  (pressed || socialLoading === 'facebook') && styles.pressed,
+                ]}>
+                <Text style={styles.socialText}>
+                  {socialLoading === 'facebook' ? 'Đang mở...' : 'Facebook'}
+                </Text>
               </Pressable>
             </View>
           </View>

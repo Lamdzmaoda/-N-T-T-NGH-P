@@ -9,6 +9,8 @@ import {
   CreditCard,
   Link2,
   LogOut,
+  MessageCircle,
+  Pencil,
   Plus,
   QrCode,
   Receipt,
@@ -38,6 +40,9 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FamilyFinanceSection } from '@/components/group/FamilyFinanceSection';
+import { FriendsModal } from '@/components/group/FriendsModal';
+import { GroupChatSection } from '@/components/group/GroupChatSection';
 import { AvatarMenuButton } from '@/components/ui/avatar-menu-button';
 import { BouncingPressable } from '@/components/ui/bouncing-pressable';
 import { Card } from '@/components/ui/card';
@@ -47,6 +52,9 @@ import { getErrorMessage } from '@/lib/errorHandler';
 import { formatVnd, groupDigits } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { groupService } from '@/services/groupService';
+import { webSocketService } from '@/services/WebSocketService';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useFriendStore } from '@/stores/useFriendStore';
 import { useGroupStore } from '@/stores/useGroupStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useWalletStore } from '@/stores/useWalletStore';
@@ -54,11 +62,13 @@ import { sheetStyles as sheet } from '@/styles/sheet.styles';
 import { colors, radius, shadow, type } from '@/theme/tokens';
 import type {
   ExpenseGroupInvitationPreview,
+  ExpenseGroupType,
+  GroupMessage,
   GroupSettlementStatus,
   GroupSplitMode,
 } from '@/types/group';
 
-type GroupTab = 'balances' | 'expenses' | 'settlements';
+type GroupTab = 'balances' | 'expenses' | 'settlements' | 'chat';
 
 const SETTLEMENT_STATUS_LABEL: Record<GroupSettlementStatus, string> = {
   PENDING: 'Chờ duyệt',
@@ -108,6 +118,11 @@ function computeEqualShares(totalAmount: number, memberIds: string[]): Record<st
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
   const unreadCount = useNotificationStore((s) => s.unreadCount);
+  const currentUser = useAuthStore((s) => s.user);
+
+  const friends = useFriendStore((s) => s.friends);
+  const incomingRequests = useFriendStore((s) => s.incomingRequests);
+  const fetchAllFriends = useFriendStore((s) => s.fetchAll);
 
   const groups = useGroupStore((s) => s.groups);
   const selectedGroup = useGroupStore((s) => s.selectedGroup);
@@ -115,6 +130,7 @@ export default function CommunityScreen() {
   const expenses = useGroupStore((s) => s.expenses);
   const settlements = useGroupStore((s) => s.settlements);
   const pendingRequests = useGroupStore((s) => s.pendingRequests);
+  const receivedInvitations = useGroupStore((s) => s.receivedInvitations);
   const latestInvitation = useGroupStore((s) => s.latestInvitation);
   const loadingGroups = useGroupStore((s) => s.loadingGroups);
   const loadingDetail = useGroupStore((s) => s.loadingDetail);
@@ -123,6 +139,13 @@ export default function CommunityScreen() {
   const fetchGroups = useGroupStore((s) => s.fetchGroups);
   const selectGroup = useGroupStore((s) => s.selectGroup);
   const createGroup = useGroupStore((s) => s.createGroup);
+  const renameGroup = useGroupStore((s) => s.renameGroup);
+  const deleteGroup = useGroupStore((s) => s.deleteGroup);
+  const inviteFriend = useGroupStore((s) => s.inviteFriend);
+  const fetchReceivedInvitations = useGroupStore((s) => s.fetchReceivedInvitations);
+  const respondToInvitation = useGroupStore((s) => s.respondToInvitation);
+  const appendRealtimeMessage = useGroupStore((s) => s.appendRealtimeMessage);
+  const refreshGroupLedgerSilently = useGroupStore((s) => s.refreshGroupLedgerSilently);
   const createInvitation = useGroupStore((s) => s.createInvitation);
   const revokeInvitation = useGroupStore((s) => s.revokeInvitation);
   const requestJoin = useGroupStore((s) => s.requestJoin);
@@ -143,6 +166,12 @@ export default function CommunityScreen() {
   // Modals
   const [createOpen, setCreateOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
+  const [newGroupType, setNewGroupType] = useState<ExpenseGroupType>('BILL_SPLIT');
+
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [inviteFriendOpen, setInviteFriendOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameValue, setRenameValue] = useState('');
 
   const [joinOpen, setJoinOpen] = useState(false);
   const [inviteInput, setInviteInput] = useState('');
@@ -177,7 +206,37 @@ export default function CommunityScreen() {
   useEffect(() => {
     void fetchGroups();
     void fetchMyWallets();
-  }, [fetchGroups, fetchMyWallets]);
+    void fetchReceivedInvitations();
+    void fetchAllFriends();
+  }, [fetchGroups, fetchMyWallets, fetchReceivedInvitations, fetchAllFriends]);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    const unsub = webSocketService.subscribeFamily(() => {
+      void fetchGroups();
+      void fetchReceivedInvitations();
+      void fetchAllFriends();
+      if (selectedGroup?.id) {
+        void refreshGroupLedgerSilently(selectedGroup.id);
+      }
+    });
+    return unsub;
+  }, [
+    currentUser?.id,
+    selectedGroup?.id,
+    fetchGroups,
+    fetchReceivedInvitations,
+    fetchAllFriends,
+    refreshGroupLedgerSilently,
+  ]);
+
+  useEffect(() => {
+    if (!selectedGroup?.id) return;
+    const unsub = webSocketService.subscribeGroupMessages(selectedGroup.id, (msg) => {
+      appendRealtimeMessage(msg as GroupMessage);
+    });
+    return unsub;
+  }, [selectedGroup?.id, appendRealtimeMessage]);
 
   const spendingWallets = useMemo(
     () => wallets.filter((w) => w.isActive && w.type !== 'SAVING'),
@@ -217,6 +276,8 @@ export default function CommunityScreen() {
 
   const onRefresh = () => {
     void fetchGroups();
+    void fetchReceivedInvitations();
+    void fetchAllFriends();
     if (selectedGroup) {
       void selectGroup(selectedGroup.id);
     }
@@ -230,10 +291,48 @@ export default function CommunityScreen() {
       toast.error('Tên nhóm cần ít nhất 2 ký tự.');
       return;
     }
-    const ok = await createGroup(trimmed);
+    const ok = await createGroup(trimmed, newGroupType);
     if (ok) {
       setNewGroupName('');
+      setNewGroupType('BILL_SPLIT');
       setCreateOpen(false);
+    }
+  };
+
+  const handleRenameGroup = async () => {
+    if (!selectedGroup) return;
+    const trimmed = renameValue.trim();
+    if (trimmed.length < 2) {
+      toast.error('Tên nhóm cần ít nhất 2 ký tự.');
+      return;
+    }
+    const ok = await renameGroup(selectedGroup.id, trimmed);
+    if (ok) {
+      setRenameOpen(false);
+    }
+  };
+
+  const confirmDeleteGroup = () => {
+    if (!selectedGroup) return;
+    Alert.alert(
+      'Xóa nhóm',
+      `Bạn có chắc muốn xóa nhóm "${selectedGroup.name}"? Thao tác này không thể hoàn tác.`,
+      [
+        { text: 'Hủy', style: 'cancel' },
+        {
+          text: 'Xóa nhóm',
+          style: 'destructive',
+          onPress: () => void deleteGroup(selectedGroup.id),
+        },
+      ],
+    );
+  };
+
+  const handleInviteFriend = async (friendUserId: string) => {
+    if (!selectedGroup) return;
+    const ok = await inviteFriend(selectedGroup.id, friendUserId);
+    if (ok) {
+      setInviteFriendOpen(false);
     }
   };
 
@@ -456,6 +555,15 @@ export default function CommunityScreen() {
           <View style={styles.headerActions}>
             <BouncingPressable
               accessibilityRole="button"
+              accessibilityLabel="Bạn bè"
+              onPress={() => setFriendsOpen(true)}
+              scaleTo={0.92}
+              style={styles.iconActionBtn}>
+              <Users size={19} color={colors.primary} strokeWidth={2} />
+              {incomingRequests.length > 0 ? <View style={styles.bellDot} /> : null}
+            </BouncingPressable>
+            <BouncingPressable
+              accessibilityRole="button"
               accessibilityLabel="Tham gia bằng mã mời"
               onPress={() => {
                 setInviteInput('');
@@ -471,6 +579,7 @@ export default function CommunityScreen() {
               accessibilityLabel="Tạo nhóm mới"
               onPress={() => {
                 setNewGroupName('');
+                setNewGroupType('BILL_SPLIT');
                 setCreateOpen(true);
               }}
               scaleTo={0.92}
@@ -490,6 +599,39 @@ export default function CommunityScreen() {
         </View>
 
         <View style={styles.main}>
+          {/* Lời mời vào nhóm trực tiếp */}
+          {receivedInvitations.length > 0 ? (
+            <Card style={styles.pendingCard}>
+              <Text style={styles.sectionTitle}>
+                Lời mời tham gia nhóm ({receivedInvitations.length})
+              </Text>
+              {receivedInvitations.map((inv) => (
+                <View key={inv.id} style={styles.pendingRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.pendingName}>{inv.groupName}</Text>
+                    <Text style={styles.mutedHint}>
+                      Chủ nhóm: {inv.ownerDisplayName}
+                    </Text>
+                  </View>
+                  <View style={styles.pendingActions}>
+                    <Pressable
+                      disabled={submitting}
+                      onPress={() => void respondToInvitation(inv.id, 'APPROVE')}
+                      style={styles.approveBtn}>
+                      <Check size={15} color={colors.onPrimary} strokeWidth={2} />
+                      <Text style={styles.approveText}>Nhận</Text>
+                    </Pressable>
+                    <Pressable
+                      disabled={submitting}
+                      onPress={() => void respondToInvitation(inv.id, 'REJECT')}
+                      style={styles.rejectBtn}>
+                      <X size={15} color={colors.error} strokeWidth={2} />
+                    </Pressable>
+                  </View>
+                </View>
+              ))}
+            </Card>
+          ) : null}
           {/* Danh sách nhóm cuộn ngang */}
           {groups.length > 0 ? (
             <ScrollView
@@ -560,6 +702,7 @@ export default function CommunityScreen() {
                 <View style={styles.heroTop}>
                   <View style={styles.heroBadge}>
                     <Text style={styles.heroBadgeText}>
+                      {selectedGroup.groupType === 'FAMILY_FINANCE' ? 'Gia đình • ' : ''}
                       {selectedGroup.owner
                         ? 'Chủ nhóm'
                         : `Chủ nhóm: ${selectedGroup.ownerDisplayName}`}
@@ -589,18 +732,39 @@ export default function CommunityScreen() {
 
                 <View style={styles.heroToolbar}>
                   {selectedGroup.owner ? (
-                    <Pressable
-                      onPress={() => setInviteSheetOpen(true)}
-                      style={styles.heroToolBtn}>
-                      <Link2 size={15} color={colors.onPrimary} strokeWidth={2} />
-                      <Text style={styles.heroToolText}>Mã mời</Text>
-                    </Pressable>
+                    <>
+                      <Pressable
+                        onPress={() => setInviteSheetOpen(true)}
+                        style={styles.heroToolBtn}>
+                        <Link2 size={15} color={colors.onPrimary} strokeWidth={2} />
+                        <Text style={styles.heroToolText}>Mã mời</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => setInviteFriendOpen(true)}
+                        style={styles.heroToolBtn}>
+                        <UserPlus size={15} color={colors.onPrimary} strokeWidth={2} />
+                        <Text style={styles.heroToolText}>Mời bạn</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => {
+                          setRenameValue(selectedGroup.name);
+                          setRenameOpen(true);
+                        }}
+                        style={styles.heroToolBtn}>
+                        <Pencil size={15} color={colors.onPrimary} strokeWidth={2} />
+                        <Text style={styles.heroToolText}>Đổi tên</Text>
+                      </Pressable>
+                      <Pressable onPress={confirmDeleteGroup} style={styles.heroToolBtn}>
+                        <Trash2 size={15} color={colors.onPrimary} strokeWidth={2} />
+                        <Text style={styles.heroToolText}>Xóa</Text>
+                      </Pressable>
+                    </>
                   ) : null}
                   <Pressable
                     onPress={() => setPaymentInfoOpen(true)}
                     style={styles.heroToolBtn}>
                     <CreditCard size={15} color={colors.onPrimary} strokeWidth={2} />
-                    <Text style={styles.heroToolText}>VietQR nhận tiền</Text>
+                    <Text style={styles.heroToolText}>VietQR</Text>
                   </Pressable>
                   {!selectedGroup.owner ? (
                     <Pressable onPress={confirmLeaveGroup} style={styles.heroToolBtn}>
@@ -645,50 +809,105 @@ export default function CommunityScreen() {
               ) : null}
 
               {/* Thanh chuyển tab nội bộ */}
-              <View style={sheet.segmentRow}>
-                <Pressable
-                  onPress={() => setActiveTab('balances')}
-                  style={[
-                    sheet.segmentBtn,
-                    activeTab === 'balances' && sheet.segmentBtnActive,
-                  ]}>
-                  <Text
-                    style={[
-                      sheet.segmentText,
-                      activeTab === 'balances' && sheet.segmentTextActive,
-                    ]}>
-                    Số dư ({memberList.length})
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setActiveTab('expenses')}
-                  style={[
-                    sheet.segmentBtn,
-                    activeTab === 'expenses' && sheet.segmentBtnActive,
-                  ]}>
-                  <Text
-                    style={[
-                      sheet.segmentText,
-                      activeTab === 'expenses' && sheet.segmentTextActive,
-                    ]}>
-                    Khoản chi ({expenses.length})
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setActiveTab('settlements')}
-                  style={[
-                    sheet.segmentBtn,
-                    activeTab === 'settlements' && sheet.segmentBtnActive,
-                  ]}>
-                  <Text
-                    style={[
-                      sheet.segmentText,
-                      activeTab === 'settlements' && sheet.segmentTextActive,
-                    ]}>
-                    Hoàn trả ({settlements.length})
-                  </Text>
-                </Pressable>
-              </View>
+              {selectedGroup.groupType === 'FAMILY_FINANCE' ? (
+                <>
+                  <View style={sheet.segmentRow}>
+                    <Pressable
+                      onPress={() => setActiveTab('balances')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab !== 'chat' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab !== 'chat' && sheet.segmentTextActive,
+                        ]}>
+                        Tài chính gia đình
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setActiveTab('chat')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab === 'chat' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab === 'chat' && sheet.segmentTextActive,
+                        ]}>
+                        Trò chuyện
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  {activeTab === 'chat' ? (
+                    <GroupChatSection groupId={selectedGroup.id} />
+                  ) : (
+                    <FamilyFinanceSection groupId={selectedGroup.id} />
+                  )}
+                </>
+              ) : (
+                <>
+                  <View style={sheet.segmentRow}>
+                    <Pressable
+                      onPress={() => setActiveTab('balances')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab === 'balances' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab === 'balances' && sheet.segmentTextActive,
+                        ]}>
+                        Số dư ({memberList.length})
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setActiveTab('expenses')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab === 'expenses' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab === 'expenses' && sheet.segmentTextActive,
+                        ]}>
+                        Khoản chi ({expenses.length})
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setActiveTab('settlements')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab === 'settlements' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab === 'settlements' && sheet.segmentTextActive,
+                        ]}>
+                        Hoàn trả ({settlements.length})
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setActiveTab('chat')}
+                      style={[
+                        sheet.segmentBtn,
+                        activeTab === 'chat' && sheet.segmentBtnActive,
+                      ]}>
+                      <Text
+                        style={[
+                          sheet.segmentText,
+                          activeTab === 'chat' && sheet.segmentTextActive,
+                        ]}>
+                        Chat
+                      </Text>
+                    </Pressable>
+                  </View>
 
               {loadingDetail ? (
                 <View style={styles.loadingWrap}>
@@ -818,7 +1037,13 @@ export default function CommunityScreen() {
                               <Receipt size={18} color={colors.primary} strokeWidth={1.9} />
                             </View>
                             <View style={styles.expenseBody}>
-                              <Text style={styles.expenseTitle}>{exp.name}</Text>
+                              <Text
+                                style={[
+                                  styles.expenseTitle,
+                                  exp.deleted && { textDecorationLine: 'line-through', opacity: 0.6 },
+                                ]}>
+                                {exp.name} {exp.deleted ? '(Đã hủy)' : ''}
+                              </Text>
                               <Text style={styles.expenseMeta}>
                                 {payer} chi • {exp.spentOn} •{' '}
                                 {exp.splitMode === 'EQUAL' ? 'Chia đều' : 'Chia lẻ'} (
@@ -826,12 +1051,20 @@ export default function CommunityScreen() {
                               </Text>
                             </View>
                             <View style={styles.expenseRight}>
-                              <Text style={styles.expenseAmount}>{formatVnd(exp.amount)}</Text>
-                              <Pressable
-                                hitSlop={8}
-                                onPress={() => confirmVoidExpense(exp.id, exp.name)}>
-                                <Trash2 size={16} color={colors.error} strokeWidth={1.8} />
-                              </Pressable>
+                              <Text
+                                style={[
+                                  styles.expenseAmount,
+                                  exp.deleted && { textDecorationLine: 'line-through', opacity: 0.6 },
+                                ]}>
+                                {formatVnd(exp.amount)}
+                              </Text>
+                              {!exp.deleted && exp.canVoid !== false ? (
+                                <Pressable
+                                  hitSlop={8}
+                                  onPress={() => confirmVoidExpense(exp.id, exp.name)}>
+                                  <Trash2 size={16} color={colors.error} strokeWidth={1.8} />
+                                </Pressable>
+                              ) : null}
                             </View>
                           </View>
                         );
@@ -921,6 +1154,13 @@ export default function CommunityScreen() {
                   </Card>
                 </View>
               ) : null}
+
+              {/* TAB 4: TRÒ CHUYỆN NHÓM */}
+              {activeTab === 'chat' ? (
+                <GroupChatSection groupId={selectedGroup.id} />
+              ) : null}
+                </>
+              )}
             </>
           ) : null}
         </View>
@@ -942,6 +1182,37 @@ export default function CommunityScreen() {
               <Text style={sheet.sheetHint}>
                 Đặt tên nhóm rõ ràng để mời bạn bè cùng ghi chép và chia tiền minh bạch.
               </Text>
+            </View>
+            <Text style={sheet.sheetLabel}>Loại nhóm</Text>
+            <View style={sheet.segmentRow}>
+              <Pressable
+                onPress={() => setNewGroupType('BILL_SPLIT')}
+                style={[
+                  sheet.segmentBtn,
+                  newGroupType === 'BILL_SPLIT' && sheet.segmentBtnActive,
+                ]}>
+                <Text
+                  style={[
+                    sheet.segmentText,
+                    newGroupType === 'BILL_SPLIT' && sheet.segmentTextActive,
+                  ]}>
+                  Chia tiền nhóm
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setNewGroupType('FAMILY_FINANCE')}
+                style={[
+                  sheet.segmentBtn,
+                  newGroupType === 'FAMILY_FINANCE' && sheet.segmentBtnActive,
+                ]}>
+                <Text
+                  style={[
+                    sheet.segmentText,
+                    newGroupType === 'FAMILY_FINANCE' && sheet.segmentTextActive,
+                  ]}>
+                  Tài chính gia đình
+                </Text>
+              </Pressable>
             </View>
             <Text style={sheet.sheetLabel}>Tên nhóm</Text>
             <TextInput
@@ -1449,6 +1720,85 @@ export default function CommunityScreen() {
           </View>
         </View>
       </Modal>
+      {/* MODAL 9: ĐỔI TÊN NHÓM */}
+      <Modal
+        visible={renameOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setRenameOpen(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={sheet.modalRoot}>
+          <Pressable style={sheet.modalBackdrop} onPress={() => setRenameOpen(false)} />
+          <View style={[sheet.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+            <View style={sheet.sheetHeader}>
+              <Text style={sheet.sheetTitle}>Đổi tên nhóm</Text>
+            </View>
+            <Text style={sheet.sheetLabel}>Tên nhóm mới</Text>
+            <TextInput
+              value={renameValue}
+              onChangeText={setRenameValue}
+              placeholder="Nhập tên nhóm..."
+              placeholderTextColor={colors.faint}
+              style={sheet.input}
+            />
+            <View style={sheet.actions}>
+              <Pressable onPress={() => setRenameOpen(false)} style={sheet.cancelBtn}>
+                <Text style={sheet.cancelText}>Hủy</Text>
+              </Pressable>
+              <Pressable
+                disabled={submitting}
+                onPress={() => void handleRenameGroup()}
+                style={[sheet.saveBtn, submitting && sheet.saveBtnDisabled]}>
+                <Text style={sheet.saveText}>{submitting ? 'Đang lưu...' : 'Lưu'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* MODAL 10: MỜI BẠN BÈ VÀO NHÓM */}
+      <Modal
+        visible={inviteFriendOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setInviteFriendOpen(false)}>
+        <View style={sheet.modalRoot}>
+          <Pressable style={sheet.modalBackdrop} onPress={() => setInviteFriendOpen(false)} />
+          <View style={[sheet.sheet, { paddingBottom: Math.max(insets.bottom, 20), maxHeight: '70%' }]}>
+            <View style={sheet.sheetHeader}>
+              <Text style={sheet.sheetTitle}>Mời bạn bè vào nhóm</Text>
+              <Text style={sheet.sheetHint}>Chọn từ danh sách bạn bè của bạn để gửi lời mời trực tiếp.</Text>
+            </View>
+            <ScrollView style={{ maxHeight: 280 }}>
+              {friends.length === 0 ? (
+                <Text style={styles.mutedHint}>Bạn chưa có bạn bè nào. Hãy mở mục Bạn bè để kết bạn trước.</Text>
+              ) : (
+                friends.map((fr) => (
+                  <View key={fr.userId} style={styles.pendingRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.pendingName}>{fr.displayName || fr.username}</Text>
+                      <Text style={styles.mutedHint}>@{fr.username}</Text>
+                    </View>
+                    <Pressable
+                      disabled={submitting}
+                      onPress={() => void handleInviteFriend(fr.userId)}
+                      style={styles.approveBtn}>
+                      <UserPlus size={14} color={colors.onPrimary} strokeWidth={2} />
+                      <Text style={styles.approveText}>Mời</Text>
+                    </Pressable>
+                  </View>
+                ))
+              )}
+            </ScrollView>
+            <Pressable onPress={() => setInviteFriendOpen(false)} style={[sheet.cancelBtn, { marginTop: 12 }]}>
+              <Text style={sheet.cancelText}>Đóng</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      <FriendsModal visible={friendsOpen} onClose={() => setFriendsOpen(false)} />
     </SafeAreaView>
   );
 }

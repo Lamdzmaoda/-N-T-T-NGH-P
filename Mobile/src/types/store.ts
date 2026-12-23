@@ -6,15 +6,19 @@ import type {
   ExpenseGroup,
   ExpenseGroupInvitation,
   ExpenseGroupMember,
+  ExpenseGroupType,
   GroupBalancesResponse,
   GroupExpense,
   GroupExpenseInput,
   GroupMemberPaymentInfoInput,
+  GroupMessage,
   GroupReviewDecision,
   GroupSettlement,
   GroupSettlementInput,
   GroupSettlementStatus,
+  ReceivedGroupInvitation,
 } from "./group";
+import type { FriendRequestItem, FriendSummary, UserSearchResult } from "./social";
 import type { NotificationResponse } from "./notification";
 import type {
   SavingDepositRequest,
@@ -49,7 +53,12 @@ export interface AuthState {
   signOut: () => Promise<void>;
   fetchMe: () => Promise<void>;
   bootstrap: () => Promise<void>;
-  loginWithGoogle: (code: string) => Promise<void>;
+  loginWithGoogle: (code: string, redirectUri?: string) => Promise<void>;
+  loginWithFacebook: (params: {
+    accessToken?: string;
+    code?: string;
+    redirectUri?: string;
+  }) => Promise<void>;
   verifyOtp: (email: string, otp: string) => Promise<void>;
   resendOtp: (email: string) => Promise<void>;
   uploadAvatar: (asset: AvatarUpload) => Promise<void>;
@@ -180,12 +189,19 @@ export interface GroupState {
   settlements: GroupSettlement[];
   pendingRequests: ExpenseGroupMember[];
   latestInvitation: ExpenseGroupInvitation | null;
+  messages: GroupMessage[];
+  receivedInvitations: ReceivedGroupInvitation[];
+  sendingMessage: boolean;
+  hasMoreMessages: boolean;
+  loadingMoreMessages: boolean;
   loadingGroups: boolean;
   loadingDetail: boolean;
   submitting: boolean;
   fetchGroups: () => Promise<void>;
   selectGroup: (groupId: string) => Promise<void>;
-  createGroup: (name: string) => Promise<boolean>;
+  createGroup: (name: string, groupType?: ExpenseGroupType) => Promise<boolean>;
+  renameGroup: (groupId: string, name: string) => Promise<boolean>;
+  deleteGroup: (groupId: string) => Promise<boolean>;
   createInvitation: (groupId: string) => Promise<void>;
   revokeInvitation: (groupId: string) => Promise<void>;
   requestJoin: (token: string) => Promise<boolean>;
@@ -194,6 +210,17 @@ export interface GroupState {
     requestId: string,
     decision: GroupReviewDecision
   ) => Promise<void>;
+  inviteFriend: (groupId: string, friendUserId: string) => Promise<boolean>;
+  fetchReceivedInvitations: () => Promise<void>;
+  respondToInvitation: (invitationId: string, decision: GroupReviewDecision) => Promise<void>;
+  sendMessage: (
+    groupId: string,
+    content: string,
+    file?: { uri: string; name: string; type: string } | null
+  ) => Promise<boolean>;
+  loadMoreMessages: (groupId: string) => Promise<void>;
+  appendRealtimeMessage: (msg: GroupMessage) => void;
+  refreshGroupLedgerSilently: (groupId: string) => Promise<void>;
   updatePaymentInfo: (
     groupId: string,
     data: GroupMemberPaymentInfoInput
@@ -212,4 +239,21 @@ export interface GroupState {
     status: GroupSettlementStatus,
     toWalletId?: string
   ) => Promise<boolean>;
+}
+
+export interface FriendState {
+  friends: FriendSummary[];
+  incomingRequests: FriendRequestItem[];
+  outgoingRequests: FriendRequestItem[];
+  searchResults: UserSearchResult[];
+  loading: boolean;
+  searching: boolean;
+  submitting: boolean;
+  fetchAll: () => Promise<void>;
+  searchUsers: (keyword: string) => Promise<void>;
+  sendRequest: (targetUserId: string) => Promise<void>;
+  acceptRequest: (requestId: string) => Promise<void>;
+  rejectRequest: (requestId: string) => Promise<void>;
+  cancelSentRequest: (requestId: string) => Promise<void>;
+  unfriend: (friendUserId: string) => Promise<void>;
 }

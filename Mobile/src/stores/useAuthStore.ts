@@ -140,10 +140,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return promise;
   },
 
-  loginWithGoogle: async (code) => {
+  loginWithGoogle: async (code, redirectUri) => {
     set({ loading: true });
     try {
-      const res = await authService.outboundGoogleLogin(code);
+      const res = await authService.outboundGoogleLogin(code, redirectUri);
       const data = res.result;
 
       if (!data?.accessToken) {
@@ -159,6 +159,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.error("Lỗi đăng nhập Google:", error);
       get().clearState();
       toast.error(getErrorMessage(error, "Đăng nhập Google thất bại"));
+      throw error;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  loginWithFacebook: async (params) => {
+    set({ loading: true });
+    try {
+      const res = await authService.outboundFacebookLogin(params);
+      const data = res.result;
+
+      if (!data?.accessToken) {
+        throw new Error("Máy chủ không trả về access token");
+      }
+
+      await setRefreshToken(data.refreshToken);
+      get().setAccessToken(data.accessToken);
+      await get().fetchMe();
+
+      toast.success("Đăng nhập Facebook thành công!");
+    } catch (error) {
+      console.error("Lỗi đăng nhập Facebook:", error);
+      get().clearState();
+      toast.error(getErrorMessage(error, "Đăng nhập Facebook thất bại"));
       throw error;
     } finally {
       set({ loading: false });

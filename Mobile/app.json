@@ -58,6 +58,13 @@
       "eas": {
         "projectId": "ce106081-7cf9-4e72-ae03-ccac6eba0925"
       }
+    },
+    "owner": "appchitieu",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ce106081-7cf9-4e72-ae03-ccac6eba0925"
     }
   }
 }

@@ -57,11 +57,24 @@ export const authService = {
     return res.data.result!;
   },
 
-  outboundGoogleLogin: async (code: string) => {
+  outboundGoogleLogin: async (code: string, redirectUri?: string) => {
     const res = await api.post<ApiResponse<AuthResponse>>(
       "/auth/outbound/google",
       {},
-      { params: { code } },
+      { params: redirectUri ? { code, redirectUri } : { code } },
+    );
+    return res.data;
+  },
+
+  outboundFacebookLogin: async (params: {
+    accessToken?: string;
+    code?: string;
+    redirectUri?: string;
+  }) => {
+    const res = await api.post<ApiResponse<AuthResponse>>(
+      "/auth/outbound/facebook",
+      {},
+      { params },
     );
     return res.data;
   },

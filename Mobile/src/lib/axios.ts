@@ -1,16 +1,15 @@
 // Mobile/src/lib/axios.ts
 import axios from "axios";
-import { ensureServerUrlLoaded, getApiUrl } from "@/config/api";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { clearRefreshToken, getRefreshToken, setRefreshToken } from "@/lib/storage";
 
-// baseURL được gán lại ở interceptor để phản ánh địa chỉ máy chủ người dùng đã đổi.
-const api = axios.create({ baseURL: getApiUrl(), timeout: 15000 });
+// baseURL lấy trực tiếp từ EXPO_PUBLIC_API_URL trong Mobile/.env.
+const api = axios.create({
+  baseURL: process.env.EXPO_PUBLIC_API_URL,
+  timeout: 30000,
+});
 
 api.interceptors.request.use(async (config) => {
-  await ensureServerUrlLoaded();
-  config.baseURL = getApiUrl();
-
   const token = useAuthStore.getState().token;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -33,7 +32,7 @@ api.interceptors.response.use(
         const refreshToken = await getRefreshToken();
         if (!refreshToken) return null;
 
-        const res = await axios.post(`${getApiUrl()}/auth/refresh`, { token: refreshToken });
+        const res = await axios.post(`${process.env.EXPO_PUBLIC_API_URL}/auth/refresh`, { token: refreshToken });
         const data = res.data.result;
 
         await setRefreshToken(data?.refreshToken);

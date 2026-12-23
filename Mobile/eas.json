@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:8083/api"
+        "EXPO_PUBLIC_API_URL": "https://moniq.id.vn/api"
       }
     },
     "production": {

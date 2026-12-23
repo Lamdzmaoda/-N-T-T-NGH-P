@@ -1,8 +1,13 @@
-import { Client, type IMessage } from "@stomp/stompjs";
+import { Client, type IMessage, type StompSubscription } from "@stomp/stompjs";
 import { getApiUrl } from "@/config/api";
 import { useBudgetStore } from "@/stores/useBudgetStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 import type { NotificationResponse } from "@/types/notification";
+
+type FamilySignal =
+  | { groupId: string; change: "DATA" | "MEMBERS" | "ACCESS_REMOVED" }
+  | { change: "CONNECTED" };
+type FamilyListener = (signal: FamilySignal) => void;
 
 // Địa chỉ WebSocket thuần (RN không dùng SockJS): http://host/api -> ws://host/api/ws-native
 // Tính lại mỗi lần kết nối vì người dùng có thể đổi máy chủ trong lúc chạy app.
@@ -16,6 +21,20 @@ const getWsUrl = () => `${getApiUrl().replace(/^http/, "ws")}/ws-native`;
 class WebSocketService {
   private client: Client | null = null;
   private currentToken: string | null = null;
+  private groupSub: StompSubscription | null = null;
+  private activeGroupTopic: { groupId: string; onMessage: (body: unknown) => void } | null = null;
+  private familyListeners = new Set<FamilyListener>();
+
+  public subscribeFamily(listener: FamilyListener): () => void {
+    this.familyListeners.add(listener);
+    return () => {
+      this.familyListeners.delete(listener);
+    };
+  }
+
+  private emitFamily(signal: FamilySignal) {
+    this.familyListeners.forEach((listener) => listener(signal));
+  }
 
   public connect(token: string) {
     // Nếu client đang hoạt động và token không đổi thì không cần kết nối lại
@@ -77,6 +96,9 @@ class WebSocketService {
             console.error("Lỗi parse WebSocket message:", error);
           }
         });
+
+        this.attachGroupSubscription();
+        this.emitFamily({ change: "CONNECTED" });
       },
 
       onStompError: (frame) => {
@@ -92,6 +114,7 @@ class WebSocketService {
       },
 
       onWebSocketClose: () => {
+        this.groupSub = null;
         console.log("🔌 WebSocket Disconnected");
       },
     });
@@ -99,11 +122,46 @@ class WebSocketService {
     this.client.activate();
   }
 
+  private attachGroupSubscription() {
+    if (this.groupSub) {
+      if (this.client?.connected) this.groupSub.unsubscribe();
+      this.groupSub = null;
+    }
+    if (!this.client?.connected || !this.activeGroupTopic) return;
+    const { groupId, onMessage } = this.activeGroupTopic;
+    this.groupSub = this.client.subscribe(`/topic/groups/${groupId}/messages`, (msg) => {
+      if (!msg.body) return;
+      try {
+        onMessage(JSON.parse(msg.body));
+      } catch (e) {
+        console.error("Lỗi parse tin nhắn nhóm:", e);
+      }
+    });
+  }
+
+  public subscribeGroupMessages(
+    groupId: string,
+    onMessage: (payload: unknown) => void
+  ): () => void {
+    this.activeGroupTopic = { groupId, onMessage };
+    this.attachGroupSubscription();
+    return () => {
+      if (this.activeGroupTopic?.groupId === groupId) {
+        this.activeGroupTopic = null;
+      }
+      if (this.groupSub) {
+        if (this.client?.connected) this.groupSub.unsubscribe();
+        this.groupSub = null;
+      }
+    };
+  }
+
   public disconnect() {
     if (this.client) {
       this.client.deactivate();
       this.client = null;
       this.currentToken = null;
+      this.groupSub = null;
       console.log("🛑 WebSocket đã ngắt kết nối");
     }
   }

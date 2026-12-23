@@ -25,6 +25,11 @@ set "ANDROID_HOME=%SDK%"
 set "ANDROID_SDK_ROOT=%SDK%"
 
 echo.
+echo === Backend se nhung vao APK ===
+findstr /B /C:"EXPO_PUBLIC_API_URL=" "%PROJECT%.env" 2>nul
+if errorlevel 1 echo [CANH BAO] Khong thay EXPO_PUBLIC_API_URL trong Mobile\.env
+
+echo.
 echo === Kiem tra typecheck ===
 pushd "%PROJECT%"
 call npx tsc --noEmit
@@ -38,8 +43,12 @@ popd
 
 echo.
 echo === Build APK (co the mat 10-25 phut) ===
+REM Xoa thu muc hay bi antivirus/process cu giu file gay loi "being used by another process"
+if exist "%PROJECT%android\app\build\intermediates\merged_res" (
+  rmdir /S /Q "%PROJECT%android\app\build\intermediates\merged_res" 2>nul
+)
 pushd "%PROJECT%android"
-call gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=4 --console=plain
+call gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=3 --console=plain
 set "BUILD_RESULT=%errorlevel%"
 popd
 

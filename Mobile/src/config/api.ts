@@ -1,14 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
-const fallback = Platform.select({
-  android: "http://127.0.0.1:8083/api", // Android emulator
-  ios: "http://localhost:8083/api", // iOS simulator
-  default: "http://localhost:8083/api",
-});
+const fallback = "https://n-t-t-ngh-p-2.onrender.com/api";
 
 /** Địa chỉ máy chủ nhúng lúc build (lấy từ EXPO_PUBLIC_API_URL trong .env). */
-export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL ?? fallback!;
+export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || fallback;
 
 /** Giữ tương thích cho code cũ đang import `API_URL` (chỉ là giá trị mặc định). */
 export const API_URL = DEFAULT_API_URL;
@@ -19,16 +15,38 @@ const STORAGE_KEY = "pft_server_url";
 let currentUrl: string | null = null;
 let loadPromise: Promise<string> | null = null;
 
+/** Host LAN/emulator: dùng http. Còn lại (tên miền, host công khai) dùng https. */
+const PRIVATE_HOST =
+  /^(localhost|127\.\d|10\.\d|192\.168\.\d|172\.(1[6-9]|2\d|3[01])\.\d)/i;
+
+/**
+ * Đoán giao thức khi người dùng không gõ scheme.
+ * IP nội bộ (192.168.x, 10.x, 172.16-31.x, localhost) -> http; còn lại -> https.
+ * Nhờ vậy nhập `xxx.onrender.com` sẽ tự thành https/wss, còn `192.168.1.104:8083` vẫn là http.
+ */
+export function inferScheme(input: string): "http" | "https" {
+  const raw = input.trim();
+  const explicit = /^(https?):\/\//i.exec(raw);
+  if (explicit) return explicit[1].toLowerCase() === "https" ? "https" : "http";
+  return PRIVATE_HOST.test(raw) ? "http" : "https";
+}
+
+/** Địa chỉ có phải mạng nội bộ (chỉ dùng được khi cùng Wi-Fi với máy tính)? */
+export function isPrivateServer(url: string): boolean {
+  return PRIVATE_HOST.test(url.replace(/^https?:\/\//i, ""));
+}
+
 /**
  * Chuẩn hoá chuỗi người dùng nhập thành URL đầy đủ dạng `http(s)://host:port/api`.
- * Chấp nhận: `192.168.1.104`, `192.168.1.104:8083`, `http://192.168.1.104:8083/api`...
+ * Chấp nhận: `192.168.1.104`, `192.168.1.104:8083`, `http://192.168.1.104:8083/api`,
+ * `n-t-t-ngh-p-2.onrender.com`...
  * Trả về null nếu không hợp lệ.
  */
 export function normalizeServerUrl(input: string): string | null {
   let raw = input.trim().replace(/\s+/g, "");
   if (!raw) return null;
 
-  if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;
+  if (!/^https?:\/\//i.test(raw)) raw = `${inferScheme(raw)}://${raw}`;
   raw = raw.replace(/\/+$/, "");
   if (!/\/api$/i.test(raw)) raw = `${raw}/api`;
 
@@ -64,7 +82,13 @@ export async function loadServerUrl(): Promise<string> {
       const isStaleTunnel =
         normalized?.includes("trycloudflare.com") &&
         !DEFAULT_API_URL.includes("trycloudflare.com");
-      if (isStaleTunnel) {
+      // Bỏ qua IP LAN đã lưu nếu bản build này mặc định trỏ ra server công khai
+      // (tránh việc cài bản mới mà app vẫn gọi về máy tính cũ).
+      const isStaleLan =
+        normalized !== null &&
+        isPrivateServer(normalized) &&
+        !isPrivateServer(DEFAULT_API_URL);
+      if (isStaleTunnel || isStaleLan) {
         await AsyncStorage.removeItem(STORAGE_KEY);
       } else if (normalized) {
         currentUrl = normalized;

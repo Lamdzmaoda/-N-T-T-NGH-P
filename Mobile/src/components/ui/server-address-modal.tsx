@@ -17,6 +17,7 @@ import {
 import {
   DEFAULT_API_URL,
   getServerHost,
+  inferScheme,
   isCustomServer,
   normalizeServerUrl,
   resetServerUrl,
@@ -34,6 +35,9 @@ export function ServerAddressModal({ visible, onClose }: Props) {
   const [focused, setFocused] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // Hiển thị đúng giao thức sẽ dùng: IP trong LAN -> http, tên miền (vd Render) -> https.
+  const scheme = inferScheme(value);
+
   // Mỗi lần modal hiện ra thì nạp đúng địa chỉ đang dùng.
   const handleShow = () => {
     setValue(getServerHost());
@@ -45,7 +49,7 @@ export function ServerAddressModal({ visible, onClose }: Props) {
     if (!normalized) {
       Alert.alert(
         'Địa chỉ không hợp lệ',
-        'Hãy nhập IP và cổng của máy tính chạy backend.\nVí dụ: 192.168.1.104:8083',
+        'Nhập IP máy tính chạy backend (ví dụ 192.168.1.104:8083)\nhoặc tên miền server (ví dụ n-t-t-ngh-p-2.onrender.com).',
       );
       return;
     }
@@ -89,20 +93,22 @@ export function ServerAddressModal({ visible, onClose }: Props) {
         <View style={styles.sheet}>
           <Text style={styles.title}>Địa chỉ máy chủ</Text>
           <Text style={styles.desc}>
-            Nhập IP và cổng của máy tính đang chạy backend. Điện thoại phải kết
-            nối cùng một mạng Wi-Fi với máy tính.
+            Nhập IP máy tính đang chạy backend (dùng chung Wi-Fi) hoặc tên miền
+            server đã deploy (ví dụ Render). App tự chọn http/https phù hợp.
           </Text>
 
           <View
             style={[styles.inputWrap, focused && styles.inputWrapFocused]}>
-            <Text style={styles.prefix}>http://</Text>
+            <Text style={styles.prefix}>{scheme}://</Text>
             <TextInput
               style={styles.input}
               value={value}
-              onChangeText={setValue}
+              onChangeText={(text) =>
+                setValue(text.replace(/^https?:\/\//i, ''))
+              }
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="192.168.1.104:8083"
+              placeholder="n-t-t-ngh-p-2.onrender.com"
               placeholderTextColor={colors.outline}
               autoCapitalize="none"
               autoCorrect={false}
@@ -112,7 +118,8 @@ export function ServerAddressModal({ visible, onClose }: Props) {
           </View>
 
           <Text style={styles.hint}>
-            Ví dụ: 192.168.1.104:8083 · Không cần gõ http:// hay /api
+            IP trong LAN → http · Tên miền → https · Không cần gõ http:// hay
+            /api
           </Text>
 
           <Pressable
