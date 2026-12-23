@@ -54,11 +54,17 @@ jobs:
       - name: Publish image
         if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.AUTO_DEPLOY == 'true'))
         env:
-          USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          USERNAME: lamdzbodoi
           TOKEN: ${{ secrets.DOCKER_TOKEN }}
         run: |
           set -euo pipefail
-          test "$USERNAME" = lamdzbodoi
+
+          if [ -z "$TOKEN" ]; then
+            echo "::error::DOCKER_TOKEN chưa được cấu hình"
+            exit 1
+          fi
+
+          echo "Logging into Docker Hub..."
           printf '%s' "$TOKEN" | docker login -u "$USERNAME" --password-stdin
           trap 'docker logout' EXIT
           image="$USERNAME/moniq-backend:$GITHUB_SHA"
