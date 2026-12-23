@@ -2,7 +2,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, type Href } from 'expo-router';
 import { ArrowRight, Check, Eye, EyeOff, Server } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -47,6 +47,9 @@ export default function LoginScreen() {
   const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
   const loginWithFacebook = useAuthStore((s) => s.loginWithFacebook);
   const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
+  const isAdmin =
+    user?.roles?.some((r) => r.name?.toUpperCase() === 'ADMIN') ?? false;
 
   const [focused, setFocused] = useState<FocusedField>(null);
   const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
@@ -72,13 +75,16 @@ export default function LoginScreen() {
   const showPassword = useWatch({ control, name: 'showPassword' });
 
   if (token) {
-    return <Redirect href="/" />;
+    return <Redirect href={(isAdmin ? '/admin-dashboard' : '/(tabs)') as Href} />;
   }
 
   const onSubmit = async (values: LoginForm) => {
     try {
       await signIn(values.identifier, values.password);
-      router.replace('/');
+      const currentUser = useAuthStore.getState().user;
+      const adminRole =
+        currentUser?.roles?.some((r) => r.name?.toUpperCase() === 'ADMIN') ?? false;
+      router.replace((adminRole ? '/admin-dashboard' : '/(tabs)') as Href);
     } catch (error) {
       // Tài khoản chưa xác thực email → đưa thẳng sang màn nhập OTP.
       if (isAxiosError(error) && error.response?.data?.code === 1034) {

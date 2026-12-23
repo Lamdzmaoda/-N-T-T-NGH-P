@@ -137,9 +137,11 @@ export function AIFloatingButton() {
     if (dragged.current < 8) router.push('/assistant');
   };
 
-  const hidden = HIDDEN_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
+  const hidden =
+    pathname.startsWith('/admin') ||
+    HIDDEN_PATHS.some(
+      (path) => pathname === path || pathname.startsWith(`${path}/`),
+    );
   if (!token || hidden) return null;
 
   return (

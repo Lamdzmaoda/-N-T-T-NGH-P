@@ -1,10 +1,9 @@
+import { API_BASE_URL } from "@/lib/apiConfig";
 import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
 
-const BASE_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:8083/api" : "/api";
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 
@@ -40,7 +39,7 @@ api.interceptors.response.use(
       originalRequest._retryCount += 1;
       try {
         const res = await axios.post(
-          `${BASE_URL}/auth/refresh`,
+          `${API_BASE_URL}/auth/refresh`,
           {},
           { withCredentials: true },
         );

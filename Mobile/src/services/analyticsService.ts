@@ -1,5 +1,12 @@
 import api from "@/lib/axios";
-import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "@/types/analytics";
+import type {
+  CashFlowResponse,
+  CategoryExpenseResponse,
+  DashboardSummaryResponse,
+  ForecastResponse,
+  HealthResponse,
+  MonthlyReportResponse,
+} from "@/types/analytics";
 import type { ApiResponse } from "@/types/api";
 
 export const analyticsService = {
@@ -33,5 +40,23 @@ export const analyticsService = {
 
         const res = await api.get<ApiResponse<CategoryExpenseResponse[]>>(`/analytics/category-expenses${queryString}`);
         return res.data.result ?? [];
-    }
+    },
+    getForecast: async (days: number = 30): Promise<ForecastResponse> => {
+        const res = await api.get<ApiResponse<ForecastResponse>>("/analytics/forecast", {
+            params: { days },
+        });
+        return res.data.result!;
+    },
+    getHealth: async (confirmNoDebt: boolean = false): Promise<HealthResponse> => {
+        const res = await api.get<ApiResponse<HealthResponse>>("/analytics/health", {
+            params: { confirmNoDebt },
+        });
+        return res.data.result!;
+    },
+    getMonthlyReport: async (month?: string): Promise<MonthlyReportResponse> => {
+        const res = await api.get<ApiResponse<MonthlyReportResponse>>("/analytics/monthly-reports", {
+            params: month ? { month } : undefined,
+        });
+        return res.data.result!;
+    },
 }

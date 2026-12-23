@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
-const fallback = "https://n-t-t-ngh-p-2.onrender.com/api";
+const fallback = "https://moniq.id.vn/api";
 
 /** Địa chỉ máy chủ nhúng lúc build (lấy từ EXPO_PUBLIC_API_URL trong .env). */
 export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || fallback;

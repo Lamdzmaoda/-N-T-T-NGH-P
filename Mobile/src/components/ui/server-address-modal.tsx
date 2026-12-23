@@ -49,7 +49,7 @@ export function ServerAddressModal({ visible, onClose }: Props) {
     if (!normalized) {
       Alert.alert(
         'Địa chỉ không hợp lệ',
-        'Nhập IP máy tính chạy backend (ví dụ 192.168.1.104:8083)\nhoặc tên miền server (ví dụ n-t-t-ngh-p-2.onrender.com).',
+        'Nhập IP máy tính chạy backend (ví dụ 192.168.1.104:8083)\nhoặc tên miền server (ví dụ moniq.id.vn).',
       );
       return;
     }
@@ -108,7 +108,7 @@ export function ServerAddressModal({ visible, onClose }: Props) {
               }
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="n-t-t-ngh-p-2.onrender.com"
+              placeholder="moniq.id.vn"
               placeholderTextColor={colors.outline}
               autoCapitalize="none"
               autoCorrect={false}

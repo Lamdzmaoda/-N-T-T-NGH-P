@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_BASE_URL } from "@/lib/apiConfig";
 import api from "@/lib/axios";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { ApiResponse } from "@/types/api";
@@ -10,8 +11,7 @@ import type {
   ReceiptScanResponse,
 } from "@/types/ai";
 
-const BASE_URL =
-import.meta.env.MODE === "development" ? "http://localhost:8083/api" : "/api";
+const BASE_URL = API_BASE_URL;
 
 interface StreamHandlers {
   onChunk: (text: string) => void;

@@ -5,14 +5,19 @@ import {
   BarChart3,
   Bell,
   ChevronRight,
+  History,
+  LayoutDashboard,
   PiggyBank,
   ReceiptText,
   Repeat,
   Server,
+  Shield,
   ShieldCheck,
   Sparkles,
+  Tag,
   Target,
   UserRound,
+  Users,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -96,12 +101,70 @@ const UTILITIES: UtilityItem[] = [
     href: '/recurring' as Href,
   },
   {
+    key: 'categories',
+    label: 'Quản lý danh mục',
+    hint: 'Thêm, sửa, xóa danh mục thu chi',
+    icon: Tag,
+    iconBg: colors.secondaryContainer,
+    iconFg: colors.onSecondaryContainer,
+    href: '/categories' as Href,
+  },
+  {
     key: 'reports',
     label: 'Báo cáo',
     icon: BarChart3,
     iconBg: colors.tertiaryContainer,
     iconFg: colors.onTertiaryContainer,
     href: '/reports',
+  },
+];
+
+const ADMIN_ITEMS: UtilityItem[] = [
+  {
+    key: 'admin-dashboard',
+    label: 'Tổng quan hệ thống',
+    hint: 'Số liệu & tình trạng máy chủ',
+    icon: LayoutDashboard,
+    iconBg: colors.primary,
+    iconFg: colors.onPrimary,
+    tag: 'ADMIN',
+    href: '/admin-dashboard' as Href,
+  },
+  {
+    key: 'admin-users',
+    label: 'Quản lý người dùng',
+    hint: 'Khóa/mở khóa, gửi OTP reset',
+    icon: Users,
+    iconBg: colors.secondaryContainer,
+    iconFg: colors.onSecondaryContainer,
+    href: '/admin-users' as Href,
+  },
+  {
+    key: 'admin-categories',
+    label: 'Danh mục mặc định',
+    hint: 'Thêm, sửa, ẩn/hiện danh mục hệ thống',
+    icon: Tag,
+    iconBg: colors.tertiaryContainer,
+    iconFg: colors.onTertiaryContainer,
+    href: '/admin-categories' as Href,
+  },
+  {
+    key: 'admin-rbac',
+    label: 'Vai trò & Quyền (RBAC)',
+    hint: 'Quản trị roles & permissions',
+    icon: Shield,
+    iconBg: colors.successContainer,
+    iconFg: colors.onSuccessContainer,
+    href: '/admin-rbac' as Href,
+  },
+  {
+    key: 'admin-audit-logs',
+    label: 'Nhật ký hoạt động',
+    hint: 'Lịch sử thao tác quản trị',
+    icon: History,
+    iconBg: colors.surfaceContainerHigh,
+    iconFg: colors.onSurfaceVariant,
+    href: '/admin-audit-logs' as Href,
   },
 ];
 
@@ -151,6 +214,8 @@ export default function ProfileScreen() {
   const displayName = user?.full_name?.trim() || user?.username || 'Người dùng';
   const initial = displayName.charAt(0).toUpperCase();
   const avatarUrl = user?.avatarUrl ?? null;
+  const isAdmin =
+    user?.roles?.some((r) => r.name?.toUpperCase() === 'ADMIN') ?? false;
 
   const open = (href: Href) => router.push(href);
 
@@ -266,6 +331,44 @@ export default function ProfileScreen() {
             ))}
           </Card>
         </View>
+
+        {/* Quản trị hệ thống (chỉ hiển thị cho tài khoản ADMIN) */}
+        {isAdmin ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Quản trị hệ thống</Text>
+            <Card padded={false} style={styles.menuCard}>
+              {ADMIN_ITEMS.map((item, index) => (
+                <BouncingPressable
+                  key={item.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.label}
+                  onPress={() => open(item.href)}
+                  scaleTo={0.97}
+                  style={[styles.menuRow, index > 0 && styles.rowDivider]}>
+                  <View style={[styles.iconCircle, { backgroundColor: item.iconBg }]}>
+                    <item.icon size={20} color={item.iconFg} strokeWidth={1.75} />
+                  </View>
+                  <View style={styles.menuInfo}>
+                    <Text style={styles.menuText} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                    {item.hint ? (
+                      <Text style={styles.menuHint} numberOfLines={1}>
+                        {item.hint}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {item.tag ? (
+                    <View style={[styles.pill, { backgroundColor: colors.secondaryContainer }]}>
+                      <Text style={styles.pillText}>{item.tag}</Text>
+                    </View>
+                  ) : null}
+                  <ChevronRight size={20} color={colors.onSurfaceVariant} strokeWidth={1.75} />
+                </BouncingPressable>
+              ))}
+            </Card>
+          </View>
+        ) : null}
 
         {/* Cài đặt tài khoản */}
         <View style={styles.section}>
