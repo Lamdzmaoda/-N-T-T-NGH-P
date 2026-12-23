@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   verify:
+    environment: ${{ github.ref == 'refs/heads/main' && 'SSH_HOST' || 'ci' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
