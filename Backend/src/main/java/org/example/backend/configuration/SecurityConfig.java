@@ -41,7 +41,7 @@ public class SecurityConfig {
             "/api-docs/**",
             "/blog/posts",
             "/blog/posts/**",
-
+            "/auth/outbound/google/mobile-callback",
     };
     @Value("${jwt.signerKey}")
     private String jwtSignerKey;

@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
+import org.example.backend.client.FacebookIdentityClient;
 import org.example.backend.client.GoogleIdentityClient;
 import org.example.backend.constrant.PredefinedRole;
 import org.example.backend.dto.request.auth.*;
@@ -62,6 +63,7 @@ public class AuthenticationService {
     @Value("${jwt.refresh-token-expiration}")
     protected long REFRESHABLE_DURATION;
     GoogleIdentityClient googleIdentityClient;
+    FacebookIdentityClient facebookIdentityClient;
     RoleRepository roleRepository;
     EmailVerificationRepository emailVerificationRepository;
     EmailService emailService;
@@ -144,7 +146,12 @@ public class AuthenticationService {
     }
     @Transactional
     public AuthenticationResponse outboundAuthenticate(String code){
-        var googleUser = googleIdentityClient.fetchUserInfo(code);
+        return outboundAuthenticate(code, null);
+    }
+
+    @Transactional
+    public AuthenticationResponse outboundAuthenticate(String code, String redirectUri){
+        var googleUser = googleIdentityClient.fetchUserInfo(code, redirectUri);
 
         User user = userRepository.findByEmail(googleUser.getEmail()).orElseGet(() -> {
             HashSet<Role> roles = new HashSet<>();
@@ -163,6 +170,57 @@ public class AuthenticationService {
             ProfileUser profile = ProfileUser.builder()
                     .user(newUser)
                     .avatar_url(googleUser.getPicture() != null ? googleUser.getPicture() : "")
+                    .bio("")
+                    .build();
+            newUser.setProfile(profile);
+            return userRepository.save(newUser);
+        });
+
+        if(Boolean.FALSE.equals(user.getIsActive())){
+            throw new AppException(ErrorCode.USER_LOCKED);
+        }
+
+        Date expiryTime = new Date(Instant.now().plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli());
+        var token = generateAccessToken(user);
+        var refreshToken = generateRefreshToken(user, expiryTime);
+
+        return AuthenticationResponse.builder()
+                .accessToken(token)
+                .refreshToken(refreshToken)
+                .authenticated(true)
+                .build();
+    }
+
+    @Transactional
+    public AuthenticationResponse outboundFacebookAuthenticate(String accessToken, String code, String redirectUri){
+        var fbUser = (accessToken != null && !accessToken.isBlank())
+                ? facebookIdentityClient.fetchUserInfoByAccessToken(accessToken)
+                : facebookIdentityClient.fetchUserInfoByCode(code, redirectUri);
+
+        String email = (fbUser.getEmail() != null && !fbUser.getEmail().isBlank())
+                ? fbUser.getEmail()
+                : "fb_" + fbUser.getId() + "@facebook.local";
+        String displayName = (fbUser.getName() != null && !fbUser.getName().isBlank())
+                ? fbUser.getName()
+                : "Facebook User";
+
+        User user = userRepository.findByEmail(email).orElseGet(() -> {
+            HashSet<Role> roles = new HashSet<>();
+            roleRepository.findById(PredefinedRole.USER_ROLE).ifPresent(roles::add);
+
+            User newUser = User.builder()
+                    .email(email)
+                    .username(email)
+                    .full_name(displayName)
+                    .provider("FACEBOOK")
+                    .isActive(true)
+                    .roles(roles)
+                    .build();
+            newUser = userRepository.save(newUser);
+
+            ProfileUser profile = ProfileUser.builder()
+                    .user(newUser)
+                    .avatar_url(fbUser.getAvatarUrl())
                     .bio("")
                     .build();
             newUser.setProfile(profile);

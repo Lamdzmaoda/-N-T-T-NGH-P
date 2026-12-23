@@ -35,12 +35,19 @@ public class GoogleIdentityClient {
     final RestClient restClient = RestClient.create();
 
     public GoogleUserInfoResponse fetchUserInfo(String code){
+        return fetchUserInfo(code, null);
+    }
+
+    public GoogleUserInfoResponse fetchUserInfo(String code, String customRedirectUri){
+        String effectiveRedirectUri = (customRedirectUri != null && !customRedirectUri.isBlank())
+                ? customRedirectUri
+                : redirectUri;
         try{
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
             body.add("code", code);
             body.add("client_id", clientId);
             body.add("client_secret", clientSecret);
-            body.add("redirect_uri", redirectUri);
+            body.add("redirect_uri", effectiveRedirectUri);
             body.add("grant_type", "authorization_code");
 
             GoogleTokenResponse tokenResponse = restClient.post()
