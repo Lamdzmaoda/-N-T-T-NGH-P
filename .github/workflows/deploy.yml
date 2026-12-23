@@ -78,6 +78,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
+    environment: SSH_HOST
     needs: verify
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.AUTO_DEPLOY == 'true'))
     runs-on: ubuntu-latest
@@ -94,7 +95,7 @@ jobs:
           HOST: ${{ secrets.SSH_HOST }}
           LOGIN: ${{ secrets.SSH_USERNAME }}
           KEY: ${{ secrets.SSH_KEY }}
-          FINGERPRINT: ${{ vars.SSH_HOST_FINGERPRINT }}
+          FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
