@@ -166,6 +166,20 @@ export default function RecurringPage() {
               <>
                 <dl data-tour="rec-kpi" aria-label="Tổng quan lịch định kỳ" className="dash-enter grid grid-cols-2 gap-3 lg:grid-cols-4">
                   <div className="rounded-2xl border border-border bg-card p-4">
+                    <dt className="text-xs font-medium text-muted-foreground">Ước tính chi / tháng</dt>
+                    <dd className="mt-1.5 text-2xl font-bold tabular-nums text-destructive">
+                      {money(Math.round(monthlyTotals.EXPENSE))}
+                    </dd>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Từ lịch chi đang bật</p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-card p-4">
+                    <dt className="text-xs font-medium text-muted-foreground">Ước tính thu / tháng</dt>
+                    <dd className="mt-1.5 text-2xl font-bold tabular-nums text-success">
+                      {money(Math.round(monthlyTotals.INCOME))}
+                    </dd>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Từ lịch thu đang bật</p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-card p-4">
                     <dt className="text-xs font-medium text-muted-foreground">Đang hoạt động</dt>
                     <dd className="mt-1.5 text-2xl font-bold tabular-nums text-foreground">
                       {activeItems.length}
@@ -180,20 +194,6 @@ export default function RecurringPage() {
                     <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
                       {money(upcomingAmount)} sắp chạy
                     </p>
-                  </div>
-                  <div className="rounded-2xl border border-border bg-card p-4">
-                    <dt className="text-xs font-medium text-muted-foreground">Ước tính chi / tháng</dt>
-                    <dd className="mt-1.5 text-2xl font-bold tabular-nums text-destructive">
-                      {money(Math.round(monthlyTotals.EXPENSE))}
-                    </dd>
-                    <p className="mt-0.5 text-xs text-muted-foreground">Từ lịch chi đang bật</p>
-                  </div>
-                  <div className="rounded-2xl border border-border bg-card p-4">
-                    <dt className="text-xs font-medium text-muted-foreground">Ước tính thu / tháng</dt>
-                    <dd className="mt-1.5 text-2xl font-bold tabular-nums text-success">
-                      {money(Math.round(monthlyTotals.INCOME))}
-                    </dd>
-                    <p className="mt-0.5 text-xs text-muted-foreground">Từ lịch thu đang bật</p>
                   </div>
                 </dl>
 

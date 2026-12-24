@@ -73,7 +73,7 @@ export default function WalletsPage() {
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3 md:p-6 lg:p-8"><div className="dash-enter mx-auto flex min-w-0 max-w-7xl flex-col gap-3 md:gap-6">
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0"><h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">Ví của tôi</h1><p className="mt-1 hidden text-sm text-muted-foreground md:block">Quản lý tài khoản ngân hàng, ví điện tử và tiền mặt.</p></div>
-        <Button data-tour="wallet-add" className="h-11 shrink-0 md:h-9" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví</Button>
+        <Button data-tour="wallet-add" className="h-10 shrink-0 gap-1.5 rounded-lg px-3.5 font-semibold" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví</Button>
       </header>
       <section data-tour="wallet-total" className="wallet-summary relative min-w-0 overflow-hidden rounded-xl border border-primary bg-primary p-3 text-primary-foreground dark:border-border dark:bg-card dark:text-foreground md:p-6" aria-label="Tổng số dư ví">
         <div className="flex flex-wrap items-start justify-between gap-2">

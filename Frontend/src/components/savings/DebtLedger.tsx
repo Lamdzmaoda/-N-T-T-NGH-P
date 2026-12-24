@@ -93,12 +93,12 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
           <div><h1 id="debt-ledger-heading" className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">{showingReceivables ? "Theo dõi các khoản cho vay và tiến độ thu hồi." : activeTab === "paid" ? "Các khoản đã trả hết hoặc thu hồi đủ." : "Theo dõi dư nợ và các khoản sắp đến hạn."}</p></div>
           {activeTab === "payable" && (
-            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAdding(true)}>
+            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 gap-1.5 rounded-lg px-3.5 font-semibold" onClick={() => setAdding(true)}>
               <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản nợ
             </Button>
           )}
           {activeTab === "receivable" && (
-            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAddingReceivable(true)}>
+            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 gap-1.5 rounded-lg px-3.5 font-semibold" onClick={() => setAddingReceivable(true)}>
               <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản cho vay
             </Button>
           )}
