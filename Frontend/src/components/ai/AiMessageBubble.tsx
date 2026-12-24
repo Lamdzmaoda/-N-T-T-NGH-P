@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { Bot, FileCheck2, User as UserIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -40,11 +41,42 @@ export default function AiMessageBubble({ message }: AiMessageBubbleProps) {
               : "border border-border bg-muted/50 text-foreground"
           )}
         >
+          {message.imageUrl && (
+            <img
+              src={message.imageUrl}
+              alt="Ảnh hóa đơn đã gửi"
+              className="mb-2 max-h-60 w-full rounded-xl border border-border/50 bg-background/40 object-contain"
+            />
+          )}
           {isUser || message.isStreaming ? (
-            <span className="whitespace-pre-wrap">
-              {message.content ||
-                (message.isStreaming ? "Đang phân tích dữ liệu..." : "")}
-            </span>
+            message.isStreaming && !message.content ? (
+              <span
+                className="inline-flex items-center gap-2 text-muted-foreground"
+                role="status"
+                aria-label="Đang phân tích dữ liệu"
+              >
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  {[0, 1, 2].map((dot) => (
+                    <motion.span
+                      key={dot}
+                      className="size-1.5 rounded-full bg-primary"
+                      animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+                      transition={{
+                        duration: 0.9,
+                        repeat: Infinity,
+                        delay: dot * 0.15,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  ))}
+                </span>
+                <span className="ai-thinking-shimmer text-xs font-medium">
+                  Đang phân tích dữ liệu...
+                </span>
+              </span>
+            ) : (
+              <span className="whitespace-pre-wrap">{message.content}</span>
+            )
           ) : (
             <div className="ai-markdown">
               <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>

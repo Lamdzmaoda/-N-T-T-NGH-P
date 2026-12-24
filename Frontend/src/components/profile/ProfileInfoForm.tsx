@@ -49,12 +49,17 @@ const ProfileInfoForm = () => {
     }
   }, [user, reset]);
   const onSubmit = async (data: ProfileFormValues) => {
-    await updateProfile({
-      full_name: data.full_name,
-      phone: data.phone,
-      dob: data.dob || undefined,
-      bio: data.bio || undefined,
-    });
+    try {
+      setIsUpdating(true);
+      await updateProfile({
+        full_name: data.full_name,
+        phone: data.phone,
+        dob: data.dob || undefined,
+        bio: data.bio || undefined,
+      });
+    } finally {
+      setIsUpdating(false);
+    }
   };
   return (
     <Card className="border-border bg-card">

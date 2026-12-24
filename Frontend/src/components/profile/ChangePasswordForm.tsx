@@ -1,5 +1,6 @@
 import { getErrorMessage } from "@/lib/errorHandler";
 import { authService } from "@/services/authService";
+import { strongPasswordSchema } from "@/lib/passwordPolicy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeGlyph } from "../auth/authField";
 import { useState } from "react";
@@ -16,7 +17,7 @@ import { LockIcon } from "@phosphor-icons/react";
 const changePasswordSchema = z
   .object({
     oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
-    newPassword: z.string().min(8, "Mật khẩu mới phải có ít nhất 8 ký tự"),
+    newPassword: strongPasswordSchema,
     confirmPassword: z.string().min(1, "Vui lòng xác nhận lại mật khẩu mới"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -31,7 +32,7 @@ type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 
 const passwordFields = [
   { name: "oldPassword", label: "Mật khẩu hiện tại", placeholder: "••••••••" },
-  { name: "newPassword", label: "Mật khẩu mới", placeholder: "Ít nhất 8 ký tự" },
+  { name: "newPassword", label: "Mật khẩu mới", placeholder: "Ít nhất 8 ký tự, gồm số và ký tự đặc biệt" },
   { name: "confirmPassword", label: "Xác nhận mật khẩu mới", placeholder: "Nhập lại mật khẩu mới" },
 ] as const;
 

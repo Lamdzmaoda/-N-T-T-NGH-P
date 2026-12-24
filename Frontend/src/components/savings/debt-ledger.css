@@ -15,6 +15,27 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.dark .ledger-summary {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--card) 92%, var(--primary) 8%),
+    var(--card) 60%
+  );
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .ledger-summary {
+    transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-motion="off"]) .ledger-summary:hover {
+      translate: 0 -2px;
+      box-shadow: var(--shadow-md);
+      border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+    }
+  }
+}
 .ledger-panel {
   min-width: 0;
   background: var(--card);

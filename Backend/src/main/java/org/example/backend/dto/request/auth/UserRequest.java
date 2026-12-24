@@ -2,6 +2,7 @@ package org.example.backend.dto.request.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -25,6 +26,7 @@ public class  UserRequest {
     @Email(message = "Địa chỉ email không hợp lệ")
     String email;
     @Size(min = 8, message = "PASSWORD_INVALID")
+    @Pattern(regexp = "^(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,}$", message = "PASSWORD_WEAK")
     String password;
 
     String phone;

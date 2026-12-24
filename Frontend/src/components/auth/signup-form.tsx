@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { strongPasswordSchema } from "@/lib/passwordPolicy";
 import OtpVerificationView from "./OtpVerificationView";
 import { AuthField } from "./authField";
 import { PasswordStrength } from "./passwordStrength";
@@ -39,7 +40,7 @@ const signUpSchema = z
         }
         return age >= 18;
       }, "Bạn phải đủ 18 tuổi trở lên"),
-    password: z.string().min(8, "Mật khẩu phải có ít nhất 8 ký tự"),
+    password: strongPasswordSchema,
     confirm_password: z.string().min(1, "Vui lòng xác nhận lại mật khẩu"),
     terms: z.boolean().refine((val) => val === true, {
       message: "Bạn phải đồng ý với điều khoản dịch vụ để tiếp tục",

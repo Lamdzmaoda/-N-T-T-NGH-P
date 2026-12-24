@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { LiquidTabs } from "@/components/ui/LiquidTabs";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDebtStore } from "@/stores/useDebtStore";
 import { useReceivableStore } from "@/stores/useReceivableStore";
@@ -24,7 +25,6 @@ import ReceivableDetailDialog from "./dialog/ReceivableDetailDialog";
 import "./debt-ledger.css";
 
 const PAGE_SIZE = 6;
-const tabTriggerClass = "h-10 min-w-0 rounded-lg px-1 text-center leading-tight whitespace-normal data-active:bg-primary data-active:text-primary-foreground sm:px-3 dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground";
 
 export default function DebtLedger() {
   const ownerId = useAuthStore((state) => state.user?.id);
@@ -103,11 +103,19 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
             </Button>
           )}
         </header>
-        <TabsList data-tour="debt-tabs" aria-label="Loại khoản nợ" className="w-full min-w-0 gap-1 rounded-xl border border-border bg-muted p-0.5 group-data-horizontal/tabs:h-12 md:w-fit">
-          <TabsTrigger value="payable" className={tabTriggerClass}>Bạn cần trả</TabsTrigger>
-          <TabsTrigger value="paid" className={tabTriggerClass}>Đã tất toán</TabsTrigger>
-          <TabsTrigger value="receivable" className={tabTriggerClass}>Người khác cần trả</TabsTrigger>
-        </TabsList>
+        <LiquidTabs
+          layoutId="debt-tabs"
+          dataTour="debt-tabs"
+          ariaLabel="Loại khoản nợ"
+          value={activeTab}
+          onChange={(value) => setView({ activeTab: value, page: 1 })}
+          className="w-full md:w-fit"
+          options={[
+            { value: "payable", label: "Bạn cần trả" },
+            { value: "paid", label: "Đã tất toán" },
+            { value: "receivable", label: "Người khác cần trả" },
+          ]}
+        />
         {activeTab !== "paid" && (
           <DebtSummary receiving={showingReceivables} error={summaryError}
             items={showingReceivables ? receivables?.filter(item => item.status !== "PAID") : unpaidDebts} />

@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { adminService } from "@/services/adminService";
+import { strongPasswordSchema } from "@/lib/passwordPolicy";
 import { toast } from "sonner";
 import z from "zod";
 import { useForm } from "react-hook-form";
@@ -25,7 +26,7 @@ const createUserSchema = z.object({
     .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
     .regex(/^[a-zA-Z0-9_]+$/, "Tên đăng nhập chỉ gồm chữ cái, số và dấu gạch dưới"),
   email: z.string().email("Địa chỉ email không hợp lệ"),
-  password: z.string().min(8, "Mật khẩu phải có tối thiểu 8 ký tự"),
+  password: strongPasswordSchema,
   full_name: z.string().optional(),
   phone: z
     .string()

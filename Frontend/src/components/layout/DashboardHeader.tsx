@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { Button } from "../ui/button"
 import { LogoutDialog } from "@/components/auth/logout-dialog"
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch"
+import { CommandSearchModal } from "./CommandSearchModal"
 import { hasDedicatedTour, hasSeenPageTour, startMoniqTour } from "@/lib/onboardingTour"
 const DashboardHeader = ({ compactTitle, compactActions }: {
   compactTitle?: ReactNode
@@ -24,6 +26,7 @@ const DashboardHeader = ({ compactTitle, compactActions }: {
   const { pathname } = useLocation();
   const { user } = useAuthStore();
   const [logoutOpen, setLogoutOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
     if (pathname === "/" || !hasDedicatedTour(pathname) || hasSeenPageTour(pathname)) return;
@@ -46,22 +49,26 @@ const DashboardHeader = ({ compactTitle, compactActions }: {
         {compactTitle ? <div className="min-w-0 lg:hidden">{compactTitle}</div>
           : <span className="truncate text-base font-semibold md:hidden">MoniQ</span>}
         
-        {/* Thanh tìm kiếm */}
-        <div className={cn("relative hidden w-full", compactTitle ? "lg:block lg:max-w-md" : "md:block")}>
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Tìm kiếm giao dịch, ví, danh mục..."
-            className="w-full h-9 pl-9 pr-12 text-xs rounded-lg border border-border bg-muted/40 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:bg-background transition-all"
-          />
-          <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-            <span>⌘</span>
+        {/* Thanh tìm kiếm nhanh (Ctrl+K) */}
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          className={cn(
+            "relative hidden h-9 w-full cursor-pointer items-center rounded-lg border border-border bg-muted/40 pl-9 pr-12 text-left text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-ring",
+            compactTitle ? "lg:flex lg:max-w-md" : "md:flex"
+          )}
+        >
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <span className="truncate">Tìm nhanh trang, ví, báo cáo, AI...</span>
+          <kbd className="pointer-events-none absolute right-2.5 top-1/2 inline-flex h-5 -translate-y-1/2 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span>⌘K</span>
           </kbd>
-        </div>
+        </button>
       </div>
       {/* 2. Bên phải: Chuông thông báo & User Profile Badge */}
       {compactActions && <div className="flex shrink-0 items-center gap-1 lg:hidden">{compactActions}</div>}
       <div className={cn("flex shrink-0 items-center gap-1.5 md:gap-3", compactActions && "hidden lg:flex")}>
+        <ThemeSwitch />
         <Button
           type="button"
           variant="ghost"
@@ -123,6 +130,7 @@ const DashboardHeader = ({ compactTitle, compactActions }: {
         </DropdownMenu>
       </div>
       <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
+      <CommandSearchModal open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   )
 }

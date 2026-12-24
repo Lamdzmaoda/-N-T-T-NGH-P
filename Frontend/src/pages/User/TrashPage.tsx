@@ -17,7 +17,8 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { LiquidTabs } from "@/components/ui/LiquidTabs";
 import {
   Dialog,
   DialogContent,
@@ -152,23 +153,21 @@ export default function TrashPage() {
             onValueChange={(v) => setTab(v as TrashTab)}
             className="flex min-h-0 flex-1 flex-col gap-3"
           >
-            <TabsList data-tour="trash-tabs" className="shrink-0 flex-wrap justify-start">
-              <TabsTrigger value="transactions" className="gap-1.5">
-                <ArrowLeftRight className="size-3.5" /> Giao dịch ({transactions.length})
-              </TabsTrigger>
-              <TabsTrigger value="wallets" className="gap-1.5">
-                <WalletIcon className="size-3.5" /> Ví ({wallets.length})
-              </TabsTrigger>
-              <TabsTrigger value="budgets" className="gap-1.5">
-                <Target className="size-3.5" /> Ngân sách ({budgets.length})
-              </TabsTrigger>
-              <TabsTrigger value="categories" className="gap-1.5">
-                <LayoutGrid className="size-3.5" /> Danh mục ({categories.length})
-              </TabsTrigger>
-              <TabsTrigger value="recurrings" className="gap-1.5">
-                <Repeat className="size-3.5" /> Định kỳ ({recurrings.length})
-              </TabsTrigger>
-            </TabsList>
+            <LiquidTabs
+              layoutId="trash-tabs"
+              dataTour="trash-tabs"
+              ariaLabel="Danh mục thùng rác"
+              value={tab}
+              onChange={setTab}
+              className="shrink-0"
+              options={[
+                { value: "transactions", label: `Giao dịch (${transactions.length})`, icon: <ArrowLeftRight className="size-3.5" /> },
+                { value: "wallets", label: `Ví (${wallets.length})`, icon: <WalletIcon className="size-3.5" /> },
+                { value: "budgets", label: `Ngân sách (${budgets.length})`, icon: <Target className="size-3.5" /> },
+                { value: "categories", label: `Danh mục (${categories.length})`, icon: <LayoutGrid className="size-3.5" /> },
+                { value: "recurrings", label: `Định kỳ (${recurrings.length})`, icon: <Repeat className="size-3.5" /> },
+              ]}
+            />
 
             <Card className="flex min-h-0 flex-1 flex-col overflow-hidden border-border bg-card p-3">
               <div className="min-h-0 flex-1 overflow-y-auto pr-1">

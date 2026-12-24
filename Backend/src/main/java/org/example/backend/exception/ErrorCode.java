@@ -162,7 +162,8 @@ public enum ErrorCode {
     CONTACT_NOT_FOUND(1124, "Không tìm thấy tin nhắn liên hệ", HttpStatus.NOT_FOUND),
     CONTACT_RATE_LIMITED(1125, "Bạn gửi liên hệ quá nhanh, vui lòng thử lại sau vài phút", HttpStatus.TOO_MANY_REQUESTS),
     CONTACT_INVALID_STATUS(1126, "Trạng thái liên hệ không hợp lệ", HttpStatus.BAD_REQUEST),
-    AI_REPORT_INSIGHTS_UNAVAILABLE(1127, "Chưa thể phân tích biến động. Vui lòng thử lại.", HttpStatus.SERVICE_UNAVAILABLE);
+    AI_REPORT_INSIGHTS_UNAVAILABLE(1127, "Chưa thể phân tích biến động. Vui lòng thử lại.", HttpStatus.SERVICE_UNAVAILABLE),
+    PASSWORD_WEAK(1128, "Mật khẩu phải có ít nhất 8 ký tự, gồm ít nhất 1 chữ số và 1 ký tự đặc biệt", HttpStatus.BAD_REQUEST);
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {
         this.code = code;

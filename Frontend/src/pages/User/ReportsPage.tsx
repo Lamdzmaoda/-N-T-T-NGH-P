@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router";
 import { getReportStore, ReportStoreContext } from "@/stores/useReportStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { lazy, Suspense, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { LiquidTabs } from "@/components/ui/LiquidTabs";
 
 const HealthReport = lazy(() => import("@/components/report/HealthReport"));
 const MonthlyReport = lazy(() => import("@/components/report/MonthlyReport"));
@@ -21,15 +21,30 @@ export default function ReportsPage() {
   const view = views.find(([id]) => params.get("view") === id)?.[0] ?? "overview";
   return <SidebarProvider><AppSidebar /><SidebarInset className="savings-theme flex h-screen min-w-0 flex-col overflow-hidden bg-background">
     <DashboardHeader />
-    <nav data-tour="report-nav" aria-label="Chế độ báo cáo" className="shrink-0 border-b border-border bg-card px-2 py-1 md:px-6 md:py-2">
-      <div className="mx-auto grid max-w-7xl grid-cols-4 gap-1 md:flex md:flex-wrap">
-        {views.map(([id, label]) => (
-          <Button key={id} data-tour={`report-tab-${id}`} size="sm" className="h-11 min-w-0 whitespace-normal px-1 md:h-8 md:px-2.5" variant={view === id ? "secondary" : "ghost"} aria-label={label} aria-pressed={view === id}
-            onClick={() => setParams(previous => {
+    <nav data-tour="report-nav" aria-label="Chế độ báo cáo" className="shrink-0 border-b border-border bg-card px-2 py-1.5 md:px-6 md:py-2">
+      <div className="mx-auto max-w-7xl">
+        <LiquidTabs
+          layoutId="report-tabs"
+          ariaLabel="Chế độ báo cáo"
+          value={view}
+          onChange={(id) =>
+            setParams((previous) => {
               previous.set("view", id);
               return previous;
-            })}><span className="md:hidden">{shortLabels[id]}</span><span className="hidden md:inline">{label}</span></Button>
-        ))}
+            })
+          }
+          className="w-full justify-between md:w-fit md:justify-start"
+          options={views.map(([id, label]) => ({
+            value: id,
+            dataTour: `report-tab-${id}`,
+            label: (
+              <>
+                <span className="md:hidden">{shortLabels[id]}</span>
+                <span className="hidden md:inline">{label}</span>
+              </>
+            ),
+          }))}
+        />
       </div>
     </nav>
     <main key={view} className="dash-enter min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 md:p-6">

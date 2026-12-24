@@ -32,6 +32,7 @@ export interface AiMessageItem {
   id?: string;
   role: "user" | "assistant";
   content: string;
+  imageUrl?: string;
   draft?: TransactionDraftDto;
   drafts?: TransactionDraftDto[];
   isStreaming?: boolean;
@@ -59,6 +60,8 @@ export interface ReceiptItemDto {
 }
 
 export interface ReceiptScanResponse {
+  isFinancialDocument?: boolean;
+  nonReceiptReason?: string;
   amount: number;
   merchantName?: string;
   note?: string;

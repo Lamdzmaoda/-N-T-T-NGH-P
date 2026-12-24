@@ -293,6 +293,13 @@ export const useAiStore = create<AiState>((set, get) => ({
     set({ isScanning: true });
     try {
       const scan = await aiService.scanReceipt(file, get().activeSessionId);
+      if (scan.isFinancialDocument === false || !scan.amount || Number(scan.amount) <= 0) {
+        toast.warning(
+          scan.nonReceiptReason ||
+            "Ảnh không phải hóa đơn hoặc chứng từ liên quan đến tiền nên không tạo bản nháp."
+        );
+        return false;
+      }
       const formatVnd = (n: number) =>
         new Intl.NumberFormat("vi-VN").format(Number(n || 0)) + " đ";
 
@@ -312,6 +319,13 @@ export const useAiStore = create<AiState>((set, get) => ({
         content += " Kiểm tra lại thông tin bên dưới và bấm Xác nhận lưu:";
       }
 
+      const imageUrl = URL.createObjectURL(file);
+      const userImageMsg: AiMessageItem = {
+        id: `scan-u-${Date.now()}`,
+        role: "user",
+        content: `Đã gửi ảnh hóa đơn: ${file.name}`,
+        imageUrl,
+      };
       const scanMsg: AiMessageItem = {
         id: `scan-${Date.now()}`,
         role: "assistant",
@@ -342,7 +356,7 @@ export const useAiStore = create<AiState>((set, get) => ({
         return {
           activeSessionId: resolvedId,
           sessions: nextSessions,
-          messages: [...state.messages, scanMsg],
+          messages: [...state.messages, userImageMsg, scanMsg],
         };
       });
       return true;

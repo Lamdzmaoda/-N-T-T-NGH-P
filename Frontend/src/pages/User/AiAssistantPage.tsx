@@ -75,7 +75,18 @@ export default function AiAssistantPage() {
   }, [autoPrompt, initAi, createSession, sendMessageStream, navigate, location.key, location.pathname]);
   const [sessionSheetOpen, setSessionSheetOpen] = useState(false);
   const [panel, setPanel] = useState<"scan" | "draft" | "quota" | null>(null);
+  const [isDraggingChat, setIsDraggingChat] = useState(false);
   const compact = useIsMobile(1024);
+
+  const handleChatDrop = async (e: React.DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    setIsDraggingChat(false);
+    if (isScanning || isStreaming) return;
+    const file = Array.from(e.dataTransfer.files).find((f) =>
+      f.type.startsWith("image/")
+    );
+    if (file) await scanReceipt(file);
+  };
   const draftIndex = messages.findLastIndex(
     (message) => Boolean(message.drafts && message.drafts.length > 0) || Boolean(message.draft)
   );
@@ -189,7 +200,30 @@ export default function AiAssistantPage() {
             </section>}
 
             {/* Cột phải: Khung chat Cố vấn tài chính */}
-            <section aria-label="Hội thoại AI" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background lg:col-span-7 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:shadow-xs">
+            <section
+              aria-label="Hội thoại AI"
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes("Files")) {
+                  e.preventDefault();
+                  setIsDraggingChat(true);
+                }
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setIsDraggingChat(false);
+                }
+              }}
+              onDrop={handleChatDrop}
+              className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background lg:col-span-7 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:shadow-xs"
+            >
+              {isDraggingChat && (
+                <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary bg-background/85 backdrop-blur-xs">
+                  <ReceiptText className="h-8 w-8 text-primary" />
+                  <p className="text-sm font-semibold text-foreground">
+                    Thả ảnh hóa đơn vào đây để MoniQ AI phân tích
+                  </p>
+                </div>
+              )}
               <div className="hidden shrink-0 items-center justify-between border-b border-border bg-muted/30 px-4 py-3 lg:flex">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -228,6 +262,7 @@ export default function AiAssistantPage() {
                 isStreaming={isStreaming}
                 isScanning={isScanning}
                 onOpenScanner={() => setPanel("scan")}
+                onScanImage={scanReceipt}
                 onSendMessage={sendMessageStream}
               />
             </section>

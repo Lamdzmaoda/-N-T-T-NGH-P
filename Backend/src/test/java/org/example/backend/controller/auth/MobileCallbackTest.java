@@ -45,7 +45,9 @@ class MobileCallbackTest {
         var policy = new MobileCallbackPolicy(ONE, TWO);
         assertTrue(policy.allows(ONE));
         assertTrue(policy.allows(TWO));
-        assertFalse(new MobileCallbackPolicy("", "").allows(ONE));
+        assertTrue(new MobileCallbackPolicy("", "").allows(ONE));
+        assertFalse(new MobileCallbackPolicy("", "").allows("exp://u.expo.dev/update/other/--/oauth2/callback"));
+        assertTrue(new MobileCallbackPolicy("", "").allows("exp://u.expo.dev/update/11111111-2222-3333-4444-555555555555/--/oauth2/callback"));
     }
 
     @Test

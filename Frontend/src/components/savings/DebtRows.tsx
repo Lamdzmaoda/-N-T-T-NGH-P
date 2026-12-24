@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Progress } from "@animate-ui/react/primitives/base-ui/progress";
 import { CalendarBlankIcon, ClockIcon, EyeIcon, EyeSlashIcon, CreditCardIcon, HandCoinsIcon, BankIcon, UsersIcon, ReceiptIcon } from "@phosphor-icons/react";
-import { type Entry, type DebtGroup, groupLabels, daysUntil } from "./debtHelpers";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { type Entry, type DebtGroup, daysUntil } from "./debtHelpers";
 import { money, shortDate } from "./helpers";
 
 const icons = { FRIENDS: UsersIcon, BANK: BankIcon, CREDIT: CreditCardIcon, OTHER: ReceiptIcon };
@@ -26,22 +25,22 @@ export function DebtSummary({ items, receiving, error }: {
       <div className="col-span-2 min-w-0 md:col-span-1">
         <div className="flex items-center gap-2 font-medium">
           {receiving ? "Tổng còn phải thu" : "Tổng dư nợ"}
-          <button type="button" className="rounded-md p-1 hover:bg-white/15"
+          <button type="button" className="rounded-md p-1 hover:bg-white/15 dark:hover:bg-muted"
             aria-label={hidden ? "Hiện số tiền tổng hợp" : "Ẩn số tiền tổng hợp"} onClick={() => setHidden(!hidden)}>
             {hidden ? <EyeSlashIcon size={19}/> : <EyeIcon size={19}/>}
           </button>
         </div>
         <strong className="my-1 block text-2xl tracking-tight lg:text-3xl xl:text-4xl">{total(items)}</strong>
-        <span className="text-xs">{items?.length ?? "—"} khoản {receiving ? "còn phải thu" : "cần thanh toán"}</span>
+        <span className="text-xs dark:text-muted-foreground">{items?.length ?? "—"} khoản {receiving ? "còn phải thu" : "cần thanh toán"}</span>
       </div>
       {[
         { label: receiving ? "Hạn thu trong 7 ngày" : "Hạn tất toán trong 7 ngày", list: soon, Icon: CalendarBlankIcon },
         { label: "Quá hạn", list: overdue, Icon: ClockIcon },
       ].map(({ label, list, Icon }) => (
-        <div key={label} className="min-w-0 md:border-l md:border-white/30 md:pl-5">
-          <div className="flex items-center gap-2 text-xs font-medium sm:text-sm"><Icon className="size-4 shrink-0"/>{label}</div>
+        <div key={label} className="min-w-0 md:border-l md:border-white/30 dark:md:border-border md:pl-5">
+          <div className="flex items-center gap-2 text-xs font-medium dark:text-muted-foreground sm:text-sm"><Icon className="size-4 shrink-0"/>{label}</div>
           <strong className="mt-2 block text-lg md:text-xl">{list?.length ?? "—"} khoản</strong>
-          <span className="text-xs">{total(list)}</span>
+          <span className="text-xs dark:text-muted-foreground">{total(list)}</span>
         </div>
       ))}
     </section>
@@ -71,13 +70,12 @@ type ListProps = {
 export function OpenDebtList(props: ListProps) {
   const receiving = props.receiving;
   return (
-    <div className={receiving ? "ledger-list" : "ledger-list with-group"}>
+    <div className="ledger-list">
       <div className="ledger-columns text-muted-foreground" aria-hidden="true">
         <span>{receiving ? "Khoản cho vay" : "Khoản nợ"}</span>
         <span>{receiving ? "Đã thu hồi" : "Tiến độ / dư nợ"}</span>
         <span>{receiving ? "Hạn thu" : "Hạn tất toán"}</span>
         <span className="text-right">{receiving ? "Còn phải thu" : "Còn phải trả"}</span>
-        {!receiving && <span>Nhóm</span>}
       </div>
       <ul className="divide-y divide-border">
         {props.items.map(item => {
@@ -118,10 +116,6 @@ export function OpenDebtList(props: ListProps) {
                     <span className="block font-medium">{money(item.monthlyPayment)}/tháng</span>}
                 </span>
               </button>
-              {!props.receiving && <NativeSelect className="debt-group-select" aria-label={"Nhóm khoản nợ " + item.name}
-                value={group} onChange={event => props.changeGroup(item.id, event.target.value as DebtGroup)}>
-                {Object.entries(groupLabels).map(([value, name]) => <NativeSelectOption key={value} value={value}>{name}</NativeSelectOption>)}
-              </NativeSelect>}
             </li>
           );
         })}

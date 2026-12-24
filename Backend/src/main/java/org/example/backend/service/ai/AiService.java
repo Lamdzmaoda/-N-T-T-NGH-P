@@ -220,9 +220,9 @@ public class AiService {
                     .timestamp(LocalDateTime.now())
                     .build();
         } catch (Exception e) {
-            log.error("Gemini AI chat failed for user {}: {}", user.getId(), e.getMessage(), e);
+            log.error("AI chat failed for user {}: {}", user.getId(), e.getMessage(), e);
             return AiChatResponse.builder()
-                    .reply("Hiện tại Trợ lý PFT AI đang quá tải hoặc gián đoạn kết nối. Vui lòng thử lại sau giây lát!")
+                    .reply(resolveAiErrorMessage(e))
                     .timestamp(LocalDateTime.now())
                     .build();
         }
@@ -296,12 +296,12 @@ public class AiService {
                         },
                         error -> {
                             recordUsage.run();
-                            log.error("Gemini AI stream failed for user {}: {}", user.getId(), error.getMessage(), error);
+                            log.error("AI stream failed for user {}: {}", user.getId(), error.getMessage(), error);
                             if (completed.compareAndSet(false, true)) {
                                 try {
                                     emitter.send(SseEmitter.event()
                                             .name("error")
-                                            .data(Map.of("message", "Hiện tại Trợ lý PFT AI đang quá tải hoặc gián đoạn kết nối. Vui lòng thử lại sau giây lát!"), MediaType.APPLICATION_JSON));
+                                            .data(Map.of("message", resolveAiErrorMessage(error)), MediaType.APPLICATION_JSON));
 
                                     emitter.complete();
                                 } catch (IOException e) {
@@ -503,9 +503,11 @@ public class AiService {
                 .collect(Collectors.joining(", "));
 
         String promptText = String.format("""
-                Hãy đọc ảnh hóa đơn / biên lai thanh toán này và trích xuất thông tin chi tiêu:
-                - amount: Tổng số tiền thanh toán cuối cùng (chỉ lấy con số, VD: 125000). Nếu không đọc được để 0.
-                - merchantName: Tên cửa hàng, quán ăn hoặc đơn vị bán.
+                Hãy kiểm tra xem ảnh này có phải là hóa đơn, biên lai thanh toán, sao kê, ảnh chuyển khoản ngân hàng/ví điện tử hoặc chứng từ liên quan đến tiền hay không:
+                - isFinancialDocument: true nếu ảnh liên quan đến thanh toán/giao dịch tiền. false nếu là ảnh đời thường, người, thú cưng, phong cảnh, meme, tài liệu không có giao dịch tiền...
+                - nonReceiptReason: Nếu isFinancialDocument = false, giải thích ngắn gọn bằng tiếng Việt ảnh này là gì và lý do không thể tạo giao dịch (VD: "Ảnh chụp thú cưng, không phải hóa đơn hay chứng từ thanh toán."). Nếu true thì để null.
+                - amount: Nếu isFinancialDocument = false để 0. Nếu true, lấy tổng số tiền thanh toán cuối cùng (chỉ lấy con số, VD: 125000). Nếu không đọc được để 0.
+                - merchantName: Tên cửa hàng, quán ăn hoặc đơn vị bán (null nếu không phải hóa đơn).
                 - note: Tóm tắt ngắn gọn tên cửa hàng và món chính bằng tiếng Việt (tối đa 120 ký tự).
                 - suggestedCategoryId & suggestedCategoryName: Chọn 1 danh mục phù hợp nhất cho cả hóa đơn từ danh sách dưới đây:
                   [%s]
@@ -514,7 +516,7 @@ public class AiService {
                   • name: tên sản phẩm/món
                   • amount: thành tiền của dòng đó (số nguyên VNĐ)
                   • suggestedCategoryId & suggestedCategoryName: chọn danh mục phù hợp nhất cho riêng sản phẩm đó từ danh sách trên.
-                  Nếu không đọc rõ từng món thì trả về mảng rỗng [].
+                  Nếu không đọc rõ từng món hoặc isFinancialDocument = false thì trả về mảng rỗng [].
                 """, categoryMapping);
 
         MimeType mimeType = MimeTypeUtils.parseMimeType(contentType);
@@ -535,6 +537,19 @@ public class AiService {
             ReceiptScanResponse entity = response.getEntity();
 
             if (entity != null) {
+                boolean invalidDocument = Boolean.FALSE.equals(entity.getIsFinancialDocument())
+                        || entity.getAmount() == null
+                        || entity.getAmount().signum() <= 0;
+                if (invalidDocument) {
+                    entity.setIsFinancialDocument(false);
+                    if (entity.getNonReceiptReason() == null || entity.getNonReceiptReason().isBlank()) {
+                        entity.setNonReceiptReason("Ảnh này không phải hóa đơn hoặc không tìm thấy số tiền giao dịch hợp lệ.");
+                    }
+                    entity.setSessionId(null);
+                    entity.setSessionTitle(null);
+                    return entity;
+                }
+
                 AiChatSession session = resolveOrCreateSession(
                         user,
                         sessionId,
@@ -579,6 +594,20 @@ public class AiService {
         if (input == null) return false;
         String lower = input.toLowerCase();
         return JAILBREAK_PATTERNS.stream().anyMatch(lower::contains);
+    }
+
+    private String resolveAiErrorMessage(Throwable error) {
+        Throwable cursor = error;
+        while (cursor != null) {
+            String className = cursor.getClass().getSimpleName();
+            String msg = cursor.getMessage();
+            if ("RateLimitException".equals(className)
+                    || (msg != null && (msg.contains("429") || msg.toLowerCase().contains("rate limit") || msg.toLowerCase().contains("rate_limit")))) {
+                return "Trợ lý MoniQ AI đang tạm chạm giới hạn lượt gọi từ nhà cung cấp AI. Vui lòng đợi khoảng 1 phút rồi thử lại!";
+            }
+            cursor = cursor.getCause();
+        }
+        return "Hiện tại Trợ lý MoniQ AI đang quá tải hoặc gián đoạn kết nối. Vui lòng thử lại sau giây lát!";
     }
 
     private String buildAutoTitle(String message) {

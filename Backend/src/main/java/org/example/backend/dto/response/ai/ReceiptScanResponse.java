@@ -10,6 +10,8 @@ import java.util.List;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ReceiptScanResponse {
+    Boolean isFinancialDocument;
+    String nonReceiptReason;
     BigDecimal amount;
     String merchantName;
     String note;

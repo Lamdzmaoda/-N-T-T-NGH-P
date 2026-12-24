@@ -75,17 +75,17 @@ export default function WalletsPage() {
         <div className="min-w-0"><h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">Ví của tôi</h1><p className="mt-1 hidden text-sm text-muted-foreground md:block">Quản lý tài khoản ngân hàng, ví điện tử và tiền mặt.</p></div>
         <Button data-tour="wallet-add" className="h-11 shrink-0 md:h-9" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví</Button>
       </header>
-      <section data-tour="wallet-total" className="wallet-summary relative min-w-0 overflow-hidden rounded-xl border border-primary bg-primary p-3 text-primary-foreground md:p-6" aria-label="Tổng số dư ví">
+      <section data-tour="wallet-total" className="wallet-summary relative min-w-0 overflow-hidden rounded-xl border border-primary bg-primary p-3 text-primary-foreground dark:border-border dark:bg-card dark:text-foreground md:p-6" aria-label="Tổng số dư ví">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-1">
-            <p className="text-sm font-medium">Tổng số dư ví</p>
-            <Button type="button" size="icon" variant="ghost" className="size-6 rounded-md hover:bg-primary-foreground/15 hover:text-primary-foreground focus-visible:ring-primary-foreground"
+            <p className="text-sm font-medium dark:text-muted-foreground">Tổng số dư ví</p>
+            <Button type="button" size="icon" variant="ghost" className="size-6 rounded-md hover:bg-primary-foreground/15 hover:text-primary-foreground focus-visible:ring-primary-foreground dark:hover:bg-muted dark:hover:text-foreground dark:focus-visible:ring-ring"
               onClick={toggleBalances} aria-label="Ẩn số dư các ví" aria-pressed={hidden}
               title={hidden ? "Hiện số dư các ví" : "Ẩn số dư các ví"}>
               {hidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
             </Button>
           </div>
-          {ready && <span className="rounded-md bg-black/10 px-2 py-1 text-xs font-medium">{managedWallets.length} ví trong danh sách</span>}
+          {ready && <span className="rounded-md bg-black/10 px-2 py-1 text-xs font-medium dark:bg-muted dark:text-muted-foreground">{managedWallets.length} ví trong danh sách</span>}
         </div>
         {loading && !totalBalance ? <Skeleton className="mt-2 h-8 w-40 max-w-full" /> : <p className="mt-1 break-words text-2xl font-bold tabular-nums md:text-3xl">
           {hidden ? <span aria-label="Đã ẩn số dư">••••••</span> : !totalBalance ? "—" : (
@@ -101,8 +101,8 @@ export default function WalletsPage() {
             </span>
           )}
         </p>}
-        <p className="mt-1 text-xs">Gồm số dư các ví bật “Tính vào tổng”.</p>
-        {hasLinkedWallets && <Link to="/savings" className="mt-1 inline-flex min-h-9 items-center text-xs font-medium text-primary-foreground underline underline-offset-4">Xem ví liên kết mục tiêu tiết kiệm</Link>}
+        <p className="mt-1 text-xs dark:text-muted-foreground">Gồm số dư các ví bật “Tính vào tổng”.</p>
+        {hasLinkedWallets && <Link to="/savings" className="mt-1 inline-flex min-h-9 items-center text-xs font-medium text-primary-foreground underline underline-offset-4 dark:text-primary">Xem ví liên kết mục tiêu tiết kiệm</Link>}
       </section>
       <div data-tour="wallet-toolbar" className="wallet-toolbar grid min-w-0 grid-cols-5 items-center gap-2 md:flex md:flex-wrap md:justify-between md:gap-3">
         <div className="col-span-2 min-w-0 md:hidden">

@@ -11,6 +11,7 @@ import { PasswordStrength } from "@/components/auth/passwordStrength";
 import { OtpVerificationCard } from "@/components/auth/OtpVerificationCard";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/services/authService";
+import { strongPasswordSchema } from "@/lib/passwordPolicy";
 import { getErrorMessage } from "@/lib/errorHandler";
 import "@/styles/auth/signin-page.css";
 
@@ -21,7 +22,7 @@ type EmailValues = z.infer<typeof emailSchema>;
 
 const resetSchema = z
   .object({
-    password: z.string().min(8, "Mật khẩu phải có ít nhất 8 ký tự"),
+    password: strongPasswordSchema,
     confirmPassword: z.string().min(1, "Vui lòng xác nhận lại mật khẩu"),
   })
   .refine((values) => values.password === values.confirmPassword, {

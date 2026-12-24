@@ -43,10 +43,10 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
         if (phase === "idle") onOpenChange(next);
       }}
     >
-      <DialogContent
-        showCloseButton={false}
-        className="auth436 border-0 bg-transparent p-0 shadow-none"
-      >
+        <DialogContent
+            showCloseButton={false}
+            className="auth436 w-fit max-w-fit sm:max-w-fit border-0 bg-transparent p-0 shadow-none ring-0"
+        >
         <div className="auth436-card" data-phase={phase}>
           <div className="auth436-icon" aria-hidden="true">
             <LogOut className="size-9" />

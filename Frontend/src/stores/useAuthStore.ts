@@ -159,7 +159,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!currentUser?.id) return;
 
     try {
-      set({ loading: true });
       const res = await authService.updateProfile(currentUser.id, data);
       const updatedUser = res.result;
 
@@ -173,19 +172,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.error("Lỗi cập nhật profile:", error);
       toast.error(getErrorMessage(error, "Cập nhật thông tin thất bại"));
       throw error;
-    } finally {
-      set({ loading: false });
     }
   },
-  uploadAvatar: async(file: File) => {
+  uploadAvatar: async (file: File) => {
     try {
-      set({loading: true});
       const res = await authService.uploadAvatar(file);
       const updatedUser = res.result;
 
-      if(updatedUser){
+      if (updatedUser) {
         set((state) => ({
-          user: state.user ? {...state.user, avatarUrl: updatedUser.avatarUrl} : updatedUser
+          user: state.user
+            ? { ...state.user, avatarUrl: updatedUser.avatarUrl }
+            : updatedUser,
         }));
         toast.success("Cập nhật ảnh đại diện thành công!");
       }
@@ -193,8 +191,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.error("Lỗi upload avatar:", error);
       toast.error(getErrorMessage(error, "Không thể tải ảnh đại diện lên"));
       throw error;
-    } finally {
-      set({ loading: false });
     }
   }
 }));
