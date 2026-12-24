@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { walletService } from "@/services/walletService";
+import { useWalletStore } from "@/stores/useWalletStore";
 import { useReceivableStore } from "@/stores/useReceivableStore";
 import { localToday } from "@/lib/localToday";
 import { money, useRequest } from "../helpers";
@@ -11,7 +11,8 @@ import { ActionDialog, Field, LoadMessage } from "../shared";
 
 export default function NewReceivableDialog({ ownerId, close }: { ownerId: string; close: () => void }) {
   const createItem = useReceivableStore((state) => state.createItem);
-  const { result, refresh } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
+  const loadWallets = useWalletStore(state => state.loadWalletOptions);
+  const { result, refresh } = useRequest(loadWallets, "Không thể tải danh sách ví.");
   const [pending, setPending] = useState(false);
   const [amountValue, setAmountValue] = useState("");
   const wallets = result?.data?.filter((wallet) => wallet.type !== "CREDIT" && wallet.type !== "SAVING");

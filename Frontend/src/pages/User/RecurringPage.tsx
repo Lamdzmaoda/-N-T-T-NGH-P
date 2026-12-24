@@ -21,7 +21,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ActionDialog, LoadMessage } from "@/components/savings/shared";
 import { money, shortDate, useRequest } from "@/components/savings/helpers";
 import { renderCategoryIcon } from "@/components/admin/content/CategoryTable";
-import { categoryService } from "@/services/categoryService";
+import { useCategoryStore } from "@/stores/useCategoryStore";
 import RecurringDialog from "@/components/recurring/dialog/RecurringDialog";
 import RecurringDetailDialog from "@/components/recurring/dialog/RecurringDetailDialog";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -47,7 +47,6 @@ const monthlyMultiplier: Record<RecurringFrequency, number> = {
   YEARLY: 1 / 12,
 };
 const types = { EXPENSE: "Chi tiêu", INCOME: "Thu nhập", TRANSFER: "Chuyển tiền" };
-const loadCategories = () => categoryService.getAllCategories();
 const typeFilters = [
   { value: "ALL", label: "Tất cả" },
   { value: "INCOME", label: types.INCOME },
@@ -77,6 +76,7 @@ function getDaysUntil(targetDateStr: string, today: Date): number {
 export default function RecurringPage() {
   const ownerId = useAuthStore((s) => s.user?.id);
   const state = useRecurringStore();
+  const loadCategories = useCategoryStore(state => state.loadCategoryOptions);
   const { result: categoryResult } = useRequest(loadCategories, "Không thể tải danh mục.");
   const load = state.load;
   const items = state.ownerId === ownerId ? state.items : undefined;
@@ -85,16 +85,12 @@ export default function RecurringPage() {
   const [searchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | undefined>(() => searchParams.get("schedule") ?? undefined);
   const [creating, setCreating] = useState(false);
-  const [pendingId, setPendingId] = useState<string>();
-  const [typeFilter, setTypeFilter] = useState<"ALL" | RecurringTransaction["type"]>("ALL");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const { pendingId, filters: { typeFilter, statusFilter, search }, setFilters, resetFilters } = state;
   const [confirm, setConfirm] = useState<{ item: RecurringTransaction; action: "skip" | "remove" }>();
   const [today] = useState(() => new Date());
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const upcoming = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
   const upcomingKey = `${upcoming.getFullYear()}-${String(upcoming.getMonth() + 1).padStart(2, "0")}-${String(upcoming.getDate()).padStart(2, "0")}`;
-
   const activeItems = items?.filter((item) => item.isActive) ?? [];
   const pausedCount = items ? items.filter((item) => getScheduleStatus(item, todayKey) === "paused").length : 0;
   const upcomingItems = activeItems.filter((item) => item.nextRunDate >= todayKey && item.nextRunDate <= upcomingKey);
@@ -107,7 +103,6 @@ export default function RecurringPage() {
     },
     { INCOME: 0, EXPENSE: 0, TRANSFER: 0 }
   );
-
   const selected = items?.find((item) => item.id === selectedId);
   const visibleItems = items?.filter((item) => {
     const matchesType = typeFilter === "ALL" || item.type === typeFilter;
@@ -118,14 +113,13 @@ export default function RecurringPage() {
     );
     return matchesType && matchesStatus && (!query || matchesSearch);
   }).sort((a, b) => Number(b.isActive) - Number(a.isActive) || a.nextRunDate.localeCompare(b.nextRunDate));
-
   useEffect(() => {
     if (ownerId) void load(ownerId);
-  }, [ownerId, load]);
+    return resetFilters;
+  }, [ownerId, load, resetFilters]);
 
   async function action(item: RecurringTransaction, kind: "toggle" | "skip" | "remove") {
     if (!ownerId) return;
-    setPendingId(item.id);
     try {
       await state.change(ownerId, item.id, kind);
       toast.success(
@@ -140,8 +134,6 @@ export default function RecurringPage() {
     } catch (err) {
       toast.error(getErrorMessage(err, "Không thể cập nhật lịch định kỳ."));
       throw err;
-    } finally {
-      setPendingId(undefined);
     }
   }
 
@@ -222,7 +214,7 @@ export default function RecurringPage() {
                         size="sm"
                         variant={typeFilter === filter.value ? "default" : "ghost"}
                         aria-pressed={typeFilter === filter.value}
-                        onClick={() => setTypeFilter(filter.value)}
+                        onClick={() => setFilters({ typeFilter: filter.value })}
                         className="h-8 min-w-0 rounded-md px-1 text-center text-xs leading-tight whitespace-normal lg:px-3"
                       >
                         {filter.label}
@@ -234,7 +226,7 @@ export default function RecurringPage() {
                       className="max-w-1/2 [&>select]:h-9 [&>select]:rounded-lg [&>select]:text-xs"
                       aria-label="Lọc theo trạng thái"
                       value={statusFilter}
-                      onChange={(event) => setStatusFilter(event.target.value)}
+                      onChange={(event) => setFilters({ statusFilter: event.target.value })}
                     >
                       <NativeSelectOption value="all">Mọi trạng thái</NativeSelectOption>
                       <NativeSelectOption value="active">Đang hoạt động</NativeSelectOption>
@@ -251,7 +243,7 @@ export default function RecurringPage() {
                         className="h-9 rounded-lg bg-muted/30 pl-9 text-xs"
                         placeholder="Tìm lịch…"
                         value={search}
-                        onChange={(event) => setSearch(event.target.value)}
+                        onChange={(event) => setFilters({ search: event.target.value })}
                       />
                     </div>
                   </div>

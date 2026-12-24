@@ -1,33 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, CalendarDays, ChevronDown, Download, Search } from "lucide-react";
 import { toast } from "sonner";
 import { ReportCashFlow } from "./ReportCashFlow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { analyticsService } from "@/services/analyticsService";
-import { transactionService } from "@/services/transactionService";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { pendingPeriod, useReportStore } from "@/stores/useReportStore";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { cn } from "@/lib/utils";
-import type { CategoryExpenseResponse, DashboardSummaryResponse } from "@/types/analytics";
 import { ReportCategoryChart } from "./ReportComparisonCharts";
 import { ReportInsightsPanel } from "./ReportInsightsPanel";
 
-type Result<T> = { data?: T; error?: string; loading: boolean };
 const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 const signedMoney = (value: number) => value > 0 ? `+${money(value)}` : value < 0 ? `−${money(Math.abs(value))}` : money(0);
 
-function useReportData<T>(load: (signal: AbortSignal) => Promise<T>): Result<T> {
-  const [result, setResult] = useState<{ request: (signal: AbortSignal) => Promise<T>; result: Result<T> }>();
+function usePeriod(period: string, enabled = true) {
+  const loadPeriod = useReportStore(state => state.loadPeriod);
+  const data = useReportStore(state => state.periods[period]);
   useEffect(() => {
-    let current = true;
-    const controller = new AbortController();
-    load(controller.signal).then((data) => { if (current) setResult({ request: load, result: { data, loading: false } }); })
-      .catch((error: unknown) => { if (current) setResult({ request: load, result: { error: getErrorMessage(error, "Không thể tải dữ liệu."), loading: false } }); });
-    return () => { current = false; controller.abort(); };
-  }, [load]);
-  return result?.request === load ? result.result : { loading: true };
+    if (enabled) return loadPeriod(period);
+  }, [enabled, loadPeriod, period]);
+  return data ?? pendingPeriod;
 }
 
 function PeriodSelect({ label, month, year, years, onMonth, onYear }: {
@@ -51,18 +44,15 @@ export default function ReportsContent() {
   const [comparison, setComparison] = useState(() => ({ month: now.getMonth() === 0 ? 12 : now.getMonth(), year: now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear() }));
   const [daily, setDaily] = useState(false);
   const [query, setQuery] = useState("");
-  const [exporting, setExporting] = useState(false);
+  const exporting = useReportStore(state => state.exporting);
+  const download = useReportStore(state => state.exportExcel);
   const [periodOpen, setPeriodOpen] = useState(false);
-  const ownerId = useAuthStore((state) => state.user?.id);
   const years = Array.from({ length: 12 }, (_, index) => now.getFullYear() - index);
-  const loadCurrent = useCallback(() => ownerId ? analyticsService.getDashboardSummary(month, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year]);
-  const loadPrevious = useCallback(() => ownerId ? analyticsService.getDashboardSummary(comparison.month, comparison.year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, comparison.month, comparison.year]);
-  const loadCategories = useCallback(() => ownerId ? analyticsService.getCategoryExpenses(undefined, month, year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, month, year]);
-  const loadPreviousCategories = useCallback(() => ownerId ? analyticsService.getCategoryExpenses(undefined, comparison.month, comparison.year) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, comparison.month, comparison.year]);
-  const current = useReportData<DashboardSummaryResponse>(loadCurrent);
-  const previous = useReportData<DashboardSummaryResponse>(loadPrevious);
-  const categories = useReportData<CategoryExpenseResponse[]>(loadCategories);
-  const previousCategories = useReportData<CategoryExpenseResponse[]>(loadPreviousCategories);
+  const currentPeriod = `${year}-${String(month).padStart(2, "0")}`;
+  const comparisonPeriod = `${comparison.year}-${String(comparison.month).padStart(2, "0")}`;
+  const samePeriod = currentPeriod === comparisonPeriod;
+  const { summary: current, categories, calendar } = usePeriod(currentPeriod);
+  const { summary: previous, categories: previousCategories, calendar: otherCalendar } = usePeriod(comparisonPeriod, !samePeriod);
   const rows = useMemo(() => {
     if (!categories.data || !previousCategories.data) return [];
     const entries = new Map<string, { id: string; name: string; current: number; previous: number }>();
@@ -80,26 +70,16 @@ export default function ReportsContent() {
   const loading = current.loading || previous.loading;
   const comparisonError = current.error || previous.error;
   const categoryError = categories.error || previousCategories.error;
-  const currentPeriod = `${year}-${String(month).padStart(2, "0")}`;
-  const comparisonPeriod = `${comparison.year}-${String(comparison.month).padStart(2, "0")}`;
-  const calendar = useReportData(useCallback((signal: AbortSignal) => ownerId
-    ? transactionService.calendar(currentPeriod, signal) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, currentPeriod]));
-  const samePeriod = currentPeriod === comparisonPeriod;
-  const otherCalendar = useReportData(useCallback((signal: AbortSignal) => ownerId && !samePeriod
-    ? transactionService.calendar(comparisonPeriod, signal) : Promise.resolve(undefined), [ownerId, samePeriod, comparisonPeriod]));
   const periods = {
     current: `Kỳ báo cáo ${month}/${year}`,
     previous: `Kỳ đối chiếu ${comparison.month}/${comparison.year}`,
   };
 
   async function exportExcel() {
-    setExporting(true);
-    const prefix = `${year}-${String(month).padStart(2, "0")}`;
     try {
-      await transactionService.exportToExcel({ startDate: `${prefix}-01`, endDate: `${prefix}-${new Date(year, month, 0).getDate()}` });
+      await download(month, year);
       toast.success("Đã xuất sao kê giao dịch.");
     } catch (error) { toast.error(getErrorMessage(error, "Không thể xuất sao kê giao dịch.")); }
-    finally { setExporting(false); }
   }
 
   return <div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-3 pb-6 sm:gap-5">
@@ -129,7 +109,7 @@ export default function ReportsContent() {
         ? <p role="alert" className="py-8 text-center text-sm text-destructive">{comparisonError || "Không thể tải dữ liệu so sánh."}</p>
         : <ReportCashFlow daily={daily} setDaily={setDaily} periods={[
           { month, year, summary: current.data, calendar },
-          { ...comparison, summary: previous.data, calendar: samePeriod ? calendar : otherCalendar },
+          { ...comparison, summary: previous.data, calendar: otherCalendar },
         ]} />}
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-3">
       <section data-tour="report-categories" className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5 lg:col-span-2">
@@ -150,7 +130,7 @@ export default function ReportsContent() {
           <div className="mt-4 hidden overflow-x-auto sm:block"><table className="w-full text-left text-sm"><thead className="border-b border-border text-xs text-muted-foreground"><tr><th className="py-3 pr-4 font-medium">Danh mục</th><th className="px-3 py-3 text-right font-medium">Kỳ báo cáo</th><th className="px-3 py-3 text-right font-medium">Tỷ trọng</th><th className="px-3 py-3 text-right font-medium">Kỳ so sánh</th><th className="py-3 pl-3 text-right font-medium">Chênh lệch</th></tr></thead><tbody className="divide-y divide-border">{visibleRows.map((row) => <tr key={row.id}><th scope="row" className="py-3 pr-4 font-medium">{row.name}</th><td className="px-3 py-3 text-right tabular-nums">{money(row.current)}</td><td className="px-3 py-3 text-right tabular-nums text-muted-foreground">{total ? (row.current / total * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "0"}%</td><td className="px-3 py-3 text-right tabular-nums">{money(row.previous)}</td><td className="py-3 pl-3 text-right tabular-nums">{signedMoney(row.current - row.previous)}</td></tr>)}</tbody></table></div></>}
       </section>
       <ReportInsightsPanel
-        key={`${ownerId}/${currentPeriod}/${comparisonPeriod}`}
+        key={`${currentPeriod}/${comparisonPeriod}`}
         current={currentPeriod}
         previous={comparisonPeriod}
         ready={Boolean(current.data && previous.data && categories.data && previousCategories.data)}

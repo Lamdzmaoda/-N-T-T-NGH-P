@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useWalletStore } from "@/stores/useWalletStore";
 import type { Wallet, WalletType } from "@/types/wallet";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ interface WalletCardProps {
 
 export function WalletCard({ wallet, hiddenBalance, onEdit, onDelete, onToggleIncludeInTotal }: WalletCardProps) {
   const config = walletTypes[wallet.type] ?? walletTypes.CASH;
-  const [toggling, setToggling] = useState(false);
+  const toggling = useWalletStore(state => state.togglingIds.has(wallet.id));
   const Icon = config.icon;
   const balance = new Intl.NumberFormat("vi-VN", { style: "currency", currency: wallet.currency || "VND" }).format(wallet.balance);
   return (
@@ -49,7 +49,7 @@ export function WalletCard({ wallet, hiddenBalance, onEdit, onDelete, onToggleIn
         </div>
         <label className="flex min-h-9 items-center justify-between gap-2 border-t border-border pt-1 text-xs text-muted-foreground">
           Tính vào tổng số dư
-          <Switch checked={wallet.includeInTotal} disabled={toggling} onCheckedChange={async () => { if (toggling) return; setToggling(true); try { await onToggleIncludeInTotal(wallet); } finally { setToggling(false); } }} aria-label={`Tính ví ${wallet.name} vào tổng số dư`} />
+          <Switch checked={wallet.includeInTotal} disabled={toggling} onCheckedChange={() => void onToggleIncludeInTotal(wallet)} aria-label={`Tính ví ${wallet.name} vào tổng số dư`} />
         </label>
       </CardContent>
     </Card>

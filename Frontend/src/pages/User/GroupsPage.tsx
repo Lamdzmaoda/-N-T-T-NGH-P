@@ -12,8 +12,6 @@ import { PaymentInfoDialog } from "@/components/group/dialog/PaymentInfoDialog";
 import { CreateExpenseDialog } from "@/components/group/dialog/CreateExpenseDialog";
 import { CreateSettlementDialog } from "@/components/group/dialog/CreateSettlementDialog";
 import { ConfirmSettlementDialog } from "@/components/group/dialog/onfirmSettlementDialog";
-import { webSocketService } from "@/services/WebSocketService";
-import type { GroupMessage } from "@/types/group";
 import { FriendsModal } from "@/components/group/dialog/FriendsModal";
 import { InviteFriendDialog } from "@/components/group/dialog/InviteFriendDialog";
 import { useFriendStore } from "@/stores/useFriendStore";
@@ -46,7 +44,7 @@ export default function GroupsPage() {
     respondToInvitation,
     inviteFriend,
     sendMessage,
-    appendRealtimeMessage,
+    subscribeMessages,
     fetchGroups,
     selectGroup,
     createGroup,
@@ -63,7 +61,7 @@ export default function GroupsPage() {
     reviewSettlement,
     renameGroup,
     deleteGroup,
-    refreshGroupLedgerSilently
+    subscribeFamilyChanges,
   } = useGroupStore();
   const currentUserId = useAuthStore((s) => s.user?.id);
   const { incomingRequests, fetchAll: fetchFriends } = useFriendStore();
@@ -92,32 +90,10 @@ export default function GroupsPage() {
     fetchFriends();
     fetchReceivedInvitations();
   }, [fetchGroups, fetchFriends, fetchReceivedInvitations]);
-  useEffect(() => webSocketService.subscribeFamily(signal => {
-    const state = useGroupStore.getState();
-    if (signal.change === "CONNECTED") {
-      if (state.selectedGroup?.groupType === "FAMILY_FINANCE") void state.fetchGroups();
-      return;
-    }
-    if (signal.groupId !== state.selectedGroup?.id) return;
-    if (signal.change === "ACCESS_REMOVED") {
-      state.clearFamilyAccess(signal.groupId);
-      void state.fetchGroups();
-    } else if (signal.change === "MEMBERS") {
-      void state.refreshGroupLedgerSilently(signal.groupId);
-    }
-  }), []);
-
+  useEffect(subscribeFamilyChanges, [subscribeFamilyChanges]);
   useEffect(() => {
-    if (!selectedGroup?.id) return;
-    const groupId = selectedGroup.id;
-    return webSocketService.subscribeGroupMessages(groupId, (payload) => {
-      const msg = payload as GroupMessage;
-      appendRealtimeMessage(msg);
-      if (msg.systemMessage && msg.senderUserId !== currentUserId) {
-        void refreshGroupLedgerSilently(groupId);
-      }
-    });
-  }, [selectedGroup?.id, currentUserId, appendRealtimeMessage, refreshGroupLedgerSilently]);
+    if (selectedGroup?.id) return subscribeMessages(selectedGroup.id, currentUserId);
+  }, [selectedGroup?.id, currentUserId, subscribeMessages]);
   return (
     <SidebarProvider>
       <AppSidebar />

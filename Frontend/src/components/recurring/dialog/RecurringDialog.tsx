@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ActionDialog, AmountField, Field, LoadMessage } from "@/components/savings/shared";
 import { useRequest } from "@/components/savings/helpers";
-import { categoryService } from "@/services/categoryService";
+import { useCategoryStore } from "@/stores/useCategoryStore";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useRecurringStore } from "@/stores/useRecurringStore";
 import type { RecurringTransaction } from "@/types/recurring";
@@ -22,13 +22,13 @@ const schema = z.object({
   if (v.endDate && v.startDate && v.endDate < v.startDate) ctx.addIssue({ code: "custom", path: ["endDate"], message: "Ngày kết thúc phải từ ngày bắt đầu trở đi." });
 });
 type Values = z.infer<typeof schema>;
-const loadCategories = () => categoryService.getAllCategories();
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const frequencies = [["DAILY", "Hàng ngày"], ["WEEKLY", "Hàng tuần"], ["BIWEEKLY", "Mỗi 2 tuần"], ["MONTHLY", "Hàng tháng"], ["QUARTERLY", "Hàng quý"], ["YEARLY", "Hàng năm"]] as const;
 
 export default function RecurringDialog({ ownerId, item, close }: { ownerId: string; item?: RecurringTransaction; close: () => void }) {
   const save = useRecurringStore((s) => s.save);
   const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(true);
+  const loadCategories = useCategoryStore(state => state.loadCategoryOptions);
   const { result: categoryResult, refresh: refreshCategories } = useRequest(loadCategories, "Không thể tải danh mục.");
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: {
     type: item?.type ?? "EXPENSE", walletId: item?.walletId ?? "", categoryId: item?.categoryId ?? "", destinationWalletId: item?.destinationWalletId ?? "", amount: item ? String(item.amount) : "", frequency: item?.frequency ?? "MONTHLY", startDate: item?.startDate ?? today(), endDate: item?.endDate ?? "", reminderDaysBefore: item?.reminderDaysBefore == null ? "" : String(item.reminderDaysBefore), note: item?.note ?? "",

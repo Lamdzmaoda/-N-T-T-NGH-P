@@ -337,7 +337,7 @@ export default function GroupDetailPanel({
         </TabsContent>
         {family ? (
           <TabsContent value="family" className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-hidden">
-            <FamilyPanel group={group} submitting={submitting} onRemove={onRemoveMember} />
+            <FamilyPanel key={group.id} group={group} submitting={submitting} onRemove={onRemoveMember} />
           </TabsContent>
         ) : <>
           <TabsContent

@@ -4,10 +4,7 @@ import { HelpCircle, RefreshCw, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  analyticsService,
-  type HealthReport as Report,
-} from "@/services/analyticsService";
+import { useReportStore } from "@/stores/useReportStore";
 import { HealthFormulaDialog } from "./dialog/HealthFormulaDialog";
 
 function scoreToneClass(ratio: number | null) {
@@ -24,9 +21,9 @@ export default function HealthReport() {
   const [confirmed, setConfirmed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [openFormula, setOpenFormula] = useState(false);
-  const [latestReport, setLatestReport] = useState<Report | undefined>(
-    undefined,
-  );
+  const latestReport = useReportStore(state => state.health.data);
+  const loadHealth = useReportStore(state => state.loadHealth);
+  useEffect(() => loadHealth(confirmed, revision), [loadHealth, confirmed, revision]);
   const navigate = useNavigate();
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-5">
@@ -80,7 +77,7 @@ export default function HealthReport() {
         key={revision + String(confirmed)}
         confirmed={confirmed}
         toggle={() => setConfirmed((v) => !v)}
-        onLoaded={setLatestReport}
+        revision={revision}
         onOpenFormula={() => setOpenFormula(true)}
       />
 
@@ -96,34 +93,19 @@ export default function HealthReport() {
 function Result({
   confirmed,
   toggle,
-  onLoaded,
+  revision,
   onOpenFormula,
 }: {
   confirmed: boolean;
   toggle: () => void;
-  onLoaded: (report: Report) => void;
+  revision: number;
   onOpenFormula: () => void;
 }) {
-  const [report, setReport] = useState<Report>();
-  const [failed, setFailed] = useState(false);
+  const health = useReportStore(state => state.health);
+  const loading = health.loading || health.confirmed !== confirmed || health.revision !== revision;
+  const report = loading ? undefined : health.data;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    analyticsService
-      .health(confirmed, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setReport(data);
-          onLoaded(data);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [confirmed, onLoaded]);
-
-  if (failed) {
+  if (!loading && health.error) {
     return (
       <p role="alert" className="text-sm text-destructive">
         Không tải được điểm. Bấm Cập nhật để thử lại.

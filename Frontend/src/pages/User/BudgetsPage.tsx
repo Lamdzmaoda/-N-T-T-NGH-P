@@ -9,9 +9,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import BudgetCard from "@/components/budget/content/BudgetCard";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { budgetService } from "@/services/budgetService";
 import { cn } from "@/lib/utils";
+import { useBudgetStore } from "@/stores/useBudgetStore";
 
 const formatMoney = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -28,7 +27,7 @@ function shiftPeriod(period: string, deltaMonths: number): string {
 
 export default function BudgetsPage() {
   // Mở trang lần đầu thì xem ngân sách của tháng hiện tại.
-  const [period, setPeriod] = useState(() => {
+  const [initialPeriod] = useState(() => {
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     return `${now.getFullYear()}-${month}`;
@@ -40,61 +39,29 @@ export default function BudgetsPage() {
     action: "edit" | "delete";
   } | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [reloadCount, setReloadCount] = useState(0);
-  const [result, setResult] = useState<{
-    period: string;
-    reloadCount: number;
-    budgets: BudgetProgressResponse[];
-    error: string | null;
-  } | null>(null);
+  const periodView = useBudgetStore((state) => state.periodView);
+  const loadPeriod = useBudgetStore((state) => state.loadPeriod);
+  const clearPeriod = useBudgetStore((state) => state.clearPeriod);
+  const period = periodView?.period ?? initialPeriod;
   const [year, month] = period.split("-").map(Number);
-
-  // Màn này giữ kết quả theo kỳ riêng vì WebSocket cập nhật store cho tháng hiện tại.
-  useEffect(() => {
-    let active = true;
-
-    const loadBudgets = async () => {
-      try {
-        const budgets = await budgetService.getBudgetProgress(month, year);
-        if (active) setResult({ period, reloadCount, budgets, error: null });
-      } catch (error) {
-        if (active) {
-          setResult({
-            period,
-            reloadCount,
-            budgets: [],
-            error: getErrorMessage(error, "Không thể tải ngân sách."),
-          });
-        }
-      }
-    };
-
-    void loadBudgets();
-    // Bỏ qua phản hồi cũ khi người dùng đổi kỳ hoặc rời trang.
-    return () => { active = false; };
-  }, [month, period, reloadCount, year]);
-
-  const currentResult = result?.period === period && result.reloadCount === reloadCount
-    ? result
-    : null;
+  const cached = useBudgetStore((state) => state.periodCache[period]);
+  const currentResult = periodView?.result ?? (cached ? { budgets: cached, error: null } : null);
   const budgets = useMemo(() => currentResult?.budgets ?? [], [currentResult]);
-  const retry = () => setReloadCount((count) => count + 1);
 
+  useEffect(() => {
+    void loadPeriod(initialPeriod);
+    return clearPeriod;
+  }, [initialPeriod, loadPeriod, clearPeriod]);
+
+  const retry = () => void loadPeriod(period);
   const handleChangePeriod = (nextPeriod: string) => {
-    setPeriod(nextPeriod);
     setStatusFilter("ALL");
-    retry();
+    void loadPeriod(nextPeriod);
   };
-
   const handleBudgetCreated = (createdPeriod: string) => {
     setCreateOpen(false);
-    // Kỳ mới được tải bởi useEffect. Nếu kỳ không đổi thì tải lại tại đây.
-    if (createdPeriod !== period) {
-      setPeriod(createdPeriod);
-      setStatusFilter("ALL");
-    } else {
-      retry();
-    }
+    setStatusFilter("ALL");
+    void loadPeriod(createdPeriod);
   };
 
   const totalLimit = budgets.reduce((sum, budget) => sum + budget.limit, 0);

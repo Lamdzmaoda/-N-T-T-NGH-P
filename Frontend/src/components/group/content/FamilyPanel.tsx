@@ -1,83 +1,25 @@
-import { useEffect, useReducer, useState } from "react";
-import { webSocketService } from "@/services/WebSocketService";
+import { useEffect, useState } from "react";
+import { useStore } from "zustand";
+import { createFamilyLedgerStore, views } from "@/stores/familyLedgerStore";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
-import { familyService } from "@/services/familyService";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { labels, type FamilyBudget, type FamilyExpense, type FamilySummary } from "@/types/family";
-import type { ExpenseGroup, ExpenseGroupPageResponse } from "@/types/group";
+import { labels, type FamilyBudget } from "@/types/family";
+import type { ExpenseGroup } from "@/types/group";
 import { FamilyBudgetDialog } from "../dialog/FamilyBudgetDialog";
 import { HistoryFooter } from "./HistoryFooter";
 
 const money = (value?: number | null) => value == null ? "Chưa đặt" : value.toLocaleString("vi-VN") + " ₫";
 const states = { UNSET: "Chưa đặt", NORMAL: "Trong hạn mức", WARNING: "Sắp chạm hạn mức", REACHED: "Đã chạm hạn mức", EXCEEDED: "Vượt hạn mức" };
-const views = ["Ngân sách", "Lịch sử", "Thành viên"] as const;
-type Snapshot = { key: string; summary: FamilySummary; history?: ExpenseGroupPageResponse<FamilyExpense> };
 
 export function FamilyPanel({ group, submitting, onRemove }: {
   group: ExpenseGroup; submitting: boolean; onRemove: (memberId: string) => void;
 }) {
-  const [date, setDate] = useState(() => new Date());
-  const month = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
-  const [view, setView] = useState<typeof views[number]>("Ngân sách");
-  const [paging, setPaging] = useState({ page: 0, size: 10 });
-  const { page, size } = paging;
-  const [revision, refresh] = useReducer((i: number) => i + 1, 0);
+  const [ledger] = useState(() => createFamilyLedgerStore(group.id));
+  const { month, view, setView, setPaging, refresh, summary, history, error,
+    move, subscribeUpdates, changeBudget } = useStore(ledger);
   const [edit, setEdit] = useState<FamilyBudget>();
-  const [data, setData] = useState<Snapshot>();
-  const [failure, setFailure] = useState<{key: string; message: string}>();
-  const historyVisible = view === "Lịch sử";
-  const key = [group.id, month, historyVisible, page, size].join("/");
-  const summary = data?.key === key ? data.summary : undefined;
-  const history = data?.key === key ? data.history : undefined;
 
-  useEffect(() => {
-    let timer: number | undefined;
-    const unsubscribe = webSocketService.subscribeFamily(signal => {
-      if (signal.change !== "CONNECTED" && signal.groupId !== group.id) return;
-      if (signal.change === "ACCESS_REMOVED" || timer !== undefined) return;
-      timer = window.setTimeout(() => {
-        timer = undefined;
-        refresh();
-      }, 180);
-    });
-    return () => {
-      unsubscribe();
-      window.clearTimeout(timer);
-    };
-  }, [group.id]);
-
-  useEffect(() => {
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      familyService.summary(group.id, month),
-      historyVisible ? familyService.expenses(group.id, month, page, size) : undefined,
-    ]).then(([summary, history]) => {
-      if (!active) return;
-      if (history && !history.items.length && page > 0) {
-        setPaging({ page: Math.max(0, Math.ceil(history.totalElements / size) - 1), size });
-        return;
-      }
-      setFailure(undefined);
-      setData({ key, summary, history });
-    }).catch(err => {
-      if (active) {
-        setData(undefined);
-        setFailure({ key, message: getErrorMessage(err, "Không tải được sổ gia đình") });
-      }
-    });
-    return () => { active = false; };
-  }, [group.id, month, historyVisible, page, size, key, revision]);
-
-  function move(delta: number) {
-    setDate(new Date(date.getFullYear(), date.getMonth() + delta, 1));
-    setPaging({ page: 0, size });
-  }
+  useEffect(subscribeUpdates, [subscribeUpdates]);
 
   return (
     <section aria-label="Sổ gia đình" className="flex min-h-0 min-w-0 flex-col gap-2 pb-1 text-sm lg:absolute lg:inset-0">
@@ -140,9 +82,9 @@ export function FamilyPanel({ group, submitting, onRemove }: {
           </div>)}
           {view !== "Thành viên" && <p className="py-3 text-xs text-muted-foreground">Mở Giao dịch → chọn khoản chi → Chia sẻ với gia đình để thêm vào sổ này.</p>}
         </div>
-        {history && <HistoryFooter data={history} disabled={submitting} onChange={(page, size) => setPaging({page, size})} />}
-      </> : failure?.key === key ? <p className="text-destructive" role="alert">{failure.message}</p> : <p role="status">Đang tải…</p>}
-      {edit && <FamilyBudgetDialog id={group.id} row={edit} close={() => setEdit(undefined)} refresh={refresh} />}
+        {history && <HistoryFooter data={history} disabled={submitting} onChange={setPaging} />}
+      </> : error ? <p className="text-destructive" role="alert">{error}</p> : <p role="status">Đang tải…</p>}
+      {edit && <FamilyBudgetDialog changeBudget={changeBudget} row={edit} close={() => setEdit(undefined)} refresh={refresh} />}
     </section>
   );
 }

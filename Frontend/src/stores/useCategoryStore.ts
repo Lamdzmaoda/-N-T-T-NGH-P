@@ -4,17 +4,37 @@ import type { CategoryState } from "@/types/store";
 import { toast } from "sonner";
 import { create } from "zustand";
 
+let categoryRevision = 0;
+const initialList = {
+  listFilters: { activeTab: "ALL" as const, keyword: "", pageSize: 12 },
+  currentPage: 0,
+};
+
 export const useCategoryStore = create<CategoryState>((set, get) => ({
+  ...initialList,
+  setListFilters: changes => set(state => ({
+    listFilters: { ...state.listFilters, ...changes },
+    currentPage: 0,
+  })),
+  setCurrentPage: currentPage => set({ currentPage }),
+  resetList: () => set(initialList),
+
   categories: [],
+  categoriesLoaded: false,
   loading: false,
   submitting: false,
 
+  loadCategoryOptions: async (signal) => {
+    const revision = categoryRevision;
+    const categories = await categoryService.getAllCategories();
+    if (!signal?.aborted && revision === categoryRevision) set({ categories, categoriesLoaded: true });
+    return categories;
+  },
   fetchAllCategories: async (force = false) => {
     if (!force && get().categories.length > 0) return;
     try {
-      set({ loading: true });
-      const categories = await categoryService.getAllCategories();
-      set({ categories });
+      set({ loading: !get().categoriesLoaded });
+      await get().loadCategoryOptions();
     } catch (error) {
       console.error("Lỗi tải danh mục:", error);
       toast.error(getErrorMessage(error, "Không thể tải danh mục"));
@@ -27,6 +47,7 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
       set({ submitting: true });
       await categoryService.createCategory(data);
       toast.success(`Đã tạo danh mục "${data.name}" thành công`);
+      categoryRevision++;
       await get().fetchAllCategories(true);
       return true;
     } catch (error) {
@@ -42,6 +63,7 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
       set({ submitting: true });
       await categoryService.updateCategory(id, data);
       toast.success("Cập nhật danh mục thành công");
+      categoryRevision++;
       await get().fetchAllCategories(true);
       return true;
     } catch (error) {
@@ -57,6 +79,7 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
       set({ submitting: true });
       await categoryService.deleteCategory(id);
       toast.success("Đã xóa danh mục thành công");
+      categoryRevision++;
       await get().fetchAllCategories(true);
       return true;
     } catch (error) {

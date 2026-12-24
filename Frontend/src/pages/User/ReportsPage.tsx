@@ -4,7 +4,9 @@ import ReportsContent from "@/components/report/content/ReportsContent";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import "@/styles/budget/budget-theme.css";
 import { useSearchParams } from "react-router";
-import { lazy, Suspense } from "react";
+import { getReportStore, ReportStoreContext } from "@/stores/useReportStore";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const HealthReport = lazy(() => import("@/components/report/HealthReport"));
@@ -14,6 +16,7 @@ const shortLabels = { overview: "Tổng quan", forecast: "Dòng tiền", health:
 const ForecastReport = lazy(() => import("@/components/report/forecast/ForecastReport"));
 
 export default function ReportsPage() {
+  const ownerId = useAuthStore(state => state.user?.id);
   const [params, setParams] = useSearchParams();
   const view = views.find(([id]) => params.get("view") === id)?.[0] ?? "overview";
   return <SidebarProvider><AppSidebar /><SidebarInset className="savings-theme flex h-screen min-w-0 flex-col overflow-hidden bg-background">
@@ -30,9 +33,18 @@ export default function ReportsPage() {
       </div>
     </nav>
     <main key={view} className="dash-enter min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 md:p-6">
+      <ReportView key={JSON.stringify([ownerId, view])} ownerId={ownerId} view={view} />
+    </main>
+  </SidebarInset></SidebarProvider>;
+}
+
+function ReportView({ ownerId, view }: { ownerId?: string; view: typeof views[number][0] }) {
+  const [store] = useState(() => getReportStore(ownerId));
+  return (
+    <ReportStoreContext.Provider value={store}>
       <Suspense fallback={<p role="status">Đang mở báo cáo…</p>}>
         {view === "monthly" ? <MonthlyReport /> : view === "health" ? <HealthReport /> : view === "forecast" ? <ForecastReport /> : <ReportsContent />}
       </Suspense>
-    </main>
-  </SidebarInset></SidebarProvider>;
+    </ReportStoreContext.Provider>
+  );
 }

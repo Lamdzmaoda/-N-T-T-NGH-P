@@ -1,13 +1,40 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandler";
+import { transactionService } from "@/services/transactionService";
+import { useWalletStore } from "./useWalletStore";
 import { aiService } from "@/services/aiService";
 import type { AiMessageItem } from "@/types/ai";
 import type { AiState } from "@/types/store";
 
+let historyRequest = 0;
 let activeAbortController: AbortController | null = null;
 
 export const useAiStore = create<AiState>((set, get) => ({
+  draftStatus: new Map(),
+  async saveDraft(draft, input) {
+    if (get().draftStatus.has(draft)) return false;
+    set(state => ({ draftStatus: new Map(state.draftStatus).set(draft, "saving") }));
+    try {
+      await transactionService.createTransaction(input);
+    } catch (error) {
+      if (get().draftStatus.has(draft)) {
+        const draftStatus = new Map(get().draftStatus);
+        draftStatus.delete(draft);
+        set({ draftStatus });
+        toast.error(getErrorMessage(error, "Không thể lưu giao dịch."));
+      }
+      return false;
+    }
+    // A refresh failure must not make a confirmed transaction eligible for a second POST.
+    if (get().draftStatus.has(draft)) {
+      set(state => ({ draftStatus: new Map(state.draftStatus).set(draft, "saved") }));
+    }
+    const wallets = useWalletStore.getState();
+    await Promise.allSettled([wallets.fetchMyWallets(), wallets.fetchTotalBalance()]);
+    toast.success("Đã lưu giao dịch vào sổ thu chi.");
+    return true;
+  },
   sessions: [],
   activeSessionId: null,
   messages: [],
@@ -19,7 +46,23 @@ export const useAiStore = create<AiState>((set, get) => ({
   initialized: false,
 
   initAi: async (force = false) => {
-    if (!force && get().initialized) return;
+    if (!force && get().initialized) {
+      // Refresh the session list without replacing live messages or unsaved drafts.
+      const previous = get().sessions;
+      try {
+        const sessions = await aiService.getSessions();
+        if (get().sessions !== previous || get().isStreaming || get().isScanning) return;
+        set({ sessions });
+        const active = get().activeSessionId;
+        if (active && !sessions.some(session => session.id === active)) {
+          if (sessions.length) await get().selectSession(sessions[0].id);
+          else set({ messages: [], activeSessionId: null, draftStatus: new Map() });
+        }
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Không thể làm mới danh sách phiên trò chuyện."));
+      }
+      return;
+    }
     try {
       set({ loadingSessions: true });
       const [sessions, quota] = await Promise.all([
@@ -27,15 +70,11 @@ export const useAiStore = create<AiState>((set, get) => ({
         aiService.getQuota(),
       ]);
       set({ sessions, quota, initialized: true });
-      if( sessions.length > 0){
-        await get().selectSession(sessions[0].id);
-      }else{
-        
-      }
+      if (sessions.length > 0) await get().selectSession(sessions[0].id);
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể tải dữ liệu Trợ lý AI."));
     } finally {
-      set({ loadingHistory: false });
+      set({ loadingSessions: false });
     }
   },
 
@@ -55,14 +94,16 @@ export const useAiStore = create<AiState>((set, get) => ({
   },
   selectSession: async (sessionId: string) => {
     get().abortStream();
+    const request = ++historyRequest;
     set({ activeSessionId: sessionId, loadingHistory: true });
+    const current = () => request === historyRequest && get().activeSessionId === sessionId;
     try {
       const messages = await aiService.getSessionMessages(sessionId);
-      set({ messages });
+      if (current()) set({ messages, draftStatus: new Map() });
     } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể tải lịch sử phiên trò chuyện."));
+      if (current()) toast.error(getErrorMessage(error, "Không thể tải lịch sử phiên trò chuyện."));
     } finally {
-      set({ loadingHistory: false });
+      if (current()) set({ loadingHistory: false });
     }
   },
   createSession: async () => {
@@ -72,6 +113,8 @@ export const useAiStore = create<AiState>((set, get) => ({
       set((state) => ({
         sessions: [created, ...state.sessions],
         activeSessionId: created.id,
+        draftStatus: new Map(),
+        loadingHistory: false,
         messages: [],
       }));
       return true;
@@ -104,7 +147,7 @@ export const useAiStore = create<AiState>((set, get) => ({
         if (remaining.length > 0) {
           await get().selectSession(remaining[0].id);
         } else {
-          set({ activeSessionId: null, messages: [] });
+          set({ activeSessionId: null, messages: [], loadingHistory: false, draftStatus: new Map() });
         }
       }
       toast.success("Đã xóa phiên trò chuyện.");
@@ -147,6 +190,7 @@ export const useAiStore = create<AiState>((set, get) => ({
       await aiService.streamChat(text, activeSessionId, {
         signal: controller.signal,
         onChunk: (chunkText) => {
+          if (controller.signal.aborted) return;
           set((state) => ({
             messages: state.messages.map((m) =>
               m.id === assistantId ? { ...m, content: m.content + chunkText } : m
@@ -154,6 +198,7 @@ export const useAiStore = create<AiState>((set, get) => ({
           }));
         },
         onDone: (payload) => {
+          if (controller.signal.aborted) return;
           set((state) => {
             const resolvedId = payload.sessionId ?? state.activeSessionId;
             const resolvedTitle = payload.sessionTitle;
@@ -206,6 +251,7 @@ export const useAiStore = create<AiState>((set, get) => ({
           get().fetchQuota();
         },
         onError: (errMsg) => {
+          if (controller.signal.aborted) return;
           set((state) => ({
             messages: state.messages.map((m) =>
               m.id === assistantId
@@ -218,7 +264,7 @@ export const useAiStore = create<AiState>((set, get) => ({
         },
       });
     } catch (error) {
-      if ((error as Error)?.name !== "AbortError") {
+      if (!controller.signal.aborted && (error as Error)?.name !== "AbortError") {
         const msg = getErrorMessage(error, "Không thể kết nối tới MoniQ AI.");
         set((state) => ({
           messages: state.messages.map((m) =>
@@ -233,8 +279,8 @@ export const useAiStore = create<AiState>((set, get) => ({
     } finally {
       if (activeAbortController === controller) {
         activeAbortController = null;
+        set({ isStreaming: false });
       }
-      set({ isStreaming: false });
     }
   },
 

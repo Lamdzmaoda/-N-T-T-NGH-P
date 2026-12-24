@@ -2,10 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { transactionService } from "@/services/transactionService";
+import { useTransactionStore } from "@/stores/useTransactionStore";
 import type { Transaction } from "@/types/transaction";
-import type { CalendarDay, EventKind, FinancialCalendar } from "@/types/financialCalendar";
+import type { CalendarDay, EventKind } from "@/types/financialCalendar";
 import { CalendarDayPanel } from "./CalendarDayPanel";
 import { filters, kinds, labelDate, localToday, money, nextMonth, shortMoney, visibleDays, type CalendarFilter } from "./calendarModel";
 
@@ -48,23 +47,20 @@ export function TransactionCalendar({ onViewDetail, revision, onAdd }: {
   const [filter, setFilter] = useState<CalendarFilter>("ALL");
   const [kind, setKind] = useState<EventKind | "ALL">("ALL");
   const [retry, setRetry] = useState(0);
-  const [result, setResult] = useState<{ key: string; revision: unknown; data?: FinancialCalendar; error?: string }>();
+  const result = useTransactionStore(state => state.calendarResult);
+  const fetchCalendar = useTransactionStore(state => state.fetchCalendar);
   const key = month + "/" + retry;
   useEffect(() => {
     const controller = new AbortController();
-    transactionService.calendar(month, controller.signal)
-      .then(data => { if (!controller.signal.aborted) setResult({ key, revision, data }); })
-      .catch(error => {
-        if (!controller.signal.aborted) setResult({ key, revision, error: getErrorMessage(error, "Không tải được lịch tài chính.") });
-      });
+    void fetchCalendar(month, key, revision, controller.signal);
     return () => controller.abort();
-  }, [key, revision, month]);
+  }, [key, revision, month, fetchCalendar]);
   useEffect(() => {
     const reload = () => setRetry(n => n + 1);
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, []);
-  const loaded = result?.key === key && result.revision === revision;
+  const loaded = result?.key === key;
   const data = loaded ? result.data : undefined;
   const days = useMemo(() => visibleDays(data?.days ?? [], filter, kind), [data, filter, kind]);
   const current = days.find(d => d.date === selected)

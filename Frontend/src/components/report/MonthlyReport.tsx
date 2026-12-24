@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
-import { analyticsService, type MonthlyReportResponse } from "@/services/analyticsService";
+import { useReportStore } from "@/stores/useReportStore";
 
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
@@ -22,17 +22,13 @@ export default function MonthlyReport() {
 }
 
 function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMonth: (value: string) => void }) {
-  const [data, setData] = useState<MonthlyReportResponse>();
-  const [error, setError] = useState(false);
+  const result = useReportStore(state => state.monthly);
+  const loadMonthly = useReportStore(state => state.loadMonthly);
   const [attempt, setAttempt] = useState(0);
+  const data = result.month === month ? result.data : undefined;
+  const error = result.month === month && result.error;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    analyticsService.monthlyReport(month, controller.signal)
-      .then(result => { if (!controller.signal.aborted) setData(result); })
-      .catch(() => { if (!controller.signal.aborted) setError(true); });
-    return () => controller.abort();
-  }, [month, attempt]);
+  useEffect(() => loadMonthly(month), [loadMonthly, month, attempt]);
 
   const report = data?.report;
   return (
@@ -55,7 +51,7 @@ function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMon
       {error ? (
         <div role="alert" className="space-y-2">
           <p className="text-sm text-destructive">Không tải được tổng kết tháng.</p>
-          <Button size="sm" variant="outline" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Thử lại</Button>
+          <Button size="sm" variant="outline" onClick={() => setAttempt(value => value + 1)}>Thử lại</Button>
         </div>
       ) : !data ? <p role="status" className="text-sm text-muted-foreground">Đang tải báo cáo…</p>
         : !report ? <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">

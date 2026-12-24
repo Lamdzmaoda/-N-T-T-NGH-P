@@ -1,5 +1,5 @@
 
-import type { AiMessageItem, AiQuotaResponse, AiSessionItem } from "./ai";
+import type { TransactionDraftDto, AiMessageItem, AiQuotaResponse, AiSessionItem } from "./ai";
 import type { CashFlowResponse, CategoryExpenseResponse, DashboardSummaryResponse } from "./analytics";
 import type { BudgetProgressResponse, BudgetRequest } from "./budget";
 import type { Category, CategoryRequest } from "./category";
@@ -121,12 +121,18 @@ export interface ContactAdminState {
   deleteContact: (id: string) => Promise<void>;
 }
 export interface WalletState {
+  walletsLoaded: boolean;
+  linkedWalletIds?: Set<string>;
   wallets: Wallet[];
+  togglingIds: ReadonlySet<string>;
+  loadLinkedWalletIds: (signal: AbortSignal) => Promise<Set<string>>;
+  loadTransactionWallets: (signal: AbortSignal) => Promise<Wallet[]>;
   totalBalance: TotalBalanceResponse | null;
   loading: boolean;
   submitting: boolean;
   fetchTotalBalance: () => Promise<void>;
   fetchMyWallets: () => Promise<void>;
+  loadWalletOptions: (signal?: AbortSignal) => Promise<Wallet[]>;
   createWallet: (data: WalletCreationRequest) => Promise<boolean>;
   updateWallet: (id: string, data: WalletUpdateRequest) => Promise<boolean>;
   deleteWallet: (id: string) => Promise<boolean>;
@@ -136,6 +142,35 @@ export interface WalletState {
  * Interface định nghĩa State & Actions cho TransactionStore (Quản lý giao dịch)
  */
 export interface TransactionState {
+  listKey?: string;
+  summaryResult?: {
+    ownerId: string;
+    month: number;
+    year: number;
+    data?: import("./analytics").DashboardSummaryResponse;
+    error?: boolean;
+  };
+  calendarResult?: {
+    key: string;
+    revision: unknown;
+    data?: import("./financialCalendar").FinancialCalendar;
+    error?: string;
+  };
+  dayResult?: {
+    day: import("./financialCalendar").CalendarDay;
+    page: number;
+    retry: number;
+    data?: PageResponse<Transaction>;
+    error?: string;
+  };
+  fetchSummary: (ownerId: string, month: number, year: number, signal: AbortSignal) => Promise<void>;
+  fetchCalendar: (month: string, key: string, revision: unknown, signal: AbortSignal) => Promise<void>;
+  fetchDay: (day: import("./financialCalendar").CalendarDay, page: number, size: number, retry: number, signal: AbortSignal) => Promise<void>;
+  uploadInvoice: (file: File) => Promise<string>;
+  loadFamilies: () => Promise<import("./group").ExpenseGroup[]>;
+  sharingStatus: (groupId: string, tx: string) => Promise<import("./family").FamilyShare>;
+  shareExpense: (tx: string, target: import("./family").FamilyTarget) => Promise<void>;
+  withdrawShare: (groupId: string, tx: string) => Promise<void>;
   recentTransactions: Transaction[];
   transactionPage: PageResponse<Transaction> | null;
   trashTransactions: Transaction[];
@@ -157,17 +192,33 @@ export interface TransactionState {
   permanentDeleteTransaction: (id: string) => Promise<boolean>;
   exportExcel: () => Promise<void>;
 }
+export interface CategoryListFilters {
+  activeTab: "ALL" | Category["type"] | "PERSONAL" | "SYSTEM";
+  keyword: string;
+  pageSize: number;
+}
+
 export interface CategoryState {
+  categoriesLoaded: boolean;
+  listFilters: CategoryListFilters;
+  currentPage: number;
+  setListFilters: (changes: Partial<CategoryListFilters>) => void;
+  setCurrentPage: (page: number) => void;
+  resetList: () => void;
   categories: Category[];
   loading: boolean;
   submitting: boolean;
   fetchAllCategories: (force?: boolean) => Promise<void>;
+  loadCategoryOptions: (signal?: AbortSignal) => Promise<Category[]>;
   createCategory: (data: CategoryRequest) => Promise<boolean>;
   updateCategory: (id: string, data: CategoryRequest) => Promise<boolean>;
   deleteCategory: (id: string) => Promise<boolean>;
 }
 
 export interface SavingsState {
+  goalsLoaded: boolean;
+  assetUpdates: Record<string, "updating" | "checking" | "failed" | undefined>;
+  updateGoalAsset: (walletId: string, toggle: boolean) => Promise<void>;
   ownerId?: string;
   savings: SavingGoal[];
   error?: string;
@@ -198,11 +249,21 @@ export interface AnalyticsState {
 }
 
 export interface BudgetState {
+  // The dashboard receives current-month WebSocket updates independently.
+  periodCache: Record<string, BudgetProgressResponse[]>;
+  periodView: {
+    period: string;
+    result: { budgets: BudgetProgressResponse[]; error: string | null } | null;
+  } | null;
+  loadPeriod: (period: string) => Promise<void>;
+  clearPeriod: () => void;
+  submitting: boolean;
+  updateBudget: (id: string, data: BudgetRequest) => Promise<boolean>;
   budgets: BudgetProgressResponse[];
   loading: boolean;
   fetchBudgetProgress: (month?: number, year?: number) => Promise<void>;
   createBudget: (data: BudgetRequest) => Promise<boolean>;
-  deleteBudget: (id: string) => Promise<void>;
+  deleteBudget: (id: string) => Promise<boolean>;
 }
 
 export interface NotificationState {
@@ -216,6 +277,8 @@ export interface NotificationState {
   addRealtimeNotification: (notification: NotificationResponse) => void;
 }
 export interface AiState {
+  draftStatus: ReadonlyMap<TransactionDraftDto, "saving" | "saved">;
+  saveDraft: (draft: TransactionDraftDto, input: TransactionRequest) => Promise<boolean>;
   sessions: AiSessionItem[];
   activeSessionId: string | null;
   messages: AiMessageItem[];
@@ -237,6 +300,10 @@ export interface AiState {
   abortStream: () => void;
 }
 export interface GroupState {
+  groupsLoaded: boolean;
+  previewInvitation: (token: string) => Promise<import("./group").ExpenseGroupInvitationPreview>;
+  subscribeFamilyChanges: () => () => void;
+  subscribeMessages: (groupId: string, currentUserId?: string) => () => void;
   groups: ExpenseGroup[];
   selectedGroup: ExpenseGroup | null;
   balances: GroupBalancesResponse | null;

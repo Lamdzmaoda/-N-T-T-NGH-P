@@ -18,7 +18,8 @@ import { useCategoryStore } from "@/stores/useCategoryStore";
 import { CategoryCard } from "@/components/category/content/CategoryCard";
 import { UserCategoryCreateDialog } from "@/components/category/dialog/UserCategoryCreateDialog";
 import { UserCategoryEditDialog } from "@/components/category/dialog/UserCategoryEditDialog";
-import type { Category, CategoryType } from "@/types/category";
+import type { Category } from "@/types/category";
+import type { CategoryListFilters } from "@/types/store";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft,
@@ -28,9 +29,7 @@ import {
   Search,
 } from "lucide-react";
 
-type FilterTab = "ALL" | CategoryType | "PERSONAL" | "SYSTEM";
-
-const FILTER_TABS: { id: FilterTab; label: string }[] = [
+const FILTER_TABS: { id: CategoryListFilters["activeTab"]; label: string }[] = [
   { id: "ALL", label: "Tất cả" },
   { id: "EXPENSE", label: "Chi tiêu" },
   { id: "INCOME", label: "Thu nhập" },
@@ -39,20 +38,19 @@ const FILTER_TABS: { id: FilterTab; label: string }[] = [
 ];
 
 const CategoriesPage = () => {
-  const { categories, loading, fetchAllCategories, deleteCategory } =
-    useCategoryStore();
-
-  const [activeTab, setActiveTab] = useState<FilterTab>("ALL");
-  const [keyword, setKeyword] = useState("");
-  const [currentPage, setCurrentPage] = useState(0);
-  const [pageSize, setPageSize] = useState(12);
+  const {
+    categories, loading, fetchAllCategories, deleteCategory,
+    listFilters: { activeTab, keyword, pageSize },
+    currentPage, setCurrentPage, setListFilters, resetList,
+  } = useCategoryStore();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   useEffect(() => {
-    fetchAllCategories();
-  }, [fetchAllCategories]);
+    void fetchAllCategories(true);
+    return resetList;
+  }, [fetchAllCategories, resetList]);
 
   // Lọc Client-side tức thì (Zero-latency UX)
   const filteredCategories = useMemo(() => {
@@ -92,16 +90,6 @@ const CategoriesPage = () => {
     const personalCount = categories.filter((c) => !c.isDefault).length;
     return { expenseCount, incomeCount, personalCount };
   }, [categories]);
-
-  const handleTabChange = (tab: FilterTab) => {
-    setActiveTab(tab);
-    setCurrentPage(0);
-  };
-
-  const handleKeywordChange = (value: string) => {
-    setKeyword(value);
-    setCurrentPage(0);
-  };
 
   const [confirmDeleteCat, setConfirmDeleteCat] = useState<Category | null>(null);
 
@@ -173,7 +161,7 @@ const CategoriesPage = () => {
                     key={tab.id}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => handleTabChange(tab.id)}
+                    onClick={() => setListFilters({ activeTab: tab.id })}
                     className={cn(
                       "min-h-9 min-w-0 cursor-pointer rounded-md px-0.5 text-xs leading-tight font-medium focus-visible:outline-2 focus-visible:outline-ring md:px-3",
                       isActive
@@ -192,7 +180,7 @@ const CategoriesPage = () => {
               <Input
                 aria-label="Tìm theo tên danh mục"
                 value={keyword}
-                onChange={(e) => handleKeywordChange(e.target.value)}
+                onChange={(e) => setListFilters({ keyword: e.target.value })}
                 placeholder="Tìm danh mục…"
                 className="h-9 rounded-lg bg-muted/50 pl-9"
               />
@@ -248,8 +236,7 @@ const CategoriesPage = () => {
                 aria-label="Số danh mục mỗi trang"
                 value={pageSize}
                 onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setCurrentPage(0);
+                  setListFilters({ pageSize: Number(e.target.value) });
                 }}
                 className="h-7 cursor-pointer rounded-md border border-border bg-background px-2 text-xs font-semibold text-foreground outline-none focus:border-ring"
               >
@@ -268,7 +255,7 @@ const CategoriesPage = () => {
                 variant="outline"
                 size="sm"
                 disabled={safePage <= 0}
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 0))}
+                onClick={() => setCurrentPage(Math.max(safePage - 1, 0))}
                 aria-label="Trang trước"
                 className="size-9 rounded-lg p-0 sm:h-9 sm:w-auto sm:px-2.5"
               >
@@ -283,7 +270,7 @@ const CategoriesPage = () => {
                 variant="outline"
                 size="sm"
                 disabled={safePage + 1 >= totalPages}
-                onClick={() => setCurrentPage((p) => p + 1)}
+                onClick={() => setCurrentPage(safePage + 1)}
                 aria-label="Trang sau"
                 className="size-9 rounded-lg p-0 sm:h-9 sm:w-auto sm:px-2.5"
               >

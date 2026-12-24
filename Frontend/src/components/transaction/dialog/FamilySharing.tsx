@@ -4,21 +4,21 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { familyService } from "@/services/familyService";
-import { groupService } from "@/services/groupService";
+import { useTransactionStore } from "@/stores/useTransactionStore";
 import type { ExpenseGroup } from "@/types/group";
 import { categories, labels, type FamilyShare } from "@/types/family";
 import { getErrorMessage } from "@/lib/errorHandler";
 
 export function useFamilies(enabled: boolean) {
+  const loadFamilies = useTransactionStore(state => state.loadFamilies);
   const [groups, setGroups] = useState<ExpenseGroup[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    groupService.listMine().then(list => {
+    loadFamilies().then(list => {
       if (active) {
-        setGroups(list.filter(g => g.groupType === "FAMILY_FINANCE"));
+        setGroups(list);
         setError("");
       }
     }).catch(err => {
@@ -28,7 +28,7 @@ export function useFamilies(enabled: boolean) {
       }
     });
     return () => { active = false; };
-  }, [enabled]);
+  }, [enabled, loadFamilies]);
   return { groups, error };
 }
 
@@ -49,6 +49,9 @@ const schema = z.object({
 
 export function FamilySharing({ transactionId }: { transactionId: string }) {
   const { groups, error } = useFamilies(true);
+  const sharingStatus = useTransactionStore(state => state.sharingStatus);
+  const shareExpense = useTransactionStore(state => state.shareExpense);
+  const withdrawShare = useTransactionStore(state => state.withdrawShare);
   const [status, setStatus] = useState<{id: string; value: FamilyShare}>();
   const [failure, setFailure] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -66,7 +69,7 @@ export function FamilySharing({ transactionId }: { transactionId: string }) {
   useEffect(() => {
     if (!id) return;
     let active = true;
-    familyService.status(id, transactionId).then(value => {
+    sharingStatus(id, transactionId).then(value => {
       if (!active) return;
       setStatus({id, value});
       if (value.familyCategory) setValue("familyCategory", value.familyCategory);
@@ -74,7 +77,7 @@ export function FamilySharing({ transactionId }: { transactionId: string }) {
       if (active) setFailure(getErrorMessage(err, "Không kiểm tra được chia sẻ"));
     });
     return () => { active = false; };
-  }, [id, transactionId, attempt, setValue]);
+  }, [id, transactionId, attempt, setValue, sharingStatus]);
 
   function reload() {
     setFailure("");
@@ -96,7 +99,7 @@ export function FamilySharing({ transactionId }: { transactionId: string }) {
   if (!groups.length) return null;
   return (
     <form className="grid gap-2 rounded-lg border border-border p-3"
-      onSubmit={handleSubmit(values => change(() => familyService.share(transactionId, values), "Đã chia sẻ khoản chi"))}>
+      onSubmit={handleSubmit(values => change(() => shareExpense(transactionId, values), "Đã chia sẻ khoản chi"))}>
       <strong className="text-sm">Chia sẻ với gia đình</strong>
       <p className="text-xs text-muted-foreground">{privacy}</p>
       <select aria-label="Nhóm gia đình" className={selectStyle} disabled={busy}
@@ -120,7 +123,7 @@ export function FamilySharing({ transactionId }: { transactionId: string }) {
           {current.shared && <Button type="button" size="sm" variant="outline" disabled={busy}
             onClick={async () => {
               setRemoving(true);
-              try { await change(() => familyService.withdraw(id, transactionId), "Đã ngừng chia sẻ. Giao dịch cá nhân vẫn được giữ."); }
+              try { await change(() => withdrawShare(id, transactionId), "Đã ngừng chia sẻ. Giao dịch cá nhân vẫn được giữ."); }
               finally { setRemoving(false); }
             }}>Ngừng chia sẻ</Button>}
           <Button type="submit" size="sm" disabled={busy}>{current.shared ? "Lưu danh mục" : "Chia sẻ"}</Button>

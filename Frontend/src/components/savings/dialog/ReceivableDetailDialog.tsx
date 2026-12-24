@@ -6,7 +6,7 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useReceivableStore } from "@/stores/useReceivableStore";
-import { walletService } from "@/services/walletService";
+import { useWalletStore } from "@/stores/useWalletStore";
 import { money, shortDate, useRequest } from "../helpers";
 import { ActionDialog, Field, LoadMessage } from "../shared";
 
@@ -18,7 +18,8 @@ export default function ReceivableDetailDialog({ ownerId, id, close }: { ownerId
   const detail = store.detail?.ownerId === ownerId && store.detail.id === id ? store.detail : undefined;
   const loadDetail = store.loadDetail;
   useEffect(() => { void loadDetail(ownerId, id); }, [ownerId, id, loadDetail]);
-  const { result: walletsResult, refresh: refreshWallets } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
+  const loadWallets = useWalletStore(state => state.loadWalletOptions);
+  const { result: walletsResult, refresh: refreshWallets } = useRequest(loadWallets, "Không thể tải danh sách ví.");
   const item = detail?.data?.receivable;
   if (!item) return <Dialog open onOpenChange={(open) => { if (!open) close(); }}><DialogContent className="savings-theme max-h-11/12 overflow-y-auto rounded-xl bg-card sm:max-w-lg"><DialogHeader><DialogTitle>Chi tiết khoản cho vay</DialogTitle><DialogDescription>Thông tin khoản cho vay và lịch sử thu hồi.</DialogDescription></DialogHeader><LoadMessage error={detail?.error} retry={() => void loadDetail(ownerId, id)} /></DialogContent></Dialog>;
   if (mode === "remove") return <ActionDialog title="Xóa khoản cho vay?" description="Khoản cho vay sẽ bị ẩn; các giao dịch đã ghi nhận không được hoàn tác." onClose={() => setMode("detail")} pending={pending} action="Xóa khoản cho vay" destructive onSubmit={async () => { setPending(true); try { await store.remove(ownerId, id); toast.success("Đã xóa khoản cho vay."); close(); } finally { setPending(false); } }}><p className="font-medium">{item.name}</p></ActionDialog>;
