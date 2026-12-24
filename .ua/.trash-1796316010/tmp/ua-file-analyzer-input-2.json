@@ -1,0 +1,398 @@
+{
+ "projectRoot": "F:/DOANTOTNGHIEP",
+ "batchFiles": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java",
+   "language": "java",
+   "sizeLines": 21,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/upload/UploadResponse.java",
+   "language": "java",
+   "sizeLines": 10,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "language": "java",
+   "sizeLines": 69,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "language": "java",
+   "sizeLines": 45,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "language": "java",
+   "sizeLines": 50,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "language": "java",
+   "sizeLines": 30,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "language": "java",
+   "sizeLines": 33,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java",
+   "language": "java",
+   "sizeLines": 27,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "language": "java",
+   "sizeLines": 31,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "language": "java",
+   "sizeLines": 53,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java",
+   "language": "java",
+   "sizeLines": 46,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "language": "java",
+   "sizeLines": 6,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/enums/NotificationType.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java",
+   "language": "java",
+   "sizeLines": 175,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "language": "java",
+   "sizeLines": 34,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "language": "java",
+   "sizeLines": 87,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "language": "java",
+   "sizeLines": 20,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "language": "java",
+   "sizeLines": 15,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "language": "java",
+   "sizeLines": 24,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "language": "java",
+   "sizeLines": 15,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "language": "java",
+   "sizeLines": 10,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "language": "java",
+   "sizeLines": 10,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "language": "java",
+   "sizeLines": 38,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "language": "java",
+   "sizeLines": 25,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "language": "java",
+   "sizeLines": 24,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "language": "java",
+   "sizeLines": 100,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "language": "java",
+   "sizeLines": 323,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "language": "java",
+   "sizeLines": 346,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "language": "java",
+   "sizeLines": 204,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "language": "java",
+   "sizeLines": 232,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "language": "java",
+   "sizeLines": 155,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "language": "java",
+   "sizeLines": 56,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "language": "java",
+   "sizeLines": 109,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "language": "java",
+   "sizeLines": 90,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/validator/DobConstraint.java",
+   "language": "java",
+   "sizeLines": 18,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java": [
+   "Backend/src/main/java/org/example/backend/enums/NotificationType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/upload/UploadResponse.java": [],
+  "Backend/src/main/java/org/example/backend/entity/Budget.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/User.java"
+  ],
+  "Backend/src/main/java/org/example/backend/entity/Category.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/CategoryType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/entity/Notification.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/NotificationType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java": [],
+  "Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java": [],
+  "Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java": [],
+  "Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java": [],
+  "Backend/src/main/java/org/example/backend/entity/User/User.java": [
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java"
+  ],
+  "Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java": [],
+  "Backend/src/main/java/org/example/backend/enums/CategoryType.java": [],
+  "Backend/src/main/java/org/example/backend/enums/NotificationType.java": [],
+  "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java": [
+   "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "Backend/src/main/java/org/example/backend/entity/Transaction.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/NotificationType.java",
+   "Backend/src/main/java/org/example/backend/enums/TransactionType.java",
+   "Backend/src/main/java/org/example/backend/event/createEvent/TransactionCreatedEvent.java",
+   "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/exception/AppException.java": [],
+  "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java"
+  ],
+  "Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java"
+  ],
+  "Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/User.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/Budget.java"
+  ],
+  "Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java": [
+   "Backend/src/main/java/org/example/backend/entity/Notification.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java": [
+   "Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/ai/AiService.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java": [
+   "Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java",
+   "Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "Backend/src/main/java/org/example/backend/service/email/EmailService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/auth/UserService.java": [
+   "Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/Transaction.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "Backend/src/main/java/org/example/backend/enums/TransactionType.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/email/EmailService.java": [],
+  "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java": [
+   "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/NotificationType.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java": [
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java"
+  ],
+  "Backend/src/main/java/org/example/backend/validator/DobConstraint.java": []
+ }
+}

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { Target, PiggyBank, NotebookPen, BarChart3, Sparkles, Repeat, Users } from "lucide-react";
+import { Target, PiggyBank, NotebookPen, BarChart3, Sparkles, Repeat, Users, Trash2 } from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -17,6 +17,7 @@ const items = [
   { title: "Báo cáo", url: "/reports", icon: BarChart3 },
   { title: "Chi tiêu nhóm", url: "/groups", icon: Users },
   { title: "Trợ lý MoniQ AI", url: "/ai-assistant", icon: Sparkles, badge: "AI" },
+  { title: "Thùng rác", url: "/trash", icon: Trash2 },
 ];
 
 export default function SidebarProjectMenu() {

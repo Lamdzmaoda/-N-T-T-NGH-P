@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface WalletRepository extends JpaRepository<Wallet, String> {
     // Lấy tất cả ví đang hoạt động của người dùng
     List<Wallet> findByUserIdAndIsActiveTrue(String userId);
+    // Lấy danh sách ví trong thùng rác (đã xóa mềm)
+    List<Wallet> findByUserIdAndIsActiveFalse(String userId);
     // Lấy danh sách ví đang hoạt động của người dùng theo loại (chống đọc trộm ví của user khác)
     List<Wallet> findByUserIdAndTypeAndIsActiveTrue(String userId, WalletType type);
     // Tìm ví theo ID và thuộc về đúng User đang đăng nhập (Bảo mật IDOR)

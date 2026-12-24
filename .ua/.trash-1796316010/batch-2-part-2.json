@@ -1,0 +1,692 @@
+{
+ "nodes": [
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "file",
+   "name": "AppException.java",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "summary": "Runtime exception của ứng dụng mang theo ErrorCode (và dữ liệu tùy chọn) để tầng xử lý lỗi chuyển thành HTTP response thống nhất.",
+   "tags": [
+    "exception",
+    "error-handling",
+    "utility"
+   ],
+   "complexity": "simple",
+   "languageNotes": "Kế thừa RuntimeException nên không bắt buộc khai báo throws ở mọi tầng gọi."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "type": "file",
+   "name": "GlobalExceptionHandle.java",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "summary": "@RestControllerAdvice gom mọi exception về một định dạng ApiResponse duy nhất: RuntimeException, ResponseStatusException, AppException, lỗi phân quyền và lỗi validate @Valid được ánh xạ sang ErrorCode.",
+   "tags": [
+    "exception-handler",
+    "api-handler",
+    "validation",
+    "error-handling"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "Đọc defaultMessage của lỗi validate rồi unwrap(ConstraintViolation.class) để lấy tham số {min} và nội suy vào message của ErrorCode."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "type": "file",
+   "name": "UserMapper.java",
+   "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "summary": "Interface MapStruct chuyển đổi User ↔ UserRequest/UserResponse (map avatar_url và bio từ profile sang avatarUrl/bio) và cập nhật User tại chỗ từ UserUpdateRequest.",
+   "tags": [
+    "mapper",
+    "serialization",
+    "user"
+   ],
+   "complexity": "simple",
+   "languageNotes": "MapStruct với componentModel = \"spring\"; @Mapping(target = \"roles\", ignore = true) để không ghi đè phân quyền khi update."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "type": "file",
+   "name": "CategoryMapper.java",
+   "filePath": "Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "summary": "Interface MapStruct chuyển đổi hai chiều giữa CategoryRequest/CategoryResponse và entity Category.",
+   "tags": [
+    "mapper",
+    "serialization",
+    "category"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "type": "file",
+   "name": "AiDailyUsageRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "summary": "Repository Spring Data cho AiDailyUsage, bổ sung truy vấn có khóa bi quan (PESSIMISTIC_WRITE) để trừ quota AI một cách nguyên tử khi có request đồng thời.",
+   "tags": [
+    "repository",
+    "data-access",
+    "ai",
+    "concurrency"
+   ],
+   "complexity": "simple",
+   "languageNotes": "@Lock(LockModeType.PESSIMISTIC_WRITE) trên @Query thủ công để tránh race condition khi tăng bộ đếm quota."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "type": "file",
+   "name": "EmailVerificationRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "summary": "Repository tra cứu OTP còn hiệu lực theo email + mã và lấy OTP gần nhất chưa sử dụng của một email.",
+   "tags": [
+    "repository",
+    "data-access",
+    "authentication"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "type": "file",
+   "name": "InvalidatedTokenRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "summary": "Repository CRUD cho bảng token JWT đã bị vô hiệu hóa (blacklist), dùng khi logout và refresh token.",
+   "tags": [
+    "repository",
+    "data-access",
+    "jwt"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "type": "file",
+   "name": "RoleRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "summary": "Repository CRUD cho entity Role (khóa chính là tên role), dùng khi khởi tạo tài khoản và gán quyền.",
+   "tags": [
+    "repository",
+    "data-access",
+    "rbac"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "type": "file",
+   "name": "UserRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "summary": "Repository người dùng: tra cứu theo username/email, kiểm tra tồn tại và truy vấn JPQL findUsersWithFilters lọc theo keyword, role, khoảng ngày tạo kèm phân trang cho trang admin.",
+   "tags": [
+    "repository",
+    "data-access",
+    "pagination",
+    "user"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "Dùng text block cho @Query JPQL, kết hợp điều kiện (:param IS NULL OR ...) để lọc tùy chọn và trả về Page<User> với Pageable."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "type": "file",
+   "name": "BudgetRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "summary": "Repository ngân sách: truy vấn theo user + tháng/năm (JOIN FETCH category), theo category, kiểm tra tồn tại theo category và lấy danh sách bản ghi đã xóa mềm — tất cả đều lọc isDeleted.",
+   "tags": [
+    "repository",
+    "data-access",
+    "budget",
+    "soft-delete"
+   ],
+   "complexity": "simple",
+   "languageNotes": "Điều kiện xóa mềm viết dạng (b.isDeleted IS NULL OR b.isDeleted = false) để bao phủ cả dữ liệu cũ chưa có giá trị."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "type": "file",
+   "name": "NotificationRepository.java",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "summary": "Repository thông báo: lấy danh sách mới nhất của user, đếm số chưa đọc và câu lệnh UPDATE hàng loạt để đánh dấu đã đọc tất cả.",
+   "tags": [
+    "repository",
+    "data-access",
+    "notification"
+   ],
+   "complexity": "simple",
+   "languageNotes": "@Modifying + @Query UPDATE cho phép cập nhật hàng loạt chỉ với một câu SQL thay vì load từng entity."
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/exception/AppException.java:AppException",
+   "type": "class",
+   "name": "AppException",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "lineRange": [
+    3,
+    34
+   ],
+   "summary": "Runtime exception mang ErrorCode và dữ liệu kèm theo, là kiểu lỗi nghiệp vụ chuẩn của toàn bộ backend.",
+   "tags": [
+    "exception",
+    "error-handling",
+    "runtime-exception"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:GlobalExceptionHandle",
+   "type": "class",
+   "name": "GlobalExceptionHandle",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "lineRange": [
+    16,
+    87
+   ],
+   "summary": "Controller advice tập trung xử lý ngoại lệ và chuẩn hóa ApiResponse cho toàn bộ REST API.",
+   "tags": [
+    "exception-handler",
+    "api-handler",
+    "error-handling"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java:UserMapper",
+   "type": "class",
+   "name": "UserMapper",
+   "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "lineRange": [
+    12,
+    20
+   ],
+   "summary": "Mapper MapStruct chuyển đổi giữa User và các DTO request/response của module auth.",
+   "tags": [
+    "mapper",
+    "serialization",
+    "user"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java:CategoryMapper",
+   "type": "class",
+   "name": "CategoryMapper",
+   "filePath": "Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "lineRange": [
+    10,
+    15
+   ],
+   "summary": "Mapper MapStruct chuyển đổi CategoryRequest/CategoryResponse ↔ Category.",
+   "tags": [
+    "mapper",
+    "serialization",
+    "category"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java:AiDailyUsageRepository",
+   "type": "class",
+   "name": "AiDailyUsageRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "lineRange": [
+    14,
+    25
+   ],
+   "summary": "Interface repository cho bảng ai_daily_usage, có biến thể truy vấn khóa bi quan phục vụ trừ quota an toàn.",
+   "tags": [
+    "repository",
+    "data-access",
+    "ai"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java:EmailVerificationRepository",
+   "type": "class",
+   "name": "EmailVerificationRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "lineRange": [
+    10,
+    15
+   ],
+   "summary": "Interface repository cho bảng email verification với hai truy vấn dẫn xuất theo email, otp, isUsed và expiryTime.",
+   "tags": [
+    "repository",
+    "data-access",
+    "authentication"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java:InvalidatedTokenRepository",
+   "type": "class",
+   "name": "InvalidatedTokenRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "lineRange": [
+    7,
+    10
+   ],
+   "summary": "Interface JpaRepository cho blacklist token, không bổ sung truy vấn tùy chỉnh.",
+   "tags": [
+    "repository",
+    "data-access",
+    "jwt"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java:RoleRepository",
+   "type": "class",
+   "name": "RoleRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "lineRange": [
+    7,
+    10
+   ],
+   "summary": "Interface JpaRepository cho entity Role, dùng để tra cứu role khi gán quyền cho user.",
+   "tags": [
+    "repository",
+    "data-access",
+    "rbac"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java:UserRepository",
+   "type": "class",
+   "name": "UserRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "lineRange": [
+    14,
+    38
+   ],
+   "summary": "Interface repository người dùng gồm các truy vấn dẫn xuất và findUsersWithFilters (JPQL + phân trang) phục vụ tra cứu và trang quản trị.",
+   "tags": [
+    "repository",
+    "data-access",
+    "pagination"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java:BudgetRepository",
+   "type": "class",
+   "name": "BudgetRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "lineRange": [
+    12,
+    25
+   ],
+   "summary": "Interface repository ngân sách với các truy vấn theo user/category/tháng và danh sách ngân sách đã xóa mềm để khôi phục.",
+   "tags": [
+    "repository",
+    "data-access",
+    "budget"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java:NotificationRepository",
+   "type": "class",
+   "name": "NotificationRepository",
+   "filePath": "Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "lineRange": [
+    13,
+    24
+   ],
+   "summary": "Interface repository thông báo, bao gồm truy vấn đếm chưa đọc và câu UPDATE hàng loạt markAllAsRead.",
+   "tags": [
+    "repository",
+    "data-access",
+    "notification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingRAppException",
+   "type": "function",
+   "name": "handlingRAppException",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "lineRange": [
+    37,
+    46
+   ],
+   "summary": "Chuyển AppException thành ResponseEntity<ApiResponse> với code, message và HTTP status lấy từ ErrorCode, kèm result là dữ liệu đính kèm.",
+   "tags": [
+    "exception-handler",
+    "api-handler",
+    "error-mapping"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingRAccessException",
+   "type": "function",
+   "name": "handlingRAccessException",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "lineRange": [
+    47,
+    57
+   ],
+   "summary": "Trả về ApiResponse lỗi UNAUTHORIZED khi Spring Security từ chối quyền (AuthorizationDeniedException).",
+   "tags": [
+    "exception-handler",
+    "security",
+    "authorization"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingMethodArgumentNotValidException",
+   "type": "function",
+   "name": "handlingMethodArgumentNotValidException",
+   "filePath": "Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "lineRange": [
+    58,
+    78
+   ],
+   "summary": "Bắt lỗi validate @Valid: đọc defaultMessage của field error, ánh xạ sang ErrorCode và nội suy tham số {min} từ ConstraintDescriptor để trả thông báo thân thiện.",
+   "tags": [
+    "exception-handler",
+    "validation",
+    "error-mapping"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "target": "class:Backend/src/main/java/org/example/backend/exception/AppException.java:AppException",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "target": "class:Backend/src/main/java/org/example/backend/exception/AppException.java:AppException",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "class:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:GlobalExceptionHandle",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "class:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:GlobalExceptionHandle",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java:UserMapper",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java:UserMapper",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "class:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java:CategoryMapper",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "target": "class:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java:CategoryMapper",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java:AiDailyUsageRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java:AiDailyUsageRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java:EmailVerificationRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java:EmailVerificationRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java:InvalidatedTokenRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java:InvalidatedTokenRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java:RoleRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java:RoleRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java:UserRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java:UserRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java:BudgetRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java:BudgetRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java:NotificationRepository",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "target": "class:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java:NotificationRepository",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingRAppException",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingRAccessException",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java",
+   "target": "function:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java:handlingMethodArgumentNotValidException",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  }
+ ]
+}

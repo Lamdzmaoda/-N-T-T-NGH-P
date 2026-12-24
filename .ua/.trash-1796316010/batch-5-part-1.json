@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "type": "file",
+      "name": "Transaction.java",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "summary": "Entity JPA ánh xạ bảng transactions, lưu mọi giao dịch Thu/Chi/Chuyển khoản với quan hệ tới user, ví nguồn, ví đích và danh mục, kèm balanceAfter phục vụ audit và vẽ biểu đồ; hỗ trợ xóa mềm bằng isDeleted/deletedAt.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "transaction",
+        "soft-delete",
+        "audit-trail"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Dùng Lombok @FieldDefaults(PRIVATE) + @Builder.Default để gán mặc định cho cột isDeleted; quan hệ @ManyToOne LAZY và @CreationTimestamp/@UpdateTimestamp của Hibernate."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/entity/Transaction.java:Transaction",
+      "type": "class",
+      "name": "Transaction",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "lineRange": [
+        12,
+        71
+      ],
+      "summary": "Thực thể giao dịch: ví chính luôn có (ví trừ tiền khi Chi hoặc ví nguồn khi Chuyển khoản), destinationWallet chỉ dùng cho TRANSFER, category nullable cho chuyển khoản, số tiền precision 19/scale 4.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "transaction",
+        "multi-tenancy",
+        "soft-delete"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "type": "file",
+      "name": "Wallet.java",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "summary": "Entity JPA của ví tiền (bảng Wallet) giữ số dư BigDecimal chuẩn 19/4, loại ví, cờ includeInTotal và isActive; đóng gói hai hành vi nghiệp vụ debit/credit để mọi thay đổi số dư đều được kiểm tra hợp lệ.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "wallet",
+        "domain-method",
+        "soft-delete"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Đặt logic biến động số dư ngay trong entity (rich domain model) thay vì để tầng service tự cộng trừ."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/entity/Wallet.java:Wallet",
+      "type": "class",
+      "name": "Wallet",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "lineRange": [
+        16,
+        74
+      ],
+      "summary": "Thực thể ví với balance mặc định 0, currency cố định VND, type (CASH/BANK/E_WALLET/CREDIT/SAVING) và cờ includeInTotal quyết định ví có được cộng vào tổng tài sản hay không.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "wallet",
+        "balance"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/entity/Wallet.java:debit",
+      "type": "function",
+      "name": "debit",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "lineRange": [
+        58,
+        66
+      ],
+      "summary": "Trừ số dư ví sau khi kiểm tra số tiền phải dương và số dư đủ; ném AppException với AMOUNT_MUST_BE_GREATER_THAN_ZERO hoặc INSUFFICIENT_BALANCE nếu vi phạm.",
+      "tags": [
+        "domain-method",
+        "validation",
+        "wallet",
+        "balance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "type": "file",
+      "name": "DebtLoan.java",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "summary": "Entity JPA ánh xạ bảng debt_loans (có index idx_debt_user_active) mô tả khoản vay hoặc thẻ tín dụng: hạn mức, dư nợ gốc, lãi suất %/năm, trạng thái và thông tin ngân hàng để sinh VietQR.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "debt",
+        "credit",
+        "index"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Một entity phục vụ hai mô hình nghiệp vụ (CREDIT_LINE quay vòng và TERM_LOAN trả góp); cờ disburseToWallet chỉ có ý nghĩa với TERM_LOAN."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java:DebtLoan",
+      "type": "class",
+      "name": "DebtLoan",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "lineRange": [
+        17,
+        101
+      ],
+      "summary": "Thực thể khoản vay gắn 1-1 với ví CREDIT: principalAmount là hạn mức (CREDIT_LINE) hoặc số tiền vay gốc (TERM_LOAN), remainingAmount là dư nợ còn phải trả, kèm bankName/bankAccount/bankAccountName để tạo mã VietQR.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "debt",
+        "credit-line",
+        "term-loan"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "type": "file",
+      "name": "DebtRepayment.java",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "summary": "Entity JPA của bảng debt_repayments ghi lại từng lần trả nợ: tiền gốc, tiền lãi, tổng đã trả cùng ảnh chụp (snapshot) walletId/walletName và phương thức thanh toán.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "debt",
+        "history",
+        "audit-trail"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java:DebtRepayment",
+      "type": "class",
+      "name": "DebtRepayment",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "lineRange": [
+        11,
+        56
+      ],
+      "summary": "Bản ghi một lần trả nợ thuộc về một DebtLoan; lưu walletId/walletName dạng chuỗi thay vì quan hệ để giữ lịch sử kể cả khi ví bị đổi tên hoặc vô hiệu hóa.",
+      "tags": [
+        "data-model",
+        "jpa-entity",
+        "debt",
+        "history"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "type": "file",
+      "name": "DebtLoanStatus.java",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "summary": "Enum trạng thái khoản vay với ba giá trị ACTIVE, PAID và OVERDUE (OVERDUE được tính động theo dueDate và dư nợ chứ không lưu cố định).",
+      "tags": [
+        "type-definition",
+        "enum",
+        "debt",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java:DebtLoanStatus",
+      "type": "class",
+      "name": "DebtLoanStatus",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "lineRange": [
+        3,
+        7
+      ],
+      "summary": "Định nghĩa trạng thái khoản vay: ACTIVE (còn dư nợ), PAID (đã tất toán), OVERDUE (quá hạn thanh toán).",
+      "tags": [
+        "type-definition",
+        "enum",
+        "debt",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "type": "file",
+      "name": "DebtLoanType.java",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "summary": "Enum phân loại khoản nợ: CREDIT_LINE (hạn mức tín dụng quay vòng như thẻ tín dụng) và TERM_LOAN (khoản vay cố định/trả góp).",
+      "tags": [
+        "type-definition",
+        "enum",
+        "debt",
+        "credit"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java:DebtLoanType",
+      "type": "class",
+      "name": "DebtLoanType",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "lineRange": [
+        3,
+        6
+      ],
+      "summary": "Phân loại khoản nợ quyết định cách hạch toán trong DebtLoanService: CREDIT_LINE hoàn lại hạn mức khi trả gốc, TERM_LOAN thì ẩn ví khi tất toán.",
+      "tags": [
+        "type-definition",
+        "enum",
+        "debt",
+        "credit"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/Transaction.java:Transaction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/Transaction.java:Transaction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "target": "file:Backend/src/main/java/org/example/backend/enums/TransactionType.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/Wallet.java:Wallet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/Wallet.java:Wallet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "function:Backend/src/main/java/org/example/backend/entity/Wallet.java:debit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "file:Backend/src/main/java/org/example/backend/enums/WalletType.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java:DebtLoan",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java:DebtLoan",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "target": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java:DebtRepayment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java:DebtRepayment",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java:DebtLoanStatus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java:DebtLoanStatus",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java:DebtLoanType",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java:DebtLoanType",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "type": "file",
+      "name": "RecentTransactions.tsx",
+      "filePath": "Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "summary": "Danh sách giao dịch gần đây trên dashboard, phân biệt thu nhập/chuyển khoản/chi tiêu bằng icon và màu, định dạng tiền và thời gian theo vi-VN.",
+      "tags": ["component", "dashboard", "transaction", "widget"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/dashboard/RecentTransactions.tsx:RecentTransactions",
+      "type": "function",
+      "name": "RecentTransactions",
+      "filePath": "Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "lineRange": [24, 145],
+      "summary": "Gọi fetchRecentTransactions, render tối đa danh sách giao dịch với icon/màu theo type (INCOME/TRANSFER/EXPENSE) và format tiền, ngày giờ bằng Intl với locale vi-VN.",
+      "tags": ["component", "dashboard", "transaction"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "type": "file",
+      "name": "StatCards.tsx",
+      "filePath": "Frontend/src/components/dashboard/StatCards.tsx",
+      "summary": "Bốn thẻ chỉ số tổng quan (tổng tài sản, thu nhập, chi tiêu, tiết kiệm) kèm tỉ lệ tăng trưởng so với tháng trước và màu xu hướng tương ứng.",
+      "tags": ["component", "dashboard", "statistics", "widget"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/dashboard/StatCards.tsx:StatCards",
+      "type": "function",
+      "name": "StatCards",
+      "filePath": "Frontend/src/components/dashboard/StatCards.tsx",
+      "lineRange": [15, 162],
+      "summary": "Gọi fetchTotalBalance và fetchDashboardSummary khi mount, dựng mảng stats từ useWalletStore/useAnalyticsStore và render grid 4 card với badge ví, tỉ lệ tăng trưởng và subtext.",
+      "tags": ["component", "dashboard", "statistics"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "file",
+      "name": "DashboardHeader.tsx",
+      "filePath": "Frontend/src/components/layout/DashboardHeader.tsx",
+      "summary": "Header khu vực người dùng gồm nút mở sidebar, ô tìm kiếm, dropdown thông báo và menu tài khoản với các hành động hồ sơ, cài đặt và đăng xuất.",
+      "tags": ["component", "layout", "header", "navigation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/layout/DashboardHeader.tsx:DashboardHeader",
+      "type": "function",
+      "name": "DashboardHeader",
+      "filePath": "Frontend/src/components/layout/DashboardHeader.tsx",
+      "lineRange": [16, 85],
+      "summary": "Lấy user từ useAuthStore để suy ra displayName và chữ cái đầu, render SidebarTrigger, thanh tìm kiếm có kbd, NotificationDropdown, dropdown tài khoản điều hướng /profile và mở LogoutDialog.",
+      "tags": ["component", "layout", "header"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/nav-main.tsx",
+      "type": "file",
+      "name": "nav-main.tsx",
+      "filePath": "Frontend/src/components/nav-main.tsx",
+      "summary": "Khối menu điều hướng dạng collapsible trong sidebar (mẫu shadcn): render danh sách item kèm icon, sub-item và caret xoay khi mở.",
+      "tags": ["component", "navigation", "sidebar", "collapsible"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/nav-main.tsx:NavMain",
+      "type": "function",
+      "name": "NavMain",
+      "filePath": "Frontend/src/components/nav-main.tsx",
+      "lineRange": [18, 66],
+      "summary": "Nhận mảng items và render SidebarGroup 'Platform' với Collapsible cho từng mục, sub-menu dùng SidebarMenuSubButton; mục có isActive sẽ mở mặc định.",
+      "tags": ["component", "navigation", "sidebar"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/nav-projects.tsx",
+      "type": "file",
+      "name": "nav-projects.tsx",
+      "filePath": "Frontend/src/components/nav-projects.tsx",
+      "summary": "Khối menu Projects trong sidebar kèm dropdown thao tác (xem, chia sẻ, xóa) — component mẫu shadcn chưa gắn dữ liệu thật.",
+      "tags": ["component", "navigation", "sidebar", "dropdown"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/nav-projects.tsx:NavProjects",
+      "type": "function",
+      "name": "NavProjects",
+      "filePath": "Frontend/src/components/nav-projects.tsx",
+      "lineRange": [21, 88],
+      "summary": "Render danh sách project với SidebarMenuButton và dropdown hành động; hướng và căn lề dropdown thay đổi theo isMobile lấy từ useSidebar.",
+      "tags": ["component", "navigation", "sidebar"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/nav-user.tsx",
+      "type": "file",
+      "name": "nav-user.tsx",
+      "filePath": "Frontend/src/components/nav-user.tsx",
+      "summary": "Khối hiển thị người dùng ở cuối sidebar với dropdown tài khoản, gói Pro, thanh toán, thông báo và đăng xuất — component mẫu shadcn.",
+      "tags": ["component", "navigation", "sidebar", "user-menu"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/nav-user.tsx:NavUser",
+      "type": "function",
+      "name": "NavUser",
+      "filePath": "Frontend/src/components/nav-user.tsx",
+      "lineRange": [23, 109],
+      "summary": "Render SidebarMenuButton size lg chứa Avatar và tên/email người dùng, mở DropdownMenu với các nhóm mục tài khoản và nút đăng xuất.",
+      "tags": ["component", "navigation", "user-menu"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "type": "file",
+      "name": "ProfileAvatarCard.tsx",
+      "filePath": "Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "summary": "Thẻ hồ sơ hiển thị avatar người dùng và cho phép tải ảnh đại diện mới (giới hạn 5MB) thông qua auth store, kèm thông tin loại tài khoản.",
+      "tags": ["component", "profile", "avatar", "upload"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/profile/ProfileAvatarCard.tsx:ProfileAvatarCard",
+      "type": "function",
+      "name": "ProfileAvatarCard",
+      "filePath": "Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "lineRange": [8, 76],
+      "summary": "Xử lý chọn ảnh: chặn file lớn hơn 5MB bằng toast, bật cờ isUploading, gọi uploadAvatar và reset input; overlay spinner phủ lên UserAvatar trong lúc tải.",
+      "tags": ["component", "profile", "upload"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "type": "file",
+      "name": "ProfileInfoForm.tsx",
+      "filePath": "Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "summary": "Form cập nhật thông tin cá nhân (họ tên, số điện thoại, ngày sinh, tiểu sử) dùng Zod schema profileSchema kết hợp react-hook-form, hiển thị lỗi dưới từng ô.",
+      "tags": ["component", "profile", "form", "validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/profile/ProfileInfoForm.tsx:ProfileInfoForm",
+      "type": "function",
+      "name": "ProfileInfoForm",
+      "filePath": "Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "lineRange": [22, 157],
+      "summary": "Đồng bộ dữ liệu user vào form bằng reset() mỗi khi user đổi, validate qua zodResolver(profileSchema) và gọi updateProfile khi submit thành công.",
+      "tags": ["component", "profile", "form"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "type": "file",
+      "name": "sidebarBrand.tsx",
+      "filePath": "Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "summary": "Khối logo thương hiệu MoniQ ở đầu sidebar với tagline SMART FINANCE, tự ẩn phần chữ khi sidebar thu gọn về icon.",
+      "tags": ["component", "sidebar", "branding"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/sidebar/sidebarBrand.tsx:sidebarBrand",
+      "type": "function",
+      "name": "sidebarBrand",
+      "filePath": "Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "lineRange": [5, 23],
+      "summary": "Render SidebarHeader chứa ô icon BarChart3 nền xanh và khối chữ MoniQ/SMART FINANCE; dùng group-data-[collapsible=icon] để đổi layout khi thu gọn.",
+      "tags": ["component", "sidebar", "branding"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "type": "file",
+      "name": "sidebarMainMenu.tsx",
+      "filePath": "Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "summary": "Nhóm menu 'Không gian của bạn' gồm Tổng quan, Ví của tôi, Giao dịch và Danh mục, tô sáng mục khớp route hiện tại.",
+      "tags": ["component", "sidebar", "navigation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/sidebar/sidebarMainMenu.tsx:SidebarMainMenu",
+      "type": "function",
+      "name": "SidebarMainMenu",
+      "filePath": "Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "lineRange": [17, 91],
+      "summary": "Dùng useLocation để so khớp location.pathname với từng mục và áp class active (bg-blue-50, text-blue-700) cho SidebarMenuButton tương ứng.",
+      "tags": ["component", "sidebar", "navigation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "type": "file",
+      "name": "sidebarProjectMenu.tsx",
+      "filePath": "Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "summary": "Nhóm menu 'Kế hoạch & Phân tích' gồm Ngân sách, Tiết kiệm & Sổ nợ, Báo cáo và Trợ lý MoniQ AI (có badge AI).",
+      "tags": ["component", "sidebar", "navigation", "badge"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/sidebar/sidebarProjectMenu.tsx:SidebarProjectMenu",
+      "type": "function",
+      "name": "SidebarProjectMenu",
+      "filePath": "Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "lineRange": [19, 94],
+      "summary": "Render 4 mục điều hướng, mục Trợ lý MoniQ AI dùng token semantic (bg-primary/10) qua cn() còn các mục khác dùng bảng màu slate; highlight theo location.pathname.",
+      "tags": ["component", "sidebar", "navigation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/sidebar/sidebarTipCard.tsx",
+      "type": "file",
+      "name": "sidebarTipCard.tsx",
+      "filePath": "Frontend/src/components/sidebar/sidebarTipCard.tsx",
+      "summary": "Thẻ mẹo tài chính tĩnh ở cuối sidebar với nội dung tiết kiệm mẫu và liên kết tới trang phân tích /reports.",
+      "tags": ["component", "sidebar", "widget"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/sidebar/sidebarTipCard.tsx:sidebarTipCard",
+      "type": "function",
+      "name": "sidebarTipCard",
+      "filePath": "Frontend/src/components/sidebar/sidebarTipCard.tsx",
+      "lineRange": [5, 24],
+      "summary": "Render khối tip nền xanh nhạt với icon Sparkles, câu mẹo cố định và link 'Xem phân tích'; tự ẩn khi sidebar ở chế độ icon.",
+      "tags": ["component", "sidebar", "widget"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "target": "function:Frontend/src/components/dashboard/RecentTransactions.tsx:RecentTransactions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "target": "function:Frontend/src/components/dashboard/RecentTransactions.tsx:RecentTransactions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "target": "function:Frontend/src/components/dashboard/StatCards.tsx:StatCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "target": "function:Frontend/src/components/dashboard/StatCards.tsx:StatCards",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "target": "file:Frontend/src/stores/useAnalyticsStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/dashboard/StatCards.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "function:Frontend/src/components/layout/DashboardHeader.tsx:DashboardHeader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "function:Frontend/src/components/layout/DashboardHeader.tsx:DashboardHeader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "file:Frontend/src/components/layout/NotificationDropdown.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "file:Frontend/src/components/ui/avatar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "file:Frontend/src/components/ui/dropdown-menu.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:Frontend/src/components/layout/DashboardHeader.tsx:DashboardHeader",
+      "target": "function:Frontend/src/components/layout/NotificationDropdown.tsx:NotificationDropdown",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/nav-main.tsx",
+      "target": "function:Frontend/src/components/nav-main.tsx:NavMain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/nav-main.tsx",
+      "target": "function:Frontend/src/components/nav-main.tsx:NavMain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/nav-main.tsx",
+      "target": "file:Frontend/src/components/ui/collapsible.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-main.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-projects.tsx",
+      "target": "function:Frontend/src/components/nav-projects.tsx:NavProjects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/nav-projects.tsx",
+      "target": "function:Frontend/src/components/nav-projects.tsx:NavProjects",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/nav-projects.tsx",
+      "target": "file:Frontend/src/components/ui/dropdown-menu.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-projects.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-user.tsx",
+      "target": "function:Frontend/src/components/nav-user.tsx:NavUser",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/nav-user.tsx",
+      "target": "function:Frontend/src/components/nav-user.tsx:NavUser",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/nav-user.tsx",
+      "target": "file:Frontend/src/components/ui/avatar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-user.tsx",
+      "target": "file:Frontend/src/components/ui/dropdown-menu.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/nav-user.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "target": "function:Frontend/src/components/profile/ProfileAvatarCard.tsx:ProfileAvatarCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "target": "function:Frontend/src/components/profile/ProfileAvatarCard.tsx:ProfileAvatarCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "target": "file:Frontend/src/components/auth/UserAvatar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:Frontend/src/components/profile/ProfileAvatarCard.tsx:ProfileAvatarCard",
+      "target": "function:Frontend/src/components/auth/UserAvatar.tsx:UserAvatar",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "function:Frontend/src/components/profile/ProfileInfoForm.tsx:ProfileInfoForm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "function:Frontend/src/components/profile/ProfileInfoForm.tsx:ProfileInfoForm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarBrand.tsx:sidebarBrand",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarBrand.tsx:sidebarBrand",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarBrand.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarMainMenu.tsx:SidebarMainMenu",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarMainMenu.tsx:SidebarMainMenu",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarProjectMenu.tsx:SidebarProjectMenu",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarProjectMenu.tsx:SidebarProjectMenu",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "target": "file:Frontend/src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarTipCard.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarTipCard.tsx:sidebarTipCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/sidebar/sidebarTipCard.tsx",
+      "target": "function:Frontend/src/components/sidebar/sidebarTipCard.tsx:sidebarTipCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

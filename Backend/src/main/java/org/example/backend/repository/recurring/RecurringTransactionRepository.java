@@ -28,6 +28,10 @@ public interface RecurringTransactionRepository extends JpaRepository<RecurringT
 
     Optional<RecurringTransaction> findByIdAndUserIdAndIsDeletedFalse(String id, String userId);
 
+    List<RecurringTransaction> findByUserIdAndIsDeletedTrueOrderByCreatedAtDesc(String userId);
+
+    Optional<RecurringTransaction> findByIdAndUserIdAndIsDeletedTrue(String id, String userId);
+
     List<RecurringTransaction> findByIsActiveTrueAndIsDeletedFalseAndNextRunDateLessThanEqualOrderByNextRunDateAsc(LocalDate date);
 
     @Query("SELECT r FROM RecurringTransaction r JOIN FETCH r.user JOIN FETCH r.wallet " +

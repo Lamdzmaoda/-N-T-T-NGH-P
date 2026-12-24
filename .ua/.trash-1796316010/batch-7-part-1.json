@@ -1,0 +1,1088 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "file",
+      "name": "CategoryTable.tsx",
+      "filePath": "Frontend/src/components/admin/content/CategoryTable.tsx",
+      "summary": "Bảng danh mục dùng chung cho cả khu vực admin và người dùng: render icon theo tên lưu trong DB, hiển thị badge loại/trạng thái, chọn pageSize và phân trang phía client.",
+      "tags": [
+        "component",
+        "data-table",
+        "pagination",
+        "category-management"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Xuất helper renderCategoryIcon để các dialog và bảng khác tái sử dụng cùng bộ icon lucide thay vì lặp lại bảng ánh xạ."
+    },
+    {
+      "id": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "type": "file",
+      "name": "CategoryCreateDialog.tsx",
+      "filePath": "Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "summary": "Dialog tạo danh mục hệ thống cho admin: validate tên/loại/icon/mã màu HEX bằng Zod rồi gọi categoryService.createAdminCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "form-validation",
+        "category-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "type": "file",
+      "name": "CategoryEditDialog.tsx",
+      "filePath": "Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "summary": "Dialog chỉnh sửa danh mục hệ thống phía admin, nạp giá trị hiện tại vào form Zod và cập nhật qua categoryService.updateAdminCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "form-validation",
+        "admin"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "type": "file",
+      "name": "UserCreateDialog.tsx",
+      "filePath": "Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "summary": "Dialog tạo người dùng trong trang quản trị: kiểm tra email và mật khẩu tối thiểu 8 ký tự bằng Zod trước khi gọi adminService.createUser.",
+      "tags": [
+        "component",
+        "dialog",
+        "user-management",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "type": "file",
+      "name": "UserEditDialog.tsx",
+      "filePath": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "summary": "Dialog cập nhật thông tin người dùng (họ tên, bio, ảnh đại diện) trong trang quản trị, lưu qua adminService.updateUser.",
+      "tags": [
+        "component",
+        "dialog",
+        "user-management",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "type": "file",
+      "name": "CategoryFilterBar.tsx",
+      "filePath": "Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "summary": "Thanh lọc danh mục của admin: hiển thị số lượng tổng/thu/chi, ô tìm kiếm theo từ khóa, nút đặt lại và nút mở dialog tạo danh mục.",
+      "tags": [
+        "component",
+        "filter-bar",
+        "search",
+        "admin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "type": "file",
+      "name": "BudgetCreateDialog.tsx",
+      "filePath": "Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "summary": "Dialog tạo ngân sách theo danh mục chi tiêu và kỳ tháng; schema Zod chặn kỳ trong quá khứ, sau đó gọi useBudgetStore.createBudget.",
+      "tags": [
+        "component",
+        "dialog",
+        "budget",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "type": "file",
+      "name": "CategoryCard.tsx",
+      "filePath": "Frontend/src/components/category/content/CategoryCard.tsx",
+      "summary": "Thẻ hiển thị một danh mục của người dùng: icon màu theo loại thu/chi, badge mặc định/hệ thống và các nút sửa, xóa.",
+      "tags": [
+        "component",
+        "card",
+        "category-management",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "type": "file",
+      "name": "UserCategoryCreateDialog.tsx",
+      "filePath": "Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "summary": "Dialog người dùng tạo danh mục cá nhân: chọn loại thu/chi, bộ icon preset và màu, validate bằng Zod rồi gọi useCategoryStore.createCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "category-management",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "type": "file",
+      "name": "UserCategoryEditDialog.tsx",
+      "filePath": "Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "summary": "Dialog chỉnh sửa danh mục cá nhân: đồng bộ giá trị ban đầu từ danh mục đang chọn (kể cả icon/màu mặc định) và gọi useCategoryStore.updateCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "category-management",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "type": "file",
+      "name": "DashboardGreeting.tsx",
+      "filePath": "Frontend/src/components/layout/DashboardGreeting.tsx",
+      "summary": "Khối chào mừng trên dashboard: hiển thị lời chào theo tên người dùng đăng nhập, tháng hiện tại và nút mở modal thêm giao dịch.",
+      "tags": [
+        "component",
+        "dashboard",
+        "layout",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "type": "file",
+      "name": "ChangePasswordForm.tsx",
+      "filePath": "Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "summary": "Form đổi mật khẩu trong trang hồ sơ: Zod ràng buộc mật khẩu mới tối thiểu 8 ký tự và xác nhận phải khớp trước khi gọi authService.changePassword.",
+      "tags": [
+        "component",
+        "form-validation",
+        "profile",
+        "auth"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Dùng schema refine để so sánh confirmPassword với newPassword, tránh phải validate thủ công trong hàm submit."
+    },
+    {
+      "id": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "function",
+      "name": "renderCategoryIcon",
+      "filePath": "Frontend/src/components/admin/content/CategoryTable.tsx",
+      "lineRange": [
+        36,
+        53
+      ],
+      "summary": "Ánh xạ tên icon dạng chuỗi (giá trị lưu trong DB) sang component icon lucide tương ứng, trả về icon mặc định khi không khớp.",
+      "tags": [
+        "utility",
+        "icon-mapping",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/content/CategoryTable.tsx:CategoryTable",
+      "type": "function",
+      "name": "CategoryTable",
+      "filePath": "Frontend/src/components/admin/content/CategoryTable.tsx",
+      "lineRange": [
+        63,
+        256
+      ],
+      "summary": "Hiển thị danh sách danh mục với phân trang client-side và pageSize tùy chọn; mỗi dòng có badge loại/trạng thái cùng các nút sửa, bật/tắt và xóa vĩnh viễn.",
+      "tags": [
+        "component",
+        "data-table",
+        "pagination",
+        "admin"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx:CategoryCreateDialog",
+      "type": "function",
+      "name": "CategoryCreateDialog",
+      "filePath": "Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "lineRange": [
+        45,
+        216
+      ],
+      "summary": "Form tạo danh mục hệ thống: schema Zod (tên ≥ 2 ký tự, loại thu/chi, icon, mã màu HEX), chọn icon/màu trực quan và gọi categoryService.createAdminCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "form-validation",
+        "category-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx:CategoryEditDialog",
+      "type": "function",
+      "name": "CategoryEditDialog",
+      "filePath": "Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "lineRange": [
+        47,
+        221
+      ],
+      "summary": "Form chỉnh sửa danh mục hệ thống: nạp lại tên/loại/icon/màu khi mở, validate bằng Zod và gọi categoryService.updateAdminCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "form-validation",
+        "admin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/dialog/UserCreateDialog.tsx:UserCreateDialog",
+      "type": "function",
+      "name": "UserCreateDialog",
+      "filePath": "Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "lineRange": [
+        58,
+        227
+      ],
+      "summary": "Form tạo người dùng của admin: validate email, mật khẩu tối thiểu 8 ký tự, gọi adminService.createUser rồi reset form khi thành công.",
+      "tags": [
+        "component",
+        "dialog",
+        "user-management",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/dialog/UserEditDialog.tsx:UserEditDialog",
+      "type": "function",
+      "name": "UserEditDialog",
+      "filePath": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "lineRange": [
+        50,
+        208
+      ],
+      "summary": "Form cập nhật hồ sơ người dùng của admin: đồng bộ giá trị từ user được chọn và gửi thay đổi qua adminService.updateUser.",
+      "tags": [
+        "component",
+        "dialog",
+        "user-management",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx:CategoryFilterBar",
+      "type": "function",
+      "name": "CategoryFilterBar",
+      "filePath": "Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "lineRange": [
+        20,
+        100
+      ],
+      "summary": "Hiển thị số lượng danh mục tổng/thu/chi, ô tìm kiếm từ khóa có debounce, nút đặt lại bộ lọc và nút mở dialog tạo danh mục.",
+      "tags": [
+        "component",
+        "filter-bar",
+        "search",
+        "admin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx:BudgetCreateDialog",
+      "type": "function",
+      "name": "BudgetCreateDialog",
+      "filePath": "Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "lineRange": [
+        52,
+        169
+      ],
+      "summary": "Dialog tạo ngân sách: chọn danh mục chi tiêu và kỳ tháng (không cho chọn kỳ đã qua), gọi createBudget của store rồi trả kỳ vừa tạo cho trang cha.",
+      "tags": [
+        "component",
+        "dialog",
+        "budget",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/category/content/CategoryCard.tsx:CategoryCard",
+      "type": "function",
+      "name": "CategoryCard",
+      "filePath": "Frontend/src/components/category/content/CategoryCard.tsx",
+      "lineRange": [
+        14,
+        98
+      ],
+      "summary": "Thẻ danh mục cá nhân: icon theo màu, tên, badge loại thu/chi cùng nhãn mặc định/hệ thống và hai nút sửa, xóa.",
+      "tags": [
+        "component",
+        "card",
+        "category-management",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx:UserCategoryCreateDialog",
+      "type": "function",
+      "name": "UserCategoryCreateDialog",
+      "filePath": "Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "lineRange": [
+        69,
+        265
+      ],
+      "summary": "Form người dùng tạo danh mục riêng: chọn loại thu/chi, icon preset, màu; tự thêm tiền tố nhận diện danh mục người dùng và gọi useCategoryStore.createCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "category-management",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx:UserCategoryEditDialog",
+      "type": "function",
+      "name": "UserCategoryEditDialog",
+      "filePath": "Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "lineRange": [
+        72,
+        280
+      ],
+      "summary": "Form chỉnh sửa danh mục cá nhân: đồng bộ tên/loại/icon/màu từ danh mục đang chọn và gọi useCategoryStore.updateCategory.",
+      "tags": [
+        "component",
+        "dialog",
+        "category-management",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/layout/DashboardGreeting.tsx:DashboardGreeting",
+      "type": "function",
+      "name": "DashboardGreeting",
+      "filePath": "Frontend/src/components/layout/DashboardGreeting.tsx",
+      "lineRange": [
+        6,
+        36
+      ],
+      "summary": "Lấy tên người dùng từ useAuthStore, hiển thị lời chào kèm tháng/năm hiện tại và quản lý state mở modal thêm giao dịch.",
+      "tags": [
+        "component",
+        "dashboard",
+        "layout",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/profile/ChangePasswordForm.tsx:ChangePasswordForm",
+      "type": "function",
+      "name": "ChangePasswordForm",
+      "filePath": "Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "lineRange": [
+        31,
+        140
+      ],
+      "summary": "Form đổi mật khẩu: Zod kiểm tra độ dài mật khẩu mới và xác nhận khớp, gọi authService.changePassword, reset form và hiển thị lỗi dưới từng ô nhập.",
+      "tags": [
+        "component",
+        "form-validation",
+        "profile",
+        "auth"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "file:Frontend/src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "file:Frontend/src/components/ui/table.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/services/categoryService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/services/categoryService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "file:Frontend/src/services/adminService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/services/adminService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "file:Frontend/src/types/User.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/stores/useBudgetStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "target": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "file:Frontend/src/services/authService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:CategoryTable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:CategoryTable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx:CategoryCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx:CategoryCreateDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx:CategoryEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx:CategoryEditDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/UserCreateDialog.tsx:UserCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/UserCreateDialog.tsx:UserCreateDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/UserEditDialog.tsx:UserEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "target": "function:Frontend/src/components/admin/dialog/UserEditDialog.tsx:UserEditDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "function:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx:CategoryFilterBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "target": "function:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx:CategoryFilterBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "function:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx:BudgetCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "target": "function:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx:BudgetCreateDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "function:Frontend/src/components/category/content/CategoryCard.tsx:CategoryCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "target": "function:Frontend/src/components/category/content/CategoryCard.tsx:CategoryCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "function:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx:UserCategoryCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "target": "function:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx:UserCategoryCreateDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "function:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx:UserCategoryEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "target": "function:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx:UserCategoryEditDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "target": "function:Frontend/src/components/layout/DashboardGreeting.tsx:DashboardGreeting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+      "target": "function:Frontend/src/components/layout/DashboardGreeting.tsx:DashboardGreeting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "function:Frontend/src/components/profile/ChangePasswordForm.tsx:ChangePasswordForm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "target": "function:Frontend/src/components/profile/ChangePasswordForm.tsx:ChangePasswordForm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/category/content/CategoryCard.tsx:CategoryCard",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx:UserCategoryCreateDialog",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx:UserCategoryEditDialog",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

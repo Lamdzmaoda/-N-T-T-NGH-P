@@ -1,0 +1,1778 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 22,
+  "filesSkipped": [
+    "Backend/.gitattributes",
+    "Backend/.mvn/wrapper/maven-wrapper.properties",
+    "Backend/mvnw"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 22,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 20,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "results": [
+    {
+      "path": "Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 15,
+      "nonEmptyLines": 11,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 11,
+          "endLine": 13,
+          "params": [
+            "args"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "BackendApplication",
+          "startLine": 7,
+          "endLine": 15,
+          "methods": [
+            "main"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "main",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "BackendApplication",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "SpringApplication.run",
+          "lineNumber": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "configureMessageBroker",
+          "startLine": 30,
+          "endLine": 40,
+          "params": [
+            "config"
+          ]
+        },
+        {
+          "name": "registerStompEndpoints",
+          "startLine": 47,
+          "endLine": 54,
+          "params": [
+            "registry"
+          ]
+        },
+        {
+          "name": "configureClientInboundChannel",
+          "startLine": 60,
+          "endLine": 63,
+          "params": [
+            "registration"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "WebSocketConfig",
+          "startLine": 15,
+          "endLine": 64,
+          "methods": [
+            "configureMessageBroker",
+            "registerStompEndpoints",
+            "configureClientInboundChannel"
+          ],
+          "properties": [
+            "webSocketAuthInterceptor"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "configureMessageBroker",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "registerStompEndpoints",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "configureClientInboundChannel",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "WebSocketConfig",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "configureMessageBroker",
+          "callee": "config.enableSimpleBroker",
+          "lineNumber": 33
+        },
+        {
+          "caller": "configureMessageBroker",
+          "callee": "config.setApplicationDestinationPrefixes",
+          "lineNumber": 36
+        },
+        {
+          "caller": "configureMessageBroker",
+          "callee": "config.setUserDestinationPrefix",
+          "lineNumber": 39
+        },
+        {
+          "caller": "registerStompEndpoints",
+          "callee": "registry.addEndpoint(\"/ws\")\r\n                // Cho phép mọi nguồn (CORS) từ Frontend gọi tới\r\n                .setAllowedOriginPatterns(\"*\").withSockJS",
+          "lineNumber": 49
+        },
+        {
+          "caller": "registerStompEndpoints",
+          "callee": "registry.addEndpoint(\"/ws\").setAllowedOriginPatterns",
+          "lineNumber": 49
+        },
+        {
+          "caller": "registerStompEndpoints",
+          "callee": "registry.addEndpoint",
+          "lineNumber": 49
+        },
+        {
+          "caller": "configureClientInboundChannel",
+          "callee": "registration.interceptors",
+          "lineNumber": 62
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 3,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 71,
+      "nonEmptyLines": 64,
+      "functions": [
+        {
+          "name": "chatMemory",
+          "startLine": 22,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "safeGuardAdvisor",
+          "startLine": 30,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "googleGenAiClient",
+          "startLine": 49,
+          "endLine": 61,
+          "params": [
+            "env"
+          ]
+        },
+        {
+          "name": "chatClient",
+          "startLine": 64,
+          "endLine": 69,
+          "params": [
+            "chatModel"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "AiConfig",
+          "startLine": 19,
+          "endLine": 71,
+          "methods": [
+            "chatMemory",
+            "safeGuardAdvisor",
+            "googleGenAiClient",
+            "chatClient"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "chatMemory",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "safeGuardAdvisor",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "googleGenAiClient",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "chatClient",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "AiConfig",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "chatMemory",
+          "callee": "MessageWindowChatMemory.builder()\r\n                .chatMemoryRepository(new InMemoryChatMemoryRepository())\r\n                .maxMessages(20).build",
+          "lineNumber": 24
+        },
+        {
+          "caller": "chatMemory",
+          "callee": "MessageWindowChatMemory.builder()\r\n                .chatMemoryRepository(new InMemoryChatMemoryRepository()).maxMessages",
+          "lineNumber": 24
+        },
+        {
+          "caller": "chatMemory",
+          "callee": "MessageWindowChatMemory.builder().chatMemoryRepository",
+          "lineNumber": 24
+        },
+        {
+          "caller": "chatMemory",
+          "callee": "MessageWindowChatMemory.builder",
+          "lineNumber": 24
+        },
+        {
+          "caller": "chatMemory",
+          "callee": "new InMemoryChatMemoryRepository",
+          "lineNumber": 25
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "List.of",
+          "lineNumber": 32
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "SafeGuardAdvisor.builder()\r\n                .sensitiveWords(sensitiveWords)\r\n                .failureResponse(\"Xin lỗi, yêu cầu của bạn chứa nội dung không phù hợp hoặc vi phạm chính sách bảo mật của FinFlow.\")\r\n                .order(0).build",
+          "lineNumber": 42
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "SafeGuardAdvisor.builder()\r\n                .sensitiveWords(sensitiveWords)\r\n                .failureResponse(\"Xin lỗi, yêu cầu của bạn chứa nội dung không phù hợp hoặc vi phạm chính sách bảo mật của FinFlow.\").order",
+          "lineNumber": 42
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "SafeGuardAdvisor.builder()\r\n                .sensitiveWords(sensitiveWords).failureResponse",
+          "lineNumber": 42
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "SafeGuardAdvisor.builder().sensitiveWords",
+          "lineNumber": 42
+        },
+        {
+          "caller": "safeGuardAdvisor",
+          "callee": "SafeGuardAdvisor.builder",
+          "lineNumber": 42
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "env.getProperty",
+          "lineNumber": 51
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "Client.builder()\r\n                .apiKey(key)\r\n                .httpOptions(HttpOptions.builder()\r\n                        .timeout(25_000)\r\n                        .retryOptions(HttpRetryOptions.builder()\r\n                                .attempts(1)\r\n                                .build())\r\n                        .build()).build",
+          "lineNumber": 52
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "Client.builder()\r\n                .apiKey(key).httpOptions",
+          "lineNumber": 52
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "Client.builder().apiKey",
+          "lineNumber": 52
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "Client.builder",
+          "lineNumber": 52
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpOptions.builder()\r\n                        .timeout(25_000)\r\n                        .retryOptions(HttpRetryOptions.builder()\r\n                                .attempts(1)\r\n                                .build()).build",
+          "lineNumber": 54
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpOptions.builder()\r\n                        .timeout(25_000).retryOptions",
+          "lineNumber": 54
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpOptions.builder().timeout",
+          "lineNumber": 54
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpOptions.builder",
+          "lineNumber": 54
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpRetryOptions.builder()\r\n                                .attempts(1).build",
+          "lineNumber": 56
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpRetryOptions.builder().attempts",
+          "lineNumber": 56
+        },
+        {
+          "caller": "googleGenAiClient",
+          "callee": "HttpRetryOptions.builder",
+          "lineNumber": 56
+        },
+        {
+          "caller": "chatClient",
+          "callee": "ChatClient.builder(chatModel)\r\n                .defaultAdvisors(new SimpleLoggerAdvisor()).build",
+          "lineNumber": 66
+        },
+        {
+          "caller": "chatClient",
+          "callee": "ChatClient.builder(chatModel).defaultAdvisors",
+          "lineNumber": 66
+        },
+        {
+          "caller": "chatClient",
+          "callee": "ChatClient.builder",
+          "lineNumber": 66
+        },
+        {
+          "caller": "chatClient",
+          "callee": "new SimpleLoggerAdvisor",
+          "lineNumber": 67
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 4,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "cloudinary",
+          "startLine": 18,
+          "endLine": 26,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "CloudinaryConfig",
+          "startLine": 9,
+          "endLine": 27,
+          "methods": [
+            "cloudinary"
+          ],
+          "properties": [
+            "cloudName",
+            "apiKey",
+            "apiSecret"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "cloudinary",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "CloudinaryConfig",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "cloudinary",
+          "callee": "new Cloudinary",
+          "lineNumber": 20
+        },
+        {
+          "caller": "cloudinary",
+          "callee": "ObjectUtils.asMap",
+          "lineNumber": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 112,
+      "nonEmptyLines": 104,
+      "functions": [
+        {
+          "name": "securityFilterChain",
+          "startLine": 49,
+          "endLine": 79,
+          "params": [
+            "http"
+          ]
+        },
+        {
+          "name": "jwtAuthenticationConverter",
+          "startLine": 80,
+          "endLine": 87,
+          "params": []
+        },
+        {
+          "name": "jwtDecoder",
+          "startLine": 88,
+          "endLine": 94,
+          "params": []
+        },
+        {
+          "name": "corsConfigurationSource",
+          "startLine": 95,
+          "endLine": 107,
+          "params": []
+        },
+        {
+          "name": "passwordEncoder",
+          "startLine": 108,
+          "endLine": 111,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "SecurityConfig",
+          "startLine": 28,
+          "endLine": 112,
+          "methods": [
+            "securityFilterChain",
+            "jwtAuthenticationConverter",
+            "jwtDecoder",
+            "corsConfigurationSource",
+            "passwordEncoder"
+          ],
+          "properties": [
+            "PUBLIC_ENDPOINTS",
+            "PUBLIC_GET_ENDPOINTS",
+            "jwtSignerKey",
+            "customJwtDecoder",
+            "allowedOrigins"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "securityFilterChain",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "corsConfigurationSource",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "SecurityConfig",
+          "line": 28,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "securityFilterChain",
+          "callee": "http.cors",
+          "lineNumber": 51
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "cors.configurationSource",
+          "lineNumber": 51
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "corsConfigurationSource",
+          "lineNumber": 51
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "http.authorizeHttpRequests",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll()\r\n                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()\r\n                .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()\r\n                .anyRequest().authenticated",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll()\r\n                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()\r\n                .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll().anyRequest",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll()\r\n                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()\r\n                .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll()\r\n                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll().requestMatchers",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll()\r\n                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll().requestMatchers",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()\r\n                .requestMatchers(\"/ws/**\").permitAll",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll().requestMatchers",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests\r\n                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "requests.dispatcherTypeMatchers",
+          "lineNumber": 52
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "http.oauth2ResourceServer",
+          "lineNumber": 58
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "oauth2\r\n                .bearerTokenResolver(request -> {\r\n                    String authHeader = request.getHeader(\"Authorization\");\r\n                    if (authHeader != null && authHeader.startsWith(\"Bearer \")) {\r\n                        return authHeader.substring(7);\r\n                    }\r\n                    if (request.getCookies() != null) {\r\n                        for (var cookie : request.getCookies()) {\r\n                            if (\"accessToken\".equals(cookie.getName())) {\r\n                                return cookie.getValue();\r\n                            }\r\n                        }\r\n                    }\r\n                    return null;\r\n                })\r\n                .jwt(jwt -> jwt.decoder(customJwtDecoder)\r\n                        .jwtAuthenticationConverter(jwtAuthenticationConverter())).authenticationEntryPoint",
+          "lineNumber": 58
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "oauth2\r\n                .bearerTokenResolver(request -> {\r\n                    String authHeader = request.getHeader(\"Authorization\");\r\n                    if (authHeader != null && authHeader.startsWith(\"Bearer \")) {\r\n                        return authHeader.substring(7);\r\n                    }\r\n                    if (request.getCookies() != null) {\r\n                        for (var cookie : request.getCookies()) {\r\n                            if (\"accessToken\".equals(cookie.getName())) {\r\n                                return cookie.getValue();\r\n                            }\r\n                        }\r\n                    }\r\n                    return null;\r\n                }).jwt",
+          "lineNumber": 58
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "oauth2.bearerTokenResolver",
+          "lineNumber": 58
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "request.getHeader",
+          "lineNumber": 60
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "authHeader.startsWith",
+          "lineNumber": 61
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "authHeader.substring",
+          "lineNumber": 62
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "request.getCookies",
+          "lineNumber": 64
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "request.getCookies",
+          "lineNumber": 65
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "\"accessToken\".equals",
+          "lineNumber": 66
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "cookie.getName",
+          "lineNumber": 66
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "cookie.getValue",
+          "lineNumber": 67
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "jwt.decoder(customJwtDecoder).jwtAuthenticationConverter",
+          "lineNumber": 73
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "jwt.decoder",
+          "lineNumber": 73
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "jwtAuthenticationConverter",
+          "lineNumber": 74
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "new JwtAuthenticationEntryPoint",
+          "lineNumber": 75
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "http.csrf",
+          "lineNumber": 77
+        },
+        {
+          "caller": "securityFilterChain",
+          "callee": "http.build",
+          "lineNumber": 78
+        },
+        {
+          "caller": "jwtAuthenticationConverter",
+          "callee": "new JwtGrantedAuthoritiesConverter",
+          "lineNumber": 82
+        },
+        {
+          "caller": "jwtAuthenticationConverter",
+          "callee": "jwtGrantedAuthoritiesConverter.setAuthorityPrefix",
+          "lineNumber": 83
+        },
+        {
+          "caller": "jwtAuthenticationConverter",
+          "callee": "new JwtAuthenticationConverter",
+          "lineNumber": 84
+        },
+        {
+          "caller": "jwtAuthenticationConverter",
+          "callee": "jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter",
+          "lineNumber": 85
+        },
+        {
+          "caller": "jwtDecoder",
+          "callee": "new SecretKeySpec",
+          "lineNumber": 90
+        },
+        {
+          "caller": "jwtDecoder",
+          "callee": "jwtSignerKey.getBytes",
+          "lineNumber": 90
+        },
+        {
+          "caller": "jwtDecoder",
+          "callee": "NimbusJwtDecoder.withSecretKey(secretKey)\r\n                .macAlgorithm(MacAlgorithm.HS512).build",
+          "lineNumber": 91
+        },
+        {
+          "caller": "jwtDecoder",
+          "callee": "NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm",
+          "lineNumber": 91
+        },
+        {
+          "caller": "jwtDecoder",
+          "callee": "NimbusJwtDecoder.withSecretKey",
+          "lineNumber": 91
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "new CorsConfiguration",
+          "lineNumber": 97
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "corsConfiguration.setAllowedOrigins",
+          "lineNumber": 98
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "corsConfiguration.addAllowedMethod",
+          "lineNumber": 100
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "corsConfiguration.addAllowedHeader",
+          "lineNumber": 101
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "corsConfiguration.setAllowCredentials",
+          "lineNumber": 102
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "new UrlBasedCorsConfigurationSource",
+          "lineNumber": 104
+        },
+        {
+          "caller": "corsConfigurationSource",
+          "callee": "source.registerCorsConfiguration",
+          "lineNumber": 105
+        },
+        {
+          "caller": "passwordEncoder",
+          "callee": "new BCryptPasswordEncoder",
+          "lineNumber": 110
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 5,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 15,
+      "classes": [
+        {
+          "name": "ResendOtpRequest",
+          "startLine": 8,
+          "endLine": 18,
+          "methods": [],
+          "properties": [
+            "email"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ResendOtpRequest",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 20,
+      "nonEmptyLines": 17,
+      "classes": [
+        {
+          "name": "VerifyOtpRequest",
+          "startLine": 8,
+          "endLine": 20,
+          "methods": [],
+          "properties": [
+            "email",
+            "otp"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "VerifyOtpRequest",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 20,
+      "classes": [
+        {
+          "name": "SavingDepositRequest",
+          "startLine": 10,
+          "endLine": 22,
+          "methods": [],
+          "properties": [
+            "walletId",
+            "amount",
+            "note"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingDepositRequest",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 16,
+      "nonEmptyLines": 14,
+      "classes": [
+        {
+          "name": "SavingFulfillRequest",
+          "startLine": 7,
+          "endLine": 16,
+          "methods": [],
+          "properties": [
+            "categoryId",
+            "note"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingFulfillRequest",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 29,
+      "nonEmptyLines": 27,
+      "classes": [
+        {
+          "name": "SavingGoalRequest",
+          "startLine": 11,
+          "endLine": 29,
+          "methods": [],
+          "properties": [
+            "name",
+            "targetAmount",
+            "targetDate",
+            "color",
+            "icon",
+            "sourceWalletId",
+            "initialAmount"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingGoalRequest",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 25,
+      "nonEmptyLines": 23,
+      "classes": [
+        {
+          "name": "SavingGoalUpdateRequest",
+          "startLine": 11,
+          "endLine": 25,
+          "methods": [],
+          "properties": [
+            "name",
+            "targetAmount",
+            "targetDate",
+            "color",
+            "icon"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingGoalUpdateRequest",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 20,
+      "classes": [
+        {
+          "name": "SavingWithdrawRequest",
+          "startLine": 10,
+          "endLine": 22,
+          "methods": [],
+          "properties": [
+            "walletId",
+            "amount",
+            "note"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingWithdrawRequest",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 18,
+      "classes": [
+        {
+          "name": "TransactionUpdateRequest",
+          "startLine": 9,
+          "endLine": 21,
+          "methods": [],
+          "properties": [
+            "categoryId",
+            "transactionDate",
+            "note",
+            "imageUrl",
+            "walletId",
+            "amount"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionUpdateRequest",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "classes": [
+        {
+          "name": "TransferRequest",
+          "startLine": 12,
+          "endLine": 27,
+          "methods": [],
+          "properties": [
+            "sourceWalletId",
+            "destinationWalletId",
+            "amount",
+            "transactionDate",
+            "note"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransferRequest",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 19,
+      "classes": [
+        {
+          "name": "TransferUpdateRequest",
+          "startLine": 10,
+          "endLine": 22,
+          "methods": [],
+          "properties": [
+            "sourceWalletId",
+            "destinationWalletId",
+            "amount",
+            "transactionDate",
+            "note"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransferUpdateRequest",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/enums/Role.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 6,
+      "nonEmptyLines": 5,
+      "classes": [
+        {
+          "name": "Role",
+          "startLine": 3,
+          "endLine": 6,
+          "methods": [],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Role",
+          "line": 3,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 153,
+      "nonEmptyLines": 146,
+      "functions": [
+        {
+          "name": "deterministicId",
+          "startLine": 26,
+          "endLine": 28,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "run",
+          "startLine": 30,
+          "endLine": 152,
+          "params": [
+            "args"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "FinFlowKnowledgeSeeder",
+          "startLine": 18,
+          "endLine": 153,
+          "methods": [
+            "deterministicId",
+            "run"
+          ],
+          "properties": [
+            "vectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "run",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "FinFlowKnowledgeSeeder",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "deterministicId",
+          "callee": "UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString",
+          "lineNumber": 27
+        },
+        {
+          "caller": "deterministicId",
+          "callee": "UUID.nameUUIDFromBytes",
+          "lineNumber": 27
+        },
+        {
+          "caller": "deterministicId",
+          "callee": "key.getBytes",
+          "lineNumber": 27
+        },
+        {
+          "caller": "run",
+          "callee": "List.of",
+          "lineNumber": 33
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 34
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 35
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 46
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 48
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 49
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 59
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 61
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 62
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 70
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 72
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 73
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 80
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 82
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 83
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 93
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 95
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 96
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 104
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 106
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 107
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 113
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 115
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 116
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 123
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 125
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 126
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 133
+        },
+        {
+          "caller": "run",
+          "callee": "new Document",
+          "lineNumber": 135
+        },
+        {
+          "caller": "run",
+          "callee": "deterministicId",
+          "lineNumber": 136
+        },
+        {
+          "caller": "run",
+          "callee": "Map.of",
+          "lineNumber": 143
+        },
+        {
+          "caller": "run",
+          "callee": "vectorStore.add",
+          "lineNumber": 147
+        },
+        {
+          "caller": "run",
+          "callee": "log.info",
+          "lineNumber": 148
+        },
+        {
+          "caller": "run",
+          "callee": "knowledgeDocs.size",
+          "lineNumber": 148
+        },
+        {
+          "caller": "run",
+          "callee": "log.warn",
+          "lineNumber": 150
+        },
+        {
+          "caller": "run",
+          "callee": "e.getMessage",
+          "lineNumber": 150
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "initialize",
+          "startLine": 13,
+          "endLine": 17,
+          "params": [
+            "constraintAnnotation"
+          ]
+        },
+        {
+          "name": "isValid",
+          "startLine": 19,
+          "endLine": 25,
+          "params": [
+            "localDate",
+            "constraintValidatorContext"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "DobValidator",
+          "startLine": 10,
+          "endLine": 27,
+          "methods": [
+            "initialize",
+            "isValid"
+          ],
+          "properties": [
+            "min"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "initialize",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "isValid",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "DobValidator",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "initialize",
+          "callee": "ConstraintValidator.initialize",
+          "lineNumber": 15
+        },
+        {
+          "caller": "initialize",
+          "callee": "constraintAnnotation.min",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isValid",
+          "callee": "Objects.isNull",
+          "lineNumber": 21
+        },
+        {
+          "caller": "isValid",
+          "callee": "ChronoUnit.YEARS.between",
+          "lineNumber": 23
+        },
+        {
+          "caller": "isValid",
+          "callee": "LocalDate.now",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/resources/application-prod.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 5,
+      "nonEmptyLines": 4,
+      "sections": [
+        {
+          "heading": "jwt",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/resources/application.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 125,
+      "nonEmptyLines": 110,
+      "sections": [
+        {
+          "heading": "spring",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "cloudinary",
+          "level": 1,
+          "line": 78
+        },
+        {
+          "heading": "server",
+          "level": 1,
+          "line": 84
+        },
+        {
+          "heading": "jwt",
+          "level": 1,
+          "line": 90
+        },
+        {
+          "heading": "cors",
+          "level": 1,
+          "line": 96
+        },
+        {
+          "heading": "springdoc",
+          "level": 1,
+          "line": 104
+        },
+        {
+          "heading": "logging",
+          "level": 1,
+          "line": 112
+        },
+        {
+          "heading": "outbound",
+          "level": 1,
+          "line": 120
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 13,
+      "nonEmptyLines": 9,
+      "functions": [
+        {
+          "name": "contextLoads",
+          "startLine": 9,
+          "endLine": 11,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "BackendApplicationTests",
+          "startLine": 6,
+          "endLine": 13,
+          "methods": [
+            "contextLoads"
+          ],
+          "properties": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/breadcrumb.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 124,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "Breadcrumb",
+          "startLine": 7,
+          "endLine": 16,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "BreadcrumbList",
+          "startLine": 18,
+          "endLine": 29,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "BreadcrumbItem",
+          "startLine": 31,
+          "endLine": 39,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "BreadcrumbLink",
+          "startLine": 41,
+          "endLine": 59,
+          "params": [
+            "{\n  className,\n  render,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "BreadcrumbPage",
+          "startLine": 61,
+          "endLine": 72,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "BreadcrumbSeparator",
+          "startLine": 74,
+          "endLine": 92,
+          "params": [
+            "{\n  children,\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "BreadcrumbEllipsis",
+          "startLine": 94,
+          "endLine": 114,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Breadcrumb",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbList",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbItem",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbLink",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbPage",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbSeparator",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "BreadcrumbEllipsis",
+          "line": 116,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Breadcrumb",
+          "callee": "cn",
+          "lineNumber": 12
+        },
+        {
+          "caller": "BreadcrumbList",
+          "callee": "cn",
+          "lineNumber": 22
+        },
+        {
+          "caller": "BreadcrumbItem",
+          "callee": "cn",
+          "lineNumber": 35
+        },
+        {
+          "caller": "BreadcrumbLink",
+          "callee": "useRender",
+          "lineNumber": 46
+        },
+        {
+          "caller": "BreadcrumbLink",
+          "callee": "mergeProps",
+          "lineNumber": 48
+        },
+        {
+          "caller": "BreadcrumbLink",
+          "callee": "cn",
+          "lineNumber": 50
+        },
+        {
+          "caller": "BreadcrumbPage",
+          "callee": "cn",
+          "lineNumber": 68
+        },
+        {
+          "caller": "BreadcrumbSeparator",
+          "callee": "cn",
+          "lineNumber": 84
+        },
+        {
+          "caller": "BreadcrumbEllipsis",
+          "callee": "cn",
+          "lineNumber": 103
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 7,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    }
+  ]
+}

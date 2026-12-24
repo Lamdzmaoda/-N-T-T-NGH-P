@@ -78,32 +78,32 @@ export const TransactionTrashDialog = ({
               return (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3"
                 >
-                  <div className="flex flex-col min-w-0">
+                  <div className="flex min-w-0 flex-col">
                     <div className="flex items-center gap-1.5">
                       {isTransfer && (
-                        <ArrowLeftRight className="size-3.5 text-blue-600 shrink-0" />
+                        <ArrowLeftRight className="size-3.5 shrink-0 text-primary" />
                       )}
-                      <span className="text-xs font-bold text-slate-900 truncate">
+                      <span className="truncate text-xs font-bold text-foreground">
                         {tx.note || tx.categoryName || "Giao dịch đã xóa"}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 mt-0.5">
+                    <span className="mt-0.5 text-[11px] text-muted-foreground">
                       {tx.walletName} •{" "}
                       {new Date(tx.transactionDate).toLocaleDateString("vi-VN")}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex shrink-0 items-center gap-3">
                     <span
                       className={cn(
-                        "text-xs font-extrabold",
+                        "text-xs font-extrabold tabular-nums",
                         isTransfer
-                          ? "text-blue-600"
+                          ? "text-primary"
                           : isIncome
-                          ? "text-emerald-600"
-                          : "text-rose-600"
+                          ? "text-success"
+                          : "text-destructive"
                       )}
                     >
                       {isIncome ? "+" : isTransfer ? "" : "-"}
@@ -118,9 +118,9 @@ export const TransactionTrashDialog = ({
                         disabled={submitting}
                         onClick={() => restoreTransaction(tx.id)}
                         title="Khôi phục"
-                        className="h-7 px-2 text-xs text-blue-600 border-blue-200 hover:bg-blue-50"
+                        className="h-7 border-primary/30 px-2 text-xs text-primary hover:bg-primary/10"
                       >
-                        <RotateCcw className="size-3 mr-1" /> Khôi phục
+                        <RotateCcw className="mr-1 size-3" /> Khôi phục
                       </Button>
                       <Button
                         type="button"
@@ -129,7 +129,7 @@ export const TransactionTrashDialog = ({
                         disabled={submitting}
                         onClick={() => handlePermanentDelete(tx.id)}
                         title="Xóa vĩnh viễn"
-                        className="h-7 w-7 p-0 text-rose-600 hover:bg-rose-50"
+                        className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -141,13 +141,8 @@ export const TransactionTrashDialog = ({
           )}
         </div>
 
-        <DialogFooter className="pt-2 border-t border-slate-100">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="border-slate-200 text-slate-700"
-          >
+        <DialogFooter className="border-t border-border pt-2">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Đóng
           </Button>
         </DialogFooter>

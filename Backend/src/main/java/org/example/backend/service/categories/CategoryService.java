@@ -126,6 +126,15 @@ public class CategoryService {
             categoryRepository.save(category);
         }
     }
+    // Lấy danh sách danh mục cá nhân đã bị ẩn (thùng rác)
+    public List<CategoryResponse> getTrashCategories() {
+        var user = authenticationService.getUserByContext();
+        return categoryRepository.findByUserIdAndIsDefaultFalseAndIsActiveFalseOrderByNameAsc(user.getId())
+                .stream()
+                .map(categoryMapper::toCategoryResponse)
+                .toList();
+    }
+
     // 2. User Khôi phục danh mục đã ẩn
     public void restoreCategory(String id) {
         var user = authenticationService.getUserByContext();

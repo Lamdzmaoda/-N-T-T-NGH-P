@@ -160,18 +160,25 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
-    @PostAuthorize("returnObject.username == authentication.name")
+    @PreAuthorize("isAuthenticated()")
+    @Transactional
     public void updatePassword(ChangePasswordRequest request){
         var user = authenticationService.getUserByContext();
 
-        if(!passwordEncoder.matches(request.getOldPassword(), user.getPassword()))
+        if (!passwordEncoder.matches(
+                request.getOldPassword(), user.getPassword())) {
             throw new AppException(ErrorCode.OLD_PASSWORD_INCORRECT);
-        if(passwordEncoder.matches(request.getNewPassword(), user.getPassword())){
+        }
+
+        if (passwordEncoder.matches(
+                request.getNewPassword(), user.getPassword())) {
             throw new AppException(ErrorCode.PASSWORD_SAME_AS_OLD);
         }
-        if(!request.getNewPassword().equals(request.getConfirmPassword())){
+
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new AppException(ErrorCode.PASSWORD_NOT_MATCH);
         }
+
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }

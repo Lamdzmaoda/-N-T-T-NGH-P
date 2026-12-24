@@ -1,0 +1,764 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "type": "file",
+      "name": "CategoriesPage.tsx",
+      "filePath": "Frontend/src/pages/User/CategoriesPage.tsx",
+      "summary": "Trang Danh mục của người dùng: tab Thu/Chi, tìm kiếm tức thời, phân trang phía client với chọn số dòng mỗi trang, thẻ thống kê và dialog tạo/sửa/xoá danh mục qua useCategoryStore.",
+      "tags": [
+        "page",
+        "category",
+        "pagination",
+        "client-side-pagination",
+        "crud"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "type": "file",
+      "name": "TransactionsPage.tsx",
+      "filePath": "Frontend/src/pages/User/TransactionsPage.tsx",
+      "summary": "Trang quản lý giao dịch: thanh lọc nâng cao, bảng giao dịch phân trang server-side, các dialog thêm/sửa/chi tiết, thùng rác và xuất Excel thông qua useTransactionStore.",
+      "tags": [
+        "page",
+        "transaction",
+        "pagination",
+        "server-side-pagination",
+        "crud"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "type": "file",
+      "name": "WalletsPage.tsx",
+      "filePath": "Frontend/src/pages/User/WalletsPage.tsx",
+      "summary": "Trang Ví của tôi: thẻ tổng tài sản, tab lọc theo loại ví, lưới WalletCard (loại trừ ví đã gắn mục tiêu tiết kiệm) cùng các dialog tạo/sửa/xoá ví và xử lý includeInTotal.",
+      "tags": [
+        "page",
+        "wallet",
+        "savings",
+        "dashboard",
+        "crud"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/services/categoryService.ts",
+      "type": "file",
+      "name": "categoryService.ts",
+      "filePath": "Frontend/src/services/categoryService.ts",
+      "summary": "Lớp service gọi REST API /categories cho cả người dùng và admin: lấy danh sách, tạo/cập nhật, xoá mềm, khôi phục, ẩn-hiện và xoá vĩnh viễn danh mục; luôn bóc res.data.result từ ApiResponse.",
+      "tags": [
+        "service",
+        "api-client",
+        "category",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/services/savingsService.ts",
+      "type": "file",
+      "name": "savingsService.ts",
+      "filePath": "Frontend/src/services/savingsService.ts",
+      "summary": "Service REST cho mục tiêu tiết kiệm (/savings-goals): liệt kê có AbortSignal, tạo, sửa, nạp/rút tiền và xoá mục tiêu; đồng thời export các type SavingGoal, SavingStatus và SavingGoalInput dùng chung.",
+      "tags": [
+        "service",
+        "api-client",
+        "savings",
+        "data-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/services/walletService.ts",
+      "type": "file",
+      "name": "walletService.ts",
+      "filePath": "Frontend/src/services/walletService.ts",
+      "summary": "Service REST cho ví (/wallets): lấy tổng số dư, danh sách ví của tôi, chi tiết ví, tạo, cập nhật, đảo trạng thái tính vào tổng (transferState) và xoá ví.",
+      "tags": [
+        "service",
+        "api-client",
+        "wallet",
+        "crud"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "file",
+      "name": "useCategoryStore.ts",
+      "filePath": "Frontend/src/stores/useCategoryStore.ts",
+      "summary": "Zustand store quản lý danh mục: cache danh sách với cờ force, quản lý loading/submitting và phát toast thành công/thất bại cho các thao tác tạo, cập nhật, xoá danh mục.",
+      "tags": [
+        "store",
+        "zustand",
+        "category",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "file",
+      "name": "useTransactionStore.ts",
+      "filePath": "Frontend/src/stores/useTransactionStore.ts",
+      "summary": "Zustand store trung tâm của giao dịch: giữ bộ lọc và trang hiện tại (phân trang server-side), giao dịch gần đây, thùng rác; xử lý CRUD, chuyển tiền, khôi phục/xoá vĩnh viễn và xuất Excel, đồng bộ lại ví cùng tổng số dư sau mỗi thao tác.",
+      "tags": [
+        "store",
+        "zustand",
+        "transaction",
+        "state-management",
+        "filtering"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "file",
+      "name": "useWalletStore.ts",
+      "filePath": "Frontend/src/stores/useWalletStore.ts",
+      "summary": "Zustand store quản lý ví và tổng tài sản: tải danh sách ví/tổng số dư, tạo, cập nhật, xoá và bật-tắt includeInTotal, tự refresh ví + tổng số dư sau mỗi thay đổi.",
+      "tags": [
+        "store",
+        "zustand",
+        "wallet",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/types/category.ts",
+      "type": "file",
+      "name": "category.ts",
+      "filePath": "Frontend/src/types/category.ts",
+      "summary": "Định nghĩa kiểu dữ liệu danh mục dùng chung: CategoryType (EXPENSE/INCOME), Category (kèm icon, color, isDefault, isActive) và CategoryRequest cho payload tạo/cập nhật.",
+      "tags": [
+        "type-definition",
+        "category",
+        "data-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/types/transaction.ts",
+      "type": "file",
+      "name": "transaction.ts",
+      "filePath": "Frontend/src/types/transaction.ts",
+      "summary": "Định nghĩa hợp đồng dữ liệu giao dịch: Transaction (kèm thông tin ví, danh mục, balanceAfter), các request tạo/cập nhật/chuyển khoản và TransactionFilterParams cho bộ lọc phân trang.",
+      "tags": [
+        "type-definition",
+        "transaction",
+        "data-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/types/wallet.ts",
+      "type": "file",
+      "name": "wallet.ts",
+      "filePath": "Frontend/src/types/wallet.ts",
+      "summary": "Định nghĩa kiểu ví: WalletType (CASH/BANK/E_WALLET/CREDIT/SAVING), Wallet, TotalBalanceResponse cùng request tạo/cập nhật ví dùng xuyên suốt service, store và component.",
+      "tags": [
+        "type-definition",
+        "wallet",
+        "data-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/CategoriesPage.tsx:CategoriesPage",
+      "type": "function",
+      "name": "CategoriesPage",
+      "filePath": "Frontend/src/pages/User/CategoriesPage.tsx",
+      "lineRange": [
+        35,
+        322
+      ],
+      "summary": "Page component danh mục người dùng: lọc theo tab/keyword, tính phân trang client-side (pageSize, currentPage, tổng trang), render lưới CategoryCard cùng skeleton loading và các dialog tạo/sửa/xoá.",
+      "tags": [
+        "page",
+        "category",
+        "client-side-pagination",
+        "filtering"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/TransactionsPage.tsx:TransactionsPage",
+      "type": "function",
+      "name": "TransactionsPage",
+      "filePath": "Frontend/src/pages/User/TransactionsPage.tsx",
+      "lineRange": [
+        24,
+        206
+      ],
+      "summary": "Page component giao dịch: tải dữ liệu khi mount, memo hoá cấu hình cột, định dạng tiền tệ, xử lý xoá/xem chi tiết/chỉnh sửa và điều khiển các dialog thêm, sửa, chi tiết, thùng rác.",
+      "tags": [
+        "page",
+        "transaction",
+        "crud",
+        "layout"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/WalletsPage.tsx:WalletsPage",
+      "type": "function",
+      "name": "WalletsPage",
+      "filePath": "Frontend/src/pages/User/WalletsPage.tsx",
+      "lineRange": [
+        37,
+        273
+      ],
+      "summary": "Page component ví: tải ví và tổng số dư, gọi useRequest lấy mục tiêu tiết kiệm để loại các ví đã liên kết, memo hoá tổng tài sản định dạng tiền và render tab, lưới WalletCard, skeleton cùng các dialog.",
+      "tags": [
+        "page",
+        "wallet",
+        "savings",
+        "dashboard"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/stores/useTransactionStore.ts:syncWalletAndTransactions",
+      "type": "function",
+      "name": "syncWalletAndTransactions",
+      "filePath": "Frontend/src/stores/useTransactionStore.ts",
+      "lineRange": [
+        21,
+        31
+      ],
+      "summary": "Helper chạy song song việc tải lại danh sách giao dịch, giao dịch gần đây, danh sách ví và tổng số dư sau mỗi thao tác thay đổi giao dịch.",
+      "tags": [
+        "utility",
+        "state-sync",
+        "store"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "function:Frontend/src/pages/User/CategoriesPage.tsx:CategoriesPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "function:Frontend/src/pages/User/TransactionsPage.tsx:TransactionsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "function:Frontend/src/pages/User/WalletsPage.tsx:WalletsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "function:Frontend/src/stores/useTransactionStore.ts:syncWalletAndTransactions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "function:Frontend/src/components/wallet/content/WalletCard.tsx:WalletCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx:WalletCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx:WalletDeleteDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx:WalletEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/app-sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/category/content/CategoryCard.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/components/ui/skeleton.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/CategoriesPage.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/app-sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/TransactionsPage.tsx",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/app-sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/ui/skeleton.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/services/savingsService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/WalletsPage.tsx",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/categoryService.ts",
+      "target": "file:Frontend/src/lib/axios.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/categoryService.ts",
+      "target": "file:Frontend/src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/categoryService.ts",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/savingsService.ts",
+      "target": "file:Frontend/src/lib/axios.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/savingsService.ts",
+      "target": "file:Frontend/src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/walletService.ts",
+      "target": "file:Frontend/src/lib/axios.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/walletService.ts",
+      "target": "file:Frontend/src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/services/walletService.ts",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useCategoryStore.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useCategoryStore.ts",
+      "target": "file:Frontend/src/services/categoryService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useCategoryStore.ts",
+      "target": "file:Frontend/src/types/store.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/services/transactionService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/types/store.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useTransactionStore.ts",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useWalletStore.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useWalletStore.ts",
+      "target": "file:Frontend/src/services/walletService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useWalletStore.ts",
+      "target": "file:Frontend/src/types/store.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useWalletStore.ts",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

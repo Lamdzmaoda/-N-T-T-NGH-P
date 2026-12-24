@@ -1,0 +1,924 @@
+{
+ "Backend/src/main/java/org/example/backend/entity/Transaction.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java",
+   "batchIndex": 2,
+   "symbols": [
+    "handleTransactionCreated",
+    "BudgetAlertListener"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createBudget",
+    "getBudgetProgress",
+    "updateBudget",
+    "deleteBudget",
+    "restoreBudget",
+    "permanentDeleteBudget",
+    "BudgetService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/entity/Wallet.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "batchIndex": 2,
+   "symbols": [
+    "AppException",
+    "AppException",
+    "getErrorCode",
+    "getData",
+    "setErrorCode",
+    "setData",
+    "AppException"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createDebtLoan",
+    "getSummary",
+    "getMyDebtLoans",
+    "getDebtLoanById",
+    "updateDebtLoan",
+    "recordRepayment",
+    "deleteDebtLoan",
+    "DebtLoanController"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanResponse"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createDebtLoan",
+    "getSummary",
+    "getMyDebtLoans",
+    "getDebtLoanById",
+    "updateDebtLoan",
+    "recordRepayment",
+    "deleteDebtLoan",
+    "DebtLoanController"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "chat",
+    "streamChat",
+    "getChatHistory",
+    "clearChatHistory",
+    "getQuota",
+    "scanReceipt",
+    "AiService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/enums/SavingGoalStatus.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "SavingGoalResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+   "batchIndex": 4,
+   "symbols": [
+    "SavingGoal"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/enums/TransactionType.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionFilterRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionFilterRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java",
+   "batchIndex": 2,
+   "symbols": [
+    "handleTransactionCreated",
+    "BudgetAlertListener"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createBudget",
+    "getBudgetProgress",
+    "updateBudget",
+    "deleteBudget",
+    "restoreBudget",
+    "permanentDeleteBudget",
+    "BudgetService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/enums/WalletType.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/wallet/WalletController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createWallet",
+    "getMyWallets",
+    "getMyWalletsByType",
+    "getTotalBalance",
+    "getWalletById",
+    "updateWallet",
+    "deleteWallet",
+    "restoreWallet",
+    "transferState",
+    "permanentDeleteWallet",
+    "WalletController"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletCreationRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletUpdateRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletResponse"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/event/createEvent/TransactionCreatedEvent.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java",
+   "batchIndex": 2,
+   "symbols": [
+    "handleTransactionCreated",
+    "BudgetAlertListener"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/exception/ErrorCode.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "batchIndex": 1,
+   "symbols": [
+    "fetchUserInfo",
+    "GoogleIdentityClient"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/configuration/JwtAuthenticationEntryPoint.java",
+   "batchIndex": 4,
+   "symbols": [
+    "commence",
+    "JwtAuthenticationEntryPoint"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "batchIndex": 2,
+   "symbols": [
+    "checkChatLimit",
+    "checkScanLimit",
+    "getQuotaStatus",
+    "AiRateLimiter"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "chat",
+    "streamChat",
+    "getChatHistory",
+    "clearChatHistory",
+    "getQuota",
+    "scanReceipt",
+    "AiService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createUser",
+    "getAllUsers",
+    "getUser",
+    "getMyInfo",
+    "updateUser",
+    "uploadAvatar",
+    "updatePassword",
+    "deleteUser",
+    "toggleUserStatus",
+    "getUsersWithFilters",
+    "UserService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createBudget",
+    "getBudgetProgress",
+    "updateBudget",
+    "deleteBudget",
+    "restoreBudget",
+    "permanentDeleteBudget",
+    "BudgetService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createCategory",
+    "getAllCategories",
+    "updateCategory",
+    "getAllCategoriesForAdmin",
+    "createSystemCategory",
+    "updateSystemCategory",
+    "deleteCategory",
+    "restoreCategory",
+    "toggleSystemCategoryStatus",
+    "permanentDeleteSystemCategory",
+    "CategoryService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "getMyNotifications",
+    "markAsRead",
+    "markAllAsRead",
+    "createNotification",
+    "NotificationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "uploadFile",
+    "uploadInvoice",
+    "CloudinaryService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/mapper/transaction/TransactionMapper.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionResponse"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletResponse"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "batchIndex": 2,
+   "symbols": [
+    "Category"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/configuration/ApplicationInitConfig.java",
+   "batchIndex": 1,
+   "symbols": [
+    "ApplicationInitConfig"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "chat",
+    "streamChat",
+    "getChatHistory",
+    "clearChatHistory",
+    "getQuota",
+    "scanReceipt",
+    "AiService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createBudget",
+    "getBudgetProgress",
+    "updateBudget",
+    "deleteBudget",
+    "restoreBudget",
+    "permanentDeleteBudget",
+    "BudgetService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createCategory",
+    "getAllCategories",
+    "updateCategory",
+    "getAllCategoriesForAdmin",
+    "createSystemCategory",
+    "updateSystemCategory",
+    "deleteCategory",
+    "restoreCategory",
+    "toggleSystemCategoryStatus",
+    "permanentDeleteSystemCategory",
+    "CategoryService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+   "batchIndex": 4,
+   "symbols": [
+    "SavingGoal"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java",
+   "batchIndex": 2,
+   "symbols": [
+    "handleTransactionCreated",
+    "BudgetAlertListener"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createBudget",
+    "getBudgetProgress",
+    "updateBudget",
+    "deleteBudget",
+    "restoreBudget",
+    "permanentDeleteBudget",
+    "BudgetService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "createCategory",
+    "getAllCategories",
+    "updateCategory",
+    "getAllCategoriesForAdmin",
+    "createSystemCategory",
+    "updateSystemCategory",
+    "deleteCategory",
+    "restoreCategory",
+    "toggleSystemCategoryStatus",
+    "permanentDeleteSystemCategory",
+    "CategoryService"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/ai/FinFlowAiTools.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/TransactionDraftDto.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionDraftDto"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "batchIndex": 2,
+   "symbols": [
+    "CategoryType"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "batchIndex": 2,
+   "symbols": [
+    "BudgetRepository"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/analytics/AnalyticsService.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/CashFlowResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "CashFlowResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/CategoryExpenseResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "CategoryExpenseResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/DashboardSummaryResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DashboardSummaryResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "batchIndex": 2,
+   "symbols": [
+    "Category"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/analytics/AnalyticsController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "getDashboardSummary",
+    "getCashFlow",
+    "getCategoryExpenses",
+    "AnalyticsController"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanUpdateRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanUpdateRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtRepaymentRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtRepaymentRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanDetailResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanDetailResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanSummaryResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtLoanSummaryResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtRepaymentResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "DebtRepaymentResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "batchIndex": 2,
+   "symbols": [
+    "Category"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "batchIndex": 2,
+   "symbols": [
+    "AppException",
+    "AppException",
+    "getErrorCode",
+    "getData",
+    "setErrorCode",
+    "setData",
+    "AppException"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createDebtLoan",
+    "getSummary",
+    "getMyDebtLoans",
+    "getDebtLoanById",
+    "updateDebtLoan",
+    "recordRepayment",
+    "deleteDebtLoan",
+    "DebtLoanController"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/saving/SavingGoalService.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "SavingGoalResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "batchIndex": 2,
+   "symbols": [
+    "Category"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+   "batchIndex": 4,
+   "symbols": [
+    "SavingGoal"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "batchIndex": 2,
+   "symbols": [
+    "AppException",
+    "AppException",
+    "getErrorCode",
+    "getData",
+    "setErrorCode",
+    "setData",
+    "AppException"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/saving/SavingGoalController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createGoal",
+    "getMyGoals",
+    "getGoalById",
+    "updateGoal",
+    "depositMoney",
+    "withdrawMoney",
+    "fulfillGoal",
+    "deleteGoal",
+    "SavingGoalController"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/transaction/TransactionService.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TransactionResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "batchIndex": 2,
+   "symbols": [
+    "Category"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "batchIndex": 2,
+   "symbols": [
+    "AppException",
+    "AppException",
+    "getErrorCode",
+    "getData",
+    "setErrorCode",
+    "setData",
+    "AppException"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/transaction/TransactionController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createTransaction",
+    "transferMoney",
+    "updateTransaction",
+    "updateTransfer",
+    "getRecentTransactions",
+    "deleteTransaction",
+    "getTrashTransactions",
+    "restoreTransaction",
+    "permanentDeleteTransaction",
+    "getTransactions",
+    "exportToExcel",
+    "TransactionController"
+   ]
+  }
+ ],
+ "Backend/src/main/java/org/example/backend/service/wallet/WalletService.java": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletCreationRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletUpdateRequest"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/TotalBalanceResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "TotalBalanceResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "batchIndex": 4,
+   "symbols": [
+    "WalletResponse"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "batchIndex": 2,
+   "symbols": [
+    "User"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "batchIndex": 2,
+   "symbols": [
+    "AppException",
+    "AppException",
+    "getErrorCode",
+    "getData",
+    "setErrorCode",
+    "setData",
+    "AppException"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "batchIndex": 2,
+   "symbols": [
+    "UserRepository"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "batchIndex": 2,
+   "symbols": [
+    "authenticate",
+    "introspect",
+    "logout",
+    "getUserByContext",
+    "outboundAuthenticate",
+    "refreshToken",
+    "extractUserIdFromToken",
+    "verifyEmailOtp",
+    "resendOtp",
+    "AuthenticationService"
+   ]
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/wallet/WalletController.java",
+   "batchIndex": 4,
+   "symbols": [
+    "createWallet",
+    "getMyWallets",
+    "getMyWalletsByType",
+    "getTotalBalance",
+    "getWalletById",
+    "updateWallet",
+    "deleteWallet",
+    "restoreWallet",
+    "transferState",
+    "permanentDeleteWallet",
+    "WalletController"
+   ]
+  }
+ ]
+}

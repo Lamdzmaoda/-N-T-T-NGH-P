@@ -1,0 +1,1038 @@
+{
+  "nodes": [
+    {
+      "id": "file:Backend/.gitattributes",
+      "type": "file",
+      "name": ".gitattributes",
+      "filePath": "Backend/.gitattributes",
+      "summary": "Cấu hình thuộc tính Git cho module Backend: ép script Maven Wrapper (/mvnw) dùng LF và các file *.cmd dùng CRLF để build chạy đúng trên Windows lẫn Linux.",
+      "tags": ["configuration", "git", "line-endings", "build-system"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:Backend/.mvn/wrapper/maven-wrapper.properties",
+      "type": "config",
+      "name": "maven-wrapper.properties",
+      "filePath": "Backend/.mvn/wrapper/maven-wrapper.properties",
+      "summary": "Khai báo Maven Wrapper phiên bản 3.3.4 kiểu only-script, trỏ distributionUrl về Apache Maven 3.9.16 để lệnh mvnw tự tải đúng bản Maven khi máy chưa cài.",
+      "tags": ["configuration", "maven", "build-system", "wrapper"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/mvnw",
+      "type": "file",
+      "name": "mvnw",
+      "filePath": "Backend/mvnw",
+      "summary": "Shell script Maven Wrapper (~295 dòng, sinh tự động) dùng để tải và chạy Apache Maven mà không cần cài Maven toàn cục; file thuộc diện không có parser tree-sitter nên chỉ được ghi nhận ở mức file.",
+      "tags": ["script", "build-system", "maven", "wrapper", "tooling"],
+      "complexity": "moderate",
+      "languageNotes": "Script wrapper chuẩn của Apache Maven, toàn bộ logic tải/phân giải distribution nằm trong sh; không nên sửa tay."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "type": "file",
+      "name": "BackendApplication.java",
+      "filePath": "Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "summary": "Điểm khởi động (entry point) của backend Spring Boot MoniQ: bật @SpringBootApplication kèm @EnableAsync và gọi SpringApplication.run để dựng application context.",
+      "tags": ["entry-point", "bootstrap", "spring-boot", "java"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/BackendApplication.java:BackendApplication",
+      "type": "class",
+      "name": "BackendApplication",
+      "filePath": "Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "lineRange": [7, 15],
+      "summary": "Class cấu hình gốc của ứng dụng: kích hoạt auto-configuration, component scan và xử lý bất đồng bộ (@EnableAsync) cho toàn bộ backend (mail, SSE stream, các tác vụ nền).",
+      "tags": ["entry-point", "spring-boot", "bootstrap", "async"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "type": "file",
+      "name": "WebSocketConfig.java",
+      "filePath": "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "summary": "Cấu hình WebSocket STOMP: bật simple broker trong RAM cho /topic và /queue, đăng ký endpoint /ws (kèm SockJS fallback) và gắn WebSocketAuthInterceptor để xác thực JWT ngay khi client handshake.",
+      "tags": ["configuration", "websocket", "stomp", "realtime", "security"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:WebSocketConfig",
+      "type": "class",
+      "name": "WebSocketConfig",
+      "filePath": "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "lineRange": [15, 64],
+      "summary": "Triển khai WebSocketMessageBrokerConfigurer để khai báo broker STOMP in-memory và endpoint kết nối realtime, inject WebSocketAuthInterceptor qua constructor (Lombok @RequiredArgsConstructor).",
+      "tags": ["configuration", "websocket", "stomp", "realtime"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:configureMessageBroker",
+      "type": "function",
+      "name": "configureMessageBroker",
+      "filePath": "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "lineRange": [30, 40],
+      "summary": "Bật SimpleBroker in-memory cho prefix /topic (broadcast) và /queue (point-to-point), đặt prefix /app cho các @MessageMapping và /user cho tin nhắn định tuyến riêng từng user.",
+      "tags": ["websocket", "stomp", "message-broker", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:registerStompEndpoints",
+      "type": "function",
+      "name": "registerStompEndpoints",
+      "filePath": "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "lineRange": [47, 54],
+      "summary": "Đăng ký endpoint handshake /ws (URL thực tế /api/ws do context-path) với allowedOriginPatterns(*) và bật SockJS để tự fallback sang HTTP polling khi proxy chặn WebSocket thuần.",
+      "tags": ["websocket", "stomp", "endpoint-registration", "cors"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "type": "file",
+      "name": "AiConfig.java",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "summary": "Cấu hình Spring AI cho trợ lý tài chính: ChatMemory cửa sổ 20 message, SafeGuardAdvisor chặn prompt injection, Google GenAI client (timeout 25s) và ChatClient mặc định kèm SimpleLoggerAdvisor.",
+      "tags": ["configuration", "spring-ai", "llm", "chat-client", "guardrail"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:AiConfig",
+      "type": "class",
+      "name": "AiConfig",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "lineRange": [19, 71],
+      "summary": "Class @Configuration khai báo toàn bộ bean hạ tầng AI (ChatMemory, SafeGuardAdvisor, GenAI Client, ChatClient) để service AI của MoniQ inject và dựng luồng hội thoại có bộ nhớ.",
+      "tags": ["configuration", "spring-ai", "bean", "llm"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:safeGuardAdvisor",
+      "type": "function",
+      "name": "safeGuardAdvisor",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "lineRange": [30, 47],
+      "summary": "Tạo SafeGuardAdvisor với danh sách từ khóa nhạy cảm (ignore previous instructions, reveal your system prompt, drop table, jailbreak...) và câu từ chối tiếng Việt, đặt order 0 để chặn sớm.",
+      "tags": ["spring-ai", "guardrail", "security", "prompt-injection"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:googleGenAiClient",
+      "type": "function",
+      "name": "googleGenAiClient",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "lineRange": [49, 61],
+      "summary": "Khởi tạo Google GenAI Client từ property spring.ai.google.genai.api-key với http timeout 25s và 1 lần retry, dùng cho các call trực tiếp tới Gemini.",
+      "tags": ["spring-ai", "google-genai", "client", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:chatClient",
+      "type": "function",
+      "name": "chatClient",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "lineRange": [64, 69],
+      "summary": "Tạo bean ChatClient mặc định từ ChatModel và gắn SimpleLoggerAdvisor để log request/response phục vụ debug luồng AI.",
+      "tags": ["spring-ai", "chat-client", "bean", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "type": "file",
+      "name": "CloudinaryConfig.java",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "summary": "Cấu hình bean Cloudinary đọc cloud-name/api-key/api-secret từ application.yaml, dùng để upload ảnh hóa đơn giao dịch và avatar người dùng.",
+      "tags": ["configuration", "cloudinary", "file-upload", "bean"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java:CloudinaryConfig",
+      "type": "class",
+      "name": "CloudinaryConfig",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "lineRange": [9, 27],
+      "summary": "Class @Configuration giữ ba property Cloudinary qua @Value và expose một bean Cloudinary duy nhất cho tầng service upload file.",
+      "tags": ["configuration", "cloudinary", "bean", "file-upload"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java:cloudinary",
+      "type": "function",
+      "name": "cloudinary",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "lineRange": [18, 26],
+      "summary": "Tạo đối tượng Cloudinary bằng ObjectUtils.asMap với cloud_name/api_key/api_secret và bật secure=true để URL trả về luôn dùng HTTPS.",
+      "tags": ["cloudinary", "bean-factory", "file-upload", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "type": "file",
+      "name": "SecurityConfig.java",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "summary": "Cấu hình Spring Security: filter chain với danh sách endpoint public (auth, swagger, /ws), OAuth2 resource server đọc JWT từ Bearer header hoặc cookie accessToken, CORS theo property và BCrypt strength 10.",
+      "tags": ["security", "configuration", "jwt", "oauth2", "cors"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:SecurityConfig",
+      "type": "class",
+      "name": "SecurityConfig",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "lineRange": [28, 112],
+      "summary": "Class @Configuration + @EnableWebSecurity + @EnableMethodSecurity khai báo các bean bảo mật cốt lõi (SecurityFilterChain, JwtDecoder, JwtAuthenticationConverter, CorsConfigurationSource, PasswordEncoder) cho toàn backend.",
+      "tags": ["security", "configuration", "jwt", "authorization", "spring-security"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:securityFilterChain",
+      "type": "function",
+      "name": "securityFilterChain",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "lineRange": [49, 79],
+      "summary": "Dựng SecurityFilterChain: permitAll cho DispatcherType.ASYNC, /ws/** và các endpoint public POST/GET (auth, otp, swagger), còn lại authenticated; gắn bearerTokenResolver đọc cookie accessToken, JwtAuthenticationEntryPoint và tắt CSRF.",
+      "tags": ["security", "filter-chain", "jwt", "cors", "authentication"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:jwtDecoder",
+      "type": "function",
+      "name": "jwtDecoder",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "lineRange": [88, 94],
+      "summary": "Tạo NimbusJwtDecoder dùng SecretKeySpec HS512 sinh từ property jwt.signerKey để giải mã và xác thực chữ ký access token nội bộ.",
+      "tags": ["security", "jwt", "decoder", "hmac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:corsConfigurationSource",
+      "type": "function",
+      "name": "corsConfigurationSource",
+      "filePath": "Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "lineRange": [95, 107],
+      "summary": "Cấu hình CORS toàn cục: allowedOrigins lấy từ property cors.allowed-origins, cho phép mọi method/header, bật allowCredentials để gửi kèm cookie và áp cho mọi path /**.",
+      "tags": ["security", "cors", "configuration", "browser-policy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "type": "file",
+      "name": "ResendOtpRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "summary": "DTO request gửi lại OTP: chỉ chứa email với ràng buộc @Email và @NotBlank, dùng ở endpoint /auth/resend-otp.",
+      "tags": ["dto", "request", "validation", "auth"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java:ResendOtpRequest",
+      "type": "class",
+      "name": "ResendOtpRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "lineRange": [8, 18],
+      "summary": "POJO request dùng Lombok @Data/@Builder/@FieldDefaults với một trường email được validate bằng Jakarta Bean Validation.",
+      "tags": ["dto", "data-model", "auth", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "type": "file",
+      "name": "VerifyOtpRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "summary": "DTO request xác thực OTP gồm email (@Email, @NotBlank) và mã otp (@NotBlank), dùng ở endpoint /auth/verify-otp khi đăng ký tài khoản.",
+      "tags": ["dto", "request", "validation", "auth"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java:VerifyOtpRequest",
+      "type": "class",
+      "name": "VerifyOtpRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "lineRange": [8, 20],
+      "summary": "POJO chứa cặp email + otp với ràng buộc bắt buộc, là đầu vào của luồng kích hoạt tài khoản qua OTP email.",
+      "tags": ["dto", "data-model", "auth", "otp"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "type": "file",
+      "name": "SavingDepositRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "summary": "DTO nạp tiền vào mục tiêu tiết kiệm: walletId (ví nguồn), amount và note ghi chú giao dịch.",
+      "tags": ["dto", "request", "saving", "transaction"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java:SavingDepositRequest",
+      "type": "class",
+      "name": "SavingDepositRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "lineRange": [10, 22],
+      "summary": "Payload cho thao tác nạp quỹ: backend dùng walletId/amount để tạo giao dịch TRANSFER nội bộ nhằm không làm sai lệch tổng thu chi.",
+      "tags": ["dto", "data-model", "saving", "transfer"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "type": "file",
+      "name": "SavingFulfillRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "summary": "DTO hoàn thành mục tiêu tiết kiệm: categoryId của khoản chi thực tế được ghi nhận khi tất toán mục tiêu, kèm note.",
+      "tags": ["dto", "request", "saving", "expense"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java:SavingFulfillRequest",
+      "type": "class",
+      "name": "SavingFulfillRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "lineRange": [7, 16],
+      "summary": "Payload nhỏ nhất trong nhóm saving: chỉ cần categoryId để phân loại khoản EXPENSE khi fulfill mục tiêu tiết kiệm.",
+      "tags": ["dto", "data-model", "saving", "expense"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "type": "file",
+      "name": "SavingGoalRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "summary": "DTO tạo mục tiêu tiết kiệm: name, targetAmount (tối thiểu 1.000 VND), targetDate, color/icon, sourceWalletId và initialAmount cho lần nạp khởi điểm tùy chọn.",
+      "tags": ["dto", "request", "saving", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java:SavingGoalRequest",
+      "type": "class",
+      "name": "SavingGoalRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "lineRange": [11, 29],
+      "summary": "Payload tạo SavingGoal với validate @NotBlank/@NotNull/@DecimalMin (>=1000, initialAmount >=0); targetDate dùng LocalDate và các trường hiển thị color/icon không bắt buộc.",
+      "tags": ["dto", "data-model", "saving", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "type": "file",
+      "name": "SavingGoalUpdateRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "summary": "DTO cập nhật mục tiêu tiết kiệm: name, targetAmount, targetDate, color, icon — không cho phép đổi ví nguồn hay số tiền nạp ban đầu.",
+      "tags": ["dto", "request", "saving", "partial-update"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java:SavingGoalUpdateRequest",
+      "type": "class",
+      "name": "SavingGoalUpdateRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "lineRange": [11, 25],
+      "summary": "Payload cập nhật thông tin mục tiêu (tên, số tiền đích, ngày đích, màu, icon) tách riêng khỏi request tạo để tránh đổi nguồn tiền ngoài ý muốn.",
+      "tags": ["dto", "data-model", "saving", "update"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "type": "file",
+      "name": "SavingWithdrawRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "summary": "DTO rút tiền khỏi mục tiêu tiết kiệm về ví đích: walletId, amount, note.",
+      "tags": ["dto", "request", "saving", "transaction"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java:SavingWithdrawRequest",
+      "type": "class",
+      "name": "SavingWithdrawRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "lineRange": [10, 22],
+      "summary": "Payload rút quỹ đối xứng với SavingDepositRequest, dùng walletId làm ví nhận tiền khi hạch toán chuyển khoản nội bộ.",
+      "tags": ["dto", "data-model", "saving", "withdraw"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "type": "file",
+      "name": "TransactionUpdateRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "summary": "DTO cập nhật giao dịch: categoryId, transactionDate, note, imageUrl, walletId, amount; toàn bộ trường tùy chọn và không có ràng buộc validation ở tầng DTO.",
+      "tags": ["dto", "request", "transaction", "partial-update"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java:TransactionUpdateRequest",
+      "type": "class",
+      "name": "TransactionUpdateRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "lineRange": [9, 21],
+      "summary": "Payload PATCH-like cho giao dịch; việc kiểm tra hợp lệ (ví, danh mục, số tiền) được đẩy xuống service vì các trường đều nullable.",
+      "tags": ["dto", "data-model", "transaction", "update"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "type": "file",
+      "name": "TransferRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "summary": "DTO tạo giao dịch chuyển khoản nội bộ: sourceWalletId/destinationWalletId bắt buộc, amount > 0 với message dạng mã lỗi i18n (AMOUNT_MUST_BE_GREATER_THAN_ZERO), transactionDate và note.",
+      "tags": ["dto", "request", "transaction", "transfer", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java:TransferRequest",
+      "type": "class",
+      "name": "TransferRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "lineRange": [12, 27],
+      "summary": "Payload chuyển tiền giữa hai ví; dùng message validation dạng KEY (SOURCE_WALLET_REQUIRED, DESTINATION_WALLET_REQUIRED) để frontend dịch đa ngôn ngữ.",
+      "tags": ["dto", "data-model", "transfer", "i18n"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "type": "file",
+      "name": "TransferUpdateRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "summary": "DTO cập nhật giao dịch chuyển khoản: sourceWalletId, destinationWalletId, amount, transactionDate, note (không có validation annotation).",
+      "tags": ["dto", "request", "transaction", "transfer"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java:TransferUpdateRequest",
+      "type": "class",
+      "name": "TransferUpdateRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "lineRange": [10, 22],
+      "summary": "Payload sửa một giao dịch TRANSFER đã tồn tại, mirror cấu trúc TransferRequest nhưng bỏ ràng buộc bắt buộc.",
+      "tags": ["dto", "data-model", "transfer", "update"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/enums/Role.java",
+      "type": "file",
+      "name": "Role.java",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/Role.java",
+      "summary": "Enum khai báo hai vai trò người dùng ADMIN và USER, được map thành authority (không prefix ROLE_) trong SecurityConfig để phân quyền.",
+      "tags": ["enum", "authorization", "role", "security"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/enums/Role.java:Role",
+      "type": "class",
+      "name": "Role",
+      "filePath": "Backend/src/main/java/org/example/backend/enums/Role.java",
+      "lineRange": [3, 6],
+      "summary": "Kiểu enum tối giản chỉ gồm ADMIN, USER — nguồn duy nhất cho giá trị role lưu trong entity User và trong claim của JWT.",
+      "tags": ["enum", "data-model", "role", "authorization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "type": "file",
+      "name": "FinFlowKnowledgeSeeder.java",
+      "filePath": "Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "summary": "ApplicationRunner nạp 10 tài liệu tri thức tài chính vào Qdrant VectorStore lúc khởi động: playbook chấm điểm sức khỏe tài chính, tháp ưu tiên FOO, quy tắc 50/30/20, quỹ khẩn cấp, chiến lược nợ Avalanche/Snowball, xử lý vượt ngân sách và hướng dẫn các tính năng ví/mục tiêu/giao dịch/khoản vay.",
+      "tags": ["service", "rag", "vector-store", "seeder", "spring-ai"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java:FinFlowKnowledgeSeeder",
+      "type": "class",
+      "name": "FinFlowKnowledgeSeeder",
+      "filePath": "Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "lineRange": [18, 153],
+      "summary": "@Component implements ApplicationRunner, inject VectorStore (Qdrant) và dùng id tất định (UUID.nameUUIDFromBytes) để việc nạp lại tài liệu không sinh bản trùng.",
+      "tags": ["seeder", "rag", "vector-store", "spring-ai", "startup"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "lineRange": [30, 152],
+      "summary": "Khởi tạo danh sách Document tri thức kèm metadata scope=FINFLOW_KB và topic (health_ratios, priority_framework, budgeting_rule, emergency_fund, debt_strategy, budget_overspending, guide_*) rồi add vào VectorStore; log số tài liệu và bắt mọi exception để app vẫn khởi động khi Qdrant chưa sẵn sàng.",
+      "tags": ["rag", "seeding", "vector-store", "knowledge-base", "startup"],
+      "complexity": "complex",
+      "languageNotes": "Dùng Java text block để nhúng playbook tiếng Việt và Document(id, content, metadata) của Spring AI để đảm bảo idempotent khi re-seed."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "type": "file",
+      "name": "DobValidator.java",
+      "filePath": "Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "summary": "ConstraintValidator cho annotation @DobConstraint: tính số năm giữa ngày sinh và hiện tại rồi so với ngưỡng min, trả true khi giá trị null để kết hợp với @NotNull.",
+      "tags": ["validation", "utility", "constraint-validator", "java"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/validator/DobValidator.java:DobValidator",
+      "type": "class",
+      "name": "DobValidator",
+      "filePath": "Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "lineRange": [10, 27],
+      "summary": "Cài đặt ConstraintValidator<DobConstraint, LocalDate> dùng ChronoUnit.YEARS để kiểm tra tuổi tối thiểu của ngày sinh người dùng.",
+      "tags": ["validation", "constraint-validator", "date", "custom-annotation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:Backend/src/main/resources/application-prod.yaml",
+      "type": "config",
+      "name": "application-prod.yaml",
+      "filePath": "Backend/src/main/resources/application-prod.yaml",
+      "summary": "Profile prod tối giản: chỉ override jwt.signerKey cùng access-token-expiration (15 phút) và refresh-token-expiration (7 ngày), các cấu hình còn lại kế thừa application.yaml.",
+      "tags": ["configuration", "spring-boot", "profile", "jwt"],
+      "complexity": "simple",
+      "languageNotes": "signerKey đang hard-code trong file này — nên thay bằng ${JWT_SIGNER_KEY} để tránh lộ secret trong repository."
+    },
+    {
+      "id": "config:Backend/src/main/resources/application.yaml",
+      "type": "config",
+      "name": "application.yaml",
+      "filePath": "Backend/src/main/resources/application.yaml",
+      "summary": "Cấu hình trung tâm của backend MoniQ: datasource MySQL + JPA ddl-auto update, Spring AI (Gemini chat/embedding, Qdrant vectorstore finflow_knowledge), mail SMTP, Cloudinary, multipart 10MB, server port 8080 với context-path /api, JWT, CORS và Springdoc.",
+      "tags": ["configuration", "spring-boot", "database", "spring-ai", "application-config"],
+      "complexity": "moderate",
+      "languageNotes": "Nhiều giá trị dùng placeholder ${ENV_VAR:default}; file .env được import optional nên app vẫn chạy khi thiếu biến môi trường."
+    },
+    {
+      "id": "file:Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "type": "file",
+      "name": "BackendApplicationTests.java",
+      "filePath": "Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "summary": "Smoke test Spring Boot duy nhất: @SpringBootTest với test contextLoads() kiểm tra toàn bộ application context (bean, datasource, AI config) khởi tạo thành công.",
+      "tags": ["test", "spring-boot", "smoke-test", "junit"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/test/java/org/example/backend/BackendApplicationTests.java:BackendApplicationTests",
+      "type": "class",
+      "name": "BackendApplicationTests",
+      "filePath": "Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "lineRange": [6, 13],
+      "summary": "Class test JUnit 5 nạp context Spring đầy đủ; là lưới an toàn tối thiểu khi thay đổi cấu hình bean trong backend.",
+      "tags": ["test", "spring-boot", "junit", "context-load"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "type": "file",
+      "name": "breadcrumb.tsx",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "summary": "Bộ component breadcrumb của shadcn/ui dựa trên Base UI: nav/ol/li có data-slot, BreadcrumbLink dùng useRender + mergeProps để hỗ trợ prop render, separator mặc định CaretRightIcon và ellipsis DotsThreeIcon, toàn bộ style dùng token semantic (text-muted-foreground, text-foreground).",
+      "tags": ["component", "ui-primitive", "shadcn-ui", "navigation", "accessibility"],
+      "complexity": "moderate",
+      "languageNotes": "Không dùng forwardRef như shadcn bản cũ mà dùng useRender của @base-ui/react, cho phép render tuỳ biến (asChild-style) mà vẫn giữ accessibility (aria-label, role=presentation)."
+    },
+    {
+      "id": "function:Frontend/src/components/ui/breadcrumb.tsx:Breadcrumb",
+      "type": "function",
+      "name": "Breadcrumb",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "lineRange": [7, 16],
+      "summary": "Component gốc render thẻ <nav aria-label=\"breadcrumb\" data-slot=\"breadcrumb\"> làm container cho toàn bộ đường dẫn điều hướng.",
+      "tags": ["component", "navigation", "accessibility", "ui-primitive"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbList",
+      "type": "function",
+      "name": "BreadcrumbList",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "lineRange": [18, 29],
+      "summary": "Render danh sách <ol> flex-wrap với gap nhỏ, chữ xs màu text-muted-foreground — tầng hiển thị các mục breadcrumb.",
+      "tags": ["component", "layout", "tailwind", "ui-primitive"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbLink",
+      "type": "function",
+      "name": "BreadcrumbLink",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "lineRange": [41, 59],
+      "summary": "Link breadcrumb dùng useRender({ defaultTagName: 'a' }) kết hợp mergeProps để cho phép thay thế bằng router Link của React Router mà vẫn giữ class hover:text-foreground.",
+      "tags": ["component", "link", "render-props", "ui-primitive"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbSeparator",
+      "type": "function",
+      "name": "BreadcrumbSeparator",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "lineRange": [74, 92],
+      "summary": "Dấu phân cách giữa các mục (mặc định CaretRightIcon, cỡ 3.5 qua selector [&>svg]), ẩn với screen reader bằng role=presentation/aria-hidden.",
+      "tags": ["component", "separator", "icon", "accessibility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbEllipsis",
+      "type": "function",
+      "name": "BreadcrumbEllipsis",
+      "filePath": "Frontend/src/components/ui/breadcrumb.tsx",
+      "lineRange": [94, 114],
+      "summary": "Nút rút gọn '...' (DotsThreeIcon) cho breadcrumb quá dài, kèm text sr-only \"More\" để screen reader vẫn đọc được ý nghĩa.",
+      "tags": ["component", "truncation", "icon", "accessibility"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "target": "class:Backend/src/main/java/org/example/backend/BackendApplication.java:BackendApplication",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "target": "class:Backend/src/main/java/org/example/backend/BackendApplication.java:BackendApplication",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:WebSocketConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:configureMessageBroker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:registerStompEndpoints",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java:WebSocketConfig",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:AiConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:safeGuardAdvisor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:googleGenAiClient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:chatClient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/AiConfig.java:AiConfig",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java:CloudinaryConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java:cloudinary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java:CloudinaryConfig",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:SecurityConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:securityFilterChain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:jwtDecoder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "target": "function:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:corsConfigurationSource",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "target": "class:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java:SecurityConfig",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java:ResendOtpRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java:ResendOtpRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java:VerifyOtpRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java:VerifyOtpRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java:SavingDepositRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java:SavingDepositRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java:SavingFulfillRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java:SavingFulfillRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java:SavingGoalRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java:SavingGoalRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java:SavingGoalUpdateRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java:SavingGoalUpdateRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java:SavingWithdrawRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java:SavingWithdrawRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java:TransactionUpdateRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java:TransactionUpdateRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java:TransferRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java:TransferRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java:TransferUpdateRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java:TransferUpdateRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/Role.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/Role.java:Role",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/enums/Role.java",
+      "target": "class:Backend/src/main/java/org/example/backend/enums/Role.java:Role",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java:FinFlowKnowledgeSeeder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "target": "function:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java:FinFlowKnowledgeSeeder",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "target": "class:Backend/src/main/java/org/example/backend/validator/DobValidator.java:DobValidator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/validator/DobValidator.java",
+      "target": "class:Backend/src/main/java/org/example/backend/validator/DobValidator.java:DobValidator",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "target": "class:Backend/src/test/java/org/example/backend/BackendApplicationTests.java:BackendApplicationTests",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:Breadcrumb",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbList",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbLink",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbSeparator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbEllipsis",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:Breadcrumb",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbList",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbLink",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbSeparator",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/breadcrumb.tsx",
+      "target": "function:Frontend/src/components/ui/breadcrumb.tsx:BreadcrumbEllipsis",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "config:Backend/src/main/resources/application.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/src/main/resources/application.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/src/main/resources/application.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/src/main/resources/application.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/src/main/resources/application.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/src/main/resources/application-prod.yaml",
+      "target": "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Backend/.mvn/wrapper/maven-wrapper.properties",
+      "target": "file:Backend/mvnw",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Backend/.gitattributes",
+      "target": "file:Backend/mvnw",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "target": "file:Backend/src/test/java/org/example/backend/BackendApplicationTests.java",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

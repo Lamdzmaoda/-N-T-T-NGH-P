@@ -1,0 +1,1397 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "type": "file",
+      "name": "DebtLedger.tsx",
+      "filePath": "Frontend/src/components/savings/DebtLedger.tsx",
+      "summary": "Sổ nợ: tổng dư nợ còn phải trả, danh sách khoản vay kèm tiến độ, cùng các dialog tạo nợ, ghi nhận trả nợ (gốc/lãi) và xem chi tiết lịch sử trả.",
+      "tags": [
+        "component",
+        "debt",
+        "savings",
+        "dialog"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "type": "file",
+      "name": "SavingGoals.tsx",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "summary": "Khu vực mục tiêu tiết kiệm: thẻ mục tiêu với tiến độ, công tắc tính vào tổng tài sản theo ví và dialog nạp/rút/sửa/xóa mục tiêu.",
+      "tags": [
+        "component",
+        "savings",
+        "goal-tracking",
+        "dialog"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "file",
+      "name": "helpers.ts",
+      "filePath": "Frontend/src/components/savings/helpers.ts",
+      "summary": "Bộ helper dùng chung cho module tiết kiệm và nợ: format tiền VND, ngày ngắn, class cho select, đọc giá trị FormData và hook useRequest tự hủy request cũ.",
+      "tags": [
+        "utility",
+        "formatting",
+        "hook",
+        "data-fetching"
+      ],
+      "complexity": "simple",
+      "languageNotes": "useRequest bọc AbortController và so sánh version/load để bỏ qua kết quả của request đã lỗi thời."
+    },
+    {
+      "id": "file:Frontend/src/components/savings/shared.tsx",
+      "type": "file",
+      "name": "shared.tsx",
+      "filePath": "Frontend/src/components/savings/shared.tsx",
+      "summary": "Các thành phần UI dùng lại trong module tiết kiệm: trạng thái tải/lỗi, field có nhãn, ô nhập tiền, dialog hành động chung và ô chọn ví.",
+      "tags": [
+        "component",
+        "shared-ui",
+        "savings",
+        "dialog"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "type": "file",
+      "name": "TransactionFilterBar.tsx",
+      "filePath": "Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "summary": "Thanh lọc giao dịch phía người dùng: tab thu/chi/chuyển khoản, tìm kiếm có debounce, lọc theo ví, danh mục, khoảng ngày và khoảng số tiền, kèm nút đặt lại.",
+      "tags": [
+        "component",
+        "filter-bar",
+        "transaction",
+        "search"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Tách keywordInput khỏi bộ lọc trong store và debounce để tránh gọi API mỗi lần gõ phím."
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "type": "file",
+      "name": "TransactionTable.tsx",
+      "filePath": "Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "summary": "Bảng giao dịch phía người dùng: header sticky, skeleton khi tải, badge loại giao dịch, hiển thị số dư sau giao dịch và hành động xem/sửa/xóa.",
+      "tags": [
+        "component",
+        "data-table",
+        "transaction",
+        "sticky-header"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "type": "file",
+      "name": "AddTransactionModal.tsx",
+      "filePath": "Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "summary": "Modal thêm giao dịch với 3 tab Thu/Chi/Chuyển khoản, Zod kiểm tra chéo (ví đích khác ví nguồn, bắt buộc danh mục), tải hóa đơn và gọi store tạo giao dịch hoặc chuyển tiền.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "form-validation"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Dùng useWatch + superRefine để validate theo tabType, và Controller cho các trường số tiền/ngày giờ."
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "type": "file",
+      "name": "TransactionDetailDialog.tsx",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "summary": "Dialog xem chi tiết giao dịch: icon danh mục, số tiền, ví, thời gian, số dư sau giao dịch, ghi chú và lối tắt sang chỉnh sửa.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "detail-view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "type": "file",
+      "name": "TransactionEditDialog.tsx",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "summary": "Dialog chỉnh sửa giao dịch và chuyển khoản: cho phép đổi ví, ví đích, danh mục, thời gian, ghi chú và tải lại hóa đơn trước khi cập nhật.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "form-validation"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Phân nhánh isTransfer trong schema để dùng chung một dialog cho cả giao dịch thường và chuyển khoản."
+    },
+    {
+      "id": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "type": "file",
+      "name": "TransactionTrashDialog.tsx",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "summary": "Dialog thùng rác giao dịch: liệt kê các giao dịch đã xóa mềm và cho phép khôi phục hoặc xóa vĩnh viễn.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "soft-delete"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/ui/button.tsx",
+      "type": "file",
+      "name": "button.tsx",
+      "filePath": "Frontend/src/components/ui/button.tsx",
+      "summary": "Nút bấm dùng chung dựa trên primitive của @animate-ui: biến thể cva (default/outline/secondary/ghost/destructive/link), nhiều kích thước và hiệu ứng tapScale.",
+      "tags": [
+        "component",
+        "ui",
+        "design-system",
+        "variants"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Chỉ dùng semantic token (bg-primary, text-destructive, border-border) nên tự thích ứng dark mode."
+    },
+    {
+      "id": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "file",
+      "name": "dialog.tsx",
+      "filePath": "Frontend/src/components/ui/dialog.tsx",
+      "summary": "Bộ component Dialog của shadcn/ui (trigger, portal, overlay, content, header, footer, title, description) làm nền cho toàn bộ modal trong ứng dụng.",
+      "tags": [
+        "component",
+        "ui",
+        "modal",
+        "design-system"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/DebtLedger.tsx:NewDebtDialog",
+      "type": "function",
+      "name": "NewDebtDialog",
+      "filePath": "Frontend/src/components/savings/DebtLedger.tsx",
+      "lineRange": [
+        18,
+        69
+      ],
+      "summary": "Dialog tạo khoản nợ mới: nhập tên, chủ nợ, số tiền và hạn trả, kiểm tra số tiền nguyên dương rồi gọi debtService.create.",
+      "tags": [
+        "component",
+        "dialog",
+        "debt",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/DebtLedger.tsx:RepaymentDialog",
+      "type": "function",
+      "name": "RepaymentDialog",
+      "filePath": "Frontend/src/components/savings/DebtLedger.tsx",
+      "lineRange": [
+        71,
+        114
+      ],
+      "summary": "Dialog ghi nhận trả nợ: tách phần gốc và lãi, chọn ví nguồn và gọi debtService.repay kèm làm mới danh sách.",
+      "tags": [
+        "component",
+        "dialog",
+        "debt",
+        "payment"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtDetailDialog",
+      "type": "function",
+      "name": "DebtDetailDialog",
+      "filePath": "Frontend/src/components/savings/DebtLedger.tsx",
+      "lineRange": [
+        116,
+        165
+      ],
+      "summary": "Dialog chi tiết khoản nợ: tải debtService.detail, hiển thị dư nợ và lịch sử trả (gốc/lãi), mở tiếp dialog ghi nhận trả nợ.",
+      "tags": [
+        "component",
+        "dialog",
+        "debt",
+        "detail-view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtLedger",
+      "type": "function",
+      "name": "DebtLedger",
+      "filePath": "Frontend/src/components/savings/DebtLedger.tsx",
+      "lineRange": [
+        167,
+        225
+      ],
+      "summary": "Trang sổ nợ: tải danh sách khoản nợ, tính tổng dư nợ còn phải trả và điều phối các dialog tạo nợ, xem chi tiết.",
+      "tags": [
+        "component",
+        "debt",
+        "savings",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalAssetSwitch",
+      "type": "function",
+      "name": "GoalAssetSwitch",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "lineRange": [
+        23,
+        82
+      ],
+      "summary": "Công tắc bật/tắt việc tính ví của mục tiêu vào tổng tài sản, gọi walletService.transferState và đồng bộ trạng thái cục bộ.",
+      "tags": [
+        "component",
+        "savings",
+        "toggle",
+        "wallet"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalCard",
+      "type": "function",
+      "name": "GoalCard",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "lineRange": [
+        84,
+        133
+      ],
+      "summary": "Thẻ mục tiêu tiết kiệm hiển thị số tiền đã đạt so với mục tiêu, thanh tiến độ và menu hành động nạp/rút/sửa/xóa.",
+      "tags": [
+        "component",
+        "card",
+        "savings",
+        "progress"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalDialog",
+      "type": "function",
+      "name": "GoalDialog",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "lineRange": [
+        135,
+        228
+      ],
+      "summary": "Dialog đa hành động cho mục tiêu tiết kiệm: tạo, nạp, rút, sửa, xóa; validate số tiền nguyên dương và gọi savingsService tương ứng.",
+      "tags": [
+        "component",
+        "dialog",
+        "savings",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalCards",
+      "type": "function",
+      "name": "GoalCards",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "lineRange": [
+        230,
+        249
+      ],
+      "summary": "Lưới thẻ mục tiêu, kèm việc tải trạng thái includeInTotal của các ví để truyền vào từng GoalCard.",
+      "tags": [
+        "component",
+        "savings",
+        "list",
+        "wallet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/SavingGoals.tsx:SavingGoals",
+      "type": "function",
+      "name": "SavingGoals",
+      "filePath": "Frontend/src/components/savings/SavingGoals.tsx",
+      "lineRange": [
+        251,
+        285
+      ],
+      "summary": "Trang mục tiêu tiết kiệm: tải danh sách mục tiêu, hiển thị trạng thái lỗi/tải và điều phối GoalDialog theo hành động người dùng chọn.",
+      "tags": [
+        "component",
+        "savings",
+        "goal-tracking",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/helpers.ts:money",
+      "type": "function",
+      "name": "money",
+      "filePath": "Frontend/src/components/savings/helpers.ts",
+      "lineRange": [
+        7,
+        7
+      ],
+      "summary": "Định dạng số tiền theo Intl.NumberFormat vi-VN với đơn vị VND, dùng chung cho mọi màn hình tiết kiệm và nợ.",
+      "tags": [
+        "utility",
+        "formatting",
+        "currency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/helpers.ts:useRequest",
+      "type": "function",
+      "name": "useRequest",
+      "filePath": "Frontend/src/components/savings/helpers.ts",
+      "lineRange": [
+        19,
+        42
+      ],
+      "summary": "Hook tải dữ liệu bất đồng bộ: hủy request cũ bằng AbortController, trả về result (data hoặc error) và hàm refresh để tải lại.",
+      "tags": [
+        "hook",
+        "data-fetching",
+        "error-handling",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/shared.tsx:LoadMessage",
+      "type": "function",
+      "name": "LoadMessage",
+      "filePath": "Frontend/src/components/savings/shared.tsx",
+      "lineRange": [
+        10,
+        19
+      ],
+      "summary": "Hiển thị trạng thái tải hoặc lỗi kèm nút thử lại, dùng chung cho các khối dữ liệu trong module tiết kiệm.",
+      "tags": [
+        "component",
+        "shared-ui",
+        "error-handling",
+        "loading-state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/shared.tsx:ActionDialog",
+      "type": "function",
+      "name": "ActionDialog",
+      "filePath": "Frontend/src/components/savings/shared.tsx",
+      "lineRange": [
+        36,
+        93
+      ],
+      "summary": "Dialog hành động tổng quát: nhận submit trả Promise, khóa nút khi đang gửi, hiển thị toast thành công và đóng dialog sau khi lưu.",
+      "tags": [
+        "component",
+        "dialog",
+        "shared-ui",
+        "form-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/savings/shared.tsx:WalletField",
+      "type": "function",
+      "name": "WalletField",
+      "filePath": "Frontend/src/components/savings/shared.tsx",
+      "lineRange": [
+        95,
+        115
+      ],
+      "summary": "Ô chọn ví dùng FormData: tải danh sách ví qua useRequest, cho phép loại trừ một hoặc nhiều ví (ví nguồn/ví đích) và đánh dấu trường bắt buộc.",
+      "tags": [
+        "component",
+        "shared-ui",
+        "wallet",
+        "form-field"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/content/TransactionFilterBar.tsx:TransactionFilterBar",
+      "type": "function",
+      "name": "TransactionFilterBar",
+      "filePath": "Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "lineRange": [
+        26,
+        239
+      ],
+      "summary": "Bộ lọc giao dịch: tab thu/chi/chuyển khoản, ô tìm kiếm debounce, select ví và danh mục, khoảng ngày, khoảng tiền và nút xóa toàn bộ bộ lọc.",
+      "tags": [
+        "component",
+        "filter-bar",
+        "transaction",
+        "search"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/content/TransactionTable.tsx:TransactionTable",
+      "type": "function",
+      "name": "TransactionTable",
+      "filePath": "Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "lineRange": [
+        34,
+        334
+      ],
+      "summary": "Bảng giao dịch với header sticky, skeleton khi tải, badge loại giao dịch, số dư sau giao dịch và các nút xem chi tiết, sửa, xóa cho từng dòng.",
+      "tags": [
+        "component",
+        "data-table",
+        "transaction",
+        "sticky-header"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx:AddTransactionModal",
+      "type": "function",
+      "name": "AddTransactionModal",
+      "filePath": "Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "lineRange": [
+        92,
+        478
+      ],
+      "summary": "Modal thêm giao dịch 3 tab: validate chéo bằng Zod (bắt buộc ví, ví đích khác ví nguồn, bắt buộc danh mục), tải hóa đơn và gọi createTransaction/transferMoney.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx:TransactionDetailDialog",
+      "type": "function",
+      "name": "TransactionDetailDialog",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "lineRange": [
+        30,
+        231
+      ],
+      "summary": "Dialog chi tiết giao dịch: icon danh mục, số tiền, ví, thời gian, số dư sau giao dịch và nút chuyển nhanh sang chế độ chỉnh sửa.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "detail-view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx:TransactionEditDialog",
+      "type": "function",
+      "name": "TransactionEditDialog",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "lineRange": [
+        84,
+        456
+      ],
+      "summary": "Dialog chỉnh sửa giao dịch/chuyển khoản: nạp dữ liệu ban đầu, cho đổi ví, danh mục, thời gian, ghi chú, tải lại hóa đơn và gọi updateTransaction/updateTransfer.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "form-validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx:TransactionTrashDialog",
+      "type": "function",
+      "name": "TransactionTrashDialog",
+      "filePath": "Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "lineRange": [
+        20,
+        157
+      ],
+      "summary": "Dialog thùng rác: tải danh sách giao dịch đã xóa mềm và cung cấp thao tác khôi phục hoặc xóa vĩnh viễn qua useTransactionStore.",
+      "tags": [
+        "component",
+        "dialog",
+        "transaction",
+        "soft-delete"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/button.tsx:Button",
+      "type": "function",
+      "name": "Button",
+      "filePath": "Frontend/src/components/ui/button.tsx",
+      "lineRange": [
+        49,
+        64
+      ],
+      "summary": "Wrapper quanh primitive Button của @animate-ui, hợp nhất className qua cn và truyền hiệu ứng tapScale cho phản hồi khi nhấn.",
+      "tags": [
+        "component",
+        "ui",
+        "design-system",
+        "wrapper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/dialog.tsx:DialogContent",
+      "type": "function",
+      "name": "DialogContent",
+      "filePath": "Frontend/src/components/ui/dialog.tsx",
+      "lineRange": [
+        40,
+        79
+      ],
+      "summary": "Nội dung dialog: render overlay, portal, nút đóng tùy chọn và hiệu ứng vào/ra, đặt tại giữa màn hình với max-width theo breakpoint.",
+      "tags": [
+        "component",
+        "ui",
+        "modal",
+        "design-system"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/dialog.tsx:DialogFooter",
+      "type": "function",
+      "name": "DialogFooter",
+      "filePath": "Frontend/src/components/ui/dialog.tsx",
+      "lineRange": [
+        91,
+        116
+      ],
+      "summary": "Chân dialog: sắp xếp các nút hành động theo hàng (đảo chiều trên mobile) và hỗ trợ nút đóng mặc định.",
+      "tags": [
+        "component",
+        "ui",
+        "modal",
+        "layout"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/components/savings/shared.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/services/debtService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "file:Frontend/src/services/savingsService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/components/savings/shared.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/components/ui/dropdown-menu.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/services/savingsService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/services/walletService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/helpers.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "file:Frontend/src/services/walletService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/components/ui/skeleton.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/components/ui/table.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/savings/shared.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/components/ui/tabs.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/services/transactionService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/savings/shared.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/services/transactionService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/stores/useCategoryStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/types/transaction.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "file:Frontend/src/stores/useTransactionStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/ui/dialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "function:Frontend/src/components/savings/DebtLedger.tsx:NewDebtDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "function:Frontend/src/components/savings/DebtLedger.tsx:RepaymentDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtDetailDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtLedger",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "target": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtLedger",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalAssetSwitch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:GoalCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:SavingGoals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "target": "function:Frontend/src/components/savings/SavingGoals.tsx:SavingGoals",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/helpers.ts",
+      "target": "function:Frontend/src/components/savings/helpers.ts:money",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/helpers.ts",
+      "target": "function:Frontend/src/components/savings/helpers.ts:money",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/helpers.ts",
+      "target": "function:Frontend/src/components/savings/helpers.ts:useRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/helpers.ts",
+      "target": "function:Frontend/src/components/savings/helpers.ts:useRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:LoadMessage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:LoadMessage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:ActionDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:ActionDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:WalletField",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/savings/shared.tsx",
+      "target": "function:Frontend/src/components/savings/shared.tsx:WalletField",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "function:Frontend/src/components/transaction/content/TransactionFilterBar.tsx:TransactionFilterBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "target": "function:Frontend/src/components/transaction/content/TransactionFilterBar.tsx:TransactionFilterBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "function:Frontend/src/components/transaction/content/TransactionTable.tsx:TransactionTable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "target": "function:Frontend/src/components/transaction/content/TransactionTable.tsx:TransactionTable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx:AddTransactionModal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx:AddTransactionModal",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx:TransactionDetailDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx:TransactionDetailDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx:TransactionEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx:TransactionEditDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx:TransactionTrashDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "target": "function:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx:TransactionTrashDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/button.tsx",
+      "target": "function:Frontend/src/components/ui/button.tsx:Button",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/button.tsx",
+      "target": "function:Frontend/src/components/ui/button.tsx:Button",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/dialog.tsx",
+      "target": "function:Frontend/src/components/ui/dialog.tsx:DialogContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/dialog.tsx",
+      "target": "function:Frontend/src/components/ui/dialog.tsx:DialogContent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/dialog.tsx",
+      "target": "function:Frontend/src/components/ui/dialog.tsx:DialogFooter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/dialog.tsx",
+      "target": "function:Frontend/src/components/ui/dialog.tsx:DialogFooter",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx:TransactionDetailDialog",
+      "target": "function:Frontend/src/components/admin/content/CategoryTable.tsx:renderCategoryIcon",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "target": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "target": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:Frontend/src/components/savings/shared.tsx:WalletField",
+      "target": "function:Frontend/src/components/savings/helpers.ts:useRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/savings/DebtLedger.tsx:DebtLedger",
+      "target": "function:Frontend/src/components/savings/helpers.ts:useRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

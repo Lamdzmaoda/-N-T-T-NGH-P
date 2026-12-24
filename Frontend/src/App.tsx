@@ -33,6 +33,7 @@ import SettingsPage from "./pages/User/SettingsPage";
 import AdminRoute from "./components/auth/AdminRoute";
 import AdminDashboardPage from "./pages/Admin/AdminDashboardPage";
 import NotFoundPage from "./pages/User/NotFoundPage";
+import TrashPage from "./pages/User/TrashPage";
 
 function App() {
   const motionEnabled = usePreferencesStore((s) => s.motionEnabled);
@@ -66,6 +67,7 @@ function App() {
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage/>} />
               <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/trash" element={<TrashPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route element={<AdminRoute />}>
                 <Route path="/admin" element={<AdminLayout />}>

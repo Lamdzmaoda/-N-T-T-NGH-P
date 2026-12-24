@@ -131,6 +131,35 @@ public class RecurringTransactionService {
         recurringTransactionRepository.save(schedule);
     }
 
+    @Transactional(readOnly = true)
+    public List<RecurringTransactionResponse> getTrash() {
+        var user = authenticationService.getUserByContext();
+        return recurringTransactionRepository.findByUserIdAndIsDeletedTrueOrderByCreatedAtDesc(user.getId())
+                .stream()
+                .map(recurringTransactionMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public RecurringTransactionResponse restore(String id) {
+        var user = authenticationService.getUserByContext();
+        RecurringTransaction schedule = recurringTransactionRepository
+                .findByIdAndUserIdAndIsDeletedTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.RECURRING_TRANSACTION_NOT_FOUND));
+        schedule.setIsDeleted(false);
+        schedule.setIsActive(false);
+        return recurringTransactionMapper.toResponse(recurringTransactionRepository.save(schedule));
+    }
+
+    @Transactional
+    public void permanentDelete(String id) {
+        var user = authenticationService.getUserByContext();
+        RecurringTransaction schedule = recurringTransactionRepository
+                .findByIdAndUserIdAndIsDeletedTrue(id, user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.RECURRING_TRANSACTION_NOT_FOUND));
+        recurringTransactionRepository.delete(schedule);
+    }
+
     @Transactional
     public RecurringTransactionResponse toggle(String id) {
         var user = authenticationService.getUserByContext();

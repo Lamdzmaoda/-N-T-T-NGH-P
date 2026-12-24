@@ -1,0 +1,765 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 12,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 12,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 12,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 45,
+      "nonEmptyLines": 39,
+      "functions": [
+        {
+          "name": "createPermission",
+          "startLine": 25,
+          "endLine": 30,
+          "params": [
+            "request"
+          ]
+        },
+        {
+          "name": "getPermission",
+          "startLine": 31,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "deletePermission",
+          "startLine": 37,
+          "endLine": 42,
+          "params": [
+            "permissionName"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PermissionController",
+          "startLine": 15,
+          "endLine": 45,
+          "methods": [
+            "createPermission",
+            "getPermission",
+            "deletePermission"
+          ],
+          "properties": [
+            "permissionService"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PermissionController",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createPermission",
+          "callee": "ApiResponse.<PermissionResponse>builder()\r\n                .result(permissionService.create(request)).build",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createPermission",
+          "callee": "ApiResponse.<PermissionResponse>builder().result",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createPermission",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createPermission",
+          "callee": "permissionService.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "getPermission",
+          "callee": "ApiResponse.<List<PermissionResponse>>builder()\r\n                .result(permissionService.getPermission()).build",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getPermission",
+          "callee": "ApiResponse.<List<PermissionResponse>>builder().result",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getPermission",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getPermission",
+          "callee": "permissionService.getPermission",
+          "lineNumber": 34
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "permissionService.delete",
+          "lineNumber": 39
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "ApiResponse.<Void>builder().build",
+          "lineNumber": 40
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 40
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 45,
+      "nonEmptyLines": 39,
+      "functions": [
+        {
+          "name": "createRole",
+          "startLine": 25,
+          "endLine": 30,
+          "params": [
+            "request"
+          ]
+        },
+        {
+          "name": "getRole",
+          "startLine": 31,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "deletePermission",
+          "startLine": 37,
+          "endLine": 42,
+          "params": [
+            "roleName"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "RoleController",
+          "startLine": 15,
+          "endLine": 45,
+          "methods": [
+            "createRole",
+            "getRole",
+            "deletePermission"
+          ],
+          "properties": [
+            "roleService"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RoleController",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createRole",
+          "callee": "ApiResponse.<RoleResponse>builder()\r\n                .result(roleService.createRole(request)).build",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createRole",
+          "callee": "ApiResponse.<RoleResponse>builder().result",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createRole",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 27
+        },
+        {
+          "caller": "createRole",
+          "callee": "roleService.createRole",
+          "lineNumber": 28
+        },
+        {
+          "caller": "getRole",
+          "callee": "ApiResponse.<List<RoleResponse>>builder()\r\n                .result(roleService.getRoles()).build",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getRole",
+          "callee": "ApiResponse.<List<RoleResponse>>builder().result",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getRole",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 33
+        },
+        {
+          "caller": "getRole",
+          "callee": "roleService.getRoles",
+          "lineNumber": 34
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "roleService.deleteRole",
+          "lineNumber": 39
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "ApiResponse.<Void>builder().build",
+          "lineNumber": 40
+        },
+        {
+          "caller": "deletePermission",
+          "callee": "ApiResponse.builder",
+          "lineNumber": 40
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 14,
+      "nonEmptyLines": 12,
+      "classes": [
+        {
+          "name": "PermissionRequest",
+          "startLine": 6,
+          "endLine": 14,
+          "methods": [],
+          "properties": [
+            "name",
+            "description"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PermissionRequest",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 17,
+      "nonEmptyLines": 14,
+      "classes": [
+        {
+          "name": "RoleRequest",
+          "startLine": 8,
+          "endLine": 17,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "permissions"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RoleRequest",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 15,
+      "classes": [
+        {
+          "name": "PermissionResponse",
+          "startLine": 8,
+          "endLine": 18,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "create_at",
+            "update_at"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PermissionResponse",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 17,
+      "nonEmptyLines": 14,
+      "classes": [
+        {
+          "name": "RoleResponse",
+          "startLine": 8,
+          "endLine": 17,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "permissions"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RoleResponse",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 27,
+      "classes": [
+        {
+          "name": "Permission",
+          "startLine": 14,
+          "endLine": 30,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "create_at",
+            "update_at"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Permission",
+          "line": 14,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 13,
+      "nonEmptyLines": 10,
+      "classes": [
+        {
+          "name": "PermissionMapper",
+          "startLine": 8,
+          "endLine": 13,
+          "methods": [
+            "toPermission",
+            "toPermissionResponse"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "PermissionMapper",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 15,
+      "nonEmptyLines": 12,
+      "classes": [
+        {
+          "name": "RoleMapper",
+          "startLine": 9,
+          "endLine": 15,
+          "methods": [
+            "toRole",
+            "toRoleResponse"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "RoleMapper",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 10,
+      "nonEmptyLines": 7,
+      "classes": [
+        {
+          "name": "PermissionRepository",
+          "startLine": 7,
+          "endLine": 10,
+          "methods": [],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "PermissionRepository",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 34,
+      "functions": [
+        {
+          "name": "create",
+          "startLine": 27,
+          "endLine": 32,
+          "params": [
+            "request"
+          ]
+        },
+        {
+          "name": "getPermission",
+          "startLine": 33,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "delete",
+          "startLine": 38,
+          "endLine": 41,
+          "params": [
+            "permissionName"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PermissionService",
+          "startLine": 18,
+          "endLine": 42,
+          "methods": [
+            "create",
+            "getPermission",
+            "delete"
+          ],
+          "properties": [
+            "permissionRepository",
+            "permissionMapper"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "create",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "getPermission",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "delete",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "PermissionService",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "create",
+          "callee": "permissionMapper.toPermission",
+          "lineNumber": 28
+        },
+        {
+          "caller": "create",
+          "callee": "permissionRepository.save",
+          "lineNumber": 29
+        },
+        {
+          "caller": "create",
+          "callee": "permissionMapper.toPermissionResponse",
+          "lineNumber": 30
+        },
+        {
+          "caller": "getPermission",
+          "callee": "permissionRepository.findAll",
+          "lineNumber": 34
+        },
+        {
+          "caller": "getPermission",
+          "callee": "permission.stream().map(permissionMapper::toPermissionResponse).toList",
+          "lineNumber": 35
+        },
+        {
+          "caller": "getPermission",
+          "callee": "permission.stream().map",
+          "lineNumber": 35
+        },
+        {
+          "caller": "getPermission",
+          "callee": "permission.stream",
+          "lineNumber": 35
+        },
+        {
+          "caller": "delete",
+          "callee": "permissionRepository.deleteById",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 4,
+        "functionCount": 3,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "language": "java",
+      "fileCategory": "code",
+      "totalLines": 45,
+      "nonEmptyLines": 38,
+      "functions": [
+        {
+          "name": "createRole",
+          "startLine": 29,
+          "endLine": 37,
+          "params": [
+            "roleRequest"
+          ]
+        },
+        {
+          "name": "getRoles",
+          "startLine": 38,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "deleteRole",
+          "startLine": 42,
+          "endLine": 44,
+          "params": [
+            "roleId"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "RoleService",
+          "startLine": 19,
+          "endLine": 45,
+          "methods": [
+            "createRole",
+            "getRoles",
+            "deleteRole"
+          ],
+          "properties": [
+            "roleRepository",
+            "roleMapper",
+            "permissionRepository"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "createRole",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "getRoles",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "deleteRole",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "RoleService",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createRole",
+          "callee": "roleMapper.toRole",
+          "lineNumber": 30
+        },
+        {
+          "caller": "createRole",
+          "callee": "permissionRepository.findAllById",
+          "lineNumber": 32
+        },
+        {
+          "caller": "createRole",
+          "callee": "roleRequest.getPermissions",
+          "lineNumber": 32
+        },
+        {
+          "caller": "createRole",
+          "callee": "role.setPermissions",
+          "lineNumber": 33
+        },
+        {
+          "caller": "createRole",
+          "callee": "new HashSet<>",
+          "lineNumber": 33
+        },
+        {
+          "caller": "createRole",
+          "callee": "roleRepository.save",
+          "lineNumber": 34
+        },
+        {
+          "caller": "createRole",
+          "callee": "roleMapper.toRoleResponse",
+          "lineNumber": 36
+        },
+        {
+          "caller": "getRoles",
+          "callee": "roleRepository.findAll",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getRoles",
+          "callee": "roles.stream().map(roleMapper::toRoleResponse).toList",
+          "lineNumber": 40
+        },
+        {
+          "caller": "getRoles",
+          "callee": "roles.stream().map",
+          "lineNumber": 40
+        },
+        {
+          "caller": "getRoles",
+          "callee": "roles.stream",
+          "lineNumber": 40
+        },
+        {
+          "caller": "deleteRole",
+          "callee": "roleRepository.deleteById",
+          "lineNumber": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 4,
+        "functionCount": 3,
+        "classCount": 1
+      }
+    }
+  ]
+}

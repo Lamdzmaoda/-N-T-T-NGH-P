@@ -1,0 +1,255 @@
+{
+ "projectRoot": "F:/DOANTOTNGHIEP",
+ "batchFiles": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/configuration/JwtAuthenticationEntryPoint.java",
+   "language": "java",
+   "sizeLines": 35,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/analytics/AnalyticsController.java",
+   "language": "java",
+   "sizeLines": 78,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java",
+   "language": "java",
+   "sizeLines": 108,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/saving/SavingGoalController.java",
+   "language": "java",
+   "sizeLines": 99,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/transaction/TransactionController.java",
+   "language": "java",
+   "sizeLines": 115,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/wallet/WalletController.java",
+   "language": "java",
+   "sizeLines": 118,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "language": "java",
+   "sizeLines": 48,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java",
+   "language": "java",
+   "sizeLines": 50,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanUpdateRequest.java",
+   "language": "java",
+   "sizeLines": 36,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/debt/DebtRepaymentRequest.java",
+   "language": "java",
+   "sizeLines": 29,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionFilterRequest.java",
+   "language": "java",
+   "sizeLines": 29,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionRequest.java",
+   "language": "java",
+   "sizeLines": 28,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java",
+   "language": "java",
+   "sizeLines": 29,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "language": "java",
+   "sizeLines": 22,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/TransactionDraftDto.java",
+   "language": "java",
+   "sizeLines": 23,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/CashFlowResponse.java",
+   "language": "java",
+   "sizeLines": 18,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/CategoryExpenseResponse.java",
+   "language": "java",
+   "sizeLines": 20,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/analytics/DashboardSummaryResponse.java",
+   "language": "java",
+   "sizeLines": 18,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanDetailResponse.java",
+   "language": "java",
+   "sizeLines": 16,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "language": "java",
+   "sizeLines": 40,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanSummaryResponse.java",
+   "language": "java",
+   "sizeLines": 19,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/debt/DebtRepaymentResponse.java",
+   "language": "java",
+   "sizeLines": 27,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java",
+   "language": "java",
+   "sizeLines": 34,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "language": "java",
+   "sizeLines": 35,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/TotalBalanceResponse.java",
+   "language": "java",
+   "sizeLines": 16,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "language": "java",
+   "sizeLines": 22,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+   "language": "java",
+   "sizeLines": 65,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "Backend/src/main/java/org/example/backend/configuration/JwtAuthenticationEntryPoint.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/analytics/AnalyticsController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/analytics/CashFlowResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/analytics/CategoryExpenseResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/analytics/DashboardSummaryResponse.java",
+   "Backend/src/main/java/org/example/backend/service/analytics/AnalyticsService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/debt/DebtRepaymentRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanDetailResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanSummaryResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/debt/DebtRepaymentResponse.java",
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+   "Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/saving/SavingGoalController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java",
+   "Backend/src/main/java/org/example/backend/service/saving/SavingGoalService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/transaction/TransactionController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "Backend/src/main/java/org/example/backend/service/transaction/TransactionService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/wallet/WalletController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/wallet/TotalBalanceResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "Backend/src/main/java/org/example/backend/enums/WalletType.java",
+   "Backend/src/main/java/org/example/backend/service/wallet/WalletService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/ApiResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanUpdateRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/debt/DebtRepaymentRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionFilterRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/TransactionType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/TransactionType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/WalletType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/WalletType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/ai/TransactionDraftDto.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/analytics/CashFlowResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/analytics/CategoryExpenseResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/analytics/DashboardSummaryResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanDetailResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java": [
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+   "Backend/src/main/java/org/example/backend/enums/DebtLoanType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanSummaryResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/debt/DebtRepaymentResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java": [
+   "Backend/src/main/java/org/example/backend/enums/SavingGoalStatus.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java": [
+   "Backend/src/main/java/org/example/backend/enums/TransactionType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/wallet/TotalBalanceResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java": [
+   "Backend/src/main/java/org/example/backend/enums/WalletType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/entity/SavingGoal.java": [
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/enums/SavingGoalStatus.java"
+  ]
+ }
+}

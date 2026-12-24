@@ -1,0 +1,869 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/components/ui/input.tsx",
+      "type": "file",
+      "name": "input.tsx",
+      "filePath": "Frontend/src/components/ui/input.tsx",
+      "summary": "Component Input dùng chung của design system (kiểu shadcn/ui): bọc thẻ <input> gốc, chuẩn hoá style bằng semantic token Tailwind và chuyển tiếp toàn bộ props cùng className tuỳ biến qua cn.",
+      "tags": [
+        "component",
+        "ui",
+        "form-input",
+        "design-system"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/ui/label.tsx",
+      "type": "file",
+      "name": "label.tsx",
+      "filePath": "Frontend/src/components/ui/label.tsx",
+      "summary": "Component Label dùng chung cho các form: gộp className tuỳ biến qua cn và chuyển tiếp props của thẻ <label>, đảm bảo nhãn hiển thị thống nhất giữa mọi form trong ứng dụng.",
+      "tags": [
+        "component",
+        "ui",
+        "form-input",
+        "accessibility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "file",
+      "name": "money-input.tsx",
+      "filePath": "Frontend/src/components/ui/money-input.tsx",
+      "summary": "Ô nhập số tiền định dạng vi-VN (dấu chấm ngăn cách hàng nghìn, dấu phẩy cho phần thập phân): tự định dạng khi gõ, giữ vị trí con trỏ và xử lý IME, hỗ trợ trả về number (asNumber) hoặc string.",
+      "tags": [
+        "component",
+        "form-input",
+        "money",
+        "formatting",
+        "caret-handling"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Dùng useLayoutEffect để khôi phục vị trí con trỏ sau khi chuỗi được format lại, và có cờ composition để không phá bộ gõ tiếng Việt (IME)."
+    },
+    {
+      "id": "file:Frontend/src/components/ui/skeleton.tsx",
+      "type": "file",
+      "name": "skeleton.tsx",
+      "filePath": "Frontend/src/components/ui/skeleton.tsx",
+      "summary": "Component Skeleton hiển thị placeholder nhấp nháy trong lúc chờ dữ liệu, dùng cho các trạng thái loading của bảng và lưới thẻ.",
+      "tags": [
+        "component",
+        "ui",
+        "loading-state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "type": "file",
+      "name": "WalletCard.tsx",
+      "filePath": "Frontend/src/components/wallet/content/WalletCard.tsx",
+      "summary": "Thẻ hiển thị một ví: icon và bảng màu theo loại ví, số dư định dạng tiền tệ, nhãn trạng thái tính vào tổng tài sản, kèm dropdown menu chỉnh sửa/xoá và bật-tắt includeInTotal.",
+      "tags": [
+        "component",
+        "wallet",
+        "card",
+        "ui",
+        "presentation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "type": "file",
+      "name": "WalletCreateDialog.tsx",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "summary": "Dialog tạo ví mới: form react-hook-form kết hợp Zod schema (tên, loại ví, số dư ban đầu, includeInTotal), gọi createWallet của useWalletStore và reset form khi đóng.",
+      "tags": [
+        "component",
+        "dialog",
+        "form",
+        "validation",
+        "wallet"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Dùng zodResolver + z.infer để suy ra kiểu form, tuân thủ chuẩn validate 100% bằng Zod của dự án."
+    },
+    {
+      "id": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "type": "file",
+      "name": "WalletDeleteDialog.tsx",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "summary": "Dialog xác nhận xoá ví: hiển thị tên ví cần xoá, gọi deleteWallet của useWalletStore và tự đóng dialog sau khi thao tác xong.",
+      "tags": [
+        "component",
+        "dialog",
+        "wallet",
+        "confirmation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "type": "file",
+      "name": "WalletEditDialog.tsx",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "summary": "Dialog chỉnh sửa ví: nạp dữ liệu ví hiện tại vào form Zod khi mở, cho phép đổi tên/loại ví/trạng thái tính tổng rồi gọi updateWallet và làm mới danh sách ví lẫn tổng số dư.",
+      "tags": [
+        "component",
+        "dialog",
+        "form",
+        "validation",
+        "wallet"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "type": "file",
+      "name": "useTransactionWallets.ts",
+      "filePath": "Frontend/src/hooks/useTransactionWallets.ts",
+      "summary": "Hook tải danh sách ví khả dụng cho form giao dịch khi dialog mở: song song lấy ví và mục tiêu tiết kiệm, sau đó loại bỏ những ví đã gắn với mục tiêu tiết kiệm.",
+      "tags": [
+        "hook",
+        "wallet",
+        "data-fetching",
+        "savings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "file",
+      "name": "errorHandler.ts",
+      "filePath": "Frontend/src/lib/errorHandler.ts",
+      "summary": "Chuẩn hoá mọi lỗi (axios với response backend, mất kết nối, Error thường) thành thông điệp tiếng Việt thân thiện, ưu tiên map mã lỗi qua ERROR_MESSAGES rồi mới tới message của backend.",
+      "tags": [
+        "utility",
+        "error-handling",
+        "axios",
+        "i18n"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/lib/utils.ts",
+      "type": "file",
+      "name": "utils.ts",
+      "filePath": "Frontend/src/lib/utils.ts",
+      "summary": "Module tiện ích gốc của frontend, re-export hàm cn để mọi component ghép className Tailwind an toàn và thống nhất.",
+      "tags": [
+        "utility",
+        "barrel",
+        "tailwind",
+        "classnames"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Chỉ một dòng re-export cn từ package ngoài \"cn\"; toàn bộ codebase import lại qua alias @/lib/utils."
+    },
+    {
+      "id": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "type": "file",
+      "name": "AdminCategoryListPage.tsx",
+      "filePath": "Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "summary": "Trang quản trị danh mục: tải toàn bộ danh mục qua categoryService, lọc theo từ khoá và loại, bật/tắt trạng thái (xoá mềm) hoặc xoá vĩnh viễn, mở dialog tạo/sửa danh mục và hiển thị thẻ thống kê.",
+      "tags": [
+        "page",
+        "admin",
+        "category",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/input.tsx:Input",
+      "type": "function",
+      "name": "Input",
+      "filePath": "Frontend/src/components/ui/input.tsx",
+      "lineRange": [
+        5,
+        17
+      ],
+      "summary": "Component input cơ bản nhận className, type và props còn lại, render thẻ <input> với style token dùng chung của design system.",
+      "tags": [
+        "component",
+        "ui",
+        "form-input"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/label.tsx:Label",
+      "type": "function",
+      "name": "Label",
+      "filePath": "Frontend/src/components/ui/label.tsx",
+      "lineRange": [
+        4,
+        15
+      ],
+      "summary": "Component label gộp className qua cn và chuyển tiếp props xuống thẻ <label>, dùng làm nhãn trường trong mọi form.",
+      "tags": [
+        "component",
+        "ui",
+        "form-input"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "type": "function",
+      "name": "MoneyInput",
+      "filePath": "Frontend/src/components/ui/money-input.tsx",
+      "lineRange": [
+        86,
+        166
+      ],
+      "summary": "Component ô nhập tiền có state draft riêng: khi focus hiển thị số đang sửa, khi blur format lại, đồng thời xử lý composition (IME) và khôi phục vị trí con trỏ; hỗ trợ hai kiểu giá trị number hoặc string.",
+      "tags": [
+        "component",
+        "form-input",
+        "money",
+        "caret-handling"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Props là discriminated union (asNumber: true → number, ngược lại string) để đảm bảo type-safe cho hai chế độ giá trị."
+    },
+    {
+      "id": "function:Frontend/src/components/ui/money-input.tsx:formatDraftInput",
+      "type": "function",
+      "name": "formatDraftInput",
+      "filePath": "Frontend/src/components/ui/money-input.tsx",
+      "lineRange": [
+        42,
+        53
+      ],
+      "summary": "Chuẩn hoá chuỗi người dùng đang gõ thành dạng hiển thị có dấu chấm ngăn cách hàng nghìn, giữ phần thập phân sau dấu phẩy và bỏ các ký tự không hợp lệ.",
+      "tags": [
+        "utility",
+        "formatting",
+        "money"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/money-input.tsx:findCaretPosition",
+      "type": "function",
+      "name": "findCaretPosition",
+      "filePath": "Frontend/src/components/ui/money-input.tsx",
+      "lineRange": [
+        59,
+        71
+      ],
+      "summary": "Tính lại vị trí con trỏ trong chuỗi đã format dựa trên số ký tự số người dùng đã gõ, giúp con trỏ không bị nhảy khi thêm dấu phân cách hàng nghìn.",
+      "tags": [
+        "utility",
+        "caret-handling",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/ui/skeleton.tsx:Skeleton",
+      "type": "function",
+      "name": "Skeleton",
+      "filePath": "Frontend/src/components/ui/skeleton.tsx",
+      "lineRange": [
+        3,
+        11
+      ],
+      "summary": "Component placeholder hiệu ứng nhấp nháy dùng trong trạng thái loading, nhận className để điều chỉnh kích thước.",
+      "tags": [
+        "component",
+        "ui",
+        "loading-state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/components/wallet/content/WalletCard.tsx:WalletCard",
+      "type": "function",
+      "name": "WalletCard",
+      "filePath": "Frontend/src/components/wallet/content/WalletCard.tsx",
+      "lineRange": [
+        81,
+        202
+      ],
+      "summary": "Render một thẻ ví với cấu hình icon/màu theo WalletType, số dư định dạng vi-VN, trạng thái tính vào tổng tài sản và dropdown menu gọi các callback onEdit, onDelete, onToggleIncludeInTotal.",
+      "tags": [
+        "component",
+        "wallet",
+        "presentation",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx:WalletCreateDialog",
+      "type": "function",
+      "name": "WalletCreateDialog",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "lineRange": [
+        59,
+        247
+      ],
+      "summary": "Dialog tạo ví: dựng form với zodResolver walletCreateSchema, theo dõi includeInTotal để tính số dư ban đầu, submit gọi createWallet rồi đóng và reset form.",
+      "tags": [
+        "component",
+        "dialog",
+        "form",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx:WalletDeleteDialog",
+      "type": "function",
+      "name": "WalletDeleteDialog",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "lineRange": [
+        20,
+        79
+      ],
+      "summary": "Dialog xác nhận xoá ví: handleDelete gọi deleteWallet của store, đóng dialog khi thành công và hiển thị cảnh báo không thể hoàn tác.",
+      "tags": [
+        "component",
+        "dialog",
+        "confirmation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx:WalletEditDialog",
+      "type": "function",
+      "name": "WalletEditDialog",
+      "filePath": "Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "lineRange": [
+        57,
+        226
+      ],
+      "summary": "Dialog sửa ví: useEffect reset form theo wallet đang chọn, validate bằng walletUpdateSchema rồi gọi updateWallet và reset khi đóng.",
+      "tags": [
+        "component",
+        "dialog",
+        "form",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:Frontend/src/hooks/useTransactionWallets.ts:useTransactionWallets",
+      "type": "function",
+      "name": "useTransactionWallets",
+      "filePath": "Frontend/src/hooks/useTransactionWallets.ts",
+      "lineRange": [
+        6,
+        18
+      ],
+      "summary": "Hook bọc useRequest quanh callback tải ví và mục tiêu tiết kiệm song song, trả về danh sách ví chưa bị gắn với mục tiêu tiết kiệm khi dialog mở.",
+      "tags": [
+        "hook",
+        "data-fetching",
+        "wallet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/lib/errorHandler.ts:getErrorMessage",
+      "type": "function",
+      "name": "getErrorMessage",
+      "filePath": "Frontend/src/lib/errorHandler.ts",
+      "lineRange": [
+        5,
+        31
+      ],
+      "summary": "Trích xuất thông điệp lỗi thân thiện từ AxiosError: map mã lỗi qua ERROR_MESSAGES, fallback về message backend, cảnh báo mất kết nối khi không có response, cuối cùng mới dùng message hoặc fallback.",
+      "tags": [
+        "utility",
+        "error-handling",
+        "i18n"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/pages/Admin/AdminCategoryListPage.tsx:AdminCategoryListPage",
+      "type": "function",
+      "name": "AdminCategoryListPage",
+      "filePath": "Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "lineRange": [
+        14,
+        142
+      ],
+      "summary": "Page component của admin: quản lý state danh mục/loading/filter, tải dữ liệu bằng categoryService, xử lý bật-tắt trạng thái và xoá vĩnh viễn có confirm, rồi render filter bar, bảng và các dialog.",
+      "tags": [
+        "page",
+        "admin",
+        "crud",
+        "data-fetching"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/components/ui/input.tsx",
+      "target": "function:Frontend/src/components/ui/input.tsx:Input",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/label.tsx",
+      "target": "function:Frontend/src/components/ui/label.tsx:Label",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/money-input.tsx",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/money-input.tsx",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:formatDraftInput",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/money-input.tsx",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:findCaretPosition",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/skeleton.tsx",
+      "target": "function:Frontend/src/components/ui/skeleton.tsx:Skeleton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "function:Frontend/src/components/wallet/content/WalletCard.tsx:WalletCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx:WalletCreateDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx:WalletDeleteDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx:WalletEditDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "function:Frontend/src/hooks/useTransactionWallets.ts:useTransactionWallets",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/lib/errorHandler.ts",
+      "target": "function:Frontend/src/lib/errorHandler.ts:getErrorMessage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "function:Frontend/src/pages/Admin/AdminCategoryListPage.tsx:AdminCategoryListPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/components/ui/input.tsx",
+      "target": "function:Frontend/src/components/ui/input.tsx:Input",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/label.tsx",
+      "target": "function:Frontend/src/components/ui/label.tsx:Label",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/money-input.tsx",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/skeleton.tsx",
+      "target": "function:Frontend/src/components/ui/skeleton.tsx:Skeleton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "function:Frontend/src/components/wallet/content/WalletCard.tsx:WalletCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx:WalletCreateDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx:WalletDeleteDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "function:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx:WalletEditDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "function:Frontend/src/hooks/useTransactionWallets.ts:useTransactionWallets",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/lib/errorHandler.ts",
+      "target": "function:Frontend/src/lib/errorHandler.ts:getErrorMessage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "file:Frontend/src/services/savingsService.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx:WalletCreateDialog",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx:WalletEditDialog",
+      "target": "function:Frontend/src/components/ui/input.tsx:Input",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:formatDraftInput",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:Frontend/src/components/ui/money-input.tsx:MoneyInput",
+      "target": "function:Frontend/src/components/ui/money-input.tsx:findCaretPosition",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/components/ui/money-input.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "file:Frontend/src/components/ui/dropdown-menu.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/components/ui/money-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/stores/useWalletStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx",
+      "target": "file:Frontend/src/types/wallet.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "file:Frontend/src/components/savings/helpers.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "file:Frontend/src/services/savingsService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/hooks/useTransactionWallets.ts",
+      "target": "file:Frontend/src/services/walletService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/lib/errorHandler.ts",
+      "target": "file:Frontend/src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/services/categoryService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+      "target": "file:Frontend/src/types/category.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

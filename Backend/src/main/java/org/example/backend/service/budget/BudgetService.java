@@ -170,12 +170,21 @@ public class BudgetService {
         budgetRepository.save(budget);
     }
 
+    @Transactional(readOnly = true)
+    public List<BudgetProgressResponse> getTrashBudgets() {
+        User user = authenticationService.getUserByContext();
+        return budgetRepository.findByUserIdAndIsDeletedTrueOrderByDeletedAtDesc(user.getId())
+                .stream()
+                .map(b -> mapToProgressResponse(b, BigDecimal.ZERO))
+                .toList();
+    }
+
     // 3. Xóa vĩnh viễn khỏi Database
     @Transactional
     public void permanentDeleteBudget(String budgetId) {
         User user = authenticationService.getUserByContext();
         Budget budget = budgetRepository.findById(budgetId)
-                .filter(b -> b.getUser().getId().equals(user.getId()))
+                .filter(b -> b.getUser().getId().equals(user.getId()) && Boolean.TRUE.equals(b.getIsDeleted()))
                 .orElseThrow(() -> new AppException(ErrorCode.BUDGET_NOT_FOUND));
 
         budgetRepository.delete(budget);

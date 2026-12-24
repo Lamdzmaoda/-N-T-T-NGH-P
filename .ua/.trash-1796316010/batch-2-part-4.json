@@ -1,0 +1,1297 @@
+{
+ "nodes": [
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "type": "file",
+   "name": "UserService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "summary": "Service quản lý người dùng: đăng ký kèm OTP xác thực email, cập nhật hồ sơ, upload avatar qua Cloudinary, đổi mật khẩu, khóa/mở tài khoản, xóa và lọc danh sách người dùng có phân trang cho admin.",
+   "tags": [
+    "service",
+    "user",
+    "authentication",
+    "pagination"
+   ],
+   "complexity": "complex",
+   "languageNotes": "Kết hợp @PreAuthorize/@PostAuthorize của Spring Security với Pageable cho danh sách admin."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "type": "file",
+   "name": "BudgetService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "summary": "Service ngân sách: tạo/cập nhật/xóa mềm/khôi phục hạn mức theo danh mục và tháng, đồng thời tính tiến độ chi tiêu thực tế so với hạn mức cho từng ngân sách.",
+   "tags": [
+    "service",
+    "budget",
+    "business-logic",
+    "soft-delete"
+   ],
+   "complexity": "complex",
+   "languageNotes": "Tận dụng unique key gồm cả bản ghi xóa mềm để \"tái sinh\" ngân sách cũ thay vì tạo bản ghi trùng."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "type": "file",
+   "name": "CategoryService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "summary": "Service danh mục: CRUD danh mục cá nhân, quản lý danh mục hệ thống dành cho admin, xóa mềm/khôi phục và kiểm tra ràng buộc với giao dịch, ngân sách trước khi xóa.",
+   "tags": [
+    "service",
+    "category",
+    "soft-delete",
+    "admin"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "type": "file",
+   "name": "EmailService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "summary": "Service gửi email OTP dạng HTML qua JavaMailSender tới người dùng khi đăng ký hoặc yêu cầu xác thực lại email.",
+   "tags": [
+    "service",
+    "email",
+    "notification"
+   ],
+   "complexity": "simple",
+   "languageNotes": "Dùng MimeMessageHelper với nội dung HTML dựng bằng text block và String.formatted() để chèn mã OTP."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "type": "file",
+   "name": "NotificationService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "summary": "Service thông báo: lấy danh sách kèm số lượng chưa đọc, đánh dấu đã đọc (một hoặc tất cả), tạo thông báo mới và map entity sang DTO phục vụ cả REST lẫn WebSocket.",
+   "tags": [
+    "service",
+    "notification",
+    "websocket"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "type": "file",
+   "name": "CloudinaryService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "summary": "Service upload ảnh lên Cloudinary: kiểm tra MIME cho phép, ghi đè theo publicId, phân thư mục finflow/* và dùng chung cho avatar lẫn ảnh hóa đơn.",
+   "tags": [
+    "service",
+    "upload",
+    "cloudinary",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/validator/DobConstraint.java",
+   "type": "file",
+   "name": "DobConstraint.java",
+   "filePath": "Backend/src/main/java/org/example/backend/validator/DobConstraint.java",
+   "summary": "Annotation tự định nghĩa (Jakarta Validation constraint) để validate ngày sinh với tham số tuổi tối thiểu, được xử lý bởi DobValidator.",
+   "tags": [
+    "validation",
+    "annotation",
+    "custom-constraint"
+   ],
+   "complexity": "simple",
+   "languageNotes": "Khai báo @Constraint(validatedBy = DobValidator.class) cùng các thuộc tính message/groups/payload theo chuẩn Bean Validation."
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/auth/UserService.java:UserService",
+   "type": "class",
+   "name": "UserService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    44,
+    204
+   ],
+   "summary": "Service nghiệp vụ người dùng: đăng ký, cập nhật hồ sơ, avatar, mật khẩu, khóa tài khoản và danh sách phân trang cho admin.",
+   "tags": [
+    "service",
+    "user",
+    "pagination"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:BudgetService",
+   "type": "class",
+   "name": "BudgetService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    36,
+    231
+   ],
+   "summary": "Service quản lý ngân sách và tính toán tiến độ chi tiêu theo danh mục trong tháng.",
+   "tags": [
+    "service",
+    "budget",
+    "business-logic"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:CategoryService",
+   "type": "class",
+   "name": "CategoryService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    25,
+    155
+   ],
+   "summary": "Service quản lý danh mục cá nhân và danh mục hệ thống, kèm kiểm tra ràng buộc trước khi xóa.",
+   "tags": [
+    "service",
+    "category",
+    "admin"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/email/EmailService.java:EmailService",
+   "type": "class",
+   "name": "EmailService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "lineRange": [
+    14,
+    56
+   ],
+   "summary": "Service dựng và gửi email HTML chứa mã OTP qua JavaMailSender.",
+   "tags": [
+    "service",
+    "email",
+    "notification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:NotificationService",
+   "type": "class",
+   "name": "NotificationService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "lineRange": [
+    24,
+    109
+   ],
+   "summary": "Service nghiệp vụ thông báo: đọc danh sách, đánh dấu đã đọc, tạo mới và chuyển entity sang DTO.",
+   "tags": [
+    "service",
+    "notification",
+    "websocket"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:CloudinaryService",
+   "type": "class",
+   "name": "CloudinaryService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "lineRange": [
+    19,
+    90
+   ],
+   "summary": "Service tích hợp Cloudinary để upload ảnh (avatar, hóa đơn) với kiểm tra định dạng và ghi đè theo publicId.",
+   "tags": [
+    "service",
+    "upload",
+    "cloudinary"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:createUser",
+   "type": "function",
+   "name": "createUser",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    60,
+    101
+   ],
+   "summary": "Đăng ký tài khoản mới: kiểm tra trùng username/email, mã hóa mật khẩu, gán role USER, tạo ProfileUser và gửi OTP xác thực email.",
+   "tags": [
+    "user",
+    "authentication",
+    "business-logic"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:updateUser",
+   "type": "function",
+   "name": "updateUser",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    121,
+    135
+   ],
+   "summary": "Cập nhật thông tin cá nhân của user qua MapStruct (bỏ qua roles) rồi trả về UserResponse sau khi lưu.",
+   "tags": [
+    "user",
+    "crud",
+    "profile-update"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:uploadAvatar",
+   "type": "function",
+   "name": "uploadAvatar",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    136,
+    151
+   ],
+   "summary": "Upload avatar lên Cloudinary với publicId là userId (ghi đè ảnh cũ) rồi lưu URL vào ProfileUser, tạo profile nếu chưa có.",
+   "tags": [
+    "upload",
+    "user-profile",
+    "integration"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:updatePassword",
+   "type": "function",
+   "name": "updatePassword",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    153,
+    167
+   ],
+   "summary": "Đổi mật khẩu: xác thực mật khẩu hiện tại bằng PasswordEncoder rồi mã hóa và lưu mật khẩu mới.",
+   "tags": [
+    "authentication",
+    "security",
+    "user"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:toggleUserStatus",
+   "type": "function",
+   "name": "toggleUserStatus",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    179,
+    188
+   ],
+   "summary": "Khóa hoặc mở khóa tài khoản bằng cách đảo cờ isActive của user.",
+   "tags": [
+    "user",
+    "admin",
+    "crud"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:getUsersWithFilters",
+   "type": "function",
+   "name": "getUsersWithFilters",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "lineRange": [
+    189,
+    203
+   ],
+   "summary": "Truy vấn danh sách người dùng có phân trang theo keyword, role và khoảng ngày tạo, phục vụ trang quản trị.",
+   "tags": [
+    "pagination",
+    "search",
+    "admin"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:createBudget",
+   "type": "function",
+   "name": "createBudget",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    47,
+    93
+   ],
+   "summary": "Tạo ngân sách cho danh mục chi tiêu trong tháng: chặn tháng đã qua, chặn danh mục thu nhập và tái sử dụng bản ghi đã xóa mềm theo unique key (user, category, month, year).",
+   "tags": [
+    "budget",
+    "business-logic",
+    "validation"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:getBudgetProgress",
+   "type": "function",
+   "name": "getBudgetProgress",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    94,
+    130
+   ],
+   "summary": "Tổng hợp chi tiêu thực tế theo danh mục trong tháng rồi trả về danh sách tiến độ ngân sách sắp xếp giảm dần theo phần trăm đã dùng.",
+   "tags": [
+    "budget",
+    "reporting",
+    "business-logic"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:updateBudget",
+   "type": "function",
+   "name": "updateBudget",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    132,
+    147
+   ],
+   "summary": "Cập nhật số tiền hạn mức của một ngân sách thuộc user hiện tại (kiểm tra quyền sở hữu và chưa bị xóa).",
+   "tags": [
+    "budget",
+    "crud",
+    "business-logic"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:deleteBudget",
+   "type": "function",
+   "name": "deleteBudget",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    149,
+    158
+   ],
+   "summary": "Xóa mềm ngân sách bằng cách bật isDeleted và ghi deletedAt.",
+   "tags": [
+    "budget",
+    "soft-delete",
+    "data-lifecycle"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:restoreBudget",
+   "type": "function",
+   "name": "restoreBudget",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    161,
+    171
+   ],
+   "summary": "Khôi phục ngân sách đã xóa mềm và đặt lại các cờ cảnh báo để có thể thông báo lại.",
+   "tags": [
+    "budget",
+    "soft-delete",
+    "data-lifecycle"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:calculateProgress",
+   "type": "function",
+   "name": "calculateProgress",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    184,
+    198
+   ],
+   "summary": "Tính số tiền đã chi của một danh mục trong tháng từ danh sách giao dịch chi tiêu của user.",
+   "tags": [
+    "budget",
+    "calculation",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:mapToProgressResponse",
+   "type": "function",
+   "name": "mapToProgressResponse",
+   "filePath": "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "lineRange": [
+    200,
+    230
+   ],
+   "summary": "Ánh xạ Budget cùng số tiền đã chi sang BudgetProgressResponse, kèm phần trăm, số còn lại và trạng thái an toàn/cảnh báo/vượt.",
+   "tags": [
+    "budget",
+    "mapper",
+    "reporting"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:createCategory",
+   "type": "function",
+   "name": "createCategory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    36,
+    47
+   ],
+   "summary": "Tạo danh mục cá nhân cho user hiện tại, chặn trùng tên (không phân biệt hoa thường) và đánh dấu isDefault = false.",
+   "tags": [
+    "category",
+    "crud",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:updateCategory",
+   "type": "function",
+   "name": "updateCategory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    54,
+    71
+   ],
+   "summary": "Cập nhật danh mục cá nhân (không cho sửa danh mục hệ thống) và kiểm tra tên mới có bị trùng với danh mục khác.",
+   "tags": [
+    "category",
+    "crud",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:createSystemCategory",
+   "type": "function",
+   "name": "createSystemCategory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    80,
+    96
+   ],
+   "summary": "Tạo danh mục mặc định dùng chung toàn hệ thống (user = null, isDefault = true) dành cho admin.",
+   "tags": [
+    "category",
+    "admin",
+    "master-data"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:updateSystemCategory",
+   "type": "function",
+   "name": "updateSystemCategory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    97,
+    111
+   ],
+   "summary": "Cập nhật thông tin danh mục hệ thống theo id dành cho admin.",
+   "tags": [
+    "category",
+    "admin",
+    "master-data"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:deleteCategory",
+   "type": "function",
+   "name": "deleteCategory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "lineRange": [
+    114,
+    128
+   ],
+   "summary": "Xóa mềm danh mục cá nhân sau khi kiểm tra không còn giao dịch hay ngân sách đang tham chiếu tới.",
+   "tags": [
+    "category",
+    "soft-delete",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/email/EmailService.java:sendOtpEmail",
+   "type": "function",
+   "name": "sendOtpEmail",
+   "filePath": "Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "lineRange": [
+    21,
+    55
+   ],
+   "summary": "Dựng MimeMessage HTML với mã OTP 6 số theo nhận diện thương hiệu FinFlow và gửi qua JavaMailSender, ném RuntimeException nếu gửi thất bại.",
+   "tags": [
+    "email",
+    "notification",
+    "integration"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:getMyNotifications",
+   "type": "function",
+   "name": "getMyNotifications",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "lineRange": [
+    34,
+    51
+   ],
+   "summary": "Lấy danh sách thông báo mới nhất của user hiện tại kèm số lượng chưa đọc để hiển thị badge trên chuông thông báo.",
+   "tags": [
+    "notification",
+    "read-model",
+    "unread-count"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:markAsRead",
+   "type": "function",
+   "name": "markAsRead",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "lineRange": [
+    56,
+    65
+   ],
+   "summary": "Đánh dấu một thông báo là đã đọc, chỉ cho phép với thông báo thuộc user đang đăng nhập.",
+   "tags": [
+    "notification",
+    "crud",
+    "state-change"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:createNotification",
+   "type": "function",
+   "name": "createNotification",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "lineRange": [
+    80,
+    93
+   ],
+   "summary": "Tạo và lưu Notification mới cho user, được BudgetAlertListener dùng để phát cảnh báo ngân sách.",
+   "tags": [
+    "notification",
+    "persistence",
+    "side-effect"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:mapToResponse",
+   "type": "function",
+   "name": "mapToResponse",
+   "filePath": "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "lineRange": [
+    98,
+    108
+   ],
+   "summary": "Chuyển entity Notification sang NotificationResponse để trả về REST hoặc đẩy qua WebSocket.",
+   "tags": [
+    "notification",
+    "mapper",
+    "serialization"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:uploadFile",
+   "type": "function",
+   "name": "uploadFile",
+   "filePath": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "lineRange": [
+    30,
+    58
+   ],
+   "summary": "Upload file ảnh lên Cloudinary: kiểm tra rỗng và MIME cho phép, đặt folder finflow/{folderName}, ghi đè theo publicId và trả về secure_url.",
+   "tags": [
+    "upload",
+    "cloudinary",
+    "integration"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:uploadInvoice",
+   "type": "function",
+   "name": "uploadInvoice",
+   "filePath": "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "lineRange": [
+    62,
+    89
+   ],
+   "summary": "Upload ảnh hóa đơn của user vào thư mục finflow/invoices với kiểm tra kích thước/định dạng trước khi gửi lên Cloudinary.",
+   "tags": [
+    "upload",
+    "cloudinary",
+    "invoice"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/enums/TransactionType.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/enums/NotificationType.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/auth/UserService.java:UserService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/auth/UserService.java:UserService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:BudgetService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:BudgetService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:CategoryService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:CategoryService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/email/EmailService.java:EmailService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/email/EmailService.java:EmailService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:NotificationService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:NotificationService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:CloudinaryService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:CloudinaryService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:createUser",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:updateUser",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:uploadAvatar",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:updatePassword",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:toggleUserStatus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:getUsersWithFilters",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:createBudget",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:getBudgetProgress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:updateBudget",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:deleteBudget",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:restoreBudget",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:calculateProgress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java:mapToProgressResponse",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:createCategory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:updateCategory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:createSystemCategory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:updateSystemCategory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java:deleteCategory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/email/EmailService.java:sendOtpEmail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:getMyNotifications",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:markAsRead",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:createNotification",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java:mapToResponse",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:uploadFile",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:uploadInvoice",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:createUser",
+   "target": "function:Backend/src/main/java/org/example/backend/service/email/EmailService.java:sendOtpEmail",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/UserService.java:uploadAvatar",
+   "target": "function:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java:uploadFile",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

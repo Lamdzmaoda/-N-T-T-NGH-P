@@ -1,0 +1,1033 @@
+{
+ "groups": {
+  "be:client": 1,
+  "be:config": 2,
+  "be:configuration": 6,
+  "be:constrant": 2,
+  "be:controller": 14,
+  "be:dto": 58,
+  "be:entity": 15,
+  "be:enums": 8,
+  "be:event": 2,
+  "be:exception": 3,
+  "be:mapper": 6,
+  "be:repository": 14,
+  "be:service": 19,
+  "be:validator": 2,
+  "fe:components/admin": 10,
+  "fe:components/budget": 3,
+  "fe:components/layout": 3,
+  "fe:components/ui": 20,
+  "fe:lib": 3,
+  "fe:pages": 13,
+  "fe:services": 12,
+  "fe:stores": 9,
+  "fe:types": 10,
+  "fe:root": 3,
+  "fe:components/app-sidebar.tsx": 1,
+  "fe:components/auth": 8,
+  "fe:components/dashboard": 5,
+  "fe:components/nav-main.tsx": 1,
+  "fe:components/nav-projects.tsx": 1,
+  "fe:components/nav-user.tsx": 1,
+  "fe:components/profile": 3,
+  "fe:components/sidebar": 4,
+  "fe:components/category": 3,
+  "fe:components/savings": 4,
+  "fe:components/transaction": 6,
+  "fe:components/wallet": 4,
+  "fe:hooks": 3,
+  "fe:components/team-switcher.tsx": 1,
+  "be:infra-root": 11,
+  "ci": 1,
+  "fe:root-config": 9,
+  "fe:styles": 4,
+  "be:BackendApplication.java": 1,
+  "be:resources": 2,
+  "be:test": 1,
+  "fe:components/ai": 7
+ },
+ "intra": {
+  "be:entity": 9,
+  "be:event": 1,
+  "be:service": 13,
+  "fe:types": 7,
+  "fe:components/auth": 2,
+  "fe:components/layout": 1,
+  "fe:components/admin": 2,
+  "fe:components/savings": 5,
+  "fe:components/ui": 11,
+  "fe:stores": 2,
+  "fe:root": 2,
+  "be:dto": 1,
+  "be:infra-root": 2
+ },
+ "pairs": [
+  {
+   "edge": "be:controller -> be:dto",
+   "count": 57
+  },
+  {
+   "edge": "be:service -> be:repository",
+   "count": 45
+  },
+  {
+   "edge": "be:service -> be:entity",
+   "count": 44
+  },
+  {
+   "edge": "be:service -> be:dto",
+   "count": 36
+  },
+  {
+   "edge": "fe:components/admin -> fe:components/ui",
+   "count": 32
+  },
+  {
+   "edge": "be:service -> be:exception",
+   "count": 24
+  },
+  {
+   "edge": "be:service -> be:enums",
+   "count": 23
+  },
+  {
+   "edge": "fe:pages -> fe:components/ui",
+   "count": 23
+  },
+  {
+   "edge": "fe:services -> fe:types",
+   "count": 22
+  },
+  {
+   "edge": "fe:components/transaction -> fe:components/ui",
+   "count": 22
+  },
+  {
+   "edge": "be:controller -> be:service",
+   "count": 15
+  },
+  {
+   "edge": "be:repository -> be:entity",
+   "count": 14
+  },
+  {
+   "edge": "fe:stores -> fe:types",
+   "count": 14
+  },
+  {
+   "edge": "fe:components/wallet -> fe:components/ui",
+   "count": 14
+  },
+  {
+   "edge": "be:dto -> be:enums",
+   "count": 12
+  },
+  {
+   "edge": "be:mapper -> be:dto",
+   "count": 12
+  },
+  {
+   "edge": "fe:stores -> fe:services",
+   "count": 12
+  },
+  {
+   "edge": "fe:root -> fe:pages",
+   "count": 12
+  },
+  {
+   "edge": "fe:pages -> fe:stores",
+   "count": 11
+  },
+  {
+   "edge": "fe:services -> fe:lib",
+   "count": 11
+  },
+  {
+   "edge": "fe:components/category -> fe:components/ui",
+   "count": 10
+  },
+  {
+   "edge": "fe:pages -> fe:components/admin",
+   "count": 9
+  },
+  {
+   "edge": "fe:pages -> fe:components/layout",
+   "count": 9
+  },
+  {
+   "edge": "fe:components/profile -> fe:components/ui",
+   "count": 9
+  },
+  {
+   "edge": "fe:components/savings -> fe:components/ui",
+   "count": 9
+  },
+  {
+   "edge": "fe:components/transaction -> fe:stores",
+   "count": 9
+  },
+  {
+   "edge": "fe:components/budget -> fe:components/ui",
+   "count": 8
+  },
+  {
+   "edge": "fe:pages -> fe:components/app-sidebar.tsx",
+   "count": 8
+  },
+  {
+   "edge": "be:entity -> be:enums",
+   "count": 7
+  },
+  {
+   "edge": "be:mapper -> be:entity",
+   "count": 7
+  },
+  {
+   "edge": "fe:stores -> fe:lib",
+   "count": 7
+  },
+  {
+   "edge": "be:event -> be:entity",
+   "count": 6
+  },
+  {
+   "edge": "be:service -> be:mapper",
+   "count": 6
+  },
+  {
+   "edge": "fe:components/admin -> fe:types",
+   "count": 6
+  },
+  {
+   "edge": "fe:pages -> fe:types",
+   "count": 6
+  },
+  {
+   "edge": "fe:components/auth -> fe:stores",
+   "count": 6
+  },
+  {
+   "edge": "fe:components/dashboard -> fe:components/ui",
+   "count": 6
+  },
+  {
+   "edge": "fe:components/dashboard -> fe:stores",
+   "count": 6
+  },
+  {
+   "edge": "fe:pages -> fe:components/transaction",
+   "count": 6
+  },
+  {
+   "edge": "fe:pages -> fe:lib",
+   "count": 5
+  },
+  {
+   "edge": "fe:services -> fe:stores",
+   "count": 5
+  },
+  {
+   "edge": "fe:components/admin -> fe:lib",
+   "count": 5
+  },
+  {
+   "edge": "fe:components/auth -> fe:components/ui",
+   "count": 5
+  },
+  {
+   "edge": "fe:components/savings -> fe:services",
+   "count": 5
+  },
+  {
+   "edge": "fe:pages -> fe:components/dashboard",
+   "count": 5
+  },
+  {
+   "edge": "fe:components/ai -> fe:types",
+   "count": 5
+  },
+  {
+   "edge": "fe:components/admin -> fe:stores",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/layout -> fe:stores",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/app-sidebar.tsx -> fe:components/sidebar",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/auth -> fe:lib",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/layout -> fe:components/ui",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/sidebar -> fe:components/ui",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/admin -> fe:services",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/transaction -> fe:lib",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/transaction -> fe:types",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/transaction -> fe:hooks",
+   "count": 4
+  },
+  {
+   "edge": "fe:hooks -> fe:services",
+   "count": 4
+  },
+  {
+   "edge": "fe:components/wallet -> fe:types",
+   "count": 4
+  },
+  {
+   "edge": "fe:pages -> fe:components/wallet",
+   "count": 4
+  },
+  {
+   "edge": "be:configuration -> be:entity",
+   "count": 3
+  },
+  {
+   "edge": "be:configuration -> be:repository",
+   "count": 3
+  },
+  {
+   "edge": "fe:pages -> fe:components/budget",
+   "count": 3
+  },
+  {
+   "edge": "fe:pages -> fe:services",
+   "count": 3
+  },
+  {
+   "edge": "be:controller -> be:enums",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/nav-user.tsx -> fe:components/ui",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/category -> fe:components/admin",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/category -> fe:lib",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/savings -> fe:lib",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/wallet -> fe:lib",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/wallet -> fe:stores",
+   "count": 3
+  },
+  {
+   "edge": "fe:pages -> fe:components/category",
+   "count": 3
+  },
+  {
+   "edge": "fe:pages -> fe:components/savings",
+   "count": 3
+  },
+  {
+   "edge": "fe:pages -> fe:components/profile",
+   "count": 3
+  },
+  {
+   "edge": "fe:components/ai -> fe:lib",
+   "count": 3
+  },
+  {
+   "edge": "be:client -> be:dto",
+   "count": 2
+  },
+  {
+   "edge": "be:client -> be:exception",
+   "count": 2
+  },
+  {
+   "edge": "be:configuration -> be:constrant",
+   "count": 2
+  },
+  {
+   "edge": "be:configuration -> be:dto",
+   "count": 2
+  },
+  {
+   "edge": "be:dto -> be:entity",
+   "count": 2
+  },
+  {
+   "edge": "be:dto -> be:validator",
+   "count": 2
+  },
+  {
+   "edge": "be:event -> be:enums",
+   "count": 2
+  },
+  {
+   "edge": "be:event -> be:repository",
+   "count": 2
+  },
+  {
+   "edge": "be:exception -> be:dto",
+   "count": 2
+  },
+  {
+   "edge": "be:service -> be:client",
+   "count": 2
+  },
+  {
+   "edge": "be:service -> be:constrant",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/budget -> fe:types",
+   "count": 2
+  },
+  {
+   "edge": "be:entity -> be:exception",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/nav-main.tsx -> fe:components/ui",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/nav-projects.tsx -> fe:components/ui",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/profile -> fe:stores",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/budget -> fe:stores",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/category -> fe:types",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/category -> fe:stores",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/transaction -> fe:components/admin",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/transaction -> fe:components/savings",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/transaction -> fe:services",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/team-switcher.tsx -> fe:components/ui",
+   "count": 2
+  },
+  {
+   "edge": "fe:pages -> fe:components/auth",
+   "count": 2
+  },
+  {
+   "edge": "fe:components/ai -> fe:stores",
+   "count": 2
+  },
+  {
+   "edge": "be:config -> be:service",
+   "count": 1
+  },
+  {
+   "edge": "be:configuration -> be:service",
+   "count": 1
+  },
+  {
+   "edge": "be:constrant -> be:entity",
+   "count": 1
+  },
+  {
+   "edge": "be:constrant -> be:enums",
+   "count": 1
+  },
+  {
+   "edge": "be:controller -> be:exception",
+   "count": 1
+  },
+  {
+   "edge": "be:controller -> be:entity",
+   "count": 1
+  },
+  {
+   "edge": "be:event -> be:dto",
+   "count": 1
+  },
+  {
+   "edge": "be:event -> be:service",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/budget -> fe:components/admin",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/budget -> fe:lib",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/budget -> fe:services",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/layout -> fe:types",
+   "count": 1
+  },
+  {
+   "edge": "fe:lib -> fe:stores",
+   "count": 1
+  },
+  {
+   "edge": "be:configuration -> be:exception",
+   "count": 1
+  },
+  {
+   "edge": "be:repository -> be:enums",
+   "count": 1
+  },
+  {
+   "edge": "be:service -> be:event",
+   "count": 1
+  },
+  {
+   "edge": "fe:root -> fe:components/admin",
+   "count": 1
+  },
+  {
+   "edge": "fe:root -> fe:components/auth",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/app-sidebar.tsx -> fe:components/ui",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/auth -> fe:hooks",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/profile -> fe:components/auth",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/sidebar -> fe:lib",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/layout -> fe:components/transaction",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/profile -> fe:lib",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/profile -> fe:services",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/savings -> fe:stores",
+   "count": 1
+  },
+  {
+   "edge": "fe:hooks -> fe:components/savings",
+   "count": 1
+  },
+  {
+   "edge": "fe:lib -> fe:types",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/ui -> fe:hooks",
+   "count": 1
+  },
+  {
+   "edge": "fe:hooks -> fe:stores",
+   "count": 1
+  },
+  {
+   "edge": "fe:root-config -> fe:root",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/ai -> fe:hooks",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/ai -> fe:services",
+   "count": 1
+  },
+  {
+   "edge": "fe:components/ai -> fe:components/ui",
+   "count": 1
+  }
+ ],
+ "feComp": {
+  "F:components/admin": 10,
+  "F:components/budget": 3,
+  "F:components/layout": 3,
+  "F:components/ui": 20,
+  "F:components/app-sidebar.tsx": 1,
+  "F:components/auth": 6,
+  "F:components/dashboard": 5,
+  "F:components/nav-main.tsx": 1,
+  "F:components/nav-projects.tsx": 1,
+  "F:components/nav-user.tsx": 1,
+  "F:components/profile": 3,
+  "F:components/sidebar": 4,
+  "F:components/category": 3,
+  "F:components/savings": 4,
+  "F:components/transaction": 6,
+  "F:components/wallet": 4,
+  "F:components/team-switcher.tsx": 1,
+  "f:components/ai": 7,
+  "f:components/auth": 2
+ },
+ "groupMembers": {
+  "be:client": [
+   "file:Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java"
+  ],
+  "be:config": [
+   "file:Backend/src/main/java/org/example/backend/config/WebSocketAuthInterceptor.java",
+   "file:Backend/src/main/java/org/example/backend/config/WebSocketConfig.java"
+  ],
+  "be:configuration": [
+   "file:Backend/src/main/java/org/example/backend/configuration/AiConfig.java",
+   "file:Backend/src/main/java/org/example/backend/configuration/ApplicationInitConfig.java",
+   "file:Backend/src/main/java/org/example/backend/configuration/CloudinaryConfig.java",
+   "file:Backend/src/main/java/org/example/backend/configuration/CustomJwtDecoder.java",
+   "file:Backend/src/main/java/org/example/backend/configuration/JwtAuthenticationEntryPoint.java",
+   "file:Backend/src/main/java/org/example/backend/configuration/SecurityConfig.java"
+  ],
+  "be:constrant": [
+   "file:Backend/src/main/java/org/example/backend/constrant/CategoryDefault.java",
+   "file:Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java"
+  ],
+  "be:controller": [
+   "file:Backend/src/main/java/org/example/backend/controller/ai/AiController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/analytics/AnalyticsController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/auth/AuthenticationController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/auth/UserController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/budget/BudgetController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/categories/CategoryController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/debt/DebtLoanController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/notification/NotificationController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/saving/SavingGoalController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/transaction/TransactionController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/upload/UploadController.java",
+   "file:Backend/src/main/java/org/example/backend/controller/wallet/WalletController.java"
+  ],
+  "be:dto": [
+   "file:Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/AuthenticationRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/IntrospectRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/LogoutRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/RefreshRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/ResendOtpRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/auth/VerifyOtpRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/debt/DebtLoanUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/debt/DebtRepaymentRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingDepositRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingFulfillRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingGoalUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/saving/SavingWithdrawRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionFilterRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransactionUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/transaction/TransferUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/wallet/WalletCreationRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/ai/AiChatResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/ai/AiMessageItem.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/ai/ReceiptScanResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/ai/TransactionDraftDto.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/analytics/CashFlowResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/analytics/CategoryExpenseResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/analytics/DashboardSummaryResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleTokenResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleUserInfoResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanDetailResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/debt/DebtLoanSummaryResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/debt/DebtRepaymentResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/notification/NotificationResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/saving/SavingGoalResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/transcation/TransactionResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/upload/UploadResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/wallet/TotalBalanceResponse.java",
+   "file:Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java"
+  ],
+  "be:entity": [
+   "file:Backend/src/main/java/org/example/backend/entity/Budget.java",
+   "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+   "file:Backend/src/main/java/org/example/backend/entity/Notification.java",
+   "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+   "file:Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "file:Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+   "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+   "file:Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "file:Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java",
+   "file:Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+   "file:Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java",
+   "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+   "file:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java"
+  ],
+  "be:enums": [
+   "file:Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "file:Backend/src/main/java/org/example/backend/enums/DebtLoanStatus.java",
+   "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+   "file:Backend/src/main/java/org/example/backend/enums/NotificationType.java",
+   "file:Backend/src/main/java/org/example/backend/enums/Role.java",
+   "file:Backend/src/main/java/org/example/backend/enums/SavingGoalStatus.java",
+   "file:Backend/src/main/java/org/example/backend/enums/TransactionType.java",
+   "file:Backend/src/main/java/org/example/backend/enums/WalletType.java"
+  ],
+  "be:event": [
+   "file:Backend/src/main/java/org/example/backend/event/createEvent/TransactionCreatedEvent.java",
+   "file:Backend/src/main/java/org/example/backend/event/listener/BudgetAlertListener.java"
+  ],
+  "be:exception": [
+   "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "file:Backend/src/main/java/org/example/backend/exception/GlobalExceptionHandle.java"
+  ],
+  "be:mapper": [
+   "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+   "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+   "file:Backend/src/main/java/org/example/backend/mapper/auth/UserMapper.java",
+   "file:Backend/src/main/java/org/example/backend/mapper/categories/CategoryMapper.java",
+   "file:Backend/src/main/java/org/example/backend/mapper/transaction/TransactionMapper.java",
+   "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java"
+  ],
+  "be:repository": [
+   "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/budget/BudgetRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/notification/NotificationRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+   "file:Backend/src/main/java/org/example/backend/repository/wallet/WalletRepository.java"
+  ],
+  "be:service": [
+   "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowAiTools.java",
+   "file:Backend/src/main/java/org/example/backend/service/ai/FinFlowKnowledgeSeeder.java",
+   "file:Backend/src/main/java/org/example/backend/service/analytics/AnalyticsService.java",
+   "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+   "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+   "file:Backend/src/main/java/org/example/backend/service/auth/UserService.java",
+   "file:Backend/src/main/java/org/example/backend/service/budget/BudgetService.java",
+   "file:Backend/src/main/java/org/example/backend/service/categories/CategoryService.java",
+   "file:Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java",
+   "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "file:Backend/src/main/java/org/example/backend/service/notification/NotificationService.java",
+   "file:Backend/src/main/java/org/example/backend/service/report/ExcelExportService.java",
+   "file:Backend/src/main/java/org/example/backend/service/saving/SavingGoalService.java",
+   "file:Backend/src/main/java/org/example/backend/service/transaction/TransactionService.java",
+   "file:Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java",
+   "file:Backend/src/main/java/org/example/backend/service/wallet/WalletService.java"
+  ],
+  "be:validator": [
+   "file:Backend/src/main/java/org/example/backend/validator/DobConstraint.java",
+   "file:Backend/src/main/java/org/example/backend/validator/DobValidator.java"
+  ],
+  "fe:components/admin": [
+   "file:Frontend/src/components/admin/content/CategoryTable.tsx",
+   "file:Frontend/src/components/admin/content/UserTable.tsx",
+   "file:Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+   "file:Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+   "file:Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+   "file:Frontend/src/components/admin/dialog/UserDetailDialog.tsx",
+   "file:Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+   "file:Frontend/src/components/admin/layout/AdminLayout.tsx",
+   "file:Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+   "file:Frontend/src/components/admin/sidebar/UserFilterBar.tsx"
+  ],
+  "fe:components/budget": [
+   "file:Frontend/src/components/budget/content/BudgetCard.tsx",
+   "file:Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+   "file:Frontend/src/components/budget/dialog/BudgetManageDialog.tsx"
+  ],
+  "fe:components/layout": [
+   "file:Frontend/src/components/layout/DashboardGreeting.tsx",
+   "file:Frontend/src/components/layout/DashboardHeader.tsx",
+   "file:Frontend/src/components/layout/NotificationDropdown.tsx"
+  ],
+  "fe:components/ui": [
+   "file:Frontend/src/components/ui/avatar.tsx",
+   "file:Frontend/src/components/ui/badge.tsx",
+   "file:Frontend/src/components/ui/breadcrumb.tsx",
+   "file:Frontend/src/components/ui/button.tsx",
+   "file:Frontend/src/components/ui/card.tsx",
+   "file:Frontend/src/components/ui/chart.tsx",
+   "file:Frontend/src/components/ui/collapsible.tsx",
+   "file:Frontend/src/components/ui/dialog.tsx",
+   "file:Frontend/src/components/ui/dropdown-menu.tsx",
+   "file:Frontend/src/components/ui/field.tsx",
+   "file:Frontend/src/components/ui/input.tsx",
+   "file:Frontend/src/components/ui/label.tsx",
+   "file:Frontend/src/components/ui/money-input.tsx",
+   "file:Frontend/src/components/ui/separator.tsx",
+   "file:Frontend/src/components/ui/sheet.tsx",
+   "file:Frontend/src/components/ui/sidebar.tsx",
+   "file:Frontend/src/components/ui/skeleton.tsx",
+   "file:Frontend/src/components/ui/table.tsx",
+   "file:Frontend/src/components/ui/tabs.tsx",
+   "file:Frontend/src/components/ui/tooltip.tsx"
+  ],
+  "fe:lib": [
+   "file:Frontend/src/lib/axios.ts",
+   "file:Frontend/src/lib/errorHandler.ts",
+   "file:Frontend/src/lib/utils.ts"
+  ],
+  "fe:pages": [
+   "file:Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+   "file:Frontend/src/pages/Admin/AdminUserListPage.tsx",
+   "file:Frontend/src/pages/User/BudgetsPage.tsx",
+   "file:Frontend/src/pages/User/CategoriesPage.tsx",
+   "file:Frontend/src/pages/User/DashboardPage.tsx",
+   "file:Frontend/src/pages/User/ProfilePage.tsx",
+   "file:Frontend/src/pages/User/SavingsPage.tsx",
+   "file:Frontend/src/pages/User/SigninPage.tsx",
+   "file:Frontend/src/pages/User/SignupPage.tsx",
+   "file:Frontend/src/pages/User/TransactionsPage.tsx",
+   "file:Frontend/src/pages/User/WalletsPage.tsx",
+   "file:Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+   "file:frontend/src/pages/User/AiAssistantPage.tsx"
+  ],
+  "fe:services": [
+   "file:Frontend/src/services/WebSocketService.ts",
+   "file:Frontend/src/services/adminService.ts",
+   "file:Frontend/src/services/analyticsService.ts",
+   "file:Frontend/src/services/authService.ts",
+   "file:Frontend/src/services/budgetService.ts",
+   "file:Frontend/src/services/categoryService.ts",
+   "file:Frontend/src/services/debtService.ts",
+   "file:Frontend/src/services/notificationService.ts",
+   "file:Frontend/src/services/savingsService.ts",
+   "file:Frontend/src/services/transactionService.ts",
+   "file:Frontend/src/services/walletService.ts",
+   "file:frontend/src/services/aiService.ts"
+  ],
+  "fe:stores": [
+   "file:Frontend/src/stores/useAdminUserStore.ts",
+   "file:Frontend/src/stores/useAnalyticsStore.ts",
+   "file:Frontend/src/stores/useAuthStore.ts",
+   "file:Frontend/src/stores/useBudgetStore.ts",
+   "file:Frontend/src/stores/useCategoryStore.ts",
+   "file:Frontend/src/stores/useNotificationStore.ts",
+   "file:Frontend/src/stores/useTransactionStore.ts",
+   "file:Frontend/src/stores/useWalletStore.ts",
+   "file:frontend/src/stores/useAiStore.ts"
+  ],
+  "fe:types": [
+   "file:Frontend/src/types/User.ts",
+   "file:Frontend/src/types/analytics.ts",
+   "file:Frontend/src/types/api.ts",
+   "file:Frontend/src/types/budget.ts",
+   "file:Frontend/src/types/category.ts",
+   "file:Frontend/src/types/notification.ts",
+   "file:Frontend/src/types/store.ts",
+   "file:Frontend/src/types/transaction.ts",
+   "file:Frontend/src/types/wallet.ts",
+   "file:frontend/src/types/ai.ts"
+  ],
+  "fe:root": [
+   "file:Frontend/src/App.tsx",
+   "file:Frontend/src/index.css",
+   "file:Frontend/src/main.tsx"
+  ],
+  "fe:components/app-sidebar.tsx": [
+   "file:Frontend/src/components/app-sidebar.tsx"
+  ],
+  "fe:components/auth": [
+   "file:Frontend/src/components/auth/Logout.tsx",
+   "file:Frontend/src/components/auth/OtpVerificationView.tsx",
+   "file:Frontend/src/components/auth/ProtectedRoute.tsx",
+   "file:Frontend/src/components/auth/UserAvatar.tsx",
+   "file:Frontend/src/components/auth/signin-form.tsx",
+   "file:Frontend/src/components/auth/signup-form.tsx",
+   "file:frontend/src/components/auth/auth-shell.tsx",
+   "file:frontend/src/components/auth/logout-dialog.tsx"
+  ],
+  "fe:components/dashboard": [
+   "file:Frontend/src/components/dashboard/BudgetProgress.tsx",
+   "file:Frontend/src/components/dashboard/CashFlowChart.tsx",
+   "file:Frontend/src/components/dashboard/ExpenseStructureChart.tsx",
+   "file:Frontend/src/components/dashboard/RecentTransactions.tsx",
+   "file:Frontend/src/components/dashboard/StatCards.tsx"
+  ],
+  "fe:components/nav-main.tsx": [
+   "file:Frontend/src/components/nav-main.tsx"
+  ],
+  "fe:components/nav-projects.tsx": [
+   "file:Frontend/src/components/nav-projects.tsx"
+  ],
+  "fe:components/nav-user.tsx": [
+   "file:Frontend/src/components/nav-user.tsx"
+  ],
+  "fe:components/profile": [
+   "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+   "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+   "file:Frontend/src/components/profile/ProfileInfoForm.tsx"
+  ],
+  "fe:components/sidebar": [
+   "file:Frontend/src/components/sidebar/sidebarBrand.tsx",
+   "file:Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+   "file:Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+   "file:Frontend/src/components/sidebar/sidebarTipCard.tsx"
+  ],
+  "fe:components/category": [
+   "file:Frontend/src/components/category/content/CategoryCard.tsx",
+   "file:Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+   "file:Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx"
+  ],
+  "fe:components/savings": [
+   "file:Frontend/src/components/savings/DebtLedger.tsx",
+   "file:Frontend/src/components/savings/SavingGoals.tsx",
+   "file:Frontend/src/components/savings/helpers.ts",
+   "file:Frontend/src/components/savings/shared.tsx"
+  ],
+  "fe:components/transaction": [
+   "file:Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+   "file:Frontend/src/components/transaction/content/TransactionTable.tsx",
+   "file:Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+   "file:Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+   "file:Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+   "file:Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx"
+  ],
+  "fe:components/wallet": [
+   "file:Frontend/src/components/wallet/content/WalletCard.tsx",
+   "file:Frontend/src/components/wallet/dialog/WalletCreateDialog.tsx",
+   "file:Frontend/src/components/wallet/dialog/WalletDeleteDialog.tsx",
+   "file:Frontend/src/components/wallet/dialog/WalletEditDialog.tsx"
+  ],
+  "fe:hooks": [
+   "file:Frontend/src/hooks/use-mobile.ts",
+   "file:Frontend/src/hooks/useTransactionWallets.ts",
+   "file:Frontend/src/hooks/useWebSocket.ts"
+  ],
+  "fe:components/team-switcher.tsx": [
+   "file:Frontend/src/components/team-switcher.tsx"
+  ],
+  "be:infra-root": [
+   "config:Backend/.env.example",
+   "config:Backend/.mvn/wrapper/maven-wrapper.properties",
+   "config:Backend/pom.xml",
+   "file:Backend/.gitattributes",
+   "file:Backend/mvnw",
+   "file:Backend/mvnw.cmd",
+   "service:Backend/Dockerfile",
+   "service:Backend/Dockerfile:amazoncorretto",
+   "service:Backend/Dockerfile:build",
+   "service:Backend/compose.yaml",
+   "service:Backend/compose.yaml:mysql"
+  ],
+  "ci": [
+   "pipeline:.github/workflows/deploy.yml"
+  ],
+  "fe:root-config": [
+   "config:Frontend/.oxlintrc.json",
+   "config:Frontend/components.json",
+   "config:Frontend/package.json",
+   "config:Frontend/tsconfig.app.json",
+   "config:Frontend/tsconfig.json",
+   "config:Frontend/tsconfig.node.json",
+   "document:Frontend/README.md",
+   "file:Frontend/index.html",
+   "file:Frontend/vite.config.ts"
+  ],
+  "fe:styles": [
+   "file:frontend/src/styles/auth/auth-fields.css",
+   "file:frontend/src/styles/auth/logout-dialog.css",
+   "file:frontend/src/styles/auth/signup-form.css",
+   "file:frontend/src/styles/budget/budget-theme.css"
+  ],
+  "be:BackendApplication.java": [
+   "file:Backend/src/main/java/org/example/backend/BackendApplication.java"
+  ],
+  "be:resources": [
+   "config:Backend/src/main/resources/application-prod.yaml",
+   "config:Backend/src/main/resources/application.yaml"
+  ],
+  "be:test": [
+   "file:Backend/src/test/java/org/example/backend/BackendApplicationTests.java"
+  ],
+  "fe:components/ai": [
+   "file:frontend/src/components/ai/AiChatInputBar.tsx",
+   "file:frontend/src/components/ai/AiChatViewport.tsx",
+   "file:frontend/src/components/ai/AiEmptyState.tsx",
+   "file:frontend/src/components/ai/AiHeaderBar.tsx",
+   "file:frontend/src/components/ai/AiMessageBubble.tsx",
+   "file:frontend/src/components/ai/AiReceiptScannerCard.tsx",
+   "file:frontend/src/components/ai/TransactionDraftCard.tsx"
+  ]
+ }
+}

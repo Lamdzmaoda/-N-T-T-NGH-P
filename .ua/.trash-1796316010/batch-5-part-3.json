@@ -1,0 +1,335 @@
+{
+  "nodes": [
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "type": "file",
+      "name": "WalletMapper.java",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "summary": "MapStruct mapper chuyển Wallet entity sang WalletResponse và phiên bản danh sách cho tầng controller.",
+      "tags": [
+        "mapper",
+        "mapstruct",
+        "wallet",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java:WalletMapper",
+      "type": "class",
+      "name": "WalletMapper",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "lineRange": [
+        8,
+        14
+      ],
+      "summary": "Hai method toWalletResponse và toWalletResponseList được WalletService dùng cho mọi phản hồi liên quan ví.",
+      "tags": [
+        "mapper",
+        "mapstruct",
+        "wallet",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "type": "file",
+      "name": "CategoryRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "summary": "Spring Data JPA repository cho Category, cung cấp truy vấn lấy danh mục khả dụng của người dùng (danh mục hệ thống isDefault cộng danh mục riêng, luôn lọc isActive) và các kiểm tra trùng tên/quyền sở hữu.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "category",
+        "query"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java:CategoryRepository",
+      "type": "class",
+      "name": "CategoryRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "lineRange": [
+        13,
+        32
+      ],
+      "summary": "Gồm JPQL findAllAvailableCategories (isDefault = true OR user.id = :userId, có ngoặc đơn bọc điều kiện isActive) và các derived query kiểm tra tồn tại/tên cho luồng tạo và xóa danh mục.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "category",
+        "jpql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "type": "file",
+      "name": "DebtLoanRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "summary": "Spring Data JPA repository cho DebtLoan, chỉ trả các khoản vay còn isActive, kèm truy vấn có khóa bi quan để chống tranh chấp khi ghi nhận trả nợ.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "debt",
+        "locking"
+      ],
+      "complexity": "simple",
+      "languageNotes": "@Lock(PESSIMISTIC_WRITE) trên findByIdAndUserIdForUpdate là điểm then chốt chống race condition khi hai lần trả nợ đồng thời."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java:DebtLoanRepository",
+      "type": "class",
+      "name": "DebtLoanRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "lineRange": [
+        14,
+        30
+      ],
+      "summary": "Các derived query lọc theo user, ví, tên và một JPQL findByIdAndUserIdForUpdate dùng khóa ghi bi quan cho recordRepayment.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "debt",
+        "pessimistic-lock"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "type": "file",
+      "name": "DebtRepaymentRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "summary": "Spring Data JPA repository nhỏ cho DebtRepayment, chỉ cần truy vấn lịch sử trả nợ của một khoản vay sắp xếp theo ngày trả giảm dần.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "debt",
+        "history"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java:DebtRepaymentRepository",
+      "type": "class",
+      "name": "DebtRepaymentRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "lineRange": [
+        9,
+        12
+      ],
+      "summary": "Interface JpaRepository với duy nhất derived query findByDebtLoanIdOrderByRepaymentDateDesc phục vụ màn hình chi tiết khoản vay.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "debt",
+        "history"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "type": "file",
+      "name": "SavingGoalRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "summary": "Spring Data JPA repository cho SavingGoal, mọi truy vấn đều lọc isDeleted = false để loại mục tiêu đã xóa mềm và kiểm tra quyền sở hữu theo userId.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "saving",
+        "soft-delete"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java:SavingGoalRepository",
+      "type": "class",
+      "name": "SavingGoalRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "lineRange": [
+        10,
+        20
+      ],
+      "summary": "Bốn derived query: liệt kê mục tiêu của user, tìm theo id + user (chống IDOR), kiểm tra trùng tên và kiểm tra ví đang liên kết mục tiêu.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "saving",
+        "soft-delete"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "type": "file",
+      "name": "TransactionRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "summary": "Spring Data JPA repository trung tâm của giao dịch: derived query phân trang/thùng rác/top 5 gần nhất và hai JPQL quan trọng là findDashboardTransactionsBetween (chỉ tính ví includeInTotal, ưu tiên thẻ tín dụng) và findTransactionsWithFilters (lọc đa tiêu chí).",
+      "tags": [
+        "repository",
+        "spring-data",
+        "transaction",
+        "jpql",
+        "pagination"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Hai @Query dạng text block tuân thủ quy ước dự án: dùng dấu = đơn, bọc ngoặc điều kiện boolean và luôn loại bản ghi isDeleted."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java:TransactionRepository",
+      "type": "class",
+      "name": "TransactionRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "lineRange": [
+        13,
+        73
+      ],
+      "summary": "Cung cấp truy vấn dashboard theo khoảng ngày và truy vấn lọc theo ví, danh mục, loại, ngày, khoảng tiền, từ khóa ghi chú với Pageable cho server-side pagination.",
+      "tags": [
+        "repository",
+        "spring-data",
+        "transaction",
+        "jpql",
+        "pagination"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java:WalletMapper",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java:WalletMapper",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/wallet/WalletMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/Wallet.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java:CategoryRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java:CategoryRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java:DebtLoanRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java:DebtLoanRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtLoanRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtLoan.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java:DebtRepaymentRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java:DebtRepaymentRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/debt/DebtRepaymentRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/debt/DebtRepayment.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java:SavingGoalRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java:SavingGoalRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/saving/SavingGoalRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/SavingGoal.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java:TransactionRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java:TransactionRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/transaction/TransactionRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/Transaction.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

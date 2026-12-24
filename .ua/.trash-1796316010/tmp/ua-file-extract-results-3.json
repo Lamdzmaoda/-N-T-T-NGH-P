@@ -1,0 +1,1704 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 28,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 28,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 28,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "Frontend/src/components/admin/content/UserTable.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 254,
+      "nonEmptyLines": 244,
+      "functions": [
+        {
+          "name": "UserTable",
+          "startLine": 31,
+          "endLine": 254,
+          "params": [
+            "{ onViewUser, onEditUser }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "UserTable",
+          "line": 31,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserTable",
+          "callee": "useAdminUserStore",
+          "lineNumber": 39
+        },
+        {
+          "caller": "handleToggleStatus",
+          "callee": "window.confirm",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handleToggleStatus",
+          "callee": "toggleUserStatus",
+          "lineNumber": 50
+        },
+        {
+          "caller": "handleToggleStatus",
+          "callee": "toast.success",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handleToggleStatus",
+          "callee": "toast.error",
+          "lineNumber": 55
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleTimeString",
+          "lineNumber": 64
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleDateString",
+          "lineNumber": 66
+        },
+        {
+          "caller": "UserTable",
+          "callee": "Number",
+          "lineNumber": 92
+        },
+        {
+          "caller": "UserTable",
+          "callee": "setFilters",
+          "lineNumber": 93
+        },
+        {
+          "caller": "UserTable",
+          "callee": "fetchUsers",
+          "lineNumber": 94
+        },
+        {
+          "caller": "UserTable",
+          "callee": "users.map",
+          "lineNumber": 140
+        },
+        {
+          "caller": "UserTable",
+          "callee": "u.id.substring",
+          "lineNumber": 149
+        },
+        {
+          "caller": "UserTable",
+          "callee": "formatDateTime",
+          "lineNumber": 154
+        },
+        {
+          "caller": "UserTable",
+          "callee": "roleName.includes",
+          "lineNumber": 158
+        },
+        {
+          "caller": "UserTable",
+          "callee": "onViewUser",
+          "lineNumber": 186
+        },
+        {
+          "caller": "UserTable",
+          "callee": "onEditUser",
+          "lineNumber": 195
+        },
+        {
+          "caller": "UserTable",
+          "callee": "handleToggleStatus",
+          "lineNumber": 204
+        },
+        {
+          "caller": "UserTable",
+          "callee": "fetchUsers",
+          "lineNumber": 228
+        },
+        {
+          "caller": "UserTable",
+          "callee": "Array.from",
+          "lineNumber": 232
+        },
+        {
+          "caller": "UserTable",
+          "callee": "fetchUsers",
+          "lineNumber": 237
+        },
+        {
+          "caller": "UserTable",
+          "callee": "fetchUsers",
+          "lineNumber": 247
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/dialog/UserDetailDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 114,
+      "nonEmptyLines": 112,
+      "functions": [
+        {
+          "name": "UserDetailDialog",
+          "startLine": 19,
+          "endLine": 112,
+          "params": [
+            "{\r\n    user, open, onOpenChange\r\n}"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleTimeString",
+          "lineNumber": 27
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleDateString",
+          "lineNumber": 29
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "user.full_name?.charAt",
+          "lineNumber": 52
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "user.username?.charAt",
+          "lineNumber": 52
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "user.roles?.map",
+          "lineNumber": 86
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "r.name.includes",
+          "lineNumber": 89
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "formatDateTime",
+          "lineNumber": 99
+        },
+        {
+          "caller": "UserDetailDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 105
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/sidebar/UserFilterBar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 101,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "UserFilterBar",
+          "startLine": 12,
+          "endLine": 101,
+          "params": [
+            "{ onOpenAdd }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "UserFilterBar",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserFilterBar",
+          "callee": "useAdminUserStore",
+          "lineNumber": 13
+        },
+        {
+          "caller": "handleSearch",
+          "callee": "e.preventDefault",
+          "lineNumber": 16
+        },
+        {
+          "caller": "handleSearch",
+          "callee": "fetchUsers",
+          "lineNumber": 17
+        },
+        {
+          "caller": "UserFilterBar",
+          "callee": "setFilters",
+          "lineNumber": 30
+        },
+        {
+          "caller": "UserFilterBar",
+          "callee": "setFilters",
+          "lineNumber": 41
+        },
+        {
+          "caller": "UserFilterBar",
+          "callee": "setFilters",
+          "lineNumber": 50
+        },
+        {
+          "caller": "UserFilterBar",
+          "callee": "fetchUsers",
+          "lineNumber": 51
+        },
+        {
+          "caller": "UserFilterBar",
+          "callee": "setFilters",
+          "lineNumber": 66
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/budget/content/BudgetCard.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 85,
+      "nonEmptyLines": 77,
+      "functions": [
+        {
+          "name": "BudgetCard",
+          "startLine": 20,
+          "endLine": 85,
+          "params": [
+            "{ budget, month, onManage }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BudgetCard",
+          "line": 20,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "BudgetCard",
+          "callee": "Math.min",
+          "lineNumber": 24
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "Math.max",
+          "lineNumber": 24
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 38
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "onManage",
+          "lineNumber": 49
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "onManage",
+          "lineNumber": 50
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatMoney.format",
+          "lineNumber": 56
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatMoney.format",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatPercent.format",
+          "lineNumber": 66
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatMoney.format",
+          "lineNumber": 73
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatMoney.format",
+          "lineNumber": 73
+        },
+        {
+          "caller": "BudgetCard",
+          "callee": "formatPercent.format",
+          "lineNumber": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/budget/dialog/BudgetManageDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 123,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "BudgetManageDialog",
+          "startLine": 36,
+          "endLine": 123,
+          "params": [
+            "{ budget, action, onClose, onSaved }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BudgetManageDialog",
+          "line": 36,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "useState",
+          "lineNumber": 37
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "useForm",
+          "lineNumber": 42
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "zodResolver",
+          "lineNumber": 43
+        },
+        {
+          "caller": "saveLimit",
+          "callee": "budgetService.updateBudget",
+          "lineNumber": 51
+        },
+        {
+          "caller": "saveLimit",
+          "callee": "toast.success",
+          "lineNumber": 52
+        },
+        {
+          "caller": "saveLimit",
+          "callee": "onSaved",
+          "lineNumber": 53
+        },
+        {
+          "caller": "saveLimit",
+          "callee": "toast.error",
+          "lineNumber": 55
+        },
+        {
+          "caller": "saveLimit",
+          "callee": "getErrorMessage",
+          "lineNumber": 55
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "setDeleting",
+          "lineNumber": 60
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "budgetService.deleteBudget",
+          "lineNumber": 63
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "toast.success",
+          "lineNumber": 64
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "onSaved",
+          "lineNumber": 65
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "toast.error",
+          "lineNumber": 67
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "getErrorMessage",
+          "lineNumber": 67
+        },
+        {
+          "caller": "confirmDelete",
+          "callee": "setDeleting",
+          "lineNumber": 69
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "onClose",
+          "lineNumber": 74
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 85
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "Boolean",
+          "lineNumber": 100
+        },
+        {
+          "caller": "BudgetManageDialog",
+          "callee": "confirmDelete",
+          "lineNumber": 115
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/layout/NotificationDropdown.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 208,
+      "nonEmptyLines": 193,
+      "functions": [
+        {
+          "name": "NotificationDropdown",
+          "startLine": 21,
+          "endLine": 208,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "NotificationDropdown",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useState",
+          "lineNumber": 22
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useRef",
+          "lineNumber": 23
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useNavigate",
+          "lineNumber": 24
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useNotificationStore",
+          "lineNumber": 27
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useEffect",
+          "lineNumber": 30
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "fetchNotifications",
+          "lineNumber": 31
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "useEffect",
+          "lineNumber": 35
+        },
+        {
+          "caller": "handleClickOutside",
+          "callee": "dropdownRef.current.contains",
+          "lineNumber": 37
+        },
+        {
+          "caller": "handleClickOutside",
+          "callee": "setIsOpen",
+          "lineNumber": 38
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "document.addEventListener",
+          "lineNumber": 41
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "document.removeEventListener",
+          "lineNumber": 42
+        },
+        {
+          "caller": "handleItemClick",
+          "callee": "markAsRead",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handleItemClick",
+          "callee": "setIsOpen",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handleItemClick",
+          "callee": "navigate",
+          "lineNumber": 50
+        },
+        {
+          "caller": "handleMarkAllAsRead",
+          "callee": "markAllAsRead",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handleMarkAllAsRead",
+          "callee": "setIsOpen",
+          "lineNumber": 57
+        },
+        {
+          "caller": "formatTime",
+          "callee": "date.toLocaleTimeString",
+          "lineNumber": 102
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "setIsOpen",
+          "lineNumber": 118
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "notifications.map",
+          "lineNumber": 164
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "handleItemClick",
+          "lineNumber": 167
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "renderIcon",
+          "lineNumber": 172
+        },
+        {
+          "caller": "NotificationDropdown",
+          "callee": "formatTime",
+          "lineNumber": 181
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/badge.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 51,
+      "nonEmptyLines": 48,
+      "functions": [
+        {
+          "name": "Badge",
+          "startLine": 29,
+          "endLine": 49,
+          "params": [
+            "{\r\n  className,\r\n  variant = \"default\",\r\n  render,\r\n  ...props\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Badge",
+          "line": 51,
+          "isDefault": false
+        },
+        {
+          "name": "badgeVariants",
+          "line": 51,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Badge",
+          "callee": "useRender",
+          "lineNumber": 35
+        },
+        {
+          "caller": "Badge",
+          "callee": "mergeProps",
+          "lineNumber": 37
+        },
+        {
+          "caller": "Badge",
+          "callee": "cn",
+          "lineNumber": 39
+        },
+        {
+          "caller": "Badge",
+          "callee": "badgeVariants",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/table.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 113,
+      "nonEmptyLines": 104,
+      "functions": [
+        {
+          "name": "Table",
+          "startLine": 4,
+          "endLine": 17,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableHeader",
+          "startLine": 19,
+          "endLine": 27,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableBody",
+          "startLine": 29,
+          "endLine": 37,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableFooter",
+          "startLine": 39,
+          "endLine": 50,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableRow",
+          "startLine": 52,
+          "endLine": 63,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableHead",
+          "startLine": 65,
+          "endLine": 76,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableCell",
+          "startLine": 78,
+          "endLine": 89,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TableCaption",
+          "startLine": 91,
+          "endLine": 102,
+          "params": [
+            "{\r\n  className,\r\n  ...props\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Table",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableHeader",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableBody",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableFooter",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableHead",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableRow",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableCell",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "TableCaption",
+          "line": 104,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Table",
+          "callee": "cn",
+          "lineNumber": 12
+        },
+        {
+          "caller": "TableHeader",
+          "callee": "cn",
+          "lineNumber": 23
+        },
+        {
+          "caller": "TableBody",
+          "callee": "cn",
+          "lineNumber": 33
+        },
+        {
+          "caller": "TableFooter",
+          "callee": "cn",
+          "lineNumber": 43
+        },
+        {
+          "caller": "TableRow",
+          "callee": "cn",
+          "lineNumber": 56
+        },
+        {
+          "caller": "TableHead",
+          "callee": "cn",
+          "lineNumber": 69
+        },
+        {
+          "caller": "TableCell",
+          "callee": "cn",
+          "lineNumber": 82
+        },
+        {
+          "caller": "TableCaption",
+          "callee": "cn",
+          "lineNumber": 98
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/lib/axios.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 55,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/Admin/AdminUserListPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 63,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "AdminUserListPage",
+          "startLine": 12,
+          "endLine": 61,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useAdminUserStore",
+          "lineNumber": 13
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useState",
+          "lineNumber": 14
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useState",
+          "lineNumber": 15
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useState",
+          "lineNumber": 16
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useState",
+          "lineNumber": 18
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useState",
+          "lineNumber": 19
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "useEffect",
+          "lineNumber": 20
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "fetchUsers",
+          "lineNumber": 21
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "setIsAddOpen",
+          "lineNumber": 29
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "setSelectedUser",
+          "lineNumber": 33
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "setIsViewOpen",
+          "lineNumber": 34
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "setEditingUser",
+          "lineNumber": 37
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "setIsEditOpen",
+          "lineNumber": 38
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "fetchUsers",
+          "lineNumber": 51
+        },
+        {
+          "caller": "AdminUserListPage",
+          "callee": "fetchUsers",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/BudgetsPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 202,
+      "nonEmptyLines": 187,
+      "functions": [
+        {
+          "name": "BudgetsPage",
+          "startLine": 20,
+          "endLine": 202,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "BudgetsPage",
+          "line": 20,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "BudgetsPage",
+          "callee": "useState",
+          "lineNumber": 22
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "String(now.getMonth() + 1).padStart",
+          "lineNumber": 24
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "String",
+          "lineNumber": 24
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "now.getMonth",
+          "lineNumber": 24
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "now.getFullYear",
+          "lineNumber": 25
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "useState",
+          "lineNumber": 28
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "useState",
+          "lineNumber": 32
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "useState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "useState",
+          "lineNumber": 34
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "period.split(\"-\").map",
+          "lineNumber": 40
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "period.split",
+          "lineNumber": 40
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "useEffect",
+          "lineNumber": 43
+        },
+        {
+          "caller": "loadBudgets",
+          "callee": "budgetService.getBudgetProgress",
+          "lineNumber": 48
+        },
+        {
+          "caller": "loadBudgets",
+          "callee": "setResult",
+          "lineNumber": 49
+        },
+        {
+          "caller": "loadBudgets",
+          "callee": "setResult",
+          "lineNumber": 52
+        },
+        {
+          "caller": "loadBudgets",
+          "callee": "getErrorMessage",
+          "lineNumber": 56
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "loadBudgets",
+          "lineNumber": 62
+        },
+        {
+          "caller": "retry",
+          "callee": "setReloadCount",
+          "lineNumber": 71
+        },
+        {
+          "caller": "handleBudgetCreated",
+          "callee": "setCreateOpen",
+          "lineNumber": 74
+        },
+        {
+          "caller": "handleBudgetCreated",
+          "callee": "setPeriod",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handleBudgetCreated",
+          "callee": "retry",
+          "lineNumber": 79
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "budgets.reduce",
+          "lineNumber": 84
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "budgets.reduce",
+          "lineNumber": 85
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setCreateOpen",
+          "lineNumber": 110
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "summaries.map",
+          "lineNumber": 121
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "formatMoney.format",
+          "lineNumber": 125
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setPeriod",
+          "lineNumber": 139
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "retry",
+          "lineNumber": 140
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "budgets.map",
+          "lineNumber": 167
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setSelected",
+          "lineNumber": 172
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setSelected",
+          "lineNumber": 185
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setSelected",
+          "lineNumber": 187
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "retry",
+          "lineNumber": 189
+        },
+        {
+          "caller": "BudgetsPage",
+          "callee": "setCreateOpen",
+          "lineNumber": 196
+        }
+      ],
+      "metrics": {
+        "importCount": 10,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/WebSocketService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 131,
+      "nonEmptyLines": 113,
+      "classes": [
+        {
+          "name": "WebSocketService",
+          "startLine": 17,
+          "endLine": 128,
+          "methods": [
+            "connect",
+            "disconnect"
+          ],
+          "properties": [
+            "client",
+            "currentToken"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "webSocketService",
+          "line": 131,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "connect",
+          "callee": "this.disconnect",
+          "lineNumber": 28
+        },
+        {
+          "caller": "connect",
+          "callee": "console.log",
+          "lineNumber": 47
+        },
+        {
+          "caller": "connect",
+          "callee": "this.client?.subscribe",
+          "lineNumber": 50
+        },
+        {
+          "caller": "connect",
+          "callee": "JSON.parse",
+          "lineNumber": 55
+        },
+        {
+          "caller": "connect",
+          "callee": "new Date().toISOString",
+          "lineNumber": 59
+        },
+        {
+          "caller": "connect",
+          "callee": "console.log",
+          "lineNumber": 62
+        },
+        {
+          "caller": "connect",
+          "callee": "useNotificationStore\r\n              .getState()\r\n              .addRealtimeNotification",
+          "lineNumber": 65
+        },
+        {
+          "caller": "connect",
+          "callee": "useNotificationStore\r\n              .getState",
+          "lineNumber": 65
+        },
+        {
+          "caller": "connect",
+          "callee": "toast.error",
+          "lineNumber": 71
+        },
+        {
+          "caller": "connect",
+          "callee": "toast.warning",
+          "lineNumber": 76
+        },
+        {
+          "caller": "connect",
+          "callee": "toast.info",
+          "lineNumber": 81
+        },
+        {
+          "caller": "connect",
+          "callee": "useBudgetStore\r\n                .getState()\r\n                .fetchBudgetProgress",
+          "lineNumber": 94
+        },
+        {
+          "caller": "connect",
+          "callee": "useBudgetStore\r\n                .getState",
+          "lineNumber": 94
+        },
+        {
+          "caller": "connect",
+          "callee": "now.getMonth",
+          "lineNumber": 96
+        },
+        {
+          "caller": "connect",
+          "callee": "now.getFullYear",
+          "lineNumber": 96
+        },
+        {
+          "caller": "connect",
+          "callee": "console.error",
+          "lineNumber": 99
+        },
+        {
+          "caller": "connect",
+          "callee": "console.error",
+          "lineNumber": 106
+        },
+        {
+          "caller": "connect",
+          "callee": "console.log",
+          "lineNumber": 111
+        },
+        {
+          "caller": "connect",
+          "callee": "this.client.activate",
+          "lineNumber": 116
+        },
+        {
+          "caller": "disconnect",
+          "callee": "this.client.deactivate",
+          "lineNumber": 122
+        },
+        {
+          "caller": "disconnect",
+          "callee": "console.log",
+          "lineNumber": 125
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "Frontend/src/services/adminService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 56,
+      "nonEmptyLines": 53,
+      "exports": [
+        {
+          "name": "adminService",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/analyticsService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 37,
+      "nonEmptyLines": 29,
+      "exports": [
+        {
+          "name": "analyticsService",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/authService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 76,
+      "exports": [
+        {
+          "name": "authService",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/budgetService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 24,
+      "exports": [
+        {
+          "name": "budgetService",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/debtService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 62,
+      "nonEmptyLines": 54,
+      "exports": [
+        {
+          "name": "debtService",
+          "line": 46,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "list",
+          "callee": "await api.get",
+          "lineNumber": 48
+        },
+        {
+          "caller": "create",
+          "callee": "api.post",
+          "lineNumber": 52
+        },
+        {
+          "caller": "detail",
+          "callee": "await api.get",
+          "lineNumber": 55
+        },
+        {
+          "caller": "repay",
+          "callee": "api.post",
+          "lineNumber": 60
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/notificationService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 16,
+      "nonEmptyLines": 15,
+      "exports": [
+        {
+          "name": "notificationService",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/services/transactionService.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 95,
+      "nonEmptyLines": 92,
+      "functions": [
+        {
+          "name": "buildFilterQuery",
+          "startLine": 7,
+          "endLine": 21,
+          "params": [
+            "params"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "transactionService",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 9
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 10
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 11
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 12
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 13
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 14
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 15
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 16
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 17
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "params.page.toString",
+          "lineNumber": 17
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.append",
+          "lineNumber": 18
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "params.size.toString",
+          "lineNumber": 18
+        },
+        {
+          "caller": "buildFilterQuery",
+          "callee": "query.toString",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/stores/useAdminUserStore.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 68,
+      "nonEmptyLines": 58,
+      "exports": [
+        {
+          "name": "useAdminUserStore",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/stores/useBudgetStore.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 50,
+      "nonEmptyLines": 48,
+      "exports": [
+        {
+          "name": "useBudgetStore",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/stores/useNotificationStore.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 67,
+      "exports": [
+        {
+          "name": "useNotificationStore",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/User.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 58,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/analytics.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 22,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/api.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 45,
+      "nonEmptyLines": 43,
+      "exports": [
+        {
+          "name": "ERROR_MESSAGES",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/budget.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 18,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/notification.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 22,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/types/store.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 140,
+      "nonEmptyLines": 131,
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

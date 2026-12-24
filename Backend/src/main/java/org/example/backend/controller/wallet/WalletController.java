@@ -109,6 +109,13 @@ public class WalletController {
         walletService.transferState(id);
         return  ApiResponse.<Void>builder().build();
     }
+    @GetMapping("/trash")
+    @Operation(summary = "Lấy danh sách ví trong thùng rác")
+    public ApiResponse<List<WalletResponse>> getTrashWallets() {
+        return ApiResponse.<List<WalletResponse>>builder()
+                .result(walletService.getTrashWallets())
+                .build();
+    }
     @DeleteMapping("/trash/{id}")
     @Operation(summary = "Xóa vĩnh viễn ví khỏi thùng rác")
     public ApiResponse<Void> permanentDeleteWallet(@PathVariable String id) {

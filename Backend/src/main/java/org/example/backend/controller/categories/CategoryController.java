@@ -60,6 +60,13 @@ public class CategoryController {
         categoryService.deleteCategory(id);
         return ApiResponse.<Void>builder().build();
     }
+    @GetMapping("/trash")
+    @Operation(summary = "Lấy danh sách danh mục cá nhân đã ẩn")
+    public ApiResponse<List<CategoryResponse>> getTrashCategories() {
+        return ApiResponse.<List<CategoryResponse>>builder()
+                .result(categoryService.getTrashCategories())
+                .build();
+    }
     @PutMapping("/trash/{id}")
     @Operation(summary = "Khôi phục", description = "Khôi phục danh mục")
     public ApiResponse<Void> restoreCategory(@PathVariable String id) {

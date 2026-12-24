@@ -63,4 +63,26 @@ public class RecurringTransactionController {
                 .message("Đã xoá lịch giao dịch định kỳ")
                 .build();
     }
+
+    @GetMapping("/trash")
+    public ApiResponse<List<RecurringTransactionResponse>> getTrash() {
+        return ApiResponse.<List<RecurringTransactionResponse>>builder()
+                .result(recurringTransactionService.getTrash())
+                .build();
+    }
+
+    @PutMapping("/trash/{id}/restore")
+    public ApiResponse<RecurringTransactionResponse> restore(@PathVariable String id) {
+        return ApiResponse.<RecurringTransactionResponse>builder()
+                .result(recurringTransactionService.restore(id))
+                .build();
+    }
+
+    @DeleteMapping("/trash/{id}")
+    public ApiResponse<Void> permanentDelete(@PathVariable String id) {
+        recurringTransactionService.permanentDelete(id);
+        return ApiResponse.<Void>builder()
+                .message("Đã xoá vĩnh viễn lịch giao dịch định kỳ")
+                .build();
+    }
 }

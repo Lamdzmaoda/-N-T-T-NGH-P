@@ -1,0 +1,119 @@
+{
+ "projectRoot": "F:/DOANTOTNGHIEP",
+ "batchFiles": [
+  {
+   "path": "Frontend/src/index.css",
+   "language": "css",
+   "sizeLines": 181,
+   "fileCategory": "markup"
+  },
+  {
+   "path": "Frontend/vite.config.ts",
+   "language": "typescript",
+   "sizeLines": 18,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiChatInputBar.tsx",
+   "language": "typescript",
+   "sizeLines": 69,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiChatViewport.tsx",
+   "language": "typescript",
+   "sizeLines": 48,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiEmptyState.tsx",
+   "language": "typescript",
+   "sizeLines": 49,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiHeaderBar.tsx",
+   "language": "typescript",
+   "sizeLines": 55,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiMessageBubble.tsx",
+   "language": "typescript",
+   "sizeLines": 60,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/AiReceiptScannerCard.tsx",
+   "language": "typescript",
+   "sizeLines": 130,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/ai/TransactionDraftCard.tsx",
+   "language": "typescript",
+   "sizeLines": 257,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/auth/auth-shell.tsx",
+   "language": "typescript",
+   "sizeLines": 55,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/components/auth/logout-dialog.tsx",
+   "language": "typescript",
+   "sizeLines": 84,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/pages/User/AiAssistantPage.tsx",
+   "language": "typescript",
+   "sizeLines": 124,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/services/aiService.ts",
+   "language": "typescript",
+   "sizeLines": 146,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/stores/useAiStore.ts",
+   "language": "typescript",
+   "sizeLines": 180,
+   "fileCategory": "code"
+  },
+  {
+   "path": "frontend/src/styles/budget/budget-theme.css",
+   "language": "css",
+   "sizeLines": 15,
+   "fileCategory": "markup"
+  },
+  {
+   "path": "frontend/src/types/ai.ts",
+   "language": "typescript",
+   "sizeLines": 44,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "Frontend/src/index.css": [],
+  "Frontend/vite.config.ts": [],
+  "frontend/src/components/ai/AiChatInputBar.tsx": [],
+  "frontend/src/components/ai/AiChatViewport.tsx": [],
+  "frontend/src/components/ai/AiEmptyState.tsx": [],
+  "frontend/src/components/ai/AiHeaderBar.tsx": [],
+  "frontend/src/components/ai/AiMessageBubble.tsx": [],
+  "frontend/src/components/ai/AiReceiptScannerCard.tsx": [],
+  "frontend/src/components/ai/TransactionDraftCard.tsx": [],
+  "frontend/src/components/auth/auth-shell.tsx": [],
+  "frontend/src/components/auth/logout-dialog.tsx": [],
+  "frontend/src/pages/User/AiAssistantPage.tsx": [],
+  "frontend/src/services/aiService.ts": [],
+  "frontend/src/stores/useAiStore.ts": [],
+  "frontend/src/styles/budget/budget-theme.css": [],
+  "frontend/src/types/ai.ts": []
+ }
+}

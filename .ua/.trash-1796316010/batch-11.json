@@ -1,0 +1,64 @@
+{
+  "nodes": [
+    {
+      "id": "service:Backend/Dockerfile",
+      "type": "service",
+      "name": "Dockerfile",
+      "filePath": "Backend/Dockerfile",
+      "summary": "Dockerfile multi-stage đóng gói backend Spring Boot: stage build dùng Maven để biên dịch và package file JAR (bỏ qua test và kiểm tra spotless), stage runtime dùng Amazon Corretto 25 Alpine chỉ chứa JAR và chạy bằng `java -jar app.jar`.",
+      "tags": ["containerization", "infrastructure", "deployment", "java", "multi-stage-build"],
+      "complexity": "simple",
+      "languageNotes": "Hai stage tách biệt giúp image runtime gọn nhẹ vì không mang theo Maven, mã nguồn và cache build. Comment trong file ghi JDK 21 nhưng image thực tế là amazoncorretto 25, cần lưu ý khi đối chiếu với `java.version` trong pom.xml."
+    },
+    {
+      "id": "service:Backend/Dockerfile:build",
+      "type": "service",
+      "name": "build",
+      "filePath": "Backend/Dockerfile",
+      "lineRange": [3, 15],
+      "summary": "Stage build dựa trên image `maven:3.9.14-amazoncorretto-25-debian`, copy `pom.xml` và thư mục `src` vào `/app` rồi chạy `mvn package` để tạo file JAR trong `target/`.",
+      "tags": ["containerization", "build-system", "maven", "deployment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Backend/Dockerfile:amazoncorretto",
+      "type": "service",
+      "name": "amazoncorretto",
+      "filePath": "Backend/Dockerfile",
+      "lineRange": [16, 23],
+      "summary": "Stage runtime dùng image `amazoncorretto:25-alpine`, chỉ copy file JAR từ stage build sang `/app/app.jar` và khai báo `ENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]` để khởi động ứng dụng.",
+      "tags": ["containerization", "runtime", "deployment", "java"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "service:Backend/Dockerfile",
+      "target": "service:Backend/Dockerfile:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Backend/Dockerfile",
+      "target": "service:Backend/Dockerfile:amazoncorretto",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Backend/Dockerfile",
+      "target": "file:Backend/src/main/java/org/example/backend/BackendApplication.java",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Backend/Dockerfile",
+      "target": "config:Backend/pom.xml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

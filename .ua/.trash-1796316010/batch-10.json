@@ -1,0 +1,755 @@
+{
+  "nodes": [
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "type": "file",
+      "name": "PermissionController.java",
+      "filePath": "Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "summary": "REST controller quản lý quyền (permission) dưới đường dẫn gốc /permission, cung cấp các endpoint tạo mới, lấy danh sách và xóa quyền theo tên; mọi kết quả được bọc trong ApiResponse.",
+      "tags": ["api-handler", "rest-controller", "rbac", "permission", "spring-web"],
+      "complexity": "simple",
+      "languageNotes": "Dùng Lombok @RequiredArgsConstructor + @FieldDefaults(makeFinal = true) để inject service qua constructor mà không cần viết boilerplate."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "type": "file",
+      "name": "RoleController.java",
+      "filePath": "Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "summary": "REST controller quản lý vai trò (role) dưới đường dẫn gốc /role, cung cấp endpoint tạo role, lấy danh sách role và xóa role theo tên; trả về ApiResponse bọc dữ liệu.",
+      "tags": ["api-handler", "rest-controller", "rbac", "role", "spring-web"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "type": "file",
+      "name": "PermissionRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "summary": "DTO request dùng khi tạo permission, chỉ chứa hai trường name và description, được MapStruct map thẳng sang entity Permission.",
+      "tags": ["dto", "request", "data-model", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "type": "file",
+      "name": "RoleRequest.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "summary": "DTO request dùng khi tạo role, gồm name, description và tập hợp tên permission (Set<String>) sẽ được gán cho role ở tầng service.",
+      "tags": ["dto", "request", "data-model", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "type": "file",
+      "name": "PermissionResponse.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "summary": "DTO response trả về thông tin permission gồm name, description cùng hai mốc thời gian create_at và update_at do Hibernate sinh tự động.",
+      "tags": ["dto", "response", "data-model", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "type": "file",
+      "name": "RoleResponse.java",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "summary": "DTO response trả về thông tin role kèm tập PermissionResponse lồng bên trong, cho phép client thấy đầy đủ quyền của từng vai trò.",
+      "tags": ["dto", "response", "data-model", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "type": "file",
+      "name": "Permission.java",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "summary": "Entity JPA ánh xạ bảng permission trong mô hình RBAC, dùng chính tên quyền (String) làm khóa chính, kèm description và các mốc thời gian tự sinh.",
+      "tags": ["entity", "data-model", "rbac", "jpa", "permission"],
+      "complexity": "simple",
+      "languageNotes": "Khóa chính kiểu String (name) thay vì ID số — cách đặt khóa tự nhiên phù hợp với permission dạng tên hành động như READ_USER."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "type": "file",
+      "name": "PermissionMapper.java",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "summary": "Interface MapStruct (componentModel = spring) sinh code chuyển đổi giữa PermissionRequest, entity Permission và PermissionResponse.",
+      "tags": ["mapper", "mapstruct", "serialization", "rbac"],
+      "complexity": "simple",
+      "languageNotes": "MapStruct tạo implementation lúc compile-time và đăng ký như một Spring bean nhờ componentModel = \"spring\"."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "type": "file",
+      "name": "RoleMapper.java",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "summary": "MapStruct mapper chuyển đổi RoleRequest ↔ entity Role ↔ RoleResponse, chủ động bỏ qua trường permissions khi map request sang entity để service tự gán từ repository.",
+      "tags": ["mapper", "mapstruct", "serialization", "rbac", "role"],
+      "complexity": "simple",
+      "languageNotes": "@Mapping(target = \"permissions\", ignore = true) tránh MapStruct cố gắng map Set<String> sang Set<Permission>."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "type": "file",
+      "name": "PermissionRepository.java",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "summary": "Spring Data JPA repository cho entity Permission với kiểu khóa String, kế thừa toàn bộ CRUD mặc định của JpaRepository.",
+      "tags": ["repository", "jpa", "data-access", "rbac"],
+      "complexity": "simple",
+      "languageNotes": "Khai báo generic JpaRepository<Permission, String> là đủ để Spring Data sinh proxy truy vấn, không cần thân interface."
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "type": "file",
+      "name": "PermissionService.java",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "summary": "Tầng service xử lý nghiệp vụ permission: tạo quyền mới qua mapper, liệt kê toàn bộ quyền và xóa theo tên; toàn bộ class được bảo vệ bởi @PreAuthorize(\"hasRole('ADMIN')\").",
+      "tags": ["service", "business-logic", "rbac", "permission", "authorization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "type": "file",
+      "name": "RoleService.java",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "summary": "Tầng service xử lý nghiệp vụ role: tạo role kèm gán danh sách permission tra cứu từ PermissionRepository, liệt kê và xóa role; yêu cầu quyền ADMIN.",
+      "tags": ["service", "business-logic", "rbac", "role", "authorization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "type": "class",
+      "name": "PermissionController",
+      "filePath": "Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "lineRange": [15, 45],
+      "summary": "Controller REST cho tài nguyên permission, expose POST /permission, GET /permission và DELETE /permission/{permissionName}, ủy thác toàn bộ logic cho PermissionService.",
+      "tags": ["api-handler", "rest-controller", "rbac", "permission"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "type": "class",
+      "name": "RoleController",
+      "filePath": "Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "lineRange": [15, 45],
+      "summary": "Controller REST cho tài nguyên role, expose POST /role, GET /role và DELETE /role/{roleName}, chuyển tiếp yêu cầu cho RoleService.",
+      "tags": ["api-handler", "rest-controller", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java:PermissionRequest",
+      "type": "class",
+      "name": "PermissionRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "lineRange": [6, 14],
+      "summary": "Lớp DTO bất biến về mặt nghiệp vụ với hai trường name và description, đóng vai trò payload đầu vào khi tạo permission.",
+      "tags": ["dto", "request", "data-model", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java:RoleRequest",
+      "type": "class",
+      "name": "RoleRequest",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "lineRange": [8, 17],
+      "summary": "Lớp DTO payload đầu vào khi tạo role, mang tên, mô tả và tập tên permission cần gán.",
+      "tags": ["dto", "request", "data-model", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java:PermissionResponse",
+      "type": "class",
+      "name": "PermissionResponse",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "lineRange": [8, 18],
+      "summary": "Lớp DTO đầu ra mô tả một permission kèm dấu thời gian tạo và cập nhật, được nhúng trong RoleResponse.",
+      "tags": ["dto", "response", "data-model", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java:RoleResponse",
+      "type": "class",
+      "name": "RoleResponse",
+      "filePath": "Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "lineRange": [8, 17],
+      "summary": "Lớp DTO đầu ra mô tả một role cùng tập PermissionResponse lồng nhau, phản ánh quan hệ nhiều-nhiều giữa role và permission.",
+      "tags": ["dto", "response", "data-model", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java:Permission",
+      "type": "class",
+      "name": "Permission",
+      "filePath": "Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "lineRange": [14, 30],
+      "summary": "Entity JPA của bảng permission, khóa chính là tên quyền, có description và hai trường thời gian được @CreationTimestamp/@UpdateTimestamp quản lý.",
+      "tags": ["entity", "data-model", "rbac", "jpa"],
+      "complexity": "simple",
+      "languageNotes": "@CreationTimestamp và @UpdateTimestamp của Hibernate tự điền giá trị khi persist/update, không cần set thủ công."
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java:PermissionMapper",
+      "type": "class",
+      "name": "PermissionMapper",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "lineRange": [8, 13],
+      "summary": "Interface MapStruct khai báo hai phép ánh xạ toPermission và toPermissionResponse cho luồng dữ liệu của permission.",
+      "tags": ["mapper", "mapstruct", "serialization", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java:RoleMapper",
+      "type": "class",
+      "name": "RoleMapper",
+      "filePath": "Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "lineRange": [9, 15],
+      "summary": "Interface MapStruct ánh xạ RoleRequest sang entity Role (bỏ qua permissions) và Role sang RoleResponse (bao gồm permissions).",
+      "tags": ["mapper", "mapstruct", "serialization", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java:PermissionRepository",
+      "type": "class",
+      "name": "PermissionRepository",
+      "filePath": "Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "lineRange": [7, 10],
+      "summary": "Repository Spring Data cho Permission, kế thừa save, findAll, findAllById, deleteById với khóa String từ JpaRepository.",
+      "tags": ["repository", "jpa", "data-access", "rbac"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "type": "class",
+      "name": "PermissionService",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "lineRange": [18, 42],
+      "summary": "Service bean nghiệp vụ permission, phối hợp PermissionRepository và PermissionMapper để tạo, đọc và xóa quyền dưới ràng buộc quyền ADMIN.",
+      "tags": ["service", "business-logic", "rbac", "permission"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "type": "class",
+      "name": "RoleService",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "lineRange": [19, 45],
+      "summary": "Service bean nghiệp vụ role, phối hợp RoleRepository, PermissionRepository và RoleMapper để tạo role kèm quyền, liệt kê và xóa role dưới ràng buộc ADMIN.",
+      "tags": ["service", "business-logic", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:create",
+      "type": "function",
+      "name": "create",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "lineRange": [27, 32],
+      "summary": "Tạo permission mới: map PermissionRequest sang entity, lưu qua repository rồi trả lại PermissionResponse.",
+      "tags": ["service", "create", "rbac", "permission"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:getPermission",
+      "type": "function",
+      "name": "getPermission",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "lineRange": [33, 36],
+      "summary": "Lấy toàn bộ permission từ repository và chuyển thành danh sách PermissionResponse bằng stream + method reference của mapper.",
+      "tags": ["service", "read", "rbac", "permission"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:delete",
+      "type": "function",
+      "name": "delete",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "lineRange": [38, 41],
+      "summary": "Xóa permission theo tên (khóa chính) thông qua deleteById của repository.",
+      "tags": ["service", "delete", "rbac", "permission"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:createRole",
+      "type": "function",
+      "name": "createRole",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "lineRange": [29, 37],
+      "summary": "Tạo role mới: map request sang entity, tra cứu các permission theo tập tên bằng findAllById, gán vào role qua HashSet rồi lưu và trả về RoleResponse.",
+      "tags": ["service", "create", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:getRoles",
+      "type": "function",
+      "name": "getRoles",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "lineRange": [38, 41],
+      "summary": "Truy vấn toàn bộ role và ánh xạ sang danh sách RoleResponse kèm thông tin permission lồng nhau.",
+      "tags": ["service", "read", "rbac", "role"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:deleteRole",
+      "type": "function",
+      "name": "deleteRole",
+      "filePath": "Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "lineRange": [42, 44],
+      "summary": "Xóa role theo tên thông qua deleteById của RoleRepository.",
+      "tags": ["service", "delete", "rbac", "role"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java:PermissionRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java:RoleRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java:PermissionResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java:RoleResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java:Permission",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java:PermissionMapper",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java:RoleMapper",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java:PermissionRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:create",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:getPermission",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:delete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:createRole",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:getRoles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:deleteRole",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java",
+      "target": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java",
+      "target": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/PermissionRequest.java:PermissionRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/request/auth/RoleRequest.java:RoleRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java:PermissionResponse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "target": "class:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java:RoleResponse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java",
+      "target": "class:Backend/src/main/java/org/example/backend/entity/RBAC/Permission.java:Permission",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/PermissionMapper.java:PermissionMapper",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java",
+      "target": "class:Backend/src/main/java/org/example/backend/mapper/auth/RoleMapper.java:RoleMapper",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java:PermissionRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/service/auth/RoleService.java",
+      "target": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:create",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:getPermission",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/PermissionController.java:PermissionController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:delete",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:createRole",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:getRoles",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/controller/auth/RoleController.java:RoleController",
+      "target": "function:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:deleteRole",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/PermissionService.java:PermissionService",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java:PermissionRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/auth/PermissionRepository.java:PermissionRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:Backend/src/main/java/org/example/backend/service/auth/RoleService.java:RoleService",
+      "target": "class:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java:RoleRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Backend/src/main/java/org/example/backend/dto/response/auth/RoleResponse.java",
+      "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/PermissionResponse.java",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

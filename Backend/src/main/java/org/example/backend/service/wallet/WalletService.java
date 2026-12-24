@@ -145,11 +145,20 @@ public class WalletService {
                 .totalWallets(wallets.size())
                 .build();
     }
+    @Transactional(readOnly = true)
+    public List<WalletResponse> getTrashWallets() {
+        User user = authenticationService.getUserByContext();
+        return walletRepository.findByUserIdAndIsActiveFalse(user.getId())
+                .stream()
+                .map(walletMapper::toWalletResponse)
+                .toList();
+    }
+
     @Transactional
     public void restoreWallet(String id){
         User user = authenticationService.getUserByContext();
         Wallet wallet = walletRepository.findById(id)
-                .filter(w -> w.getUser().getId().equals(user.getId()))
+                .filter(w -> w.getUser().getId().equals(user.getId()) && Boolean.FALSE.equals(w.getIsActive()))
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
         wallet.setIsActive(true);
@@ -159,7 +168,7 @@ public class WalletService {
     public void permanentDeleteWallet(String id) {
         User user = authenticationService.getUserByContext();
         Wallet wallet = walletRepository.findById(id)
-                .filter(w -> w.getUser().getId().equals(user.getId()))
+                .filter(w -> w.getUser().getId().equals(user.getId()) && Boolean.FALSE.equals(w.getIsActive()))
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
         walletRepository.delete(wallet);
     }

@@ -24,6 +24,8 @@ public interface CategoryRepository extends JpaRepository<Category, String> {
 
     Optional<Category> findByIdAndUserIdAndIsDefaultFalse(String id, String id1);
 
+    List<Category> findByUserIdAndIsDefaultFalseAndIsActiveFalseOrderByNameAsc(String userId);
+
     List<Category> findByIsDefaultTrueOrderByTypeAscNameAsc();
 
     boolean existsByIsDefaultTrueAndNameIgnoreCase(String name);

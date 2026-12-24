@@ -1,0 +1,669 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-08T10:30:00.000Z",
+  "files": {
+    "Frontend/src/pages/User/SavingsPage.tsx": {
+      "overview": "Trang cha của khu vực \"Tiết kiệm & Sổ nợ\" trong MoniQ. File chỉ làm nhiệm vụ bố cục: dựng khung sidebar/dashboard rồi gắn hai component nghiệp vụ SavingGoals và DebtLedger vào hai Tab, tương ứng bước tour 10 (Mục tiêu tiết kiệm & sổ nợ). Mọi thao tác I/O dữ liệu đều được đẩy xuống component con, nên trang này gần như thuần presentation.",
+      "sections": [
+        {
+          "title": "Import và phụ thuộc",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Khối import cho thấy trang ráp từ ba lớp: `AppSidebar` + `SidebarInset`/`SidebarProvider` cho khung điều hướng, `DashboardHeader` cho thanh trên, và hai component nghiệp vụ `SavingGoals`, `DebtLedger`. `Tabs` của shadcn/ui đảm nhiệm việc chuyển đổi giữa hai mảng nghiệp vụ. Trang không import bất kỳ service hay store nào — dấu hiệu cho thấy nó không tự gọi API.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Component và class cho tab",
+          "lineRange": [
+            9,
+            11
+          ],
+          "explanation": "`tabClass` gom các class dùng chung cho `TabsTrigger`, dùng biến thể `data-active:` của Tailwind để đổi màu tab đang chọn mà không cần state. Chuỗi này được khai báo bên trong thân component nên được tạo lại mỗi lần render — chấp nhận được vì đây là một chuỗi hằng đơn giản. Lưu ý file dùng trực tiếp thang màu `blue-700`/`white` thay vì token ngữ nghĩa (`bg-primary`, `bg-card`) như AiAssistantPage.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Khung sidebar và tiêu đề trang",
+          "lineRange": [
+            12,
+            22
+          ],
+          "explanation": "Bố cục theo đúng kiến trúc dashboard của dự án: `SidebarInset` dùng `flex h-dvh ... overflow-hidden` để chặn cuộn toàn trang, còn `<main>` dùng `min-h-0 flex-1 overflow-y-auto` để chỉ vùng nội dung được cuộn. `min-w-0` trên cả hai phần tử là chi tiết quan trọng: trong flex container, thiếu nó thì nội dung dài (tên mục tiêu, số tiền) có thể đẩy vỡ layout. Phần `header` chỉ gồm `h1` và mô tả ngắn, không chứa nút hành động vì nút \"Tạo mục tiêu\" nằm trong component con.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Tabs cho hai mảng nghiệp vụ",
+          "lineRange": [
+            23,
+            35
+          ],
+          "explanation": "`Tabs` đặt `defaultValue=\"goals\"` nên người dùng luôn vào thẳng danh sách mục tiêu tiết kiệm. `TabsList` có `aria-label` và `TabsTrigger` có icon `aria-hidden=\"true\"` để trình đọc màn hình chỉ đọc nhãn chữ. Vì Radix Tabs chỉ mount nội dung của tab đang hoạt động, mỗi lần chuyển tab component con sẽ được mount lại và gọi API lại — đó là hành vi cần biết khi debug số liệu \"mất rồi tải lại\".",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "Frontend/src/components/savings/SavingGoals.tsx": {
+      "overview": "Toàn bộ UI của tab Tiết kiệm: danh sách mục tiêu dưới dạng thẻ tiến độ, công tắc \"Tính vào tổng tài sản\", và một dialog đa hình phục vụ tạo/sửa/nạp/rút/xóa mục tiêu. Component nối trực tiếp tới `savingsService` và `walletService`, dùng các helper dùng chung `useRequest`, `money`, `ActionDialog`. Đây là phần frontend của bước tour 10, nơi mỗi mục tiêu tiết kiệm được mô hình hóa bằng một ví SAVING thật ở backend.",
+      "sections": [
+        {
+          "title": "Kiểu GoalAction và nhãn trạng thái",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "`GoalAction` là discriminated union: nhánh `create` không mang dữ liệu, các nhánh còn lại luôn kèm `goal`. Nhờ vậy trong dialog chỉ cần `\"goal\" in action` là TypeScript tự thu hẹp kiểu, không cần ép kiểu thủ công. `goalStatus` là bảng ánh xạ trạng thái enum sang nhãn tiếng Việt, cho phép JSX dùng `goalStatus[goal.status]` thay vì chuỗi `if` dài.",
+          "tourOrder": 10
+        },
+        {
+          "title": "GoalAssetSwitch: công tắc tài sản",
+          "lineRange": [
+            23,
+            82
+          ],
+          "explanation": "Đây là phần tinh vi nhất của file. `included` có kiểu `boolean | undefined`: `undefined` biểu diễn trạng thái \"chưa tải được\", và JSX render một khối lỗi kèm nút \"Thử lại\" thay vì một công tắc sai trạng thái. `useRef(updating)` chặn double-click trong khi `pending` chưa kịp cập nhật (state là bất đồng bộ, ref thì không). Luồng `update(true)` gọi `walletService.transferState(walletId)` — API PATCH chỉ đảo trạng thái và không trả về giá trị mới — nên code đọc lại `getWalletById` để lấy `includeInTotal` thật, đúng như comment ở dòng 44. Nút Thử lại gọi `update(false)` nên chỉ đọc lại trạng thái, không đảo lần nữa; cờ `pending` cũng được hiển thị qua `aria-busy` và `disabled`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "GoalCard: thẻ tiến độ",
+          "lineRange": [
+            84,
+            133
+          ],
+          "explanation": "`closed` gộp hai trạng thái kết thúc (FULFILLED, CANCELLED) để ẩn nút nạp tiền và mục sửa. `progress` được kẹp trong [0, 100] và bị ép bằng 100 khi mục tiêu đã hiện thực hóa, tránh thanh tiến độ tràn khi số dư ví vượt mục tiêu. Menu hành động có điều kiện tinh: chỉ hiện \"Rút tiền\" khi `currentAmount >= targetAmount`, tức là backend chỉ cho hiện thực hóa khi đã gom đủ. Phần tiến độ dùng `role=\"progressbar\"` kèm `aria-valuenow`, còn số liệu tiền dùng `tabular-nums` để các chữ số không nhảy khi giá trị đổi.",
+          "tourOrder": 10
+        },
+        {
+          "title": "GoalDialog: state và cờ",
+          "lineRange": [
+            135,
+            160
+          ],
+          "explanation": "Dialog dùng một component cho năm hành động, phân biệt bằng `action.type`. Khi `edit`, ô số tiền được nạp sẵn từ `goal.targetAmount` qua `useState` khởi tạo lười. Ba cờ dẫn xuất quyết định form hiển thị gì: `needsRefund` (xóa mục tiêu còn tiền phải hoàn về ví), `needsWallet` (cần chọn ví nguồn/nhận), và `isGoalForm` (tạo/sửa). `title` là object tra cứu theo `type`, giúp tiêu đề dialog và nhãn nút hành động luôn đồng bộ.",
+          "tourOrder": 10
+        },
+        {
+          "title": "submit: kiểm tra và định tuyến",
+          "lineRange": [
+            161,
+            192
+          ],
+          "explanation": "Một hàm `submit(form: FormData)` xử lý cả năm nhánh. Nó chặn trước tiên trường hợp chọn phải ví của một mục tiêu tiết kiệm khác (`linkedWalletIds.has`), rồi xóa mục tiêu, rồi các nhánh tiền tệ. Số tiền được kiểm bằng `isWholeAmount` (chỉ chữ số) và ngưỡng tối thiểu 1.000 ₫; nhánh rút còn kiểm `amount > goal.currentAmount`. Lưu ý: validation ở đây là imperative bằng `throw new Error` chứ không dùng Zod như chuẩn form trong AGENTS.md — lỗi ném ra được `ActionDialog` bắt và render trong `role=\"alert\"`, nên UX vẫn nhất quán dù cách làm khác chuẩn.",
+          "tourOrder": 10
+        },
+        {
+          "title": "walletField và ba nhánh JSX",
+          "lineRange": [
+            194,
+            228
+          ],
+          "explanation": "`walletField` chỉ được tạo khi thật sự cần ví, và có hai dạng: nếu `linkedWalletIds` đã tải xong thì render `WalletField` với `excludedId` (ví của chính mục tiêu) cùng `excludedIds` (mọi ví tiết kiệm), ngược lại render `LoadMessage` kèm nút thử lại. Cờ `blocked={needsWallet && !linkedWalletIds}` khoá nút submit cho tới khi biết danh sách ví bị loại — tránh trường hợp người dùng submit khi danh sách lọc chưa sẵn sàng. Phần children chia ba nhánh rõ ràng: form mục tiêu, xác nhận xóa (kèm cảnh báo số dư sẽ hoàn), và form nạp/rút có ghi chú.",
+          "tourOrder": 10
+        },
+        {
+          "title": "GoalCards: ghép trạng thái ví",
+          "lineRange": [
+            230,
+            249
+          ],
+          "explanation": "Component này tải toàn bộ ví bằng `useRequest(walletService.getMyWallet)` rồi dựng `Map` từ `walletId` sang `includeInTotal`, biến việc tra cứu thành O(1) cho từng thẻ. Lỗi tải ví không chặn danh sách mục tiêu: nó chỉ hiện `LoadMessage`, và vì `includeInTotal` là optional, `GoalCard` tự bỏ qua công tắc khi không có dữ liệu. Cách tách này giữ cho lỗi mạng ở một API phụ không làm hỏng toàn bộ tab.",
+          "tourOrder": 10
+        },
+        {
+          "title": "SavingGoals: thành phần gốc",
+          "lineRange": [
+            251,
+            285
+          ],
+          "explanation": "State gồm `action` (dialog đang mở) và kết quả `savingsService.list`. `linkedWalletIds` chỉ được tính khi có dialog đang mở — tránh tạo Set vô ích ở mỗi lần render danh sách. Ba trạng thái hiển thị được xử lý tường minh: chưa có kết quả hoặc có lỗi thì `LoadMessage`, có dữ liệu thì `GoalCards`, rỗng thì khối empty-state. Callback `saved` đóng dialog rồi `refresh()` để đồng bộ lại danh sách sau khi ghi.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "Frontend/src/components/savings/DebtLedger.tsx": {
+      "overview": "Tab Sổ nợ: hiển thị tổng dư nợ phải trả, danh sách khoản vay/thẻ tín dụng kèm trạng thái, và ba dialog (tạo khoản nợ, xem chi tiết + lịch sử trả, ghi nhận trả nợ). Component gọi `debtService` cho nghiệp vụ nợ và `savingsService` chỉ để biết ví nào là ví tiết kiệm cần loại trừ. Đây là nửa còn lại của bước tour 10, đối ứng với `DebtLoanService` ở backend.",
+      "sections": [
+        {
+          "title": "Import và hai bảng trạng thái",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Hai object hằng tách nhãn (`statusLabel`) khỏi màu (`statusClass`) nên có thể đổi theme mà không sửa logic. Màu dùng trực tiếp `amber/emerald/rose` thay vì token ngữ nghĩa. Backend trả về ba trạng thái ACTIVE/PAID/OVERDUE, và việc ánh xạ sang tiếng Việt nằm hoàn toàn ở client.",
+          "tourOrder": 10
+        },
+        {
+          "title": "NewDebtDialog — tạo khoản nợ",
+          "lineRange": [
+            18,
+            69
+          ],
+          "explanation": "`type` là state cục bộ quyết định toàn bộ hình dạng form: khi `CREDIT_LINE`, nhãn ô tiền đổi thành \"Hạn mức\" và checkbox đưa tiền vào ví bị ẩn. `submit` kiểm tra tên/bên cho vay, yêu cầu số tiền nguyên > 0, và ràng buộc dư nợ ban đầu không vượt gốc/hạn mức. Chi tiết đáng chú ý ở dòng 42: `disburseToWallet: credit ? undefined : form.has(\"disburse\")` — với hạn mức tín dụng, field được gửi là `undefined` (không gửi) thay vì `false`, để backend phân biệt \"không áp dụng\" với \"người dùng từ chối giải ngân\".",
+          "tourOrder": 10
+        },
+        {
+          "title": "RepaymentDialog: trả gốc và lãi",
+          "lineRange": [
+            71,
+            114
+          ],
+          "explanation": "Dialog tải danh sách mục tiêu tiết kiệm chỉ để lấy tập `walletId` cần loại trừ khỏi ô \"Ví thanh toán\" — vì ví tiết kiệm là quỹ khóa, không được dùng để trả nợ. Validation kiểm ba lớp: ít nhất một trong hai số tiền hợp lệ và tổng > 0, tiền gốc không vượt `debt.remainingAmount`, và ví thanh toán phải khác ví của khoản nợ lẫn các ví tiết kiệm. `blocked={!linkedWalletIds}` giữ nút submit bị khoá cho tới khi biết danh sách ví bị loại, tránh validate sai trong lúc dữ liệu chưa về.",
+          "tourOrder": 10
+        },
+        {
+          "title": "DebtDetailDialog: chi tiết và lịch sử",
+          "lineRange": [
+            116,
+            165
+          ],
+          "explanation": "`load` được bọc `useCallback` phụ thuộc `id` vì `useRequest` dùng chính identity của hàm làm dependency của `useEffect` — nếu truyền arrow function inline, mỗi render sẽ tạo hàm mới và gây vòng lặp fetch vô hạn. Khi `repaying` bật, component chuyển hẳn sang `RepaymentDialog` thay vì chồng dialog, giữ DOM đơn giản. Sau khi trả nợ thành công, `saved` gọi cả `refresh()` (chi tiết) và `refreshList()` (danh sách ngoài) để hai nơi cùng cập nhật. Nút \"Ghi nhận trả nợ\" chỉ hiện khi `remainingAmount > 0`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "DebtLedger — tổng hợp sổ nợ",
+          "lineRange": [
+            167,
+            225
+          ],
+          "explanation": "Tổng dư nợ được tính bằng `reduce` trên `remainingAmount` của mọi khoản, kể cả khoản đã tất toán (vì chúng đóng góp 0). Card thứ hai \"Người khác cần trả\" hiện chỉ là placeholder thông báo MoniQ chưa hỗ trợ theo dõi khoản cho vay — một ví dụ về việc giữ chỗ UI cho tính năng tương lai. `DebtDetailDialog` được gán `key={selectedId}` để mỗi lần chọn khoản khác, dialog mount lại hoàn toàn và không giữ state cũ (như trạng thái `repaying` của khoản trước).",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/controller/ai/AiController.java": {
+      "overview": "Lớp REST mỏng phơi các endpoint của trợ lý PFT AI dưới tiền tố `/ai`: chat đồng bộ, chat streaming SSE, xem/xóa lịch sử, quét hóa đơn bằng vision và xem quota trong ngày. Controller không chứa logic nghiệp vụ, chỉ bọc kết quả của `AiService` vào `ApiResponse`. Đây là điểm vào của bước tour 11 (Trợ lý tài chính AI).",
+      "sections": [
+        {
+          "title": "Khai báo controller",
+          "lineRange": [
+            24,
+            31
+          ],
+          "explanation": "`@RestController` + `@RequestMapping(\"/ai\")` kết hợp context-path `/api` trong `application.yaml` cho ra URL thực tế `/api/ai/...`. `@FieldDefaults(makeFinal = true)` của Lombok biến field khai báo gọn thành `private final`, còn `@RequiredArgsConstructor` sinh constructor để Spring tiêm `AiService`. `@Tag` mô tả nhóm API cho Swagger, liệt kê các đặc tính an toàn (Read-Only, Preview & Confirm, Qdrant RAG, Vision OCR) — hữu ích như tài liệu sống cho team.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Chat đồng bộ và streaming",
+          "lineRange": [
+            33,
+            46
+          ],
+          "explanation": "Hai endpoint cùng nhận `AiChatRequest` nhưng khác cơ chế truyền tải: `/chat` trả toàn bộ câu trả lời trong `ApiResponse`, còn `/chat/stream` khai báo `produces = TEXT_EVENT_STREAM_VALUE` và trả `SseEmitter`. Dùng `SseEmitter` (thay vì `Flux`) là lựa chọn đúng cho Spring MVC servlet stack, nơi một luồng servlet được giữ mở để đẩy event. Cả hai đều có `@Valid` để ràng buộc DTO được kiểm tra trước khi vào service.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Lịch sử hội thoại",
+          "lineRange": [
+            48,
+            63
+          ],
+          "explanation": "`GET /ai/history` trả danh sách `AiMessageItem` còn `DELETE /ai/history` xóa để bắt đầu phiên mới. Cặp endpoint này không nhận `userId` từ client — service tự lấy user từ security context, nên không có nguy cơ đọc lịch sử của người khác qua tham số. `DELETE` trả `ApiResponse<Void>` chỉ kèm `message`, đúng quy ước phong bì phản hồi của dự án.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Quét hóa đơn và quota",
+          "lineRange": [
+            65,
+            79
+          ],
+          "explanation": "`/scan-receipt` khai báo `consumes = MULTIPART_FORM_DATA_VALUE` và nhận `@RequestParam(\"file\") MultipartFile` — phần validate kích thước/định dạng ảnh nằm ở `AiService`, không phải ở controller. `/quota` trả `AiQuotaResponse` để UI hiển thị số lượt còn lại. Cả hai hàm đều không `try/catch`: lỗi được ném dưới dạng `AppException` và xử lý tập trung bởi global exception handler.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/service/ai/AiService.java": {
+      "overview": "Lõi của trợ lý PFT AI: dựng `ChatClient` kèm system prompt, gắn tool-calling, memory hội thoại và các advisor bảo vệ; hiện thực cả chat đồng bộ lẫn streaming SSE; đọc/xóa lịch sử; và xử lý quét hóa đơn bằng vision. File cũng là nơi gom ba lớp phòng thủ (che PII, chặn prompt injection, rate limit). Đây là trung tâm của bước tour 11.",
+      "sections": [
+        {
+          "title": "Hằng số bảo vệ và dependency",
+          "lineRange": [
+            49,
+            70
+          ],
+          "explanation": "Ba hằng số ở đầu lớp định nghĩa biên an toàn: giới hạn 5MB cho ảnh hóa đơn, whitelist MIME type (`image/jpeg|jpg|png|webp`) và danh sách mẫu câu jailbreak tiếng Anh lẫn tiếng Việt. `JAILBREAK_PATTERNS` được so khớp bằng `contains` trên chuỗi đã lowercase, đây là lớp phòng thủ thô nhưng rẻ, bổ trợ cho `SafeGuardAdvisor`. Danh sách dependency cho thấy service phụ thuộc cả `ChatClient`, `ChatMemory`, advisor lẫn repository danh mục và `FinFlowAiTools`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "chat: bốn lớp bảo vệ",
+          "lineRange": [
+            72,
+            106
+          ],
+          "explanation": "Thứ tự xử lý rất đáng học: lấy user từ context, gọi `aiRateLimiter.checkChatLimit` (nhãn \"Lớp 4\") trước khi tốn token, rồi chặn jailbreak (\"Lớp 2\") và trả một câu từ chối thân thiện thay vì ném lỗi. `AtomicReference<TransactionDraftDto>` được tạo ở đây và truyền vào tool qua `toolContext` — đó là cách tool `prepareTransactionDraft` \"trả\" bản nháp về cho service mà không ghi DB. Toàn bộ lời gọi model được bọc `try/catch` trả về thông điệp \"đang quá tải\" thay vì lỗi 500, giữ UX mềm khi Gemini gián đoạn. Comment đánh số Lớp 2/3/4 nhưng Lớp 1 không xuất hiện trong file, ngụ ý lớp đầu tiên nằm ở advisor hoặc system prompt.",
+          "tourOrder": 11
+        },
+        {
+          "title": "streamChat: SSE và vòng đời",
+          "lineRange": [
+            108,
+            196
+          ],
+          "explanation": "Đây là phần khó nhất của file. `SseEmitter(120_000L)` đặt timeout 2 phút; `completed` (AtomicBoolean) đảm bảo chỉ một trong ba callback (`onError` của stream, `onComplete`, hoặc nhánh timeout) được gửi event kết thúc, dùng `compareAndSet(false, true)` để chống đua. `subRef` giữ `Disposable` của Reactor và `disposeSubscription` hủy nó khi client đóng kết nối, khi timeout hoặc khi gửi event thất bại — nếu thiếu bước này, model vẫn tiếp tục sinh token vào một emitter đã chết, gây tốn chi phí và rò rỉ luồng. Stream chạy trên `Schedulers.boundedElastic()` để không chặn thread servlet, và chỉ gửi ba loại event `chunk`/`done`/`error`, trong đó `draft` chỉ xuất hiện ở payload `done`. Một điểm tinh tế: `subRef.set(subscription)` nằm sau `subscribe(...)`, nên nếu stream phát đồng bộ ngay lập tức thì việc dispose có thể chưa kịp có handle.",
+          "tourOrder": 11
+        },
+        {
+          "title": "buildChatRequestSpec và system prompt",
+          "lineRange": [
+            198,
+            243
+          ],
+          "explanation": "Hàm này là nơi \"lập trình\" hành vi của trợ lý. PII được che ở mức tối thiểu: chỉ dùng `full_name` (fallback `username`), không gửi email/số điện thoại/ngày sinh. System prompt là một text block lớn chia ba phần: phạm vi an toàn, quy trình suy luận 4 bước (chẩn đoán → đối chiếu chuẩn CFP → ưu tiên rủi ro → hành động cụ thể) và quy trình ghi nhận giao dịch qua tool. Vì prompt dùng `String.format` với bốn `%s`, bất kỳ dấu `%` nào thêm vào văn bản prompt sau này đều phải escape `%%` nếu không sẽ ném `MissingFormatArgumentException`. Cuối hàm, `.advisors(a -> a.param(CONVERSATION_ID, user.getId()))` gắn memory theo `userId`, cùng khóa mà `getChatHistory` đọc lại.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Lịch sử và quota",
+          "lineRange": [
+            245,
+            267
+          ],
+          "explanation": "`getChatHistory` đọc `chatMemory.get(user.getId())`, trả về list rỗng nếu chưa có gì, rồi lọc chỉ giữ message USER/ASSISTANT — loại bỏ message SYSTEM và các message công cụ để client không thấy prompt hệ thống. `clearChatHistory` chỉ gọi `chatMemory.clear`, không đụng DB. `getQuota` chuyển tiếp sang `AiRateLimiter`, cho thấy quota là trạng thái của backend chứ không phải client tự đếm.",
+          "tourOrder": 11
+        },
+        {
+          "title": "scanReceipt: vision OCR",
+          "lineRange": [
+            269,
+            317
+          ],
+          "explanation": "Luồng gồm bốn bước: kiểm quota scan, validate file (null/rỗng/>5MB/không thuộc whitelist MIME), nạp danh mục chi tiêu của chính user để đưa vào prompt làm danh sách ứng viên, rồi gọi model với `Media` bọc `ByteArrayResource`. `StructuredOutputValidationAdvisor.maxRepeatAttempts(3)` cho phép model tự sửa output tối đa ba lần để khớp schema `ReceiptScanResponse`, và `.entity(...)` deserialize kết quả. Gotcha đáng chú ý: khi mọi nỗ lực thất bại, code ném `AppException(ErrorCode.UNAUTHORIZED_EXCEPTION)` — nghĩa là lỗi AI/parse sẽ hiện ra phía client như lỗi xác thực, dễ gây chẩn đoán sai khi debug.",
+          "tourOrder": 11
+        },
+        {
+          "title": "containsJailbreakPattern",
+          "lineRange": [
+            319,
+            323
+          ],
+          "explanation": "Hàm nhỏ nhưng là hàng rào đầu tiên: null-safe, lowercase toàn bộ input rồi kiểm tra `anyMatch(lower::contains)` với danh sách mẫu. Cách làm này không phân biệt hoa/thường nhưng chỉ bắt được mẫu cố định — nó không thay thế được `SafeGuardAdvisor` mà chỉ giảm tải cho model. Việc đặt nó thành private method giúp cả `chat` và `streamChat` dùng chung một nguồn quy tắc.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/service/ai/FinFlowAiTools.java": {
+      "overview": "Bộ tool (function calling) mà LLM được phép gọi trong MoniQ. Mỗi method `@Tool` là một \"cửa đọc\" dữ liệu tài chính thật của user (ví, giao dịch, ngân sách, mục tiêu tiết kiệm, khoản vay), một cửa tra cứu RAG trên Qdrant, và một cửa duy nhất có thể tạo dữ liệu — nhưng chỉ tạo bản nháp trong bộ nhớ chờ người dùng xác nhận. File hiện thực ý tưởng cốt lõi của bước tour 11: mọi con số do code tính, model chỉ diễn giải.",
+      "sections": [
+        {
+          "title": "Khai báo component và repository",
+          "lineRange": [
+            39,
+            65
+          ],
+          "explanation": "`@Component` (không phải `@Service`) vì đây là gói năng lực được tiêm vào `ChatClient`, không phải tầng nghiệp vụ. Sáu repository cùng `VectorStore` được inject qua constructor; `@FieldDefaults(makeFinal = true)` giữ code gọn. `getUserId(ToolContext)` là điểm vào bảo mật của toàn bộ file: `userId` được lấy từ `toolContext` do `AiService` đặt, không bao giờ từ tham số do model sinh ra — nếu thiếu, ném `IllegalStateException`. `formatVnd` dùng `Locale.of(\"vi\", \"VN\")` để con số trong prompt đúng định dạng Việt Nam, giúp model không nhầm dấu phân cách.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Ví và tổng tài sản",
+          "lineRange": [
+            67,
+            90
+          ],
+          "explanation": "Tool này chỉ lấy ví đang hoạt động và tự cộng tổng các ví có `includeInTotal = true`, in kèm nhãn \"Tính vào tổng\"/\"Không tính vào tổng\" cho từng ví. Việc đánh dấu rõ ràng như vậy rất quan trọng: nếu chỉ đưa tổng, model dễ cộng sai hoặc bỏ qua quy ước của người dùng về ví tiết kiệm. Trường hợp không có ví được xử lý bằng một câu trả lời tự nhiên thay vì chuỗi rỗng, để model có ngữ cảnh để phản hồi.",
+          "tourOrder": 11
+        },
+        {
+          "title": "getMonthlyFinancialSummary — tổng quan tháng",
+          "lineRange": [
+            92,
+            119
+          ],
+          "explanation": "Tool nhận tháng/năm qua `@ToolParam` (kèm mô tả để model biết định dạng), tự dựng khoảng `[đầu tháng, cuối tháng]` bằng `YearMonth` rồi cộng thu/chi bằng `BigDecimal`. Dùng `LocalDateTime.atEndOfMonth().atTime(23,59,59,999999999)` để không bỏ sót giao dịch ở mili-giây cuối ngày — chi tiết dễ sai nếu chỉ dùng `atEndOfMonth().atStartOfDay()`. Kết quả trả về là text đã định dạng sẵn, không phải JSON, vì LLM đọc text tự nhiên tốt hơn và giảm nguy cơ bịa trường.",
+          "tourOrder": 11
+        },
+        {
+          "title": "getCategoryExpenseBreakdown — cơ cấu chi tiêu",
+          "lineRange": [
+            121,
+            160
+          ],
+          "explanation": "Tool gom chi tiêu theo tên danh mục bằng `map.merge(..., BigDecimal::add)`, sắp xếp giảm dần rồi tính phần trăm với `divide(total, 4, HALF_UP)` trước khi nhân 100 — chia trước để tránh mất chính xác. Đây là method có `@Transactional(readOnly = true)` vì nó chạm quan hệ lazy `tx.getCategory().getName()`; nếu thiếu transaction, session đóng sẽ gây `LazyInitializationException`. Trường hợp không có chi tiêu được trả về câu thông báo riêng thay vì bảng rỗng.",
+          "tourOrder": 11
+        },
+        {
+          "title": "getBudgetStatus — trạng thái ngân sách",
+          "lineRange": [
+            162,
+            199
+          ],
+          "explanation": "Tool đọc ngân sách của tháng rồi tính chi tiêu thực tế theo `categoryId`, sau đó phân loại ba mức bằng ngưỡng 80%/100% với nhãn in hoa (\"ĐÃ VƯỢT NGÂN SÁCH\", \"CẢNH BÁO SẮP ĐẦY\", \"An toàn\"). Nhãn được viết hoa có chủ đích để model dễ nhận ra mức ưu tiên khi sắp xếp khuyến nghị theo bước 3 của system prompt. Phép chia được bảo vệ bằng kiểm tra `limit > 0` trước khi chia, tránh `ArithmeticException` khi ngân sách bằng 0.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Tiết kiệm và ví khả dụng",
+          "lineRange": [
+            201,
+            249
+          ],
+          "explanation": "`getSavingGoalsProgress` cho thấy mô hình dữ liệu của MoniQ: số tiền đã tiết kiệm không phải một cột counter mà chính là số dư ví SAVING (`g.getWallet().getBalance()`), nên tiến độ luôn khớp với tiền thật — đây là lý do method cần `@Transactional(readOnly = true)`. `getAvailableCategoriesAndWallets` là tool \"tra cứu trước khi viết\": nó liệt kê tên ví (loại bỏ `WalletType.SAVING`) và tách danh mục THU/CHI, để model ánh xạ câu nói tự nhiên sang đúng tên ví/danh mục trước khi gọi tool tạo bản nháp.",
+          "tourOrder": 11
+        },
+        {
+          "title": "prepareTransactionDraft: bản nháp",
+          "lineRange": [
+            251,
+            331
+          ],
+          "explanation": "Đây là tool duy nhất có thể \"tạo\" giao dịch, và nó cố tình không lưu gì: kết quả được nhét vào `AtomicReference` lấy từ `toolContext` để `AiService` gắn vào response cho UI hiển thị thẻ xác nhận (mẫu Preview & Confirm). Tool validate ba thứ trước khi tạo: số tiền > 0, `type` chỉ nhận EXPENSE/INCOME sau khi chuẩn hóa, và phải có ví chi tiêu. Hai điểm gotcha: nếu model đưa tên ví/danh mục không khớp, code lặng lẽ lấy phần tử đầu tiên (`wallets.get(0)`, `categories.get(0)`) — có thể tạo nháp sai ví mà người dùng phải tự sửa; và khi số dư ví nhỏ hơn số tiền chi, tool không chặn mà chỉ đặt `sufficientBalance = false` kèm `warningMessage`, để UI cảnh báo thay vì từ chối. Cast `(AtomicReference<TransactionDraftDto>) ref` là unchecked nên method phải có `@SuppressWarnings(\"unchecked\")`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "searchFinancialKnowledge — RAG trên Qdrant",
+          "lineRange": [
+            333,
+            359
+          ],
+          "explanation": "Tool dựng `SearchRequest` với `topK(3)`, `similarityThreshold(0.5)` và `filterExpression(\"scope == 'FINFLOW_KB'\")` để chỉ lấy playbook tài chính, không lẫn tài liệu khác trong cùng vector store. Kết quả được nối thành một khối text có tiêu đề rõ ràng để model phân biệt đâu là tri thức tham khảo. Toàn bộ lời gọi được bọc `try/catch`: nếu Qdrant chết, tool trả một câu hướng dẫn model tiếp tục tư vấn bằng dữ liệu MySQL thay vì làm sập cả câu trả lời — đây là ví dụ tốt về graceful degradation khi phụ thuộc dịch vụ ngoài.",
+          "tourOrder": 11
+        },
+        {
+          "title": "getDebtLoansOverview: nợ và lãi",
+          "lineRange": [
+            360,
+            419
+          ],
+          "explanation": "Tool tổng hợp ba chỉ số: tổng dư nợ, tổng lãi ước tính mỗi tháng và tổng hạn mức còn khả dụng. Công thức `remaining * rate / 1200` chuyển lãi suất %/năm thành tiền lãi tháng (chia 100 rồi chia 12), làm tròn `HALF_UP` về 0 chữ số thập phân. Trạng thái quá hạn được suy ra tại thời điểm gọi (`dueDate` đã qua và còn dư nợ), không đọc từ cột lưu sẵn — nghĩa là dữ liệu luôn tươi. Mọi trường nullable (`remainingAmount`, `interestRate`, `wallet`) đều được fallback về ZERO để tránh `NullPointerException` khi dữ liệu cũ chưa đầy đủ.",
+          "tourOrder": 11
+        },
+        {
+          "title": "So sánh tháng và helper match",
+          "lineRange": [
+            420,
+            516
+          ],
+          "explanation": "`getMonthOverMonthComparison` chạy hai truy vấn (tháng hiện tại và tháng trước), tính % tăng/giảm qua `formatGrowthText` và kèm Top 3 khoản chi lớn nhất — đây là dữ liệu \"chẩn đoán\" cho bước 1 của prompt. `formatGrowthText` xử lý riêng mẫu số bằng 0 (trả \"tăng mới so với 0 đ\") để tránh chia cho 0. Hai helper `matchWallet`/`matchCategory` dùng chiến lược hai tầng: so khớp chính xác không phân biệt hoa thường, sau đó mới `contains` hai chiều — linh hoạt nhưng có thể khớp nhầm khi tên danh mục là tiền tố của nhau, và không có kết quả thì trả `null` để nơi gọi tự quyết định fallback.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java": {
+      "overview": "Bộ giới hạn hai tầng bảo vệ chi phí gọi model: cửa sổ trượt theo phút lưu trong RAM (10 chat, 5 scan) và quota theo ngày lưu trong DB (30 chat, 10 scan) với khóa bi quan. File cũng cung cấp trạng thái quota cho UI. Đây là \"Lớp 4\" trong chuỗi phòng thủ của bước tour 11.",
+      "sections": [
+        {
+          "title": "Hằng số giới hạn và bucket",
+          "lineRange": [
+            20,
+            33
+          ],
+          "explanation": "Bốn hằng số tách rõ giới hạn phút và giới hạn ngày cho hai loại hành động có chi phí khác nhau (chat rẻ hơn scan vision nên được nhiều lượt hơn). `requestBuckets` là `ConcurrentHashMap<String, Deque<Long>>` — key dạng `\"CHAT: \" + userId` để hai loại hành động không dùng chung cửa sổ. Cần biết một đặc điểm vận hành: map này không bao giờ được dọn key, nên số entry tăng theo số user từng gọi AI trong vòng đời JVM; với quy mô đồ án thì chấp nhận được, nhưng ở production nên có TTL hoặc dùng thư viện như Bucket4j.",
+          "tourOrder": 11
+        },
+        {
+          "title": "API kiểm tra giới hạn",
+          "lineRange": [
+            34,
+            44
+          ],
+          "explanation": "`checkChatLimit`/`checkScanLimit` chỉ là hai dòng ghép hai tầng: kiểm cửa sổ phút rồi tiêu quota ngày. Cả hai đánh dấu `@Transactional` vì bước sau ghi vào `AiDailyUsage`. Việc đặt quota ngày sau giới hạn phút là có chủ đích: chặn rẻ (RAM) trước, chặn đắt (DB) sau. Cũng lưu ý thứ tự này khiến một request bị chặn bởi cửa sổ phút sẽ không bị trừ quota ngày.",
+          "tourOrder": 11
+        },
+        {
+          "title": "getQuotaStatus",
+          "lineRange": [
+            45,
+            63
+          ],
+          "explanation": "Hàm đọc bản ghi usage hôm nay, nếu chưa có thì dựng object tạm với count 0 thay vì ghi DB — tránh tạo rác chỉ vì người dùng mở trang xem quota. Các trường `remaining` dùng `Math.max(0, limit - used)` để không bao giờ trả số âm khi dữ liệu bất thường. Response trả cả ngưỡng (limit), đã dùng (used) và còn lại (remaining) để client hiển thị \"x/y\" mà không cần tự tính.",
+          "tourOrder": 11
+        },
+        {
+          "title": "checkMinuteLimit — cửa sổ trượt",
+          "lineRange": [
+            64,
+            77
+          ],
+          "explanation": "Đây là hiện thực sliding window đúng nghĩa: mỗi lần gọi, xóa các timestamp cũ hơn `WINDOW_MS` (60s) ở đầu deque, nếu số phần tử còn lại đã đạt ngưỡng thì ném `AI_RATE_LIMIT_EXCEEDED`, ngược lại thêm timestamp hiện tại vào cuối. `synchronized (timestamps)` trên chính đối tượng deque là cách khóa hạt mịn — chỉ tuần tự hóa các request của cùng một user, không chặn toàn bộ hệ thống như `synchronized` trên method. Dùng `ArrayDeque` + `pollFirst/addLast` giữ chi phí O(1) thay vì phải sort lại danh sách.",
+          "tourOrder": 11
+        },
+        {
+          "title": "consumeDailyQuota và khóa bi quan",
+          "lineRange": [
+            78,
+            99
+          ],
+          "explanation": "Hàm đọc bản ghi bằng `findByUserIdAndUsageDateForUpdate` (khóa bi quan `SELECT ... FOR UPDATE`), tạo mới nếu chưa có, kiểm ngưỡng theo loại hành động rồi tăng counter và lưu. Khóa bi quan là cần thiết vì hai request đồng thời có thể cùng đọc count = 29 rồi cùng ghi 30, làm mất một lượt. Gotcha: lượt được trừ **trước** khi gọi model, nên nếu Gemini lỗi thì người dùng vẫn mất một lượt quota — đánh đổi có chủ ý để tránh phức tạp hoàn lượt.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "frontend/src/pages/User/AiAssistantPage.tsx": {
+      "overview": "Trang trợ lý AI của MoniQ, bố cục hai cột: bên trái là thẻ quét hóa đơn và thẻ bản nháp giao dịch đang chờ xác nhận, bên phải là khung chat SSE realtime. Trang không tự gọi API mà đọc toàn bộ trạng thái từ `useAiStore` (Zustand), nên logic streaming nằm ở store và service. Đây là phần UI của bước tour 11.",
+      "sections": [
+        {
+          "title": "Import và các mảnh UI",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "Import cho thấy trang lắp từ các component nhỏ chuyên biệt: `AiHeaderBar` (quota + nút xóa lịch sử), `AiChatViewport`, `AiChatInputBar`, `AiReceiptScannerCard`, `TransactionDraftCard`. Icon và `Badge`, `Card` đến từ shadcn/ui. Trang dùng token ngữ nghĩa (`bg-background`, `bg-card`, `text-muted-foreground`) — khác với các trang savings dùng thang màu trực tiếp.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Nối store và tìm bản nháp",
+          "lineRange": [
+            15,
+            42
+          ],
+          "explanation": "Trang destructure store thành các mảnh nhỏ thay vì dùng cả object — cách này giúp component chỉ re-render khi đúng những field nó dùng thay đổi. `useEffect` gọi `initAi()` khi mount và `abortStream()` khi cleanup, đảm bảo rời trang giữa lúc đang stream thì kết nối bị hủy chứ không tiếp tục nhận token. `activeDraftEntry` duyệt ngược mảng `messages` để lấy bản nháp **mới nhất**; nếu chỉ lấy phần tử đầu tiên, bản nháp cũ sẽ che mất bản nháp vừa tạo. `useMemo` giới hạn việc tính lại theo `messages`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Khung trang và thanh header AI",
+          "lineRange": [
+            44,
+            57
+          ],
+          "explanation": "Trang theo đúng kiến trúc dashboard: `SidebarInset` với `h-screen overflow-hidden`, `DashboardHeader`, rồi `AiHeaderBar` nhận `quota`, `isStreaming` và `hasMessages` — ba tín hiệu đủ để disable nút xóa lịch sử khi đang stream hoặc khi chưa có gì để xóa. Vùng nội dung dùng `overflow-y-auto` ở mobile nhưng `lg:overflow-hidden` ở desktop, vì ở desktop mỗi cột tự quản việc cuộn (chi tiết cho phép khung chat cố định, chỉ message cuộn).",
+          "tourOrder": 11
+        },
+        {
+          "title": "Cột trái: quét và ghim nháp",
+          "lineRange": [
+            58,
+            87
+          ],
+          "explanation": "`AiReceiptScannerCard` nhận `disabled={isStreaming}` để tránh vừa chat vừa quét gây tranh chấp quota. Khối bản nháp có hai trạng thái: nếu tìm thấy bản nháp thì render `TransactionDraftCard` với `key` là index của message, còn không thì hiện card hướng dẫn. Dùng `key` theo index khiến thẻ được mount lại khi có bản nháp mới, xóa sạch mọi state nội bộ (ví dụ chế độ chỉnh sửa) — tránh tình huống bản nháp mới thừa hưởng state của bản nháp cũ.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Cột phải — khung chat",
+          "lineRange": [
+            88,
+            121
+          ],
+          "explanation": "Khung chat là một flex column với ba phần co giãn đúng cách: header `shrink-0`, `AiChatViewport` tự cuộn bên trong, `AiChatInputBar` neo ở đáy — nhờ `min-h-0` trên phần giữa nên viewport mới co lại được thay vì đẩy tràn. Nhãn phụ đổi theo `isStreaming` (\"Đang trả lời...\" / \"Sẵn sàng hỗ trợ\") và `Badge` \"SSE Realtime\" cho biết cơ chế truyền tải. `onSelectPrompt={sendMessageStream}` cho phép các gợi ý câu hỏi trong viewport gửi tin nhắn, nghĩa là viewport và input bar dùng chung một hàm gửi từ store.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/config/WebSocketConfig.java": {
+      "overview": "Cấu hình STOMP message broker cho thông báo thời gian thực: đăng ký endpoint `/ws` kèm SockJS fallback, khai báo tiền tố `/topic`, `/queue`, `/app`, `/user`, và gắn `WebSocketAuthInterceptor` vào kênh inbound để xác thực JWT ngay khi handshake. Đây là cấu hình server của bước tour 12.",
+      "sections": [
+        {
+          "title": "Annotation và dependency xác thực",
+          "lineRange": [
+            11,
+            22
+          ],
+          "explanation": "Bộ ba annotation chia vai rõ: `@Configuration` biến lớp thành bean, `@EnableWebSocketMessageBroker` kích hoạt hạ tầng STOMP, `@RequiredArgsConstructor` tiêm `WebSocketAuthInterceptor`. Việc interceptor là `final` field bắt buộc có trong constructor là điểm mấu chốt — không có nó, kết nối WebSocket sẽ không gắn được Principal và mọi thông báo gửi theo `/user` sẽ không tới đúng người.",
+          "tourOrder": 12
+        },
+        {
+          "title": "configureMessageBroker — định tuyến kênh",
+          "lineRange": [
+            23,
+            40
+          ],
+          "explanation": "`enableSimpleBroker(\"/topic\", \"/queue\")` dùng broker trong RAM, phù hợp cho một instance đơn; nếu scale nhiều instance thì phải thay bằng broker ngoài (RabbitMQ/Redis) vì các instance không chia sẻ hàng đợi. `/app` là tiền tố cho message client gửi lên các hàm `@MessageMapping`, còn `/user` là tiền tố đặc biệt để Spring tự ánh xạ tới session của user đang đăng nhập. Ba tiền tố này giải thích vì sao client subscribe `/user/queue/notifications` mà server chỉ cần gửi tới `convertAndSendToUser`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "registerStompEndpoints — endpoint `/ws` và SockJS",
+          "lineRange": [
+            42,
+            54
+          ],
+          "explanation": "`addEndpoint(\"/ws\")` kết hợp context-path `/api` cho ra URL thực tế `http://localhost:8080/api/ws`, đúng như comment và như hằng `WS_URL` phía client. `.withSockJS()` bật fallback sang HTTP polling khi proxy chặn WebSocket thuần — lý do phải dùng, vì nhiều môi trường deploy chặn nâng cấp giao thức. `.setAllowedOriginPatterns(\"*\")` mở CORS cho mọi origin: tiện khi phát triển nhưng là điểm cần siết lại ở production, vì hiện tại bất kỳ domain nào cũng mở được handshake (lớp xác thực JWT vẫn chặn ở tầng Principal).",
+          "tourOrder": 12
+        },
+        {
+          "title": "configureClientInboundChannel — gắn interceptor",
+          "lineRange": [
+            56,
+            63
+          ],
+          "explanation": "Chỉ một dòng nhưng là mắt xích bảo mật: interceptor chạy trên kênh inbound (client → server), trích Bearer JWT từ frame CONNECT và gán Principal trước khi session hình thành. Nhờ đó kênh realtime dùng chung cơ chế token với REST, và server không phải tự quản lý map session ↔ userId. Nếu chỉ muốn chặn chiều ngược lại (server → client) thì mới cần `configureClientOutboundChannel`, ở đây không cần.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "Frontend/src/services/WebSocketService.ts": {
+      "overview": "Singleton quản lý kết nối STOMP qua SockJS ở phía client: mở kết nối kèm Bearer token, lắng nghe `/user/queue/notifications`, rồi phân phối mỗi thông báo tới Zustand store, toast Sonner và việc tải lại tiến độ ngân sách. Đây là nửa client của bước tour 12, được khởi tạo từ `ProtectedRoute` nên chỉ tồn tại khi đã đăng nhập.",
+      "sections": [
+        {
+          "title": "Import và địa chỉ WebSocket",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "`WS_URL` chọn giữa `http://localhost:8080/api/ws` khi dev và đường dẫn tương đối `/api/ws` khi build production — ở production, cùng origin với frontend nên reverse proxy sẽ forward sang backend, tránh hard-code host. Đường dẫn khớp chính xác với `addEndpoint(\"/ws\")` + context-path `/api` ở `WebSocketConfig`. Service phụ thuộc hai store (`useBudgetStore`, `useNotificationStore`) và `sonner` cho toast.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Chống kết nối trùng lặp",
+          "lineRange": [
+            17,
+            29
+          ],
+          "explanation": "Hai field tư nhân đủ để quản lý vòng đời: `client` (instance STOMP) và `currentToken` (token của kết nối hiện tại). Điều kiện `client.active && currentToken === token` khiến lệnh `connect` trở thành idempotent — gọi nhiều lần với cùng token (ví dụ ProtectedRoute re-render) không tạo thêm kết nối. Nếu token đổi, code ngắt kết nối cũ trước khi mở mới, và đây cũng là cơ chế đảm bảo subscription không bị nhân đôi.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Cấu hình STOMP Client",
+          "lineRange": [
+            31,
+            45
+          ],
+          "explanation": "`webSocketFactory` trả `new SockJS(WS_URL)` thay vì WebSocket thuần, tương ứng với `.withSockJS()` ở server. `connectHeaders` gắn `Authorization: Bearer <token>` ngay trong frame CONNECT — đây chính là dữ liệu mà `WebSocketAuthInterceptor` đọc để gắn Principal, nên REST và WebSocket dùng chung một token. `reconnectDelay: 5000` tự kết nối lại sau 5 giây khi rớt mạng, còn cặp `heartbeatIncoming/Outgoing: 4000` giữ kết nối sống qua các proxy có timeout idle; thiếu heartbeat, kết nối im lặng có thể bị đóng mà client không biết.",
+          "tourOrder": 12
+        },
+        {
+          "title": "onConnect: subscribe và xử lý",
+          "lineRange": [
+            46,
+            102
+          ],
+          "explanation": "Sau khi handshake thành công, client subscribe `/user/queue/notifications`; tiền tố `/user` để Spring định tuyến thông báo riêng cho session này, nên không cần client gửi userId. Body được `JSON.parse` và có fallback `createdAt` nếu server thiếu. Sau đó là ba phản ứng song song: (1) đẩy vào `useNotificationStore.addRealtimeNotification` để chuông tự nhảy số, (2) hiện toast với mức độ và thời lượng khác nhau theo `type` (lỗi 6s, cảnh báo 5s, info 4s), (3) với BUDGET_WARNING/BUDGET_EXCEEDED thì gọi `fetchBudgetProgress(tháng hiện tại)` để thanh tiến độ đổi màu ngay mà không cần F5. Toàn bộ nằm trong `try/catch` để một message hỏng không làm chết handler.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Xử lý lỗi và activate",
+          "lineRange": [
+            104,
+            117
+          ],
+          "explanation": "`onStompError` log header message và body để phân biệt lỗi giao thức STOMP với lỗi mạng thường; `onWebSocketClose` chỉ log. Việc để `reconnectDelay` lo phần kết nối lại thay vì tự viết vòng lặp retry là cách dùng đúng thư viện. `client.activate()` được gọi ở cuối và là điểm bắt đầu kết nối thật sự — trước đó mọi thứ chỉ là cấu hình.",
+          "tourOrder": 12
+        },
+        {
+          "title": "disconnect và singleton export",
+          "lineRange": [
+            119,
+            131
+          ],
+          "explanation": "`disconnect` gọi `deactivate()` rồi xóa cả `client` lẫn `currentToken`; reset token là chi tiết quan trọng, nếu chỉ xóa client thì lần đăng nhập lại bằng cùng token sẽ không kết nối (vì guard tưởng đã có kết nối). Việc export `new WebSocketService()` ngay trong module biến nó thành singleton ở mức module, nên mọi nơi import đều dùng chung một kết nối — phù hợp vì trình duyệt không nên mở nhiều WebSocket tới cùng endpoint. Nơi gọi `connect/disconnect` là `ProtectedRoute` và luồng đăng xuất, nên vòng đời kết nối bám theo phiên đăng nhập.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/controller/analytics/AnalyticsController.java": {
+      "overview": "REST controller phơi ba API phân tích dưới `/analytics`: tổng quan dashboard, dòng tiền 12 tháng của một năm và cơ cấu chi tiêu theo danh mục (theo ngày, tháng hoặc cả năm). Controller chịu trách nhiệm điền giá trị mặc định cho tham số thiếu rồi giao toàn bộ tính toán cho `AnalyticsService`. Đây là điểm vào của bước tour 13.",
+      "sections": [
+        {
+          "title": "Khai báo controller",
+          "lineRange": [
+            21,
+            30
+          ],
+          "explanation": "`@RestController` + `@RequestMapping(\"/analytics\")` cho ra tiền tố `/api/analytics` khi ghép context-path. Đáng chú ý là comment dòng 23 ghi \"Đường dẫn gốc là /users\" — comment copy-paste sai, bài học nhỏ nhưng thực tế: comment lệch code gây hiểu nhầm cho người đọc sau. Import `com.cloudinary.Api` ở dòng 3 không được dùng ở đâu trong file, có thể xóa để giảm nhiễu.",
+          "tourOrder": 13
+        },
+        {
+          "title": "dashboard-summary với mặc định tháng/năm",
+          "lineRange": [
+            32,
+            49
+          ],
+          "explanation": "Hai tham số `month`/`year` đều `required = false` và được thay bằng giá trị hiện tại nếu null, nên client có thể gọi API mà không truyền gì để lấy \"tháng này\". Controller chỉ làm việc chọn tham số, không tính toán — toàn bộ phép cộng trừ nằm ở service. Kết quả được bọc trong `ApiResponse.builder().result(...)` theo phong bì phản hồi thống nhất của dự án.",
+          "tourOrder": 13
+        },
+        {
+          "title": "cash-flow theo năm",
+          "lineRange": [
+            51,
+            59
+          ],
+          "explanation": "Chỉ nhận `year` (mặc định năm hiện tại) vì dòng tiền luôn được vẽ đủ 12 tháng cho biểu đồ cột. Trả về `List<CashFlowResponse>` thay vì object bọc ngoài, để frontend map trực tiếp sang dữ liệu Recharts. Tính mặc định ở controller giúp service luôn nhận `int` không null, đơn giản hóa logic bên trong.",
+          "tourOrder": 13
+        },
+        {
+          "title": "category-expenses và mặc định",
+          "lineRange": [
+            60,
+            77
+          ],
+          "explanation": "Đây là phần tinh tế nhất của controller: chỉ khi **cả ba** tham số `day`, `month`, `year` đều null thì `queryMonth` mới được gán tháng hiện tại; nếu client chỉ truyền `year` thì `queryMonth` vẫn null và service sẽ hiểu là \"cả năm\". Nhờ vậy cùng một endpoint phục vụ ba chế độ xem (ngày / tháng / năm) mà không cần ba route. Cần lưu ý hành vi này khi debug: truyền `year=2025` một mình sẽ ra dữ liệu cả năm, không phải tháng hiện tại của năm 2025.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "Backend/src/main/java/org/example/backend/service/analytics/AnalyticsService.java": {
+      "overview": "Tầng tính toán của dashboard: tổng thu/chi/tiết kiệm kèm tốc độ tăng trưởng so với tháng trước, chuỗi dòng tiền 12 tháng và cơ cấu chi tiêu theo danh mục kèm phần trăm. Mọi phép tính dùng `BigDecimal` để tránh sai số tiền tệ. Đây là phần backend của bước tour 13.",
+      "sections": [
+        {
+          "title": "Khai báo service và dependency",
+          "lineRange": [
+            29,
+            36
+          ],
+          "explanation": "Service chỉ phụ thuộc ba thứ: `TransactionRepository` để đọc giao dịch, `WalletRepository` để tính tổng tài sản và `AuthenticationService` để lấy user từ security context — không endpoint nào nhận userId từ client, nên không thể xem dữ liệu người khác. `@FieldDefaults(makeFinal = true)` giữ khai báo gọn, và vì không có method nào ghi dữ liệu nên service thuần read-only.",
+          "tourOrder": 13
+        },
+        {
+          "title": "getDashboardSummary: bốn chỉ số",
+          "lineRange": [
+            38,
+            83
+          ],
+          "explanation": "Hàm dựng khoảng thời gian của tháng hiện tại và tháng trước theo cùng một mẫu `atDay(1).atStartOfDay()` → `atEndOfMonth().atTime(23,59,59,999999999)`, rồi tính thu/chi cho cả hai kỳ bằng helper chung. `netWorthGrowthRate` được ước lượng bằng cách lấy tổng tài sản hiện tại trừ đi dòng tiền ròng của tháng (`currentTotalBalance - (income - expense)`) để suy ra tài sản cuối tháng trước — đây là xấp xỉ, không phải số liệu lịch sử thật. Hai điểm cần chú ý: `.filter(Wallet::getIncludeInTotal)` unbox `Boolean` nên sẽ ném `NullPointerException` nếu cột này null trong DB; và `nextChangeThisMonth`/`prevMonthTotalBalance` là tên biến dễ gây nhầm (chữ \"next\" ở đây nghĩa là \"net\").",
+          "tourOrder": 13
+        },
+        {
+          "title": "getCashFlow: một truy vấn",
+          "lineRange": [
+            85,
+            113
+          ],
+          "explanation": "Thay vì 12 truy vấn riêng cho 12 tháng, hàm lấy **một** lần toàn bộ giao dịch trong năm rồi lọc theo `getMonthValue()` trong bộ nhớ — giảm 12 round-trip DB xuống còn 1, đánh đổi bằng việc nạp nhiều entity hơn. Vòng lặp luôn tạo đủ 12 phần tử kể cả tháng không có giao dịch, nhờ vậy biểu đồ cột ở frontend không bị thiếu cột hay lệch trục X. Nhãn `\"T\" + m` được tạo sẵn ở backend để frontend không phải định dạng lại.",
+          "tourOrder": 13
+        },
+        {
+          "title": "getCategoryExpenses: ba chế độ",
+          "lineRange": [
+            115,
+            177
+          ],
+          "explanation": "Hàm chọn khoảng thời gian theo độ ưu tiên `day` > `month` > cả năm, đúng như logic mặc định ở controller. Sau khi lọc chỉ giữ giao dịch EXPENSE có danh mục, tổng chi được tính trước rồi mới chia phần trăm, và trường hợp tổng bằng 0 trả list rỗng để tránh chia cho 0. Việc gộp nhóm dùng `Map<Category, BigDecimal>` — tức dùng chính entity làm khóa, nên kết quả phụ thuộc `equals/hashCode` hoặc identity của entity trong cùng persistence context; nếu entity không override `equals`, các instance nạp từ cùng session vẫn gộp đúng, nhưng đây là chi tiết cần biết nếu refactor. Kết quả được sort giảm dần theo số tiền để frontend vẽ donut theo thứ tự lớn nhất trước.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Helper tính tổng và tăng trưởng",
+          "lineRange": [
+            179,
+            196
+          ],
+          "explanation": "`calculateTotal` là reduce có filter theo `TransactionType`, dùng `BigDecimal.ZERO` làm identity nên không bao giờ trả null. `calculateGrowthRate` xử lý mẫu số bằng 0 bằng quy ước hiển thị: nếu kỳ trước 0 và kỳ này > 0 thì trả 100.0 (\"tăng 100%`), ngược lại 0.0 — quy ước này cần biết vì về mặt toán học tăng từ 0 là không xác định, và UI sẽ hiện \"+100%\" cho tháng đầu tiên có dữ liệu. Phép chia dùng `divide(prev, 4, HALF_UP)` rồi mới nhân 100 và `setScale(1)` để tránh sai số hiển thị.",
+          "tourOrder": 13
+        }
+      ]
+    }
+  }
+}

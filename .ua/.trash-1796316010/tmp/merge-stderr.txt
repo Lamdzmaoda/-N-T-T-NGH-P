@@ -1,0 +1,55 @@
+Found 30 batch files (17 logical batches, 7 multi-part):
+  batch-1.json: 58 nodes, 114 edges
+  batch-2-part-1.json: 30 nodes, 51 edges
+  batch-2-part-2.json: 25 nodes, 42 edges
+  batch-2-part-3.json: 29 nodes, 79 edges
+  batch-2-part-4.json: 38 nodes, 95 edges
+  batch-3-part-1.json: 32 nodes, 92 edges
+  batch-3-part-2.json: 15 nodes, 34 edges
+  batch-4.json: 51 nodes, 114 edges
+  batch-5-part-1.json: 13 nodes, 23 edges
+  batch-5-part-2.json: 12 nodes, 16 edges
+  batch-5-part-3.json: 12 nodes, 19 edges
+  batch-5-part-4.json: 46 nodes, 118 edges
+  batch-5-part-5.json: 26 nodes, 64 edges
+  batch-6-part-1.json: 26 nodes, 79 edges
+  batch-6-part-2.json: 24 nodes, 56 edges
+  batch-7-part-1.json: 25 nodes, 97 edges
+  batch-7-part-2.json: 35 nodes, 115 edges
+  batch-8-part-1.json: 25 nodes, 66 edges
+  batch-8-part-2.json: 16 nodes, 74 edges
+  batch-9-part-1.json: 47 nodes, 82 edges
+  batch-9-part-2.json: 47 nodes, 104 edges
+  batch-9-part-3.json: 12 nodes, 33 edges
+  batch-10.json: 30 nodes, 65 edges
+  batch-11.json: 3 nodes, 4 edges
+  batch-12.json: 1 nodes, 0 edges
+  batch-13.json: 5 nodes, 6 edges
+  batch-14.json: 8 nodes, 12 edges
+  batch-15.json: 3 nodes, 4 edges
+  batch-16.json: 59 nodes, 66 edges
+  batch-17.json: 28 nodes, 58 edges
+
+Input: 781 nodes, 1782 edges
+
+Tested-by linker:
+     0 × tested_by edges produced (path-convention supplement, production \u2192 test)
+     1 × production nodes tagged "tested"
+
+Could not fix (9 issues — needs agent review):
+  - Edge file:Backend/src/main/java/org/example/backend/service/analytics/AnalyticsService.java \u2192 function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext (calls): dropped, missing target 'function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext'
+  - Edge file:Backend/src/main/java/org/example/backend/service/debt/DebtLoanService.java \u2192 function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext (calls): dropped, missing target 'function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext'
+  - Edge file:Backend/src/main/java/org/example/backend/service/saving/SavingGoalService.java \u2192 function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext (calls): dropped, missing target 'function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext'
+  - Edge file:Backend/src/main/java/org/example/backend/service/transaction/TransactionService.java \u2192 function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext (calls): dropped, missing target 'function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext'
+  - Edge file:Backend/src/main/java/org/example/backend/service/wallet/WalletService.java \u2192 function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext (calls): dropped, missing target 'function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:getUserByContext'
+  - Edge service:Backend/compose.yaml \u2192 file:Backend/src/main/resources/application.yaml (related): dropped, missing target 'file:Backend/src/main/resources/application.yaml'
+  - Edge file:frontend/src/styles/auth/auth-fields.css \u2192 file:frontend/src/components/auth/signin-form.tsx (related): dropped, missing target 'file:frontend/src/components/auth/signin-form.tsx'
+  - Edge file:frontend/src/styles/auth/auth-fields.css \u2192 file:frontend/src/components/auth/signup-form.tsx (related): dropped, missing target 'file:frontend/src/components/auth/signup-form.tsx'
+  - Edge file:frontend/src/styles/auth/signup-form.css \u2192 file:frontend/src/components/auth/signup-form.tsx (related): dropped, missing target 'file:frontend/src/components/auth/signup-form.tsx'
+
+Output: 781 nodes, 1773 edges
+
+Imports edge recovery:
+  Recovered 0 `imports` edges from importMap (316 entries scanned)
+
+Written to F:\DOANTOTNGHIEP\.ua\intermediate\assembled-graph.json (953 KB)

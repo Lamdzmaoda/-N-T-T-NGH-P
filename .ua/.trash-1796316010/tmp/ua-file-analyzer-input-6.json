@@ -1,0 +1,275 @@
+{
+ "projectRoot": "F:/DOANTOTNGHIEP",
+ "batchFiles": [
+  {
+   "path": "Frontend/src/App.tsx",
+   "language": "typescript",
+   "sizeLines": 56,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/admin/layout/AdminLayout.tsx",
+   "language": "typescript",
+   "sizeLines": 191,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/app-sidebar.tsx",
+   "language": "typescript",
+   "sizeLines": 62,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/Logout.tsx",
+   "language": "typescript",
+   "sizeLines": 24,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/OtpVerificationView.tsx",
+   "language": "typescript",
+   "sizeLines": 177,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/ProtectedRoute.tsx",
+   "language": "typescript",
+   "sizeLines": 42,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/UserAvatar.tsx",
+   "language": "typescript",
+   "sizeLines": 36,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/signin-form.tsx",
+   "language": "typescript",
+   "sizeLines": 317,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/auth/signup-form.tsx",
+   "language": "typescript",
+   "sizeLines": 503,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/dashboard/BudgetProgress.tsx",
+   "language": "typescript",
+   "sizeLines": 109,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/dashboard/CashFlowChart.tsx",
+   "language": "typescript",
+   "sizeLines": 161,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/dashboard/ExpenseStructureChart.tsx",
+   "language": "typescript",
+   "sizeLines": 191,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/dashboard/RecentTransactions.tsx",
+   "language": "typescript",
+   "sizeLines": 147,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/dashboard/StatCards.tsx",
+   "language": "typescript",
+   "sizeLines": 164,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/layout/DashboardHeader.tsx",
+   "language": "typescript",
+   "sizeLines": 87,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/nav-main.tsx",
+   "language": "typescript",
+   "sizeLines": 66,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/nav-projects.tsx",
+   "language": "typescript",
+   "sizeLines": 88,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/nav-user.tsx",
+   "language": "typescript",
+   "sizeLines": 109,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/profile/ProfileAvatarCard.tsx",
+   "language": "typescript",
+   "sizeLines": 78,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/profile/ProfileInfoForm.tsx",
+   "language": "typescript",
+   "sizeLines": 159,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/sidebar/sidebarBrand.tsx",
+   "language": "typescript",
+   "sizeLines": 25,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+   "language": "typescript",
+   "sizeLines": 93,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+   "language": "typescript",
+   "sizeLines": 96,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Frontend/src/components/sidebar/sidebarTipCard.tsx",
+   "language": "typescript",
+   "sizeLines": 26,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "Frontend/src/App.tsx": [
+   "Frontend/src/components/admin/layout/AdminLayout.tsx",
+   "Frontend/src/components/auth/ProtectedRoute.tsx",
+   "Frontend/src/pages/Admin/AdminCategoryListPage.tsx",
+   "Frontend/src/pages/Admin/AdminUserListPage.tsx",
+   "Frontend/src/pages/User/BudgetsPage.tsx",
+   "Frontend/src/pages/User/CategoriesPage.tsx",
+   "Frontend/src/pages/User/DashboardPage.tsx",
+   "Frontend/src/pages/User/ProfilePage.tsx",
+   "Frontend/src/pages/User/SavingsPage.tsx",
+   "Frontend/src/pages/User/SigninPage.tsx",
+   "Frontend/src/pages/User/SignupPage.tsx",
+   "Frontend/src/pages/User/TransactionsPage.tsx",
+   "Frontend/src/pages/User/WalletsPage.tsx",
+   "Frontend/src/pages/auth/OAuth2CallbackPage.tsx"
+  ],
+  "Frontend/src/components/admin/layout/AdminLayout.tsx": [
+   "Frontend/src/components/ui/badge.tsx",
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/components/ui/separator.tsx",
+   "Frontend/src/lib/utils.ts",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/app-sidebar.tsx": [
+   "Frontend/src/components/sidebar/sidebarBrand.tsx",
+   "Frontend/src/components/sidebar/sidebarMainMenu.tsx",
+   "Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+   "Frontend/src/components/sidebar/sidebarTipCard.tsx",
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/auth/Logout.tsx": [
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/auth/OtpVerificationView.tsx": [
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/auth/ProtectedRoute.tsx": [
+   "Frontend/src/hooks/useWebSocket.ts",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/auth/UserAvatar.tsx": [
+   "Frontend/src/components/ui/avatar.tsx",
+   "Frontend/src/lib/utils.ts"
+  ],
+  "Frontend/src/components/auth/signin-form.tsx": [
+   "Frontend/src/components/auth/OtpVerificationView.tsx",
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/lib/utils.ts",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/auth/signup-form.tsx": [
+   "Frontend/src/components/auth/OtpVerificationView.tsx",
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/lib/utils.ts",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/dashboard/BudgetProgress.tsx": [
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/stores/useBudgetStore.ts"
+  ],
+  "Frontend/src/components/dashboard/CashFlowChart.tsx": [
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/components/ui/chart.tsx",
+   "Frontend/src/stores/useAnalyticsStore.ts"
+  ],
+  "Frontend/src/components/dashboard/ExpenseStructureChart.tsx": [
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/stores/useAnalyticsStore.ts"
+  ],
+  "Frontend/src/components/dashboard/RecentTransactions.tsx": [
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/stores/useTransactionStore.ts"
+  ],
+  "Frontend/src/components/dashboard/StatCards.tsx": [
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/stores/useAnalyticsStore.ts",
+   "Frontend/src/stores/useWalletStore.ts"
+  ],
+  "Frontend/src/components/layout/DashboardHeader.tsx": [
+   "Frontend/src/components/layout/NotificationDropdown.tsx",
+   "Frontend/src/components/ui/avatar.tsx",
+   "Frontend/src/components/ui/dropdown-menu.tsx",
+   "Frontend/src/components/ui/sidebar.tsx",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/nav-main.tsx": [
+   "Frontend/src/components/ui/collapsible.tsx",
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/nav-projects.tsx": [
+   "Frontend/src/components/ui/dropdown-menu.tsx",
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/nav-user.tsx": [
+   "Frontend/src/components/ui/avatar.tsx",
+   "Frontend/src/components/ui/dropdown-menu.tsx",
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/profile/ProfileAvatarCard.tsx": [
+   "Frontend/src/components/auth/UserAvatar.tsx",
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/profile/ProfileInfoForm.tsx": [
+   "Frontend/src/components/ui/button.tsx",
+   "Frontend/src/components/ui/card.tsx",
+   "Frontend/src/components/ui/input.tsx",
+   "Frontend/src/components/ui/label.tsx",
+   "Frontend/src/stores/useAuthStore.ts"
+  ],
+  "Frontend/src/components/sidebar/sidebarBrand.tsx": [
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/sidebar/sidebarMainMenu.tsx": [
+   "Frontend/src/components/ui/sidebar.tsx"
+  ],
+  "Frontend/src/components/sidebar/sidebarProjectMenu.tsx": [
+   "Frontend/src/components/ui/badge.tsx",
+   "Frontend/src/components/ui/sidebar.tsx",
+   "Frontend/src/lib/utils.ts"
+  ],
+  "Frontend/src/components/sidebar/sidebarTipCard.tsx": []
+ }
+}

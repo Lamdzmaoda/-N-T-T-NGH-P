@@ -1,0 +1,1048 @@
+{
+ "nodes": [
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "type": "file",
+   "name": "AiRateLimiter.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "summary": "Bộ giới hạn tần suất cho module AI: cửa sổ trượt theo phút (10 chat/phút, 5 scan/phút) kết hợp quota theo ngày (30 chat, 10 scan) lưu trong DB với khóa bi quan.",
+   "tags": [
+    "rate-limiting",
+    "service",
+    "ai",
+    "concurrency"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "Sliding window bằng Deque<Long> timestamp trong ConcurrentHashMap, đồng bộ trên chính deque; quota ngày dùng transaction + khóa PESSIMISTIC_WRITE."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "type": "file",
+   "name": "AiService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "summary": "Service lõi của trợ lý tài chính AI: chat đồng bộ, stream phản hồi qua SSE, dựng prompt kèm ngữ cảnh danh mục và tools, đọc/xóa lịch sử hội thoại, quét hóa đơn bằng model vision và chặn prompt jailbreak.",
+   "tags": [
+    "service",
+    "ai",
+    "streaming",
+    "spring-ai",
+    "validation"
+   ],
+   "complexity": "complex",
+   "languageNotes": "Spring AI ChatClient + SseEmitter + Reactor (Disposable/Schedulers) cho streaming; dùng SafeGuardAdvisor, ChatMemory và danh sách JAILBREAK_PATTERNS để lọc input."
+  },
+  {
+   "id": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "type": "file",
+   "name": "AuthenticationService.java",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "summary": "Service xác thực: đăng nhập bằng username/email, phát hành và làm mới JWT (HS256), introspect/verify token, đăng xuất bằng blacklist, đăng nhập Google OAuth2 và xác thực email bằng OTP.",
+   "tags": [
+    "service",
+    "authentication",
+    "jwt",
+    "security",
+    "oauth2"
+   ],
+   "complexity": "complex",
+   "languageNotes": "Dùng Nimbus JOSE (SignedJWT/MACVerifier) cho JWT, @Value cho khóa và thời hạn token, @NonFinal để inject qua field."
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:AiRateLimiter",
+   "type": "class",
+   "name": "AiRateLimiter",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    20,
+    100
+   ],
+   "summary": "Component giới hạn tần suất AI theo phút (in-memory) và theo ngày (DB), cung cấp API kiểm tra quota và trạng thái quota.",
+   "tags": [
+    "rate-limiting",
+    "service",
+    "ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/ai/AiService.java:AiService",
+   "type": "class",
+   "name": "AiService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    49,
+    324
+   ],
+   "summary": "Service trung tâm của trợ lý AI: điều phối ChatClient, memory, tools, rate limiter và xử lý cả chat đồng bộ lẫn stream SSE cùng tính năng quét hóa đơn.",
+   "tags": [
+    "service",
+    "ai",
+    "streaming"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:AuthenticationService",
+   "type": "class",
+   "name": "AuthenticationService",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    47,
+    346
+   ],
+   "summary": "Service xác thực và phát hành JWT, xử lý OAuth2 Google, logout bằng blacklist và xác thực email OTP.",
+   "tags": [
+    "service",
+    "authentication",
+    "jwt"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "type": "function",
+   "name": "checkChatLimit",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    34,
+    39
+   ],
+   "summary": "Kiểm tra hạn mức gọi chat: áp dụng giới hạn theo phút rồi trừ quota chat trong ngày.",
+   "tags": [
+    "rate-limiting",
+    "ai",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkScanLimit",
+   "type": "function",
+   "name": "checkScanLimit",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    40,
+    44
+   ],
+   "summary": "Kiểm tra hạn mức quét hóa đơn: giới hạn theo phút rồi trừ quota scan trong ngày.",
+   "tags": [
+    "rate-limiting",
+    "ai",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:getQuotaStatus",
+   "type": "function",
+   "name": "getQuotaStatus",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    45,
+    63
+   ],
+   "summary": "Trả về AiQuotaResponse với hạn mức, số đã dùng và số còn lại trong ngày của cả chat và scan (tạo bản ghi rỗng nếu chưa dùng).",
+   "tags": [
+    "ai",
+    "quota",
+    "read-model"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkMinuteLimit",
+   "type": "function",
+   "name": "checkMinuteLimit",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    64,
+    77
+   ],
+   "summary": "Cài đặt cửa sổ trượt theo phút bằng Deque timestamp trong ConcurrentHashMap, ném AppException khi vượt ngưỡng cho phép.",
+   "tags": [
+    "rate-limiting",
+    "concurrency",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:consumeDailyQuota",
+   "type": "function",
+   "name": "consumeDailyQuota",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "lineRange": [
+    78,
+    99
+   ],
+   "summary": "Tăng bộ đếm chat hoặc scan trong ngày của user với khóa bi quan (PESSIMISTIC_WRITE) và chặn khi vượt quota ngày.",
+   "tags": [
+    "quota",
+    "concurrency",
+    "persistence"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:chat",
+   "type": "function",
+   "name": "chat",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    72,
+    106
+   ],
+   "summary": "Xử lý chat đồng bộ: kiểm tra quota, lấy user từ SecurityContext, dựng prompt và gọi ChatClient, có xử lý retry khi câu trả lời rỗng.",
+   "tags": [
+    "ai",
+    "business-logic",
+    "spring-ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:streamChat",
+   "type": "function",
+   "name": "streamChat",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    108,
+    196
+   ],
+   "summary": "Stream phản hồi AI qua SseEmitter: đẩy từng đoạn token về client, theo dõi trạng thái huấn luyện/hủy bằng AtomicBoolean và dọn subscription khi hoàn tất hoặc timeout.",
+   "tags": [
+    "ai",
+    "streaming",
+    "sse"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:buildChatRequestSpec",
+   "type": "function",
+   "name": "buildChatRequestSpec",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    198,
+    243
+   ],
+   "summary": "Dựng ChatClientRequestSpec: system prompt về tài chính cá nhân, ngữ cảnh danh mục của user, lịch sử hội thoại theo userId, tools và SafeGuardAdvisor.",
+   "tags": [
+    "ai",
+    "prompt-engineering",
+    "spring-ai"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:getChatHistory",
+   "type": "function",
+   "name": "getChatHistory",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    245,
+    258
+   ],
+   "summary": "Đọc ChatMemory của user hiện tại và chuyển các message thành DTO lịch sử hội thoại cho frontend.",
+   "tags": [
+    "ai",
+    "chat-memory",
+    "read-model"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:scanReceipt",
+   "type": "function",
+   "name": "scanReceipt",
+   "filePath": "Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "lineRange": [
+    269,
+    317
+   ],
+   "summary": "Kiểm tra kích thước (≤5MB) và MIME ảnh hóa đơn, mã hóa ảnh và gửi cho model vision để trích xuất số tiền, danh mục, ngày giao dịch.",
+   "tags": [
+    "ai",
+    "vision",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:authenticate",
+   "type": "function",
+   "name": "authenticate",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    68,
+    96
+   ],
+   "summary": "Đăng nhập bằng username hoặc email: so khớp mật khẩu BCrypt, chặn tài khoản chưa xác thực email (tự động gửi lại OTP) và trả về cặp access/refresh token.",
+   "tags": [
+    "authentication",
+    "jwt",
+    "business-logic"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:introspect",
+   "type": "function",
+   "name": "introspect",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    98,
+    109
+   ],
+   "summary": "Kiểm tra token còn hợp lệ hay không và trả về IntrospectResponse cho client/API gateway.",
+   "tags": [
+    "authentication",
+    "jwt",
+    "token-validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:logout",
+   "type": "function",
+   "name": "logout",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    111,
+    135
+   ],
+   "summary": "Đăng xuất: xác thực chữ ký token và đưa jti vào bảng invalidated_tokens nếu token chưa hết hạn.",
+   "tags": [
+    "authentication",
+    "jwt",
+    "security"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:outboundAuthenticate",
+   "type": "function",
+   "name": "outboundAuthenticate",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    141,
+    181
+   ],
+   "summary": "Đăng nhập bằng Google: đổi authorization code lấy thông tin người dùng qua GoogleIdentityClient, tự tạo user provider=GOOGLE kèm ProfileUser nếu chưa tồn tại rồi phát hành token.",
+   "tags": [
+    "oauth2",
+    "authentication",
+    "integration"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:refreshToken",
+   "type": "function",
+   "name": "refreshToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    183,
+    212
+   ],
+   "summary": "Làm mới token theo cơ chế rotation: xác thực refresh token, blacklist token cũ và cấp cặp token mới.",
+   "tags": [
+    "authentication",
+    "jwt",
+    "security"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:extractUserIdFromToken",
+   "type": "function",
+   "name": "extractUserIdFromToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    214,
+    225
+   ],
+   "summary": "Giải mã JWT, kiểm tra hợp lệ rồi tra user theo subject để trả về userId; ném UNAUTHENTICATED nếu thất bại.",
+   "tags": [
+    "jwt",
+    "utility",
+    "authentication"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyEmailOtp",
+   "type": "function",
+   "name": "verifyEmailOtp",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    227,
+    250
+   ],
+   "summary": "Xác thực email bằng OTP còn hiệu lực: đánh dấu OTP đã dùng, bật isEmailVerified và cấp ngay cặp token cho người dùng.",
+   "tags": [
+    "authentication",
+    "otp",
+    "business-logic"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:resendOtp",
+   "type": "function",
+   "name": "resendOtp",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    251,
+    268
+   ],
+   "summary": "Sinh OTP 6 số mới có hiệu lực 5 phút, lưu EmailVerification và gửi lại email cho người dùng chưa xác thực.",
+   "tags": [
+    "otp",
+    "email",
+    "authentication"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:signToken",
+   "type": "function",
+   "name": "signToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    270,
+    281
+   ],
+   "summary": "Ký JWT từ JWTClaimsSet bằng HMAC-SHA256 với khóa SIGNER_KEY và trả về chuỗi token.",
+   "tags": [
+    "jwt",
+    "security",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateAccessToken",
+   "type": "function",
+   "name": "generateAccessToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    283,
+    295
+   ],
+   "summary": "Tạo access token chứa subject là username, userId, scope từ role/permission và thời hạn cấu hình.",
+   "tags": [
+    "jwt",
+    "authentication",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateRefreshToken",
+   "type": "function",
+   "name": "generateRefreshToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    297,
+    307
+   ],
+   "summary": "Tạo refresh token với jti ngẫu nhiên, subject là username và thời hạn dài hơn access token.",
+   "tags": [
+    "jwt",
+    "authentication",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:buildScope",
+   "type": "function",
+   "name": "buildScope",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    309,
+    319
+   ],
+   "summary": "Ghép toàn bộ permission của các role mà user sở hữu thành chuỗi scope phân tách bằng khoảng trắng để nhúng vào JWT.",
+   "tags": [
+    "rbac",
+    "jwt",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyToken",
+   "type": "function",
+   "name": "verifyToken",
+   "filePath": "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "lineRange": [
+    321,
+    345
+   ],
+   "summary": "Xác thực chữ ký và thời hạn của JWT (tùy chọn chấp nhận token hết hạn cho refresh) đồng thời kiểm tra blacklist trước khi trả về SignedJWT.",
+   "tags": [
+    "jwt",
+    "security",
+    "validation"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/ai/AiDailyUsage.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/ai/AiDailyUsageRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/Category.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/enums/CategoryType.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/enums/DebtLoanType.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/EmailVerification.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/InvalidatedToken.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/ProfileUser.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/exception/ErrorCode.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/EmailVerificationRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/InvalidatedTokenRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "file:Backend/src/main/java/org/example/backend/service/email/EmailService.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:AiRateLimiter",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:AiRateLimiter",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/ai/AiService.java:AiService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/ai/AiService.java:AiService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:AuthenticationService",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "class:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:AuthenticationService",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkScanLimit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:getQuotaStatus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkMinuteLimit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:consumeDailyQuota",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:chat",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:streamChat",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:buildChatRequestSpec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:getChatHistory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/ai/AiService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:scanReceipt",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:authenticate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:introspect",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:logout",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:outboundAuthenticate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:refreshToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:extractUserIdFromToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyEmailOtp",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:resendOtp",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:signToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateAccessToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateRefreshToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:buildScope",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyToken",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkMinuteLimit",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:consumeDailyQuota",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkScanLimit",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkMinuteLimit",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkScanLimit",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:consumeDailyQuota",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:chat",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:chat",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:buildChatRequestSpec",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:streamChat",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkChatLimit",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:streamChat",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:buildChatRequestSpec",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/ai/AiService.java:scanReceipt",
+   "target": "function:Backend/src/main/java/org/example/backend/service/ai/AiRateLimiter.java:checkScanLimit",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:authenticate",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:resendOtp",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:authenticate",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateAccessToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:authenticate",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateRefreshToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:introspect",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:refreshToken",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:refreshToken",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateAccessToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:refreshToken",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateRefreshToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:extractUserIdFromToken",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyEmailOtp",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateAccessToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:verifyEmailOtp",
+   "target": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:generateRefreshToken",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java:resendOtp",
+   "target": "function:Backend/src/main/java/org/example/backend/service/email/EmailService.java:sendOtpEmail",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

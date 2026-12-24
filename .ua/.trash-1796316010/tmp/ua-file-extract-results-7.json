@@ -1,0 +1,3892 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 24,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 24,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 24,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "Frontend/src/components/admin/content/CategoryTable.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 256,
+      "nonEmptyLines": 249,
+      "functions": [
+        {
+          "name": "renderCategoryIcon",
+          "startLine": 36,
+          "endLine": 53,
+          "params": [
+            "iconName",
+            "className"
+          ]
+        },
+        {
+          "name": "CategoryTable",
+          "startLine": 63,
+          "endLine": 256,
+          "params": [
+            "{\r\n  categories,\r\n  loading,\r\n  onEdit,\r\n  onToggleStatus,\r\n  onPermanentDelete,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "renderCategoryIcon",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "CategoryTable",
+          "line": 63,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "renderCategoryIcon",
+          "callee": "iconName?.toLowerCase",
+          "lineNumber": 37
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "useState",
+          "lineNumber": 70
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "useState",
+          "lineNumber": 71
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "useEffect",
+          "lineNumber": 73
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setCurrentPage",
+          "lineNumber": 74
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "Math.ceil",
+          "lineNumber": 77
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "categories.slice",
+          "lineNumber": 79
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setPageSize",
+          "lineNumber": 93
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "Number",
+          "lineNumber": 93
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setCurrentPage",
+          "lineNumber": 94
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "paginatedCategories.map",
+          "lineNumber": 136
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 149
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "onEdit",
+          "lineNumber": 186
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "onToggleStatus",
+          "lineNumber": 195
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "onPermanentDelete",
+          "lineNumber": 208
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setCurrentPage",
+          "lineNumber": 229
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "Math.max",
+          "lineNumber": 229
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "Array.from",
+          "lineNumber": 233
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setCurrentPage",
+          "lineNumber": 238
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "setCurrentPage",
+          "lineNumber": 248
+        },
+        {
+          "caller": "CategoryTable",
+          "callee": "Math.min",
+          "lineNumber": 248
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/dialog/CategoryCreateDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 216,
+      "nonEmptyLines": 200,
+      "functions": [
+        {
+          "name": "CategoryCreateDialog",
+          "startLine": 45,
+          "endLine": 216,
+          "params": [
+            "{\r\n  open,\r\n  onOpenChange,\r\n  onSuccess,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CategoryCreateDialog",
+          "line": 45,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "useForm",
+          "lineNumber": 57
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "zodResolver",
+          "lineNumber": 58
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 67
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 68
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handleClose",
+          "callee": "reset",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handleClose",
+          "callee": "onOpenChange",
+          "lineNumber": 73
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "categoryService.createAdminCategory",
+          "lineNumber": 78
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.success",
+          "lineNumber": 79
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "reset",
+          "lineNumber": 80
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onOpenChange",
+          "lineNumber": 81
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onSuccess",
+          "lineNumber": 82
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "console.error",
+          "lineNumber": 84
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 85
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 85
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 99
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 105
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 109
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "register",
+          "lineNumber": 123
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 140
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 148
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "PRESET_ICONS.map",
+          "lineNumber": 158
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 162
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 169
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "PRESET_COLORS.map",
+          "lineNumber": 178
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 182
+        },
+        {
+          "caller": "CategoryCreateDialog",
+          "callee": "register",
+          "lineNumber": 192
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/dialog/CategoryEditDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 221,
+      "nonEmptyLines": 205,
+      "functions": [
+        {
+          "name": "CategoryEditDialog",
+          "startLine": 47,
+          "endLine": 221,
+          "params": [
+            "{\r\n  category,\r\n  open,\r\n  onOpenChange,\r\n  onSuccess,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CategoryEditDialog",
+          "line": 47,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "useForm",
+          "lineNumber": 60
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "zodResolver",
+          "lineNumber": 61
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "useEffect",
+          "lineNumber": 64
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "reset",
+          "lineNumber": 66
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 75
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 76
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 77
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "categoryService.updateAdminCategory",
+          "lineNumber": 82
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.success",
+          "lineNumber": 83
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onOpenChange",
+          "lineNumber": 84
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onSuccess",
+          "lineNumber": 85
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "console.error",
+          "lineNumber": 87
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 88
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 88
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 103
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 109
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 113
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "register",
+          "lineNumber": 127
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 144
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 152
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "PRESET_ICONS.map",
+          "lineNumber": 162
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 166
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 173
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "PRESET_COLORS.map",
+          "lineNumber": 182
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 186
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "register",
+          "lineNumber": 196
+        },
+        {
+          "caller": "CategoryEditDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 207
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 229,
+      "nonEmptyLines": 223,
+      "functions": [
+        {
+          "name": "UserCreateDialog",
+          "startLine": 58,
+          "endLine": 227,
+          "params": [
+            "{\r\n  open,\r\n  onOpenChange,\r\n  onSuccess,\r\n}"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserCreateDialog",
+          "callee": "useForm",
+          "lineNumber": 68
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "zodResolver",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handleClose",
+          "callee": "reset",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handleClose",
+          "callee": "onOpenChange",
+          "lineNumber": 81
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "adminService.createUser",
+          "lineNumber": 86
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.success",
+          "lineNumber": 90
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "reset",
+          "lineNumber": 91
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onOpenChange",
+          "lineNumber": 92
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onSuccess",
+          "lineNumber": 93
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "console.error",
+          "lineNumber": 95
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 96
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 96
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 111
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 122
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 139
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 156
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 171
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 186
+        },
+        {
+          "caller": "UserCreateDialog",
+          "callee": "register",
+          "lineNumber": 201
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 210,
+      "nonEmptyLines": 207,
+      "functions": [
+        {
+          "name": "UserEditDialog",
+          "startLine": 50,
+          "endLine": 208,
+          "params": [
+            "{\r\n  user,\r\n  open,\r\n  onOpenChange,\r\n  onSuccess,\r\n}"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserEditDialog",
+          "callee": "useForm",
+          "lineNumber": 61
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "zodResolver",
+          "lineNumber": 62
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "useEffect",
+          "lineNumber": 70
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "reset",
+          "lineNumber": 72
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "adminService.updateUser",
+          "lineNumber": 84
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.success",
+          "lineNumber": 88
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onOpenChange",
+          "lineNumber": 91
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onSuccess",
+          "lineNumber": 92
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "console.error",
+          "lineNumber": 94
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 95
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 95
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 111
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "register",
+          "lineNumber": 141
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "register",
+          "lineNumber": 157
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "register",
+          "lineNumber": 171
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "register",
+          "lineNumber": 185
+        },
+        {
+          "caller": "UserEditDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 194
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/admin/sidebar/CategoryFilterBar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 100,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "CategoryFilterBar",
+          "startLine": 20,
+          "endLine": 100,
+          "params": [
+            "{\r\n  keyword,\r\n  onKeywordChange,\r\n  typeFilter,\r\n  onTypeFilterChange,\r\n  totalCount,\r\n  expenseCount,\r\n  incomeCount,\r\n  onReset,\r\n  onOpenCreate,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CategoryFilterBar",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "CategoryFilterBar",
+          "callee": "onTypeFilterChange",
+          "lineNumber": 40
+        },
+        {
+          "caller": "CategoryFilterBar",
+          "callee": "onTypeFilterChange",
+          "lineNumber": 49
+        },
+        {
+          "caller": "CategoryFilterBar",
+          "callee": "onTypeFilterChange",
+          "lineNumber": 58
+        },
+        {
+          "caller": "CategoryFilterBar",
+          "callee": "onKeywordChange",
+          "lineNumber": 71
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 169,
+      "nonEmptyLines": 156,
+      "functions": [
+        {
+          "name": "getCurrentMonthPeriod",
+          "startLine": 19,
+          "endLine": 22,
+          "params": []
+        },
+        {
+          "name": "BudgetCreateDialog",
+          "startLine": 52,
+          "endLine": 169,
+          "params": [
+            "{\r\n  period,\r\n  onClose,\r\n  onCreated,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BudgetCreateDialog",
+          "line": 52,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getCurrentMonthPeriod",
+          "callee": "now.getFullYear",
+          "lineNumber": 21
+        },
+        {
+          "caller": "getCurrentMonthPeriod",
+          "callee": "String(now.getMonth() + 1).padStart",
+          "lineNumber": 21
+        },
+        {
+          "caller": "getCurrentMonthPeriod",
+          "callee": "String",
+          "lineNumber": 21
+        },
+        {
+          "caller": "getCurrentMonthPeriod",
+          "callee": "now.getMonth",
+          "lineNumber": 21
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "getCurrentMonthPeriod",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "useBudgetStore",
+          "lineNumber": 59
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "useCategoryStore",
+          "lineNumber": 60
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "categories.filter",
+          "lineNumber": 61
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "useForm",
+          "lineNumber": 70
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "zodResolver",
+          "lineNumber": 71
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "useEffect",
+          "lineNumber": 75
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "fetchAllCategories",
+          "lineNumber": 76
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.period.split(\"-\").map",
+          "lineNumber": 81
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.period.split",
+          "lineNumber": 81
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "createBudget",
+          "lineNumber": 82
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onCreated",
+          "lineNumber": 90
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "onClose",
+          "lineNumber": 94
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 101
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "Boolean",
+          "lineNumber": 108
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "register",
+          "lineNumber": 110
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "expenseCategories.map",
+          "lineNumber": 113
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "Boolean",
+          "lineNumber": 139
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "Boolean",
+          "lineNumber": 152
+        },
+        {
+          "caller": "BudgetCreateDialog",
+          "callee": "register",
+          "lineNumber": 154
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/category/content/CategoryCard.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 98,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "CategoryCard",
+          "startLine": 14,
+          "endLine": 98,
+          "params": [
+            "{\r\n  category,\r\n  onEdit,\r\n  onDelete,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CategoryCard",
+          "line": 14,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "CategoryCard",
+          "callee": "Boolean",
+          "lineNumber": 20
+        },
+        {
+          "caller": "CategoryCard",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 33
+        },
+        {
+          "caller": "CategoryCard",
+          "callee": "cn",
+          "lineNumber": 43
+        },
+        {
+          "caller": "CategoryCard",
+          "callee": "onEdit",
+          "lineNumber": 78
+        },
+        {
+          "caller": "CategoryCard",
+          "callee": "onDelete",
+          "lineNumber": 88
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/category/dialog/UserCategoryCreateDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 265,
+      "nonEmptyLines": 248,
+      "functions": [
+        {
+          "name": "UserCategoryCreateDialog",
+          "startLine": 69,
+          "endLine": 265,
+          "params": [
+            "{\r\n  open,\r\n  onOpenChange,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "UserCategoryCreateDialog",
+          "line": 69,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "useCategoryStore",
+          "lineNumber": 73
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "useForm",
+          "lineNumber": 82
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "zodResolver",
+          "lineNumber": 83
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 92
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 93
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 94
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "watch",
+          "lineNumber": 95
+        },
+        {
+          "caller": "handleClose",
+          "callee": "reset",
+          "lineNumber": 98
+        },
+        {
+          "caller": "handleClose",
+          "callee": "onOpenChange",
+          "lineNumber": 99
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "createCategory",
+          "lineNumber": 103
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "handleClose",
+          "lineNumber": 105
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 121
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 128
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "previewName?.trim",
+          "lineNumber": 132
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "cn",
+          "lineNumber": 135
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "register",
+          "lineNumber": 154
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 168
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "cn",
+          "lineNumber": 169
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 180
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "cn",
+          "lineNumber": 181
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "PRESET_ICONS.map",
+          "lineNumber": 197
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 201
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "cn",
+          "lineNumber": 202
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 209
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "PRESET_COLORS.map",
+          "lineNumber": 219
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "setValue",
+          "lineNumber": 223
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "cn",
+          "lineNumber": 224
+        },
+        {
+          "caller": "UserCategoryCreateDialog",
+          "callee": "register",
+          "lineNumber": 234
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/category/dialog/UserCategoryEditDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 280,
+      "nonEmptyLines": 262,
+      "functions": [
+        {
+          "name": "UserCategoryEditDialog",
+          "startLine": 72,
+          "endLine": 280,
+          "params": [
+            "{\r\n  category,\r\n  open,\r\n  onOpenChange,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "UserCategoryEditDialog",
+          "line": 72,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "useCategoryStore",
+          "lineNumber": 77
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "useForm",
+          "lineNumber": 86
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "zodResolver",
+          "lineNumber": 87
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "useEffect",
+          "lineNumber": 96
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "reset",
+          "lineNumber": 98
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 107
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 108
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 109
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "watch",
+          "lineNumber": 110
+        },
+        {
+          "caller": "handleClose",
+          "callee": "reset",
+          "lineNumber": 113
+        },
+        {
+          "caller": "handleClose",
+          "callee": "onOpenChange",
+          "lineNumber": 114
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "updateCategory",
+          "lineNumber": 119
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "handleClose",
+          "lineNumber": 121
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 137
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 144
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "previewName?.trim",
+          "lineNumber": 148
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "cn",
+          "lineNumber": 151
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "register",
+          "lineNumber": 169
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 183
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "cn",
+          "lineNumber": 184
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 195
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "cn",
+          "lineNumber": 196
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "PRESET_ICONS.map",
+          "lineNumber": 212
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 216
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "cn",
+          "lineNumber": 217
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 224
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "PRESET_COLORS.map",
+          "lineNumber": 234
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "setValue",
+          "lineNumber": 238
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "cn",
+          "lineNumber": 239
+        },
+        {
+          "caller": "UserCategoryEditDialog",
+          "callee": "register",
+          "lineNumber": 249
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/layout/DashboardGreeting.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 37,
+      "nonEmptyLines": 35,
+      "functions": [
+        {
+          "name": "DashboardGreeting",
+          "startLine": 6,
+          "endLine": 36,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DashboardGreeting",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DashboardGreeting",
+          "callee": "useAuthStore",
+          "lineNumber": 7
+        },
+        {
+          "caller": "DashboardGreeting",
+          "callee": "useState",
+          "lineNumber": 11
+        },
+        {
+          "caller": "DashboardGreeting",
+          "callee": "new Date().toLocaleDateString",
+          "lineNumber": 13
+        },
+        {
+          "caller": "DashboardGreeting",
+          "callee": "setOpenAddModal",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 142,
+      "nonEmptyLines": 138,
+      "functions": [
+        {
+          "name": "ChangePasswordForm",
+          "startLine": 31,
+          "endLine": 140,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "useState",
+          "lineNumber": 32
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "useForm",
+          "lineNumber": 39
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "zodResolver",
+          "lineNumber": 40
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "authService.changePassword",
+          "lineNumber": 49
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.success",
+          "lineNumber": 54
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "reset",
+          "lineNumber": 55
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 57
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 57
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "handleSubmit",
+          "lineNumber": 70
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "register",
+          "lineNumber": 78
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "register",
+          "lineNumber": 95
+        },
+        {
+          "caller": "ChangePasswordForm",
+          "callee": "register",
+          "lineNumber": 111
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/savings/DebtLedger.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 225,
+      "nonEmptyLines": 214,
+      "functions": [
+        {
+          "name": "NewDebtDialog",
+          "startLine": 18,
+          "endLine": 69,
+          "params": [
+            "{ close, saved }"
+          ]
+        },
+        {
+          "name": "RepaymentDialog",
+          "startLine": 71,
+          "endLine": 114,
+          "params": [
+            "{ debt, close, saved }"
+          ]
+        },
+        {
+          "name": "DebtDetailDialog",
+          "startLine": 116,
+          "endLine": 165,
+          "params": [
+            "{ id, close, refreshList }"
+          ]
+        },
+        {
+          "name": "DebtLedger",
+          "startLine": 167,
+          "endLine": 225,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DebtLedger",
+          "line": 167,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "NewDebtDialog",
+          "callee": "useState",
+          "lineNumber": 19
+        },
+        {
+          "caller": "NewDebtDialog",
+          "callee": "useState",
+          "lineNumber": 20
+        },
+        {
+          "caller": "NewDebtDialog",
+          "callee": "useState",
+          "lineNumber": 21
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 25
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 26
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 27
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 27
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 29
+        },
+        {
+          "caller": "submit",
+          "callee": "isWholeAmount",
+          "lineNumber": 30
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 33
+        },
+        {
+          "caller": "submit",
+          "callee": "isWholeAmount",
+          "lineNumber": 35
+        },
+        {
+          "caller": "submit",
+          "callee": "debtService.create",
+          "lineNumber": 38
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 40
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 41
+        },
+        {
+          "caller": "submit",
+          "callee": "form.has",
+          "lineNumber": 42
+        },
+        {
+          "caller": "NewDebtDialog",
+          "callee": "setType",
+          "lineNumber": 50
+        },
+        {
+          "caller": "RepaymentDialog",
+          "callee": "useState",
+          "lineNumber": 72
+        },
+        {
+          "caller": "RepaymentDialog",
+          "callee": "useState",
+          "lineNumber": 73
+        },
+        {
+          "caller": "RepaymentDialog",
+          "callee": "useRequest",
+          "lineNumber": 74
+        },
+        {
+          "caller": "RepaymentDialog",
+          "callee": "goalsResult.data.map",
+          "lineNumber": 79
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 83
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 84
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 85
+        },
+        {
+          "caller": "submit",
+          "callee": "[principal, interest].every",
+          "lineNumber": 86
+        },
+        {
+          "caller": "submit",
+          "callee": "isWholeAmount",
+          "lineNumber": 86
+        },
+        {
+          "caller": "submit",
+          "callee": "linkedWalletIds?.has",
+          "lineNumber": 92
+        },
+        {
+          "caller": "submit",
+          "callee": "debtService.repay",
+          "lineNumber": 95
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 96
+        },
+        {
+          "caller": "RepaymentDialog",
+          "callee": "money",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "useState",
+          "lineNumber": 117
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "useCallback",
+          "lineNumber": 118
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "debtService.detail",
+          "lineNumber": 118
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "useRequest",
+          "lineNumber": 119
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "setRepaying",
+          "lineNumber": 122
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "setRepaying",
+          "lineNumber": 123
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "refresh",
+          "lineNumber": 124
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "refreshList",
+          "lineNumber": 125
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "close",
+          "lineNumber": 130
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "money",
+          "lineNumber": 138
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "shortDate",
+          "lineNumber": 139
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "detail.repayments.map",
+          "lineNumber": 146
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "shortDate",
+          "lineNumber": 149
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "money",
+          "lineNumber": 150
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "money",
+          "lineNumber": 152
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "money",
+          "lineNumber": 152
+        },
+        {
+          "caller": "DebtDetailDialog",
+          "callee": "setRepaying",
+          "lineNumber": 159
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "useState",
+          "lineNumber": 168
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "useState",
+          "lineNumber": 169
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "useRequest",
+          "lineNumber": 170
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "debts?.reduce",
+          "lineNumber": 172
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "setAdding",
+          "lineNumber": 178
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "money",
+          "lineNumber": 188
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "debts.map",
+          "lineNumber": 194
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "setSelectedId",
+          "lineNumber": 196
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "shortDate",
+          "lineNumber": 199
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "money",
+          "lineNumber": 202
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "setAdding",
+          "lineNumber": 221
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "setAdding",
+          "lineNumber": 221
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "refresh",
+          "lineNumber": 221
+        },
+        {
+          "caller": "DebtLedger",
+          "callee": "setSelectedId",
+          "lineNumber": 222
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/savings/SavingGoals.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 285,
+      "nonEmptyLines": 269,
+      "functions": [
+        {
+          "name": "GoalAssetSwitch",
+          "startLine": 23,
+          "endLine": 82,
+          "params": [
+            "{ goal, initialValue }"
+          ]
+        },
+        {
+          "name": "GoalCard",
+          "startLine": 84,
+          "endLine": 133,
+          "params": [
+            "{ goal, includeInTotal, onAction }"
+          ]
+        },
+        {
+          "name": "GoalDialog",
+          "startLine": 135,
+          "endLine": 228,
+          "params": [
+            "{ action, linkedWalletIds, goalsError, retryGoals, close, saved }"
+          ]
+        },
+        {
+          "name": "GoalCards",
+          "startLine": 230,
+          "endLine": 249,
+          "params": [
+            "{ goals, onAction }"
+          ]
+        },
+        {
+          "name": "SavingGoals",
+          "startLine": 251,
+          "endLine": 285,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingGoals",
+          "line": 251,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "useState",
+          "lineNumber": 24
+        },
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "useState",
+          "lineNumber": 25
+        },
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "useRef",
+          "lineNumber": 26
+        },
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "useWalletStore",
+          "lineNumber": 27
+        },
+        {
+          "caller": "update",
+          "callee": "setPending",
+          "lineNumber": 32
+        },
+        {
+          "caller": "update",
+          "callee": "walletService.transferState",
+          "lineNumber": 37
+        },
+        {
+          "caller": "update",
+          "callee": "toast.error",
+          "lineNumber": 39
+        },
+        {
+          "caller": "update",
+          "callee": "getErrorMessage",
+          "lineNumber": 39
+        },
+        {
+          "caller": "update",
+          "callee": "fetchTotalBalance",
+          "lineNumber": 41
+        },
+        {
+          "caller": "update",
+          "callee": "walletService.getWalletById",
+          "lineNumber": 45
+        },
+        {
+          "caller": "update",
+          "callee": "setIncluded",
+          "lineNumber": 46
+        },
+        {
+          "caller": "update",
+          "callee": "setIncluded",
+          "lineNumber": 48
+        },
+        {
+          "caller": "update",
+          "callee": "toast.error",
+          "lineNumber": 49
+        },
+        {
+          "caller": "update",
+          "callee": "getErrorMessage",
+          "lineNumber": 49
+        },
+        {
+          "caller": "update",
+          "callee": "setPending",
+          "lineNumber": 52
+        },
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "update",
+          "lineNumber": 61
+        },
+        {
+          "caller": "GoalAssetSwitch",
+          "callee": "update",
+          "lineNumber": 71
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "Math.max",
+          "lineNumber": 90
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "Math.min",
+          "lineNumber": 90
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "onAction",
+          "lineNumber": 104
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "onAction",
+          "lineNumber": 105
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "onAction",
+          "lineNumber": 106
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "money",
+          "lineNumber": 116
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "money",
+          "lineNumber": 117
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "new Intl.NumberFormat(\"vi-VN\", { maximumFractionDigits: 1 }).format",
+          "lineNumber": 123
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "shortDate",
+          "lineNumber": 124
+        },
+        {
+          "caller": "GoalCard",
+          "callee": "onAction",
+          "lineNumber": 128
+        },
+        {
+          "caller": "GoalDialog",
+          "callee": "useState",
+          "lineNumber": 145
+        },
+        {
+          "caller": "GoalDialog",
+          "callee": "String",
+          "lineNumber": 145
+        },
+        {
+          "caller": "GoalDialog",
+          "callee": "useState",
+          "lineNumber": 146
+        },
+        {
+          "caller": "GoalDialog",
+          "callee": "Number",
+          "lineNumber": 152
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 162
+        },
+        {
+          "caller": "submit",
+          "callee": "linkedWalletIds?.has",
+          "lineNumber": 163
+        },
+        {
+          "caller": "submit",
+          "callee": "savingsService.remove",
+          "lineNumber": 166
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 168
+        },
+        {
+          "caller": "submit",
+          "callee": "isWholeAmount",
+          "lineNumber": 169
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 173
+        },
+        {
+          "caller": "submit",
+          "callee": "savingsService.edit",
+          "lineNumber": 175
+        },
+        {
+          "caller": "submit",
+          "callee": "Number",
+          "lineNumber": 176
+        },
+        {
+          "caller": "submit",
+          "callee": "isWholeAmount",
+          "lineNumber": 177
+        },
+        {
+          "caller": "submit",
+          "callee": "savingsService.create",
+          "lineNumber": 182
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 183
+        },
+        {
+          "caller": "submit",
+          "callee": "savingsService.transfer",
+          "lineNumber": 189
+        },
+        {
+          "caller": "submit",
+          "callee": "fieldText",
+          "lineNumber": 190
+        },
+        {
+          "caller": "GoalDialog",
+          "callee": "money",
+          "lineNumber": 218
+        },
+        {
+          "caller": "GoalCards",
+          "callee": "useRequest",
+          "lineNumber": 231
+        },
+        {
+          "caller": "GoalCards",
+          "callee": "result?.data?.map",
+          "lineNumber": 232
+        },
+        {
+          "caller": "GoalCards",
+          "callee": "goals.map",
+          "lineNumber": 238
+        },
+        {
+          "caller": "GoalCards",
+          "callee": "inclusionByWallet.get",
+          "lineNumber": 242
+        },
+        {
+          "caller": "GoalCards",
+          "callee": "onAction",
+          "lineNumber": 243
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "useState",
+          "lineNumber": 252
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "useRequest",
+          "lineNumber": 253
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "result.data.map",
+          "lineNumber": 255
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "setAction",
+          "lineNumber": 261
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "setAction",
+          "lineNumber": 279
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "setAction",
+          "lineNumber": 280
+        },
+        {
+          "caller": "SavingGoals",
+          "callee": "refresh",
+          "lineNumber": 280
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/savings/helpers.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 35,
+      "functions": [
+        {
+          "name": "money",
+          "startLine": 7,
+          "endLine": 7,
+          "params": [
+            "amount"
+          ]
+        },
+        {
+          "name": "shortDate",
+          "startLine": 8,
+          "endLine": 9,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "isWholeAmount",
+          "startLine": 11,
+          "endLine": 11,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "fieldText",
+          "startLine": 13,
+          "endLine": 15,
+          "params": [
+            "form",
+            "name"
+          ]
+        },
+        {
+          "name": "useRequest",
+          "startLine": 19,
+          "endLine": 42,
+          "params": [
+            "load",
+            "fallback"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "money",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "shortDate",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "selectClass",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "isWholeAmount",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "fieldText",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "useRequest",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "money",
+          "callee": "currency.format",
+          "lineNumber": 7
+        },
+        {
+          "caller": "shortDate",
+          "callee": "dateFormat.format",
+          "lineNumber": 9
+        },
+        {
+          "caller": "shortDate",
+          "callee": "value.slice",
+          "lineNumber": 9
+        },
+        {
+          "caller": "isWholeAmount",
+          "callee": "/^\\d+$/.test",
+          "lineNumber": 11
+        },
+        {
+          "caller": "isWholeAmount",
+          "callee": "Number.isSafeInteger",
+          "lineNumber": 11
+        },
+        {
+          "caller": "isWholeAmount",
+          "callee": "Number",
+          "lineNumber": 11
+        },
+        {
+          "caller": "fieldText",
+          "callee": "String(form.get(name) ?? \"\").trim",
+          "lineNumber": 14
+        },
+        {
+          "caller": "fieldText",
+          "callee": "String",
+          "lineNumber": 14
+        },
+        {
+          "caller": "fieldText",
+          "callee": "form.get",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useRequest",
+          "callee": "useState",
+          "lineNumber": 20
+        },
+        {
+          "caller": "useRequest",
+          "callee": "useState",
+          "lineNumber": 21
+        },
+        {
+          "caller": "useRequest",
+          "callee": "useEffect",
+          "lineNumber": 23
+        },
+        {
+          "caller": "useRequest",
+          "callee": "load(controller.signal).then",
+          "lineNumber": 25
+        },
+        {
+          "caller": "useRequest",
+          "callee": "load",
+          "lineNumber": 25
+        },
+        {
+          "caller": "useRequest",
+          "callee": "setRequest",
+          "lineNumber": 27
+        },
+        {
+          "caller": "useRequest",
+          "callee": "setRequest",
+          "lineNumber": 31
+        },
+        {
+          "caller": "useRequest",
+          "callee": "getErrorMessage",
+          "lineNumber": 31
+        },
+        {
+          "caller": "useRequest",
+          "callee": "controller.abort",
+          "lineNumber": 35
+        },
+        {
+          "caller": "useRequest",
+          "callee": "setVersion",
+          "lineNumber": 40
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 6,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/savings/shared.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 115,
+      "nonEmptyLines": 107,
+      "functions": [
+        {
+          "name": "LoadMessage",
+          "startLine": 10,
+          "endLine": 19,
+          "params": [
+            "{ error, retry, loadingText = \"Đang tải dữ liệu…\" }"
+          ]
+        },
+        {
+          "name": "Field",
+          "startLine": 21,
+          "endLine": 28,
+          "params": [
+            "{ label, children }"
+          ]
+        },
+        {
+          "name": "AmountField",
+          "startLine": 30,
+          "endLine": 34,
+          "params": [
+            "{ label, value, onChange }"
+          ]
+        },
+        {
+          "name": "ActionDialog",
+          "startLine": 36,
+          "endLine": 93,
+          "params": [
+            "{ title, description, children, submit, success, onClose, onSaved,\r\n  action = \"Lưu\", destructive = false, blocked = false }"
+          ]
+        },
+        {
+          "name": "WalletField",
+          "startLine": 95,
+          "endLine": 115,
+          "params": [
+            "{ label, name = \"walletId\", excludedId, excludedIds, required = true }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "LoadMessage",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "Field",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "AmountField",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "ActionDialog",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "WalletField",
+          "line": 95,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ActionDialog",
+          "callee": "useState",
+          "lineNumber": 49
+        },
+        {
+          "caller": "ActionDialog",
+          "callee": "useState",
+          "lineNumber": 50
+        },
+        {
+          "caller": "ActionDialog",
+          "callee": "useRef",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "event.preventDefault",
+          "lineNumber": 54
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "setPending",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "setError",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "submit",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "setError",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "getErrorMessage",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "setPending",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "toast.success",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handleSubmit",
+          "callee": "onSaved",
+          "lineNumber": 70
+        },
+        {
+          "caller": "ActionDialog",
+          "callee": "onClose",
+          "lineNumber": 74
+        },
+        {
+          "caller": "WalletField",
+          "callee": "useRequest",
+          "lineNumber": 98
+        },
+        {
+          "caller": "WalletField",
+          "callee": "(result.data ?? []).filter",
+          "lineNumber": 102
+        },
+        {
+          "caller": "WalletField",
+          "callee": "excludedIds?.has",
+          "lineNumber": 103
+        },
+        {
+          "caller": "WalletField",
+          "callee": "wallets.map",
+          "lineNumber": 109
+        },
+        {
+          "caller": "WalletField",
+          "callee": "money",
+          "lineNumber": 110
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/content/TransactionFilterBar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 239,
+      "nonEmptyLines": 220,
+      "functions": [
+        {
+          "name": "TransactionFilterBar",
+          "startLine": 26,
+          "endLine": 239,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionFilterBar",
+          "line": 26,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useTransactionStore",
+          "lineNumber": 28
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useWalletStore",
+          "lineNumber": 29
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useCategoryStore",
+          "lineNumber": 30
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useState",
+          "lineNumber": 32
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useEffect",
+          "lineNumber": 35
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "fetchMyWallets",
+          "lineNumber": 36
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "fetchAllCategories",
+          "lineNumber": 37
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "useEffect",
+          "lineNumber": 41
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "setTimeout",
+          "lineNumber": 42
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "setFilters",
+          "lineNumber": 44
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "fetchTransactions",
+          "lineNumber": 45
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "clearTimeout",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handleTypeChange",
+          "callee": "setFilters",
+          "lineNumber": 52
+        },
+        {
+          "caller": "handleTypeChange",
+          "callee": "fetchTransactions",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handleFilterChange",
+          "callee": "setFilters",
+          "lineNumber": 60
+        },
+        {
+          "caller": "handleFilterChange",
+          "callee": "fetchTransactions",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handleReset",
+          "callee": "setKeywordInput",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handleReset",
+          "callee": "resetFilters",
+          "lineNumber": 68
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "Boolean",
+          "lineNumber": 71
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "TYPE_TABS.map",
+          "lineNumber": 88
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleTypeChange",
+          "lineNumber": 94
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "cn",
+          "lineNumber": 95
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "setKeywordInput",
+          "lineNumber": 114
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "setShowAdvanced",
+          "lineNumber": 124
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "cn",
+          "lineNumber": 125
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 156
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "wallets.map",
+          "lineNumber": 160
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 170
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "categories.map",
+          "lineNumber": 174
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 187
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 199
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 216
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "handleFilterChange",
+          "lineNumber": 223
+        },
+        {
+          "caller": "TransactionFilterBar",
+          "callee": "fetchTransactions",
+          "lineNumber": 230
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/content/TransactionTable.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 334,
+      "nonEmptyLines": 319,
+      "functions": [
+        {
+          "name": "TransactionTable",
+          "startLine": 34,
+          "endLine": 334,
+          "params": [
+            "{\r\n  onViewDetail,\r\n  onEdit,\r\n  onDelete,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionTable",
+          "line": 34,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TransactionTable",
+          "callee": "useTransactionStore",
+          "lineNumber": 40
+        },
+        {
+          "caller": "formatCurrency",
+          "callee": "new Intl.NumberFormat(\"vi-VN\", {\r\n      style: \"currency\",\r\n      currency: \"VND\",\r\n    }).format",
+          "lineNumber": 49
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleDateString",
+          "lineNumber": 58
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleTimeString",
+          "lineNumber": 64
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "Array.from({ length: 5 }).map",
+          "lineNumber": 98
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "Array.from",
+          "lineNumber": 98
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "transactions.map",
+          "lineNumber": 120
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "cn",
+          "lineNumber": 133
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 145
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "onViewDetail",
+          "lineNumber": 151
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "onViewDetail",
+          "lineNumber": 162
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "cn",
+          "lineNumber": 183
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "formatDateTime",
+          "lineNumber": 214
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "cn",
+          "lineNumber": 220
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "formatCurrency",
+          "lineNumber": 230
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "formatCurrency",
+          "lineNumber": 234
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "onViewDetail",
+          "lineNumber": 246
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "onEdit",
+          "lineNumber": 256
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "onDelete",
+          "lineNumber": 266
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "Number",
+          "lineNumber": 289
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "setFilters",
+          "lineNumber": 290
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "fetchTransactions",
+          "lineNumber": 291
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "fetchTransactions",
+          "lineNumber": 310
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "Math.max",
+          "lineNumber": 317
+        },
+        {
+          "caller": "TransactionTable",
+          "callee": "fetchTransactions",
+          "lineNumber": 324
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 480,
+      "nonEmptyLines": 453,
+      "functions": [
+        {
+          "name": "getLocalDatetimeString",
+          "startLine": 86,
+          "endLine": 90,
+          "params": []
+        },
+        {
+          "name": "AddTransactionModal",
+          "startLine": 92,
+          "endLine": 478,
+          "params": [
+            "{ open, onOpenChange }"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getLocalDatetimeString",
+          "callee": "now.getTimezoneOffset",
+          "lineNumber": 88
+        },
+        {
+          "caller": "getLocalDatetimeString",
+          "callee": "new Date(now.getTime() - offset).toISOString().slice",
+          "lineNumber": 89
+        },
+        {
+          "caller": "getLocalDatetimeString",
+          "callee": "new Date(now.getTime() - offset).toISOString",
+          "lineNumber": 89
+        },
+        {
+          "caller": "getLocalDatetimeString",
+          "callee": "now.getTime",
+          "lineNumber": 89
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useTransactionWallets",
+          "lineNumber": 93
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useCategoryStore",
+          "lineNumber": 95
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useTransactionStore",
+          "lineNumber": 96
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useRef",
+          "lineNumber": 98
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useRef",
+          "lineNumber": 99
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useState",
+          "lineNumber": 100
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useForm",
+          "lineNumber": 109
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "zodResolver",
+          "lineNumber": 110
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "getLocalDatetimeString",
+          "lineNumber": 117
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useWatch",
+          "lineNumber": 123
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useEffect",
+          "lineNumber": 128
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "fetchAllCategories",
+          "lineNumber": 130
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 131
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "getLocalDatetimeString",
+          "lineNumber": 131
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "useEffect",
+          "lineNumber": 135
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 137
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 139
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "categories.filter",
+          "lineNumber": 143
+        },
+        {
+          "caller": "handleClose",
+          "callee": "reset",
+          "lineNumber": 147
+        },
+        {
+          "caller": "handleClose",
+          "callee": "getLocalDatetimeString",
+          "lineNumber": 153
+        },
+        {
+          "caller": "handleClose",
+          "callee": "onOpenChange",
+          "lineNumber": 157
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setUploadingImage",
+          "lineNumber": 164
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "transactionService.uploadInvoice",
+          "lineNumber": 165
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setValue",
+          "lineNumber": 166
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "toast.success",
+          "lineNumber": 167
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "toast.error",
+          "lineNumber": 169
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setUploadingImage",
+          "lineNumber": 171
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "wallets?.some",
+          "lineNumber": 178
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "wallets.some",
+          "lineNumber": 179
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 180
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "transferMoney",
+          "lineNumber": 192
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.note.trim",
+          "lineNumber": 197
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "createTransaction",
+          "lineNumber": 200
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.note.trim",
+          "lineNumber": 206
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "handleClose",
+          "lineNumber": 213
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 231
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 232
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "handleSubmit",
+          "lineNumber": 250
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "register",
+          "lineNumber": 291
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "wallets?.map",
+          "lineNumber": 297
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "new Intl.NumberFormat(\"vi-VN\").format",
+          "lineNumber": 299
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "register",
+          "lineNumber": 315
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "wallets?.map",
+          "lineNumber": 321
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "register",
+          "lineNumber": 340
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "filteredCategories.map",
+          "lineNumber": 344
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "register",
+          "lineNumber": 367
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "register",
+          "lineNumber": 385
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "setValue",
+          "lineNumber": 424
+        },
+        {
+          "caller": "AddTransactionModal",
+          "callee": "fileInputRef.current?.click",
+          "lineNumber": 434
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/dialog/TransactionDetailDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 231,
+      "nonEmptyLines": 216,
+      "functions": [
+        {
+          "name": "TransactionDetailDialog",
+          "startLine": 30,
+          "endLine": 231,
+          "params": [
+            "{\r\n  transaction,\r\n  open,\r\n  onOpenChange,\r\n  onEdit,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionDetailDialog",
+          "line": 30,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "formatCurrency",
+          "callee": "new Intl.NumberFormat(\"vi-VN\", {\r\n      style: \"currency\",\r\n      currency: \"VND\",\r\n    }).format",
+          "lineNumber": 42
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleDateString",
+          "lineNumber": 51
+        },
+        {
+          "caller": "formatDateTime",
+          "callee": "d.toLocaleTimeString",
+          "lineNumber": 57
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "cn",
+          "lineNumber": 78
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "renderCategoryIcon",
+          "lineNumber": 90
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "cn",
+          "lineNumber": 100
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "formatCurrency",
+          "lineNumber": 110
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "cn",
+          "lineNumber": 116
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "formatDateTime",
+          "lineNumber": 155
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "formatCurrency",
+          "lineNumber": 162
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 212
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 220
+        },
+        {
+          "caller": "TransactionDetailDialog",
+          "callee": "onEdit",
+          "lineNumber": 221
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 456,
+      "nonEmptyLines": 432,
+      "functions": [
+        {
+          "name": "toLocalDatetimeInput",
+          "startLine": 79,
+          "endLine": 82,
+          "params": [
+            "dateStr"
+          ]
+        },
+        {
+          "name": "TransactionEditDialog",
+          "startLine": 84,
+          "endLine": 456,
+          "params": [
+            "{\r\n  transaction,\r\n  open,\r\n  onOpenChange,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionEditDialog",
+          "line": 84,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "toLocalDatetimeInput",
+          "callee": "dateStr.slice",
+          "lineNumber": 81
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useTransactionStore",
+          "lineNumber": 89
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useTransactionWallets",
+          "lineNumber": 90
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "Boolean",
+          "lineNumber": 90
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useCategoryStore",
+          "lineNumber": 92
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useRef",
+          "lineNumber": 94
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useState",
+          "lineNumber": 95
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useForm",
+          "lineNumber": 106
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "zodResolver",
+          "lineNumber": 107
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useEffect",
+          "lineNumber": 120
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "reset",
+          "lineNumber": 122
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "toLocalDatetimeInput",
+          "lineNumber": 128
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "useWatch",
+          "lineNumber": 135
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "categories.filter",
+          "lineNumber": 142
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setUploadingImage",
+          "lineNumber": 150
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "transactionService.uploadInvoice",
+          "lineNumber": 151
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setValue",
+          "lineNumber": 152
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "toast.success",
+          "lineNumber": 153
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "toast.error",
+          "lineNumber": 155
+        },
+        {
+          "caller": "handleImageUpload",
+          "callee": "setUploadingImage",
+          "lineNumber": 157
+        },
+        {
+          "caller": "canUseWallet",
+          "callee": "wallets.some",
+          "lineNumber": 165
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "canUseWallet",
+          "lineNumber": 166
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "canUseWallet",
+          "lineNumber": 167
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 168
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "toast.error",
+          "lineNumber": 174
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "updateTransfer",
+          "lineNumber": 184
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.note.trim",
+          "lineNumber": 189
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "updateTransaction",
+          "lineNumber": 192
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "values.note.trim",
+          "lineNumber": 197
+        },
+        {
+          "caller": "onSubmit",
+          "callee": "onOpenChange",
+          "lineNumber": 203
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "handleSubmit",
+          "lineNumber": 220
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "register",
+          "lineNumber": 260
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "wallets?.some",
+          "lineNumber": 266
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "wallets?.map",
+          "lineNumber": 269
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "register",
+          "lineNumber": 287
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "wallets?.some",
+          "lineNumber": 293
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "wallets?.map",
+          "lineNumber": 296
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "register",
+          "lineNumber": 315
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "filteredCategories.map",
+          "lineNumber": 319
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "register",
+          "lineNumber": 341
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "register",
+          "lineNumber": 360
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "fileInputRef.current?.click",
+          "lineNumber": 395
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "setValue",
+          "lineNumber": 407
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "fileInputRef.current?.click",
+          "lineNumber": 418
+        },
+        {
+          "caller": "TransactionEditDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 438
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/transaction/dialog/TransactionTrashDialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 157,
+      "nonEmptyLines": 146,
+      "functions": [
+        {
+          "name": "TransactionTrashDialog",
+          "startLine": 20,
+          "endLine": 157,
+          "params": [
+            "{\r\n  open,\r\n  onOpenChange,\r\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TransactionTrashDialog",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "useTransactionStore",
+          "lineNumber": 30
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "useEffect",
+          "lineNumber": 32
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "fetchTrashTransactions",
+          "lineNumber": 34
+        },
+        {
+          "caller": "formatCurrency",
+          "callee": "new Intl.NumberFormat(\"vi-VN\", {\r\n      style: \"currency\",\r\n      currency: \"VND\",\r\n    }).format",
+          "lineNumber": 39
+        },
+        {
+          "caller": "handlePermanentDelete",
+          "callee": "window.confirm",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePermanentDelete",
+          "callee": "permanentDeleteTransaction",
+          "lineNumber": 49
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "trashTransactions.map",
+          "lineNumber": 74
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "new Date(tx.transactionDate).toLocaleDateString",
+          "lineNumber": 94
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "cn",
+          "lineNumber": 100
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "formatCurrency",
+          "lineNumber": 110
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "restoreTransaction",
+          "lineNumber": 119
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "handlePermanentDelete",
+          "lineNumber": 130
+        },
+        {
+          "caller": "TransactionTrashDialog",
+          "callee": "onOpenChange",
+          "lineNumber": 148
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/button.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 66,
+      "nonEmptyLines": 62,
+      "functions": [
+        {
+          "name": "Button",
+          "startLine": 49,
+          "endLine": 64,
+          "params": [
+            "{\n  className,\n  variant = \"default\",\n  size = \"default\",\n  tapScale = 0.97,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Button",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "buttonVariants",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Button",
+          "callee": "cn",
+          "lineNumber": 60
+        },
+        {
+          "caller": "Button",
+          "callee": "buttonVariants",
+          "lineNumber": 60
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/dialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 155,
+      "nonEmptyLines": 143,
+      "functions": [
+        {
+          "name": "Dialog",
+          "startLine": 8,
+          "endLine": 10,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DialogTrigger",
+          "startLine": 12,
+          "endLine": 14,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DialogPortal",
+          "startLine": 16,
+          "endLine": 18,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DialogClose",
+          "startLine": 20,
+          "endLine": 22,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DialogOverlay",
+          "startLine": 24,
+          "endLine": 38,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DialogContent",
+          "startLine": 40,
+          "endLine": 79,
+          "params": [
+            "{\n  className,\n  children,\n  showCloseButton = true,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DialogHeader",
+          "startLine": 81,
+          "endLine": 89,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "DialogFooter",
+          "startLine": 91,
+          "endLine": 116,
+          "params": [
+            "{\n  className,\n  showCloseButton = false,\n  children,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DialogTitle",
+          "startLine": 118,
+          "endLine": 126,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "DialogDescription",
+          "startLine": 128,
+          "endLine": 142,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Dialog",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogClose",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogContent",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogDescription",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogFooter",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogHeader",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogOverlay",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogPortal",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogTitle",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "DialogTrigger",
+          "line": 144,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DialogOverlay",
+          "callee": "cn",
+          "lineNumber": 31
+        },
+        {
+          "caller": "DialogContent",
+          "callee": "cn",
+          "lineNumber": 53
+        },
+        {
+          "caller": "DialogHeader",
+          "callee": "cn",
+          "lineNumber": 85
+        },
+        {
+          "caller": "DialogFooter",
+          "callee": "cn",
+          "lineNumber": 102
+        },
+        {
+          "caller": "DialogTitle",
+          "callee": "cn",
+          "lineNumber": 122
+        },
+        {
+          "caller": "DialogDescription",
+          "callee": "cn",
+          "lineNumber": 135
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 10,
+        "functionCount": 10,
+        "classCount": 0
+      }
+    }
+  ]
+}

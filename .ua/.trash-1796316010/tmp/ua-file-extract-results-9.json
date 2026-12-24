@@ -1,0 +1,2571 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 23,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 23,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 23,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "Frontend/src/components/team-switcher.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 98,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "TeamSwitcher",
+          "startLine": 23,
+          "endLine": 98,
+          "params": [
+            "{\n  teams,\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TeamSwitcher",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TeamSwitcher",
+          "callee": "useSidebar",
+          "lineNumber": 32
+        },
+        {
+          "caller": "TeamSwitcher",
+          "callee": "React.useState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "TeamSwitcher",
+          "callee": "teams.map",
+          "lineNumber": 68
+        },
+        {
+          "caller": "TeamSwitcher",
+          "callee": "setActiveTeam",
+          "lineNumber": 71
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/avatar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 106,
+      "nonEmptyLines": 99,
+      "functions": [
+        {
+          "name": "Avatar",
+          "startLine": 5,
+          "endLine": 23,
+          "params": [
+            "{\n  className,\n  size = \"default\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "AvatarImage",
+          "startLine": 25,
+          "endLine": 36,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "AvatarFallback",
+          "startLine": 38,
+          "endLine": 52,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "AvatarBadge",
+          "startLine": 54,
+          "endLine": 68,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "AvatarGroup",
+          "startLine": 70,
+          "endLine": 81,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "AvatarGroupCount",
+          "startLine": 83,
+          "endLine": 97,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Avatar",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "AvatarImage",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "AvatarFallback",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "AvatarGroup",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "AvatarGroupCount",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "AvatarBadge",
+          "line": 99,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Avatar",
+          "callee": "cn",
+          "lineNumber": 16
+        },
+        {
+          "caller": "AvatarImage",
+          "callee": "cn",
+          "lineNumber": 29
+        },
+        {
+          "caller": "AvatarFallback",
+          "callee": "cn",
+          "lineNumber": 45
+        },
+        {
+          "caller": "AvatarBadge",
+          "callee": "cn",
+          "lineNumber": 58
+        },
+        {
+          "caller": "AvatarGroup",
+          "callee": "cn",
+          "lineNumber": 74
+        },
+        {
+          "caller": "AvatarGroupCount",
+          "callee": "cn",
+          "lineNumber": 90
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/card.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 102,
+      "nonEmptyLines": 94,
+      "functions": [
+        {
+          "name": "Card",
+          "startLine": 4,
+          "endLine": 20,
+          "params": [
+            "{\n  className,\n  size = \"default\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "CardHeader",
+          "startLine": 22,
+          "endLine": 33,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "CardTitle",
+          "startLine": 35,
+          "endLine": 46,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "CardDescription",
+          "startLine": 48,
+          "endLine": 56,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "CardAction",
+          "startLine": 58,
+          "endLine": 69,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "CardContent",
+          "startLine": 71,
+          "endLine": 79,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "CardFooter",
+          "startLine": 81,
+          "endLine": 92,
+          "params": [
+            "{ className, ...props }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Card",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardHeader",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardFooter",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardTitle",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardAction",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardDescription",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "CardContent",
+          "line": 94,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Card",
+          "callee": "cn",
+          "lineNumber": 13
+        },
+        {
+          "caller": "CardHeader",
+          "callee": "cn",
+          "lineNumber": 26
+        },
+        {
+          "caller": "CardTitle",
+          "callee": "cn",
+          "lineNumber": 39
+        },
+        {
+          "caller": "CardDescription",
+          "callee": "cn",
+          "lineNumber": 52
+        },
+        {
+          "caller": "CardAction",
+          "callee": "cn",
+          "lineNumber": 62
+        },
+        {
+          "caller": "CardContent",
+          "callee": "cn",
+          "lineNumber": 75
+        },
+        {
+          "caller": "CardFooter",
+          "callee": "cn",
+          "lineNumber": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 7,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/chart.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 370,
+      "nonEmptyLines": 335,
+      "functions": [
+        {
+          "name": "useChart",
+          "startLine": 29,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "ChartContainer",
+          "startLine": 39,
+          "endLine": 79,
+          "params": [
+            "{\n  id,\n  className,\n  children,\n  config,\n  initialDimension = INITIAL_DIMENSION,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "ChartStyle",
+          "startLine": 81,
+          "endLine": 112,
+          "params": [
+            "{ id, config }"
+          ]
+        },
+        {
+          "name": "ChartTooltipContent",
+          "startLine": 116,
+          "endLine": 268,
+          "params": [
+            "{\n  active,\n  payload,\n  className,\n  indicator = \"dot\",\n  hideLabel = false,\n  hideIndicator = false,\n  label,\n  labelFormatter,\n  labelClassName,\n  formatter,\n  color,\n  nameKey,\n  labelKey,\n}"
+          ]
+        },
+        {
+          "name": "ChartLegendContent",
+          "startLine": 272,
+          "endLine": 325,
+          "params": [
+            "{\n  className,\n  hideIcon = false,\n  payload,\n  verticalAlign = \"bottom\",\n  nameKey,\n}"
+          ]
+        },
+        {
+          "name": "getPayloadConfigFromPayload",
+          "startLine": 327,
+          "endLine": 361,
+          "params": [
+            "config",
+            "payload",
+            "key"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ChartContainer",
+          "line": 363,
+          "isDefault": false
+        },
+        {
+          "name": "ChartTooltip",
+          "line": 363,
+          "isDefault": false
+        },
+        {
+          "name": "ChartTooltipContent",
+          "line": 363,
+          "isDefault": false
+        },
+        {
+          "name": "ChartLegend",
+          "line": 363,
+          "isDefault": false
+        },
+        {
+          "name": "ChartLegendContent",
+          "line": 363,
+          "isDefault": false
+        },
+        {
+          "name": "ChartStyle",
+          "line": 363,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useChart",
+          "callee": "React.useContext",
+          "lineNumber": 30
+        },
+        {
+          "caller": "ChartContainer",
+          "callee": "React.useId",
+          "lineNumber": 56
+        },
+        {
+          "caller": "ChartContainer",
+          "callee": "uniqueId.replace",
+          "lineNumber": 57
+        },
+        {
+          "caller": "ChartContainer",
+          "callee": "cn",
+          "lineNumber": 64
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "Object.entries(config).filter",
+          "lineNumber": 82
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "Object.entries",
+          "lineNumber": 82
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "Object.entries(THEMES)\n          .map(\n            ([theme, prefix]) => `\n${prefix} [data-chart=${id}] {\n${colorConfig\n  .map(([key, itemConfig]) => {\n    const color =\n      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??\n      itemConfig.color\n    return color ? `  --color-${key}: ${color};` : null\n  })\n  .join(\"\\n\")}\n}\n`\n          )\n          .join",
+          "lineNumber": 93
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "Object.entries(THEMES)\n          .map",
+          "lineNumber": 93
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "Object.entries",
+          "lineNumber": 93
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "colorConfig\n  .map(([key, itemConfig]) => {\n    const color =\n      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??\n      itemConfig.color\n    return color ? `  --color-${key}: ${color};` : null\n  })\n  .join",
+          "lineNumber": 97
+        },
+        {
+          "caller": "ChartStyle",
+          "callee": "colorConfig\n  .map",
+          "lineNumber": 97
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "useChart",
+          "lineNumber": 144
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "React.useMemo",
+          "lineNumber": 146
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "getPayloadConfigFromPayload",
+          "lineNumber": 153
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 161
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "labelFormatter",
+          "lineNumber": 162
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 171
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 190
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "payload\n          .filter((item) => item.type !== \"none\")\n          .map",
+          "lineNumber": 197
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "payload\n          .filter",
+          "lineNumber": 197
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "getPayloadConfigFromPayload",
+          "lineNumber": 201
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 207
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "formatter",
+          "lineNumber": 213
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 221
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "cn",
+          "lineNumber": 241
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "item.value.toLocaleString",
+          "lineNumber": 255
+        },
+        {
+          "caller": "ChartTooltipContent",
+          "callee": "String",
+          "lineNumber": 256
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "useChart",
+          "lineNumber": 282
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "cn",
+          "lineNumber": 290
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "payload\n        .filter((item) => item.type !== \"none\")\n        .map",
+          "lineNumber": 296
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "payload\n        .filter",
+          "lineNumber": 296
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "getPayloadConfigFromPayload",
+          "lineNumber": 300
+        },
+        {
+          "caller": "ChartLegendContent",
+          "callee": "cn",
+          "lineNumber": 305
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/collapsible.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 15,
+      "functions": [
+        {
+          "name": "Collapsible",
+          "startLine": 3,
+          "endLine": 5,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "CollapsibleTrigger",
+          "startLine": 7,
+          "endLine": 11,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "CollapsibleContent",
+          "startLine": 13,
+          "endLine": 17,
+          "params": [
+            "{ ...props }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Collapsible",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "CollapsibleTrigger",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "CollapsibleContent",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/dropdown-menu.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 267,
+      "nonEmptyLines": 250,
+      "functions": [
+        {
+          "name": "DropdownMenu",
+          "startLine": 8,
+          "endLine": 10,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuPortal",
+          "startLine": 12,
+          "endLine": 14,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuTrigger",
+          "startLine": 16,
+          "endLine": 18,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuContent",
+          "startLine": 20,
+          "endLine": 49,
+          "params": [
+            "{\n  align = \"start\",\n  alignOffset = 0,\n  side = \"bottom\",\n  sideOffset = 4,\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuGroup",
+          "startLine": 51,
+          "endLine": 53,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuLabel",
+          "startLine": 55,
+          "endLine": 73,
+          "params": [
+            "{\n  className,\n  inset,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuItem",
+          "startLine": 75,
+          "endLine": 96,
+          "params": [
+            "{\n  className,\n  inset,\n  variant = \"default\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuSub",
+          "startLine": 98,
+          "endLine": 100,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuSubTrigger",
+          "startLine": 102,
+          "endLine": 124,
+          "params": [
+            "{\n  className,\n  inset,\n  children,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuSubContent",
+          "startLine": 126,
+          "endLine": 145,
+          "params": [
+            "{\n  align = \"start\",\n  alignOffset = -3,\n  side = \"right\",\n  sideOffset = 0,\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuCheckboxItem",
+          "startLine": 147,
+          "endLine": 179,
+          "params": [
+            "{\n  className,\n  children,\n  checked,\n  inset,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuRadioGroup",
+          "startLine": 181,
+          "endLine": 188,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "DropdownMenuRadioItem",
+          "startLine": 190,
+          "endLine": 220,
+          "params": [
+            "{\n  className,\n  children,\n  inset,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuSeparator",
+          "startLine": 222,
+          "endLine": 233,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "DropdownMenuShortcut",
+          "startLine": 235,
+          "endLine": 249,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DropdownMenu",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuPortal",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuTrigger",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuContent",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuGroup",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuLabel",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuItem",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuCheckboxItem",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuRadioGroup",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuRadioItem",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuSeparator",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuShortcut",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuSub",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuSubTrigger",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "DropdownMenuSubContent",
+          "line": 251,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DropdownMenuContent",
+          "callee": "cn",
+          "lineNumber": 43
+        },
+        {
+          "caller": "DropdownMenuLabel",
+          "callee": "cn",
+          "lineNumber": 66
+        },
+        {
+          "caller": "DropdownMenuItem",
+          "callee": "cn",
+          "lineNumber": 89
+        },
+        {
+          "caller": "DropdownMenuSubTrigger",
+          "callee": "cn",
+          "lineNumber": 114
+        },
+        {
+          "caller": "DropdownMenuSubContent",
+          "callee": "cn",
+          "lineNumber": 137
+        },
+        {
+          "caller": "DropdownMenuCheckboxItem",
+          "callee": "cn",
+          "lineNumber": 160
+        },
+        {
+          "caller": "DropdownMenuRadioItem",
+          "callee": "cn",
+          "lineNumber": 202
+        },
+        {
+          "caller": "DropdownMenuSeparator",
+          "callee": "cn",
+          "lineNumber": 229
+        },
+        {
+          "caller": "DropdownMenuShortcut",
+          "callee": "cn",
+          "lineNumber": 242
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 15,
+        "functionCount": 15,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/field.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 236,
+      "nonEmptyLines": 217,
+      "functions": [
+        {
+          "name": "FieldSet",
+          "startLine": 8,
+          "endLine": 19,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "FieldLegend",
+          "startLine": 21,
+          "endLine": 37,
+          "params": [
+            "{\n  className,\n  variant = \"legend\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "FieldGroup",
+          "startLine": 39,
+          "endLine": 50,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "Field",
+          "startLine": 70,
+          "endLine": 84,
+          "params": [
+            "{\n  className,\n  orientation = \"vertical\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "FieldContent",
+          "startLine": 86,
+          "endLine": 97,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "FieldLabel",
+          "startLine": 99,
+          "endLine": 114,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "FieldTitle",
+          "startLine": 116,
+          "endLine": 127,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "FieldDescription",
+          "startLine": 129,
+          "endLine": 142,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "FieldSeparator",
+          "startLine": 144,
+          "endLine": 172,
+          "params": [
+            "{\n  children,\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "FieldError",
+          "startLine": 174,
+          "endLine": 223,
+          "params": [
+            "{\n  className,\n  children,\n  errors,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Field",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldLabel",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldDescription",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldError",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldGroup",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldLegend",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldSeparator",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldSet",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldContent",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "FieldTitle",
+          "line": 225,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "FieldSet",
+          "callee": "cn",
+          "lineNumber": 12
+        },
+        {
+          "caller": "FieldLegend",
+          "callee": "cn",
+          "lineNumber": 30
+        },
+        {
+          "caller": "FieldGroup",
+          "callee": "cn",
+          "lineNumber": 43
+        },
+        {
+          "caller": "Field",
+          "callee": "cn",
+          "lineNumber": 80
+        },
+        {
+          "caller": "Field",
+          "callee": "fieldVariants",
+          "lineNumber": 80
+        },
+        {
+          "caller": "FieldContent",
+          "callee": "cn",
+          "lineNumber": 90
+        },
+        {
+          "caller": "FieldLabel",
+          "callee": "cn",
+          "lineNumber": 106
+        },
+        {
+          "caller": "FieldTitle",
+          "callee": "cn",
+          "lineNumber": 120
+        },
+        {
+          "caller": "FieldDescription",
+          "callee": "cn",
+          "lineNumber": 133
+        },
+        {
+          "caller": "FieldSeparator",
+          "callee": "cn",
+          "lineNumber": 155
+        },
+        {
+          "caller": "FieldError",
+          "callee": "useMemo",
+          "lineNumber": 182
+        },
+        {
+          "caller": "FieldError",
+          "callee": "new Map(errors.map((error) => [error?.message, error])).values",
+          "lineNumber": 192
+        },
+        {
+          "caller": "FieldError",
+          "callee": "errors.map",
+          "lineNumber": 192
+        },
+        {
+          "caller": "FieldError",
+          "callee": "uniqueErrors.map",
+          "lineNumber": 201
+        },
+        {
+          "caller": "FieldError",
+          "callee": "cn",
+          "lineNumber": 217
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 10,
+        "functionCount": 10,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/separator.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 20,
+      "functions": [
+        {
+          "name": "Separator",
+          "startLine": 4,
+          "endLine": 20,
+          "params": [
+            "{\n  className,\n  orientation = \"horizontal\",\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Separator",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Separator",
+          "callee": "cn",
+          "lineNumber": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/sheet.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 138,
+      "nonEmptyLines": 125,
+      "functions": [
+        {
+          "name": "Sheet",
+          "startLine": 10,
+          "endLine": 12,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "SheetTrigger",
+          "startLine": 14,
+          "endLine": 16,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "SheetClose",
+          "startLine": 18,
+          "endLine": 20,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "SheetPortal",
+          "startLine": 22,
+          "endLine": 24,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "SheetOverlay",
+          "startLine": 26,
+          "endLine": 37,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SheetContent",
+          "startLine": 39,
+          "endLine": 81,
+          "params": [
+            "{\n  className,\n  children,\n  side = \"right\",\n  showCloseButton = true,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SheetHeader",
+          "startLine": 83,
+          "endLine": 91,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SheetFooter",
+          "startLine": 93,
+          "endLine": 101,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SheetTitle",
+          "startLine": 103,
+          "endLine": 114,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SheetDescription",
+          "startLine": 116,
+          "endLine": 127,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Sheet",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetTrigger",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetClose",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetContent",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetHeader",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetFooter",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetTitle",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "SheetDescription",
+          "line": 129,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "SheetOverlay",
+          "callee": "cn",
+          "lineNumber": 30
+        },
+        {
+          "caller": "SheetContent",
+          "callee": "cn",
+          "lineNumber": 55
+        },
+        {
+          "caller": "SheetHeader",
+          "callee": "cn",
+          "lineNumber": 87
+        },
+        {
+          "caller": "SheetFooter",
+          "callee": "cn",
+          "lineNumber": 97
+        },
+        {
+          "caller": "SheetTitle",
+          "callee": "cn",
+          "lineNumber": 107
+        },
+        {
+          "caller": "SheetDescription",
+          "callee": "cn",
+          "lineNumber": 123
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 8,
+        "functionCount": 10,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/sidebar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 721,
+      "nonEmptyLines": 673,
+      "functions": [
+        {
+          "name": "useSidebar",
+          "startLine": 45,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "SidebarProvider",
+          "startLine": 54,
+          "endLine": 148,
+          "params": [
+            "{\n  defaultOpen = true,\n  open: openProp,\n  onOpenChange: setOpenProp,\n  className,\n  style,\n  children,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "Sidebar",
+          "startLine": 150,
+          "endLine": 250,
+          "params": [
+            "{\n  side = \"left\",\n  variant = \"sidebar\",\n  collapsible = \"offcanvas\",\n  className,\n  children,\n  dir,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarTrigger",
+          "startLine": 252,
+          "endLine": 276,
+          "params": [
+            "{\n  className,\n  onClick,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarRail",
+          "startLine": 278,
+          "endLine": 301,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarInset",
+          "startLine": 303,
+          "endLine": 314,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarInput",
+          "startLine": 316,
+          "endLine": 328,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarHeader",
+          "startLine": 330,
+          "endLine": 339,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarFooter",
+          "startLine": 341,
+          "endLine": 350,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarSeparator",
+          "startLine": 352,
+          "endLine": 364,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarContent",
+          "startLine": 366,
+          "endLine": 378,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarGroup",
+          "startLine": 380,
+          "endLine": 389,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarGroupLabel",
+          "startLine": 391,
+          "endLine": 413,
+          "params": [
+            "{\n  className,\n  render,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarGroupAction",
+          "startLine": 415,
+          "endLine": 437,
+          "params": [
+            "{\n  className,\n  render,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarGroupContent",
+          "startLine": 439,
+          "endLine": 451,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenu",
+          "startLine": 453,
+          "endLine": 462,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarMenuItem",
+          "startLine": 464,
+          "endLine": 473,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarMenuButton",
+          "startLine": 497,
+          "endLine": 549,
+          "params": [
+            "{\n  render,\n  isActive = false,\n  variant = \"default\",\n  size = \"default\",\n  tooltip,\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenuAction",
+          "startLine": 551,
+          "endLine": 579,
+          "params": [
+            "{\n  className,\n  render,\n  showOnHover = false,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenuBadge",
+          "startLine": 581,
+          "endLine": 596,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenuSkeleton",
+          "startLine": 598,
+          "endLine": 634,
+          "params": [
+            "{\n  className,\n  showIcon = false,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenuSub",
+          "startLine": 636,
+          "endLine": 648,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "SidebarMenuSubItem",
+          "startLine": 650,
+          "endLine": 662,
+          "params": [
+            "{\n  className,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "SidebarMenuSubButton",
+          "startLine": 664,
+          "endLine": 694,
+          "params": [
+            "{\n  render,\n  size = \"md\",\n  isActive = false,\n  className,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Sidebar",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarContent",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarFooter",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarGroup",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarGroupAction",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarGroupContent",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarGroupLabel",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarHeader",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarInput",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarInset",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenu",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuAction",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuBadge",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuButton",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuItem",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuSkeleton",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuSub",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuSubButton",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarMenuSubItem",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarProvider",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarRail",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarSeparator",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "SidebarTrigger",
+          "line": 696,
+          "isDefault": false
+        },
+        {
+          "name": "useSidebar",
+          "line": 696,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useSidebar",
+          "callee": "React.useContext",
+          "lineNumber": 46
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "useIsMobile",
+          "lineNumber": 67
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useState",
+          "lineNumber": 68
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useState",
+          "lineNumber": 72
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useCallback",
+          "lineNumber": 74
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "value",
+          "lineNumber": 76
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "setOpenProp",
+          "lineNumber": 78
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "_setOpen",
+          "lineNumber": 80
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useCallback",
+          "lineNumber": 90
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "setOpenMobile",
+          "lineNumber": 91
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "setOpen",
+          "lineNumber": 91
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useEffect",
+          "lineNumber": 95
+        },
+        {
+          "caller": "handleKeyDown",
+          "callee": "event.preventDefault",
+          "lineNumber": 101
+        },
+        {
+          "caller": "handleKeyDown",
+          "callee": "toggleSidebar",
+          "lineNumber": 102
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "window.addEventListener",
+          "lineNumber": 106
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "window.removeEventListener",
+          "lineNumber": 107
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "React.useMemo",
+          "lineNumber": 114
+        },
+        {
+          "caller": "SidebarProvider",
+          "callee": "cn",
+          "lineNumber": 138
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "useSidebar",
+          "lineNumber": 163
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "cn",
+          "lineNumber": 169
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "cn",
+          "lineNumber": 218
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "cn",
+          "lineNumber": 230
+        },
+        {
+          "caller": "SidebarTrigger",
+          "callee": "useSidebar",
+          "lineNumber": 257
+        },
+        {
+          "caller": "SidebarTrigger",
+          "callee": "cn",
+          "lineNumber": 265
+        },
+        {
+          "caller": "SidebarTrigger",
+          "callee": "onClick",
+          "lineNumber": 267
+        },
+        {
+          "caller": "SidebarTrigger",
+          "callee": "toggleSidebar",
+          "lineNumber": 268
+        },
+        {
+          "caller": "SidebarRail",
+          "callee": "useSidebar",
+          "lineNumber": 279
+        },
+        {
+          "caller": "SidebarRail",
+          "callee": "cn",
+          "lineNumber": 289
+        },
+        {
+          "caller": "SidebarInset",
+          "callee": "cn",
+          "lineNumber": 307
+        },
+        {
+          "caller": "SidebarInput",
+          "callee": "cn",
+          "lineNumber": 324
+        },
+        {
+          "caller": "SidebarHeader",
+          "callee": "cn",
+          "lineNumber": 335
+        },
+        {
+          "caller": "SidebarFooter",
+          "callee": "cn",
+          "lineNumber": 346
+        },
+        {
+          "caller": "SidebarSeparator",
+          "callee": "cn",
+          "lineNumber": 360
+        },
+        {
+          "caller": "SidebarContent",
+          "callee": "cn",
+          "lineNumber": 371
+        },
+        {
+          "caller": "SidebarGroup",
+          "callee": "cn",
+          "lineNumber": 385
+        },
+        {
+          "caller": "SidebarGroupLabel",
+          "callee": "useRender",
+          "lineNumber": 396
+        },
+        {
+          "caller": "SidebarGroupLabel",
+          "callee": "mergeProps",
+          "lineNumber": 398
+        },
+        {
+          "caller": "SidebarGroupLabel",
+          "callee": "cn",
+          "lineNumber": 400
+        },
+        {
+          "caller": "SidebarGroupAction",
+          "callee": "useRender",
+          "lineNumber": 420
+        },
+        {
+          "caller": "SidebarGroupAction",
+          "callee": "mergeProps",
+          "lineNumber": 422
+        },
+        {
+          "caller": "SidebarGroupAction",
+          "callee": "cn",
+          "lineNumber": 424
+        },
+        {
+          "caller": "SidebarGroupContent",
+          "callee": "cn",
+          "lineNumber": 447
+        },
+        {
+          "caller": "SidebarMenu",
+          "callee": "cn",
+          "lineNumber": 458
+        },
+        {
+          "caller": "SidebarMenuItem",
+          "callee": "cn",
+          "lineNumber": 469
+        },
+        {
+          "caller": "SidebarMenuButton",
+          "callee": "useSidebar",
+          "lineNumber": 510
+        },
+        {
+          "caller": "SidebarMenuButton",
+          "callee": "useRender",
+          "lineNumber": 511
+        },
+        {
+          "caller": "SidebarMenuButton",
+          "callee": "mergeProps",
+          "lineNumber": 513
+        },
+        {
+          "caller": "SidebarMenuButton",
+          "callee": "cn",
+          "lineNumber": 515
+        },
+        {
+          "caller": "SidebarMenuButton",
+          "callee": "sidebarMenuButtonVariants",
+          "lineNumber": 515
+        },
+        {
+          "caller": "SidebarMenuAction",
+          "callee": "useRender",
+          "lineNumber": 560
+        },
+        {
+          "caller": "SidebarMenuAction",
+          "callee": "mergeProps",
+          "lineNumber": 562
+        },
+        {
+          "caller": "SidebarMenuAction",
+          "callee": "cn",
+          "lineNumber": 564
+        },
+        {
+          "caller": "SidebarMenuBadge",
+          "callee": "cn",
+          "lineNumber": 589
+        },
+        {
+          "caller": "SidebarMenuSkeleton",
+          "callee": "React.useState",
+          "lineNumber": 606
+        },
+        {
+          "caller": "SidebarMenuSkeleton",
+          "callee": "Math.floor",
+          "lineNumber": 607
+        },
+        {
+          "caller": "SidebarMenuSkeleton",
+          "callee": "Math.random",
+          "lineNumber": 607
+        },
+        {
+          "caller": "SidebarMenuSkeleton",
+          "callee": "cn",
+          "lineNumber": 614
+        },
+        {
+          "caller": "SidebarMenuSub",
+          "callee": "cn",
+          "lineNumber": 641
+        },
+        {
+          "caller": "SidebarMenuSubItem",
+          "callee": "cn",
+          "lineNumber": 658
+        },
+        {
+          "caller": "SidebarMenuSubButton",
+          "callee": "useRender",
+          "lineNumber": 675
+        },
+        {
+          "caller": "SidebarMenuSubButton",
+          "callee": "mergeProps",
+          "lineNumber": 677
+        },
+        {
+          "caller": "SidebarMenuSubButton",
+          "callee": "cn",
+          "lineNumber": 679
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 24,
+        "functionCount": 24,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/tabs.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 79,
+      "nonEmptyLines": 73,
+      "functions": [
+        {
+          "name": "Tabs",
+          "startLine": 5,
+          "endLine": 21,
+          "params": [
+            "{\n  className,\n  orientation = \"horizontal\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "TabsList",
+          "startLine": 38,
+          "endLine": 51,
+          "params": [
+            "{\n  className,\n  variant = \"default\",\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "TabsTrigger",
+          "startLine": 53,
+          "endLine": 67,
+          "params": [
+            "{ className, ...props }"
+          ]
+        },
+        {
+          "name": "TabsContent",
+          "startLine": 69,
+          "endLine": 77,
+          "params": [
+            "{ className, ...props }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Tabs",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "TabsList",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "TabsTrigger",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "TabsContent",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "tabsListVariants",
+          "line": 79,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Tabs",
+          "callee": "cn",
+          "lineNumber": 14
+        },
+        {
+          "caller": "TabsList",
+          "callee": "cn",
+          "lineNumber": 47
+        },
+        {
+          "caller": "TabsList",
+          "callee": "tabsListVariants",
+          "lineNumber": 47
+        },
+        {
+          "caller": "TabsTrigger",
+          "callee": "cn",
+          "lineNumber": 57
+        },
+        {
+          "caller": "TabsContent",
+          "callee": "cn",
+          "lineNumber": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/components/ui/tooltip.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "TooltipProvider",
+          "startLine": 6,
+          "endLine": 17,
+          "params": [
+            "{\n  delay = 0,\n  ...props\n}"
+          ]
+        },
+        {
+          "name": "Tooltip",
+          "startLine": 19,
+          "endLine": 21,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "TooltipTrigger",
+          "startLine": 23,
+          "endLine": 25,
+          "params": [
+            "{ ...props }"
+          ]
+        },
+        {
+          "name": "TooltipContent",
+          "startLine": 27,
+          "endLine": 63,
+          "params": [
+            "{\n  className,\n  side = \"top\",\n  sideOffset = 4,\n  align = \"center\",\n  alignOffset = 0,\n  children,\n  ...props\n}"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Tooltip",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "TooltipTrigger",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "TooltipContent",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "TooltipProvider",
+          "line": 65,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TooltipContent",
+          "callee": "cn",
+          "lineNumber": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/hooks/use-mobile.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 15,
+      "functions": [
+        {
+          "name": "useIsMobile",
+          "startLine": 5,
+          "endLine": 19,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "useIsMobile",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useIsMobile",
+          "callee": "React.useState",
+          "lineNumber": 6
+        },
+        {
+          "caller": "useIsMobile",
+          "callee": "React.useEffect",
+          "lineNumber": 8
+        },
+        {
+          "caller": "useIsMobile",
+          "callee": "window.matchMedia",
+          "lineNumber": 9
+        },
+        {
+          "caller": "onChange",
+          "callee": "setIsMobile",
+          "lineNumber": 11
+        },
+        {
+          "caller": "useIsMobile",
+          "callee": "mql.addEventListener",
+          "lineNumber": 13
+        },
+        {
+          "caller": "useIsMobile",
+          "callee": "setIsMobile",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useIsMobile",
+          "callee": "mql.removeEventListener",
+          "lineNumber": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/hooks/useWebSocket.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "useWebSocket",
+          "startLine": 10,
+          "endLine": 27,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "useWebSocket",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useWebSocket",
+          "callee": "useAuthStore",
+          "lineNumber": 12
+        },
+        {
+          "caller": "useWebSocket",
+          "callee": "useEffect",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useWebSocket",
+          "callee": "webSocketService.connect",
+          "lineNumber": 17
+        },
+        {
+          "caller": "useWebSocket",
+          "callee": "webSocketService.disconnect",
+          "lineNumber": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/main.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 10,
+      "nonEmptyLines": 9,
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/DashboardPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 44,
+      "nonEmptyLines": 42,
+      "functions": [
+        {
+          "name": "HomePage",
+          "startLine": 19,
+          "endLine": 42,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 13,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/ProfilePage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 61,
+      "nonEmptyLines": 52,
+      "functions": [
+        {
+          "name": "ProfilePage",
+          "startLine": 17,
+          "endLine": 59,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ProfilePage",
+          "callee": "useAuthStore",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ProfilePage",
+          "callee": "useLocation",
+          "lineNumber": 20
+        },
+        {
+          "caller": "ProfilePage",
+          "callee": "useRef",
+          "lineNumber": 21
+        },
+        {
+          "caller": "ProfilePage",
+          "callee": "useEffect",
+          "lineNumber": 23
+        },
+        {
+          "caller": "ProfilePage",
+          "callee": "accountSettingsRef.current?.scrollIntoView",
+          "lineNumber": 25
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/SavingsPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 34,
+      "functions": [
+        {
+          "name": "SavingsPage",
+          "startLine": 9,
+          "endLine": 36,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "SavingsPage",
+          "line": 9,
+          "isDefault": true
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/SigninPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 10,
+      "functions": [
+        {
+          "name": "SigninPage",
+          "startLine": 4,
+          "endLine": 10,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/User/SignupPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 10,
+      "functions": [
+        {
+          "name": "SignupPage",
+          "startLine": 4,
+          "endLine": 10,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 51,
+      "nonEmptyLines": 45,
+      "functions": [
+        {
+          "name": "OAuth2CallbackPage",
+          "startLine": 7,
+          "endLine": 49,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "useSearchParams",
+          "lineNumber": 8
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "useNavigate",
+          "lineNumber": 9
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "useAuthStore",
+          "lineNumber": 10
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "useRef",
+          "lineNumber": 11
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "useEffect",
+          "lineNumber": 13
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "searchParams.get",
+          "lineNumber": 17
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "searchParams.get",
+          "lineNumber": 18
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "toast.error",
+          "lineNumber": 21
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "navigate",
+          "lineNumber": 22
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "toast.error",
+          "lineNumber": 26
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "navigate",
+          "lineNumber": 27
+        },
+        {
+          "caller": "processLogin",
+          "callee": "loginWithGoogle",
+          "lineNumber": 33
+        },
+        {
+          "caller": "processLogin",
+          "callee": "navigate",
+          "lineNumber": 34
+        },
+        {
+          "caller": "processLogin",
+          "callee": "navigate",
+          "lineNumber": 36
+        },
+        {
+          "caller": "OAuth2CallbackPage",
+          "callee": "processLogin",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/stores/useAnalyticsStore.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 50,
+      "nonEmptyLines": 49,
+      "exports": [
+        {
+          "name": "useAnalyticsStore",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "Frontend/src/stores/useAuthStore.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 199,
+      "nonEmptyLines": 183,
+      "exports": [
+        {
+          "name": "useAuthStore",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

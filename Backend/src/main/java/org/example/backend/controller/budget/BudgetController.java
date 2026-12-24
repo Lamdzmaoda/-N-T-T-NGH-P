@@ -54,6 +54,13 @@ public class BudgetController {
         return ApiResponse.<String>builder()
                 .build();
     }
+    @GetMapping("/trash")
+    @Operation(summary = "Lấy danh sách ngân sách trong thùng rác")
+    public ApiResponse<List<BudgetProgressResponse>> getTrashBudgets() {
+        return ApiResponse.<List<BudgetProgressResponse>>builder()
+                .result(budgetService.getTrashBudgets())
+                .build();
+    }
     @PutMapping("/trash/{id}/restore")
     @Operation(summary = "Khôi phục ngân sách từ thùng rác")
     public ApiResponse<Void> restoreBudget(@PathVariable String id) {

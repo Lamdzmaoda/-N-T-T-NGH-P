@@ -1,0 +1,515 @@
+{
+ "Frontend/src/components/admin/content/UserTable.tsx": [
+  {
+   "path": "Frontend/src/components/ui/button.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Button",
+    "buttonVariants"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/card.tsx",
+   "batchIndex": 9,
+   "symbols": [
+    "Card",
+    "CardHeader",
+    "CardFooter",
+    "CardTitle",
+    "CardAction",
+    "CardDescription",
+    "CardContent"
+   ]
+  }
+ ],
+ "Frontend/src/components/admin/dialog/UserDetailDialog.tsx": [
+  {
+   "path": "Frontend/src/components/ui/button.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Button",
+    "buttonVariants"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/dialog.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Dialog",
+    "DialogClose",
+    "DialogContent",
+    "DialogDescription",
+    "DialogFooter",
+    "DialogHeader",
+    "DialogOverlay",
+    "DialogPortal",
+    "DialogTitle",
+    "DialogTrigger"
+   ]
+  }
+ ],
+ "Frontend/src/components/admin/sidebar/UserFilterBar.tsx": [
+  {
+   "path": "Frontend/src/components/ui/button.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Button",
+    "buttonVariants"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/card.tsx",
+   "batchIndex": 9,
+   "symbols": [
+    "Card",
+    "CardHeader",
+    "CardFooter",
+    "CardTitle",
+    "CardAction",
+    "CardDescription",
+    "CardContent"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/input.tsx",
+   "batchIndex": 8,
+   "symbols": [
+    "Input"
+   ]
+  }
+ ],
+ "Frontend/src/components/budget/content/BudgetCard.tsx": [
+  {
+   "path": "Frontend/src/components/admin/content/CategoryTable.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "renderCategoryIcon",
+    "CategoryTable"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/dropdown-menu.tsx",
+   "batchIndex": 9,
+   "symbols": [
+    "DropdownMenu",
+    "DropdownMenuPortal",
+    "DropdownMenuTrigger",
+    "DropdownMenuContent",
+    "DropdownMenuGroup",
+    "DropdownMenuLabel",
+    "DropdownMenuItem",
+    "DropdownMenuCheckboxItem",
+    "DropdownMenuRadioGroup",
+    "DropdownMenuRadioItem",
+    "DropdownMenuSeparator",
+    "DropdownMenuShortcut",
+    "DropdownMenuSub",
+    "DropdownMenuSubTrigger",
+    "DropdownMenuSubContent"
+   ]
+  }
+ ],
+ "Frontend/src/components/budget/dialog/BudgetManageDialog.tsx": [
+  {
+   "path": "Frontend/src/components/ui/button.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Button",
+    "buttonVariants"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/dialog.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Dialog",
+    "DialogClose",
+    "DialogContent",
+    "DialogDescription",
+    "DialogFooter",
+    "DialogHeader",
+    "DialogOverlay",
+    "DialogPortal",
+    "DialogTitle",
+    "DialogTrigger"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/money-input.tsx",
+   "batchIndex": 8,
+   "symbols": [
+    "MoneyInput"
+   ]
+  },
+  {
+   "path": "Frontend/src/lib/errorHandler.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "getErrorMessage"
+   ]
+  }
+ ],
+ "Frontend/src/components/layout/NotificationDropdown.tsx": [
+  {
+   "path": "Frontend/src/components/layout/DashboardHeader.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/components/ui/badge.tsx": [
+  {
+   "path": "Frontend/src/components/admin/content/CategoryTable.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "renderCategoryIcon",
+    "CategoryTable"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/admin/layout/AdminLayout.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/sidebar/sidebarProjectMenu.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/components/ui/table.tsx": [
+  {
+   "path": "Frontend/src/components/admin/content/CategoryTable.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "renderCategoryIcon",
+    "CategoryTable"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/transaction/content/TransactionTable.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "TransactionTable"
+   ]
+  }
+ ],
+ "Frontend/src/lib/axios.ts": [
+  {
+   "path": "Frontend/src/stores/useAuthStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAuthStore"
+   ]
+  },
+  {
+   "path": "Frontend/src/pages/User/DashboardPage.tsx",
+   "batchIndex": 9,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/services/categoryService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "categoryService"
+   ]
+  },
+  {
+   "path": "Frontend/src/services/savingsService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "savingsService"
+   ]
+  },
+  {
+   "path": "Frontend/src/services/walletService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "walletService"
+   ]
+  }
+ ],
+ "Frontend/src/pages/Admin/AdminUserListPage.tsx": [
+  {
+   "path": "Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/App.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/pages/User/BudgetsPage.tsx": [
+  {
+   "path": "Frontend/src/components/app-sidebar.tsx",
+   "batchIndex": 6,
+   "symbols": [
+    "AppSidebar"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "BudgetCreateDialog"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/layout/DashboardHeader.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/ui/button.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "Button",
+    "buttonVariants"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/ui/sidebar.tsx",
+   "batchIndex": 9,
+   "symbols": [
+    "Sidebar",
+    "SidebarContent",
+    "SidebarFooter",
+    "SidebarGroup",
+    "SidebarGroupAction",
+    "SidebarGroupContent",
+    "SidebarGroupLabel",
+    "SidebarHeader",
+    "SidebarInput",
+    "SidebarInset",
+    "SidebarMenu",
+    "SidebarMenuAction",
+    "SidebarMenuBadge",
+    "SidebarMenuButton",
+    "SidebarMenuItem",
+    "SidebarMenuSkeleton",
+    "SidebarMenuSub",
+    "SidebarMenuSubButton",
+    "SidebarMenuSubItem",
+    "SidebarProvider",
+    "SidebarRail",
+    "SidebarSeparator",
+    "SidebarTrigger",
+    "useSidebar"
+   ]
+  },
+  {
+   "path": "Frontend/src/lib/errorHandler.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "getErrorMessage"
+   ]
+  },
+  {
+   "path": "Frontend/src/App.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/services/WebSocketService.ts": [
+  {
+   "path": "Frontend/src/hooks/useWebSocket.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useWebSocket"
+   ]
+  }
+ ],
+ "Frontend/src/services/adminService.ts": [
+  {
+   "path": "Frontend/src/components/admin/dialog/UserCreateDialog.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/services/analyticsService.ts": [
+  {
+   "path": "Frontend/src/stores/useAnalyticsStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAnalyticsStore"
+   ]
+  }
+ ],
+ "Frontend/src/services/authService.ts": [
+  {
+   "path": "Frontend/src/components/profile/ChangePasswordForm.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/stores/useAuthStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAuthStore"
+   ]
+  }
+ ],
+ "Frontend/src/services/debtService.ts": [
+  {
+   "path": "Frontend/src/components/savings/DebtLedger.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "DebtLedger"
+   ]
+  }
+ ],
+ "Frontend/src/services/transactionService.ts": [
+  {
+   "path": "Frontend/src/types/transaction.ts",
+   "batchIndex": 8,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/transaction/dialog/AddTransactionModal.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/components/transaction/dialog/TransactionEditDialog.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "TransactionEditDialog"
+   ]
+  },
+  {
+   "path": "Frontend/src/stores/useTransactionStore.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "useTransactionStore"
+   ]
+  }
+ ],
+ "Frontend/src/stores/useBudgetStore.ts": [
+  {
+   "path": "Frontend/src/lib/errorHandler.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "getErrorMessage"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/budget/dialog/BudgetCreateDialog.tsx",
+   "batchIndex": 7,
+   "symbols": [
+    "BudgetCreateDialog"
+   ]
+  },
+  {
+   "path": "Frontend/src/components/dashboard/BudgetProgress.tsx",
+   "batchIndex": 6,
+   "symbols": []
+  }
+ ],
+ "Frontend/src/types/User.ts": [
+  {
+   "path": "Frontend/src/components/admin/dialog/UserEditDialog.tsx",
+   "batchIndex": 7,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/stores/useAuthStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAuthStore"
+   ]
+  }
+ ],
+ "Frontend/src/types/api.ts": [
+  {
+   "path": "Frontend/src/lib/errorHandler.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "getErrorMessage"
+   ]
+  },
+  {
+   "path": "Frontend/src/services/categoryService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "categoryService"
+   ]
+  },
+  {
+   "path": "Frontend/src/services/savingsService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "savingsService"
+   ]
+  },
+  {
+   "path": "Frontend/src/services/walletService.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "walletService"
+   ]
+  }
+ ],
+ "Frontend/src/types/store.ts": [
+  {
+   "path": "Frontend/src/types/category.ts",
+   "batchIndex": 8,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/types/transaction.ts",
+   "batchIndex": 8,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/types/wallet.ts",
+   "batchIndex": 8,
+   "symbols": []
+  },
+  {
+   "path": "Frontend/src/stores/useAnalyticsStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAnalyticsStore"
+   ]
+  },
+  {
+   "path": "Frontend/src/stores/useAuthStore.ts",
+   "batchIndex": 9,
+   "symbols": [
+    "useAuthStore"
+   ]
+  },
+  {
+   "path": "Frontend/src/stores/useCategoryStore.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "useCategoryStore"
+   ]
+  },
+  {
+   "path": "Frontend/src/stores/useTransactionStore.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "useTransactionStore"
+   ]
+  },
+  {
+   "path": "Frontend/src/stores/useWalletStore.ts",
+   "batchIndex": 8,
+   "symbols": [
+    "useWalletStore"
+   ]
+  }
+ ]
+}

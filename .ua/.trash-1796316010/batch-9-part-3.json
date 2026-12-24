@@ -1,0 +1,423 @@
+{
+  "nodes": [
+    {
+      "id": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "type": "file",
+      "name": "ProfilePage.tsx",
+      "filePath": "Frontend/src/pages/User/ProfilePage.tsx",
+      "summary": "Trang hồ sơ cá nhân: bố cục hai cột gồm thẻ avatar và form thông tin/đổi mật khẩu, tự cuộn tới #account-settings và ẩn đổi mật khẩu với tài khoản Google.",
+      "tags": [
+        "page",
+        "profile",
+        "form",
+        "account"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "type": "file",
+      "name": "SavingsPage.tsx",
+      "filePath": "Frontend/src/pages/User/SavingsPage.tsx",
+      "summary": "Trang \"Tiết kiệm & Sổ nợ\" dùng Tabs để chuyển giữa mục tiêu tiết kiệm (SavingGoals) và sổ nợ (DebtLedger).",
+      "tags": [
+        "page",
+        "savings",
+        "debt",
+        "tabs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/pages/User/SigninPage.tsx",
+      "type": "file",
+      "name": "SigninPage.tsx",
+      "filePath": "Frontend/src/pages/User/SigninPage.tsx",
+      "summary": "Trang đăng nhập, đặt SigninForm bên trong khung bố cục AuthShell.",
+      "tags": [
+        "page",
+        "auth",
+        "signin"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/pages/User/SignupPage.tsx",
+      "type": "file",
+      "name": "SignupPage.tsx",
+      "filePath": "Frontend/src/pages/User/SignupPage.tsx",
+      "summary": "Trang đăng ký, đặt SignupForm bên trong khung bố cục AuthShell.",
+      "tags": [
+        "page",
+        "auth",
+        "signup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "type": "file",
+      "name": "OAuth2CallbackPage.tsx",
+      "filePath": "Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "summary": "Trang xử lý callback OAuth2 Google: đọc code/error từ query, gọi loginWithGoogle đúng một lần rồi điều hướng về dashboard hoặc trang đăng nhập, hiển thị spinner trong lúc chờ.",
+      "tags": [
+        "page",
+        "auth",
+        "oauth2",
+        "callback"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Dùng useRef làm cờ chống gọi hai lần để an toàn với StrictMode của React 19."
+    },
+    {
+      "id": "file:Frontend/src/stores/useAnalyticsStore.ts",
+      "type": "file",
+      "name": "useAnalyticsStore.ts",
+      "filePath": "Frontend/src/stores/useAnalyticsStore.ts",
+      "summary": "Zustand store tải dữ liệu thống kê dashboard: tóm tắt tài chính theo tháng/năm, dòng tiền theo năm và cơ cấu chi tiêu, kèm cờ loading riêng cho từng phần.",
+      "tags": [
+        "store",
+        "zustand",
+        "analytics",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "file",
+      "name": "useAuthStore.ts",
+      "filePath": "Frontend/src/stores/useAuthStore.ts",
+      "summary": "Zustand store quản lý xác thực: token, người dùng, đăng ký/đăng nhập/đăng xuất, refresh token, đăng nhập Google, xác thực OTP, cập nhật hồ sơ và upload avatar.",
+      "tags": [
+        "store",
+        "zustand",
+        "auth",
+        "state-management"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Gọi authService và hiển thị phản hồi bằng toast sonner, đồng thời ném lại lỗi để form phía gọi xử lý."
+    },
+    {
+      "id": "function:Frontend/src/pages/User/ProfilePage.tsx:ProfilePage",
+      "type": "function",
+      "name": "ProfilePage",
+      "filePath": "Frontend/src/pages/User/ProfilePage.tsx",
+      "lineRange": [
+        17,
+        59
+      ],
+      "summary": "Component trang hồ sơ: đọc user từ store, cuộn tới #account-settings khi hash khớp, render ProfileAvatarCard, ProfileInfoForm và ChangePasswordForm (ẩn với tài khoản Google).",
+      "tags": [
+        "component",
+        "page",
+        "profile",
+        "form"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/SavingsPage.tsx:SavingsPage",
+      "type": "function",
+      "name": "SavingsPage",
+      "filePath": "Frontend/src/pages/User/SavingsPage.tsx",
+      "lineRange": [
+        9,
+        36
+      ],
+      "summary": "Component trang Tiết kiệm và Sổ nợ, dùng Tabs để chuyển giữa SavingGoals và DebtLedger.",
+      "tags": [
+        "component",
+        "page",
+        "savings",
+        "tabs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/SigninPage.tsx:SigninPage",
+      "type": "function",
+      "name": "SigninPage",
+      "filePath": "Frontend/src/pages/User/SigninPage.tsx",
+      "lineRange": [
+        4,
+        10
+      ],
+      "summary": "Component trang đăng nhập, bọc SigninForm trong AuthShell.",
+      "tags": [
+        "component",
+        "page",
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/pages/User/SignupPage.tsx:SignupPage",
+      "type": "function",
+      "name": "SignupPage",
+      "filePath": "Frontend/src/pages/User/SignupPage.tsx",
+      "lineRange": [
+        4,
+        10
+      ],
+      "summary": "Component trang đăng ký, bọc SignupForm trong AuthShell.",
+      "tags": [
+        "component",
+        "page",
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:Frontend/src/pages/auth/OAuth2CallbackPage.tsx:OAuth2CallbackPage",
+      "type": "function",
+      "name": "OAuth2CallbackPage",
+      "filePath": "Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "lineRange": [
+        7,
+        49
+      ],
+      "summary": "Component xử lý callback OAuth2: dùng ref chống gọi hai lần, đọc code/error, gọi loginWithGoogle rồi điều hướng về / hoặc /signin, hiển thị spinner trong lúc xác thực.",
+      "tags": [
+        "component",
+        "page",
+        "oauth2",
+        "auth"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "function:Frontend/src/pages/User/ProfilePage.tsx:ProfilePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "function:Frontend/src/pages/User/ProfilePage.tsx:ProfilePage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "function:Frontend/src/pages/User/SavingsPage.tsx:SavingsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "function:Frontend/src/pages/User/SavingsPage.tsx:SavingsPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SigninPage.tsx",
+      "target": "function:Frontend/src/pages/User/SigninPage.tsx:SigninPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SigninPage.tsx",
+      "target": "function:Frontend/src/pages/User/SigninPage.tsx:SigninPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SignupPage.tsx",
+      "target": "function:Frontend/src/pages/User/SignupPage.tsx:SignupPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SignupPage.tsx",
+      "target": "function:Frontend/src/pages/User/SignupPage.tsx:SignupPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "target": "function:Frontend/src/pages/auth/OAuth2CallbackPage.tsx:OAuth2CallbackPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "target": "function:Frontend/src/pages/auth/OAuth2CallbackPage.tsx:OAuth2CallbackPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/app-sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/profile/ChangePasswordForm.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/profile/ProfileAvatarCard.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/profile/ProfileInfoForm.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/ProfilePage.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/app-sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/layout/DashboardHeader.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/savings/DebtLedger.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/savings/SavingGoals.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/ui/sidebar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SavingsPage.tsx",
+      "target": "file:Frontend/src/components/ui/tabs.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SigninPage.tsx",
+      "target": "file:Frontend/src/components/auth/signin-form.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/User/SignupPage.tsx",
+      "target": "file:Frontend/src/components/auth/signup-form.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/pages/auth/OAuth2CallbackPage.tsx",
+      "target": "file:Frontend/src/stores/useAuthStore.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAnalyticsStore.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAnalyticsStore.ts",
+      "target": "file:Frontend/src/services/analyticsService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAnalyticsStore.ts",
+      "target": "file:Frontend/src/types/store.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAuthStore.ts",
+      "target": "file:Frontend/src/lib/errorHandler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAuthStore.ts",
+      "target": "file:Frontend/src/services/authService.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAuthStore.ts",
+      "target": "file:Frontend/src/types/User.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:Frontend/src/stores/useAuthStore.ts",
+      "target": "file:Frontend/src/types/store.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

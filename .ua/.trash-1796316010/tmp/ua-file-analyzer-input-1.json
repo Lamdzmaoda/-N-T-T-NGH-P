@@ -1,0 +1,330 @@
+{
+ "projectRoot": "F:/DOANTOTNGHIEP",
+ "batchFiles": [
+  {
+   "path": "Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java",
+   "language": "java",
+   "sizeLines": 71,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/config/WebSocketAuthInterceptor.java",
+   "language": "java",
+   "sizeLines": 66,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/configuration/ApplicationInitConfig.java",
+   "language": "java",
+   "sizeLines": 91,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/configuration/CustomJwtDecoder.java",
+   "language": "java",
+   "sizeLines": 54,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/constrant/CategoryDefault.java",
+   "language": "java",
+   "sizeLines": 40,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "language": "java",
+   "sizeLines": 8,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/ai/AiController.java",
+   "language": "java",
+   "sizeLines": 80,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/auth/AuthenticationController.java",
+   "language": "java",
+   "sizeLines": 157,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/auth/UserController.java",
+   "language": "java",
+   "sizeLines": 112,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/budget/BudgetController.java",
+   "language": "java",
+   "sizeLines": 72,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/categories/CategoryController.java",
+   "language": "java",
+   "sizeLines": 112,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/notification/NotificationController.java",
+   "language": "java",
+   "sizeLines": 52,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/controller/upload/UploadController.java",
+   "language": "java",
+   "sizeLines": 38,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java",
+   "language": "java",
+   "sizeLines": 16,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/AuthenticationRequest.java",
+   "language": "java",
+   "sizeLines": 14,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java",
+   "language": "java",
+   "sizeLines": 20,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/IntrospectRequest.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/LogoutRequest.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/RefreshRequest.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "language": "java",
+   "sizeLines": 32,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "language": "java",
+   "sizeLines": 27,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java",
+   "language": "java",
+   "sizeLines": 28,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "language": "java",
+   "sizeLines": 16,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/AiChatResponse.java",
+   "language": "java",
+   "sizeLines": 17,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/AiMessageItem.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java",
+   "language": "java",
+   "sizeLines": 20,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/ai/ReceiptScanResponse.java",
+   "language": "java",
+   "sizeLines": 18,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "language": "java",
+   "sizeLines": 15,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java",
+   "language": "java",
+   "sizeLines": 13,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "language": "java",
+   "sizeLines": 33,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleTokenResponse.java",
+   "language": "java",
+   "sizeLines": 22,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleUserInfoResponse.java",
+   "language": "java",
+   "sizeLines": 22,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java",
+   "language": "java",
+   "sizeLines": 24,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "language": "java",
+   "sizeLines": 12,
+   "fileCategory": "code"
+  },
+  {
+   "path": "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java",
+   "language": "java",
+   "sizeLines": 15,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "Backend/src/main/java/org/example/backend/client/GoogleIdentityClient.java": [
+   "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleTokenResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleUserInfoResponse.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/exception/ErrorCode.java"
+  ],
+  "Backend/src/main/java/org/example/backend/config/WebSocketAuthInterceptor.java": [
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/configuration/ApplicationInitConfig.java": [
+   "Backend/src/main/java/org/example/backend/constrant/CategoryDefault.java",
+   "Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java",
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/RoleRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/auth/UserRepository.java",
+   "Backend/src/main/java/org/example/backend/repository/categories/CategoryRepository.java"
+  ],
+  "Backend/src/main/java/org/example/backend/configuration/CustomJwtDecoder.java": [
+   "Backend/src/main/java/org/example/backend/dto/request/auth/IntrospectRequest.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/constrant/CategoryDefault.java": [
+   "Backend/src/main/java/org/example/backend/entity/Category.java",
+   "Backend/src/main/java/org/example/backend/enums/CategoryType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/constrant/PredefinedRole.java": [],
+  "Backend/src/main/java/org/example/backend/controller/ai/AiController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/ai/AiChatResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/ai/AiMessageItem.java",
+   "Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/ai/ReceiptScanResponse.java",
+   "Backend/src/main/java/org/example/backend/service/ai/AiService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/auth/AuthenticationController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/AuthenticationRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/IntrospectRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/LogoutRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/RefreshRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java",
+   "Backend/src/main/java/org/example/backend/exception/AppException.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/auth/UserController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java",
+   "Backend/src/main/java/org/example/backend/service/auth/UserService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/budget/BudgetController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java",
+   "Backend/src/main/java/org/example/backend/service/budget/BudgetService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/categories/CategoryController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/request/wallet/WalletUpdateRequest.java",
+   "Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/wallet/WalletResponse.java",
+   "Backend/src/main/java/org/example/backend/service/categories/CategoryService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/notification/NotificationController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java",
+   "Backend/src/main/java/org/example/backend/service/notification/NotificationService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/controller/upload/UploadController.java": [
+   "Backend/src/main/java/org/example/backend/dto/ApiResponse.java",
+   "Backend/src/main/java/org/example/backend/dto/response/upload/UploadResponse.java",
+   "Backend/src/main/java/org/example/backend/entity/User/User.java",
+   "Backend/src/main/java/org/example/backend/service/auth/AuthenticationService.java",
+   "Backend/src/main/java/org/example/backend/service/upload/CloudinaryService.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/ai/AiChatRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/AuthenticationRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/ChangePasswordRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/IntrospectRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/LogoutRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/RefreshRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/UserRequest.java": [
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java",
+   "Backend/src/main/java/org/example/backend/validator/DobConstraint.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/auth/UserUpdateRequest.java": [
+   "Backend/src/main/java/org/example/backend/validator/DobConstraint.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/request/budget/BudgetRequest.java": [],
+  "Backend/src/main/java/org/example/backend/dto/request/categories/CategoryRequest.java": [
+   "Backend/src/main/java/org/example/backend/enums/CategoryType.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/ai/AiChatResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/ai/AiMessageItem.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/ai/AiQuotaResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/ai/ReceiptScanResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/auth/AuthenticationResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/auth/IntrospectResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/auth/UserResponse.java": [
+   "Backend/src/main/java/org/example/backend/entity/RBAC/Role.java"
+  ],
+  "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleTokenResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/auth/outbound/GoogleTokenResponse/GoogleUserInfoResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/budget/BudgetProgressResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/categories/CategoryResponse.java": [],
+  "Backend/src/main/java/org/example/backend/dto/response/notification/NotificationListResponse.java": []
+ }
+}

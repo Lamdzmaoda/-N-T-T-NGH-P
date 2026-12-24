@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/deploy.yml",
+      "type": "pipeline",
+      "name": "deploy.yml",
+      "filePath": ".github/workflows/deploy.yml",
+      "summary": "GitHub Actions workflow tự động triển khai ứng dụng lên server: kích hoạt khi có push vào nhánh main, SSH vào máy chủ bằng appleboy/ssh-action rồi chạy script update.sh để kéo và cập nhật mã nguồn mới.",
+      "tags": ["ci-cd", "deployment", "github-actions", "ssh", "triển-khai"],
+      "complexity": "simple",
+      "languageNotes": "Thông tin xác thực (SSH_HOST, SSH_USERNAME, SSH_KEY) được đọc từ GitHub Secrets thay vì hard-code trong repo; bước deploy dùng action bên thứ ba appleboy/ssh-action@master nên toàn bộ logic triển khai thực tế nằm ở file update.sh trên server, không có trong kho mã nguồn."
+    }
+  ],
+  "edges": []
+}

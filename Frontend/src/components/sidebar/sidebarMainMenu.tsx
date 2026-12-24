@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { House, Wallet, ArrowLeftRight, LayoutGrid, MessageSquare } from "lucide-react";
+import { House, Wallet, ArrowLeftRight, LayoutGrid } from "lucide-react";
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 
 const items = [
@@ -7,7 +7,6 @@ const items = [
   { title: "Ví của tôi", url: "/wallets", icon: Wallet },
   { title: "Giao dịch", url: "/transactions", icon: ArrowLeftRight },
   { title: "Danh mục", url: "/categories", icon: LayoutGrid },
-  { title: "Liên hệ & góp ý", url: "/contact", icon: MessageSquare },
 ];
 
 export default function SidebarMainMenu() {

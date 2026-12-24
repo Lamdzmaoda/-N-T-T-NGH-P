@@ -1,0 +1,23 @@
+{
+  "projectRoot": "F:/DOANTOTNGHIEP",
+  "batchFiles": [
+    {"path": "Frontend/.oxlintrc.json", "language": "json", "sizeLines": 8, "fileCategory": "config"},
+    {"path": "Frontend/README.md", "language": "markdown", "sizeLines": 32, "fileCategory": "docs"},
+    {"path": "Frontend/components.json", "language": "json", "sizeLines": 25, "fileCategory": "config"},
+    {"path": "Frontend/index.html", "language": "html", "sizeLines": 13, "fileCategory": "markup"},
+    {"path": "Frontend/package.json", "language": "json", "sizeLines": 50, "fileCategory": "config"},
+    {"path": "Frontend/tsconfig.app.json", "language": "json", "sizeLines": 33, "fileCategory": "config"},
+    {"path": "Frontend/tsconfig.json", "language": "json", "sizeLines": 13, "fileCategory": "config"},
+    {"path": "Frontend/tsconfig.node.json", "language": "json", "sizeLines": 23, "fileCategory": "config"}
+  ],
+  "batchImportData": {
+    "Frontend/.oxlintrc.json": [],
+    "Frontend/README.md": [],
+    "Frontend/components.json": [],
+    "Frontend/index.html": [],
+    "Frontend/package.json": [],
+    "Frontend/tsconfig.app.json": [],
+    "Frontend/tsconfig.json": [],
+    "Frontend/tsconfig.node.json": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "projectRoot": "F:/DOANTOTNGHIEP",
+  "batchFiles": [
+    {"path": ".github/workflows/deploy.yml", "language": "yaml", "sizeLines": 20, "fileCategory": "infra"}
+  ],
+  "batchImportData": {
+    ".github/workflows/deploy.yml": []
+  }
+}
