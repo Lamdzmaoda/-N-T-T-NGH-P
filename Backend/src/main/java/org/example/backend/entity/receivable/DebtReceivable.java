@@ -52,6 +52,9 @@ public class DebtReceivable {
     @Builder.Default
     ReceivableStatus status = ReceivableStatus.ACTIVE;
 
+    @Column(name = "lent_date")
+    LocalDate lentDate;
+
     @Column(name = "due_date")
     LocalDate dueDate;
 

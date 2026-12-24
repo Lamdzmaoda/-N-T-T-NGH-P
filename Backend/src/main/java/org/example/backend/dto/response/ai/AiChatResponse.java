@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -16,6 +17,7 @@ public class AiChatResponse {
     String sessionTitle;
     String reply;
     TransactionDraftDto draft;
+    List<TransactionDraftDto> drafts;
     LocalDateTime timestamp;
     Boolean truncated;
 }

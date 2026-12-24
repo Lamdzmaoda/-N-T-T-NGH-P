@@ -233,7 +233,7 @@ export interface AiState {
   deleteSession: (sessionId: string) => Promise<void>;
   sendMessageStream: (text: string) => Promise<void>;
   scanReceipt: (file: File) => Promise<boolean>;
-  dismissDraft: (index: number) => void;
+  dismissDraft: (index: number, draftSubIndex?: number) => void;
   abortStream: () => void;
 }
 export interface GroupState {

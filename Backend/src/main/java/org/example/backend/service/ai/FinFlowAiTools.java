@@ -266,6 +266,7 @@ public class FinFlowAiTools {
             @ToolParam(description = "Tên ví thanh toán (ví dụ: Tiền mặt, Vietcombank). Nếu người dùng không nói rõ ví nào thì để trống hoặc chọn ví đầu tiên") String walletName,
             @ToolParam(description = "Tên danh mục phù hợp nhất (ví dụ: Ăn uống, Di chuyển, Tiền lương)") String categoryName,
             @ToolParam(description = "Ghi chú ngắn gọn cho giao dịch") String note,
+            @ToolParam(description = "Thời gian giao dịch do người dùng nêu theo định dạng ISO 'yyyy-MM-ddTHH:mm:ss' (hoặc 'yyyy-MM-dd' nếu không rõ giờ). Để trống nếu người dùng không nhắc đến thời gian cụ thể.", required = false) String transactionDate,
             ToolContext toolContext
     ) {
         String userId = getUserId(toolContext);
@@ -311,6 +312,7 @@ public class FinFlowAiTools {
                     targetWallet.getName(), formatVnd(targetWallet.getBalance()), formatVnd(amount));
         }
 
+        LocalDateTime resolvedDate = parseDraftDateTime(transactionDate);
         TransactionDraftDto draft = TransactionDraftDto.builder()
                 .type(normalizedType)
                 .amount(amount)
@@ -319,7 +321,7 @@ public class FinFlowAiTools {
                 .categoryId(targetCategory.getId())
                 .categoryName(targetCategory.getName())
                 .note(note != null && !note.isBlank() ? note.trim() : targetCategory.getName())
-                .transactionDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")))
+                .transactionDate(resolvedDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")))
                 .sufficientBalance(sufficientBalance)
                 .warningMessage(warningMessage)
                 .build();
@@ -328,16 +330,46 @@ public class FinFlowAiTools {
         if (holderObj instanceof AtomicReference<?> ref) {
             ((AtomicReference<TransactionDraftDto>) ref).set(draft);
         }
+        Object draftsHolderObj = toolContext.getContext().get("draftsHolder");
+        if (draftsHolderObj instanceof List<?> list) {
+            ((List<TransactionDraftDto>) list).add(draft);
+        }
 
         return String.format(
-                "Đã chuẩn bị thẻ xem trước giao dịch (chưa lưu vào DB):\n- Loại: %s\n- Số tiền: %s\n- Ví: %s\n- Danh mục: %s\n- Ghi chú: %s%s\nHãy mời người dùng kiểm tra lại và bấm nút 'Xác nhận lưu' bên dưới.",
+                "Đã chuẩn bị thẻ xem trước giao dịch (chưa lưu vào DB):\n- Loại: %s\n- Số tiền: %s\n- Ví: %s\n- Danh mục: %s\n- Thời gian: %s\n- Ghi chú: %s%s\nHãy mời người dùng kiểm tra lại và bấm nút 'Xác nhận lưu' bên dưới.",
                 "EXPENSE".equals(normalizedType) ? "Chi tiêu" : "Thu nhập",
                 formatVnd(amount),
                 targetWallet.getName(),
                 targetCategory.getName(),
+                resolvedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")),
                 draft.getNote(),
                 warningMessage != null ? "\n- " + warningMessage : ""
         );
+    }
+
+    private LocalDateTime parseDraftDateTime(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return LocalDateTime.now();
+        }
+        String trimmed = raw.trim();
+        DateTimeFormatter[] dateTimeFormatters = {
+                DateTimeFormatter.ISO_LOCAL_DATE_TIME,
+                DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"),
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+        };
+        for (DateTimeFormatter fmt : dateTimeFormatters) {
+            try {
+                return LocalDateTime.parse(trimmed, fmt);
+            } catch (DateTimeParseException ignored) {
+                // Thử định dạng tiếp theo
+            }
+        }
+        try {
+            return LocalDate.parse(trimmed, DateTimeFormatter.ISO_LOCAL_DATE).atTime(LocalTime.now().withSecond(0).withNano(0));
+        } catch (DateTimeParseException ignored) {
+            return LocalDateTime.now();
+        }
     }
 
     @Tool(description = "Tra cứu kiến thức quản lý tài chính cá nhân (quy tắc 50/30/20, quỹ khẩn cấp, chiến lược trả nợ) hoặc hướng dẫn sử dụng các tính năng của ứng dụng FinFlow từ Vector Database Qdrant")

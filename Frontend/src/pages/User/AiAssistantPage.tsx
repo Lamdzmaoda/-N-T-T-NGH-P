@@ -76,12 +76,21 @@ export default function AiAssistantPage() {
   const [sessionSheetOpen, setSessionSheetOpen] = useState(false);
   const [panel, setPanel] = useState<"scan" | "draft" | "quota" | null>(null);
   const compact = useIsMobile(1024);
-  const draftIndex = messages.findLastIndex(message => Boolean(message.draft));
-  const draft = messages[draftIndex]?.draft;
+  const draftIndex = messages.findLastIndex(
+    (message) => Boolean(message.drafts && message.drafts.length > 0) || Boolean(message.draft)
+  );
+  const draftMessage = draftIndex >= 0 ? messages[draftIndex] : undefined;
+  const drafts = draftMessage?.drafts?.length
+    ? draftMessage.drafts
+    : draftMessage?.draft
+      ? [draftMessage.draft]
+      : [];
   const usage = quota?.dailyTokenUsagePercent;
-  const closeDraft = () => {
-    dismissDraft(draftIndex);
-    setPanel(null);
+  const closeDraft = (subIndex?: number) => {
+    dismissDraft(draftIndex, subIndex);
+    if (subIndex === undefined || drafts.length <= 1) {
+      setPanel(null);
+    }
   };
 
   return (
@@ -138,12 +147,32 @@ export default function AiAssistantPage() {
                 onScanReceipt={scanReceipt}
               />
 
-              {draft ? (
-                <TransactionDraftCard
-                  key={draftIndex}
-                  draft={draft}
-                  onDismiss={closeDraft}
-                />
+              {drafts.length > 0 ? (
+                <div className="flex flex-col gap-3">
+                  {drafts.length > 1 && (
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        {drafts.length} bản nháp giao dịch
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                        onClick={() => closeDraft()}
+                      >
+                        Bỏ qua tất cả
+                      </Button>
+                    </div>
+                  )}
+                  {drafts.map((item, subIdx) => (
+                    <TransactionDraftCard
+                      key={`${draftIndex}-${subIdx}-${item.categoryId ?? ""}-${item.amount}`}
+                      draft={item}
+                      onDismiss={() => closeDraft(subIdx)}
+                    />
+                  ))}
+                </div>
               ) : (
                 <Card className="rounded-xl border border-dashed border-border bg-muted/20">
                   <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
@@ -185,11 +214,13 @@ export default function AiAssistantPage() {
                 onSelectPrompt={sendMessageStream}
               />
 
-              {draft && (
+              {drafts.length > 0 && (
                 <button type="button" aria-label="Xem bản nháp giao dịch" onClick={() => setPanel("draft")}
                   className="flex min-h-11 shrink-0 items-center gap-2 border-t border-border bg-muted px-4 py-2 text-left text-sm lg:hidden">
                   <ReceiptText className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 font-medium">Bản nháp giao dịch</span>
+                  <span className="min-w-0 flex-1 font-medium">
+                    {drafts.length > 1 ? `${drafts.length} bản nháp giao dịch` : "Bản nháp giao dịch"}
+                  </span>
                   <span className="font-semibold text-primary">Xem bản nháp</span>
                 </button>
               )}
@@ -217,7 +248,33 @@ export default function AiAssistantPage() {
                   onScanReceipt={async file => {
                     if (await scanReceipt(file)) setPanel(current => current === "scan" ? "draft" : current);
                   }} />}
-                {panel === "draft" && draft && <TransactionDraftCard key={draftIndex} draft={draft} onDismiss={closeDraft} />}
+                {panel === "draft" && drafts.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    {drafts.length > 1 && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-muted-foreground">
+                          {drafts.length} bản nháp giao dịch
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                          onClick={() => closeDraft()}
+                        >
+                          Bỏ qua tất cả
+                        </Button>
+                      </div>
+                    )}
+                    {drafts.map((item, subIdx) => (
+                      <TransactionDraftCard
+                        key={`${draftIndex}-${subIdx}-${item.categoryId ?? ""}-${item.amount}`}
+                        draft={item}
+                        onDismiss={() => closeDraft(subIdx)}
+                      />
+                    ))}
+                  </div>
+                )}
                 {panel === "quota" && <AiQuotaUsage quota={quota} />}
               </div>
             </SheetContent>

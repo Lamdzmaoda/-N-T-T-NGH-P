@@ -63,9 +63,11 @@ public class AiController {
     @PostMapping(value = "/scan-receipt", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Quét ảnh hóa đơn bằng Gemini Vision",
             description = "Phân tích ảnh hóa đơn (<= 5MB, JPEG/PNG/WEBP) để điền sẵn số tiền, cửa hàng và danh mục")
-    public ApiResponse<ReceiptScanResponse> scanReceipt(@RequestParam("file") MultipartFile file) throws IOException {
+    public ApiResponse<ReceiptScanResponse> scanReceipt(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "sessionId", required = false) String sessionId) throws IOException {
         return ApiResponse.<ReceiptScanResponse>builder()
-                .result(aiService.scanReceipt(file))
+                .result(aiService.scanReceipt(file, sessionId))
                 .build();
     }
     @GetMapping("/quota")

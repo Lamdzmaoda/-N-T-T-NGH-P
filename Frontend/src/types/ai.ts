@@ -23,6 +23,7 @@ export interface AiChatResponse {
   sessionTitle?: string;
   reply?: string;
   draft?: TransactionDraftDto;
+  drafts?: TransactionDraftDto[];
   timestamp?: string;
   truncated?: boolean;
 }
@@ -32,6 +33,7 @@ export interface AiMessageItem {
   role: "user" | "assistant";
   content: string;
   draft?: TransactionDraftDto;
+  drafts?: TransactionDraftDto[];
   isStreaming?: boolean;
   truncated?: boolean;
   interrupted?: boolean;
@@ -49,6 +51,13 @@ export interface AiQuotaResponse {
   resetsAt?: string;
 }
 
+export interface ReceiptItemDto {
+  name: string;
+  amount: number;
+  suggestedCategoryId?: string;
+  suggestedCategoryName?: string;
+}
+
 export interface ReceiptScanResponse {
   amount: number;
   merchantName?: string;
@@ -56,4 +65,7 @@ export interface ReceiptScanResponse {
   suggestedCategoryId?: string;
   suggestedCategoryName?: string;
   transactionDate?: string;
+  sessionId?: string;
+  sessionTitle?: string;
+  items?: ReceiptItemDto[];
 }

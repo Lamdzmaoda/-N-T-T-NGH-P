@@ -25,10 +25,20 @@ const signUpSchema = z
         "Tên đăng nhập chỉ gồm chữ, số và dấu gạch dưới",
       ),
     email: z.string().email("Địa chỉ email không hợp lệ"),
-    phone: z
+    dob: z
       .string()
-      .min(10, "Số điện thoại phải có ít nhất 10 số")
-      .regex(/^[0-9]+$/, "Số điện thoại chỉ được chứa chữ số"),
+      .min(1, "Vui lòng chọn ngày sinh")
+      .refine((val) => {
+        const parsed = new Date(`${val}T00:00:00`);
+        if (Number.isNaN(parsed.getTime())) return false;
+        const today = new Date();
+        let age = today.getFullYear() - parsed.getFullYear();
+        const m = today.getMonth() - parsed.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < parsed.getDate())) {
+          age -= 1;
+        }
+        return age >= 18;
+      }, "Bạn phải đủ 18 tuổi trở lên"),
     password: z.string().min(8, "Mật khẩu phải có ít nhất 8 ký tự"),
     confirm_password: z.string().min(1, "Vui lòng xác nhận lại mật khẩu"),
     terms: z.boolean().refine((val) => val === true, {
@@ -183,13 +193,13 @@ export function SignupForm({
             error={errors.email?.message}
           />
           <AuthField
-            id="phone"
-            label="Số điện thoại"
-            type="tel"
-            autoComplete="tel"
-            registerProps={register("phone")}
-            value={values.phone}
-            error={errors.phone?.message}
+            id="dob"
+            label="Ngày sinh"
+            type="date"
+            autoComplete="bday"
+            registerProps={register("dob")}
+            value={values.dob}
+            error={errors.dob?.message}
           />
         </div>
 

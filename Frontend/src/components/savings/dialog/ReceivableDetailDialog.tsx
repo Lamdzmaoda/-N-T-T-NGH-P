@@ -64,6 +64,7 @@ export default function ReceivableDetailDialog({ ownerId, id, close }: { ownerId
     <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted p-4">
       <div><dt className="text-muted-foreground">Còn phải thu</dt><dd className="text-base font-bold">{money(item.remainingAmount)}</dd></div>
       <div><dt className="text-muted-foreground">Đã cho vay</dt><dd className="text-base font-semibold">{money(item.principalAmount)}</dd></div>
+      <div><dt className="text-muted-foreground">Ngày cho vay</dt><dd className="text-base font-semibold">{item.lentDate ? shortDate(item.lentDate) : "Chưa ghi nhận"}</dd></div>
       <div><dt className="text-muted-foreground">Hạn trả</dt><dd className="text-base font-semibold">{item.dueDate ? shortDate(item.dueDate) : "Không thời hạn"}</dd></div>
       <div><dt className="text-muted-foreground">Trạng thái</dt><dd className="text-base font-semibold">{item.status === "PAID" ? "Đã thu đủ" : item.status === "OVERDUE" ? "Quá hạn" : "Đang theo dõi"}</dd></div>
     </dl>

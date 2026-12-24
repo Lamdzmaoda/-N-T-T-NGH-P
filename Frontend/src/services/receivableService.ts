@@ -3,14 +3,14 @@ import type { ApiResponse } from "@/types/api";
 
 export interface Receivable {
   id: string; name: string; borrowerName: string; principalAmount: number; remainingAmount: number;
-  status: "ACTIVE" | "OVERDUE" | "PAID"; dueDate?: string; note?: string;
+  status: "ACTIVE" | "OVERDUE" | "PAID"; lentDate?: string; dueDate?: string; note?: string;
 }
 export interface ReceivableDetail {
   receivable: Receivable;
   repayments: { id: string; amountReceived: number; walletName: string; receivedDate: string; note?: string }[];
 }
 export interface ReceivableInput {
-  name: string; borrowerName: string; principalAmount: number; sourceWalletId: string; dueDate?: string; note?: string;
+  name: string; borrowerName: string; principalAmount: number; sourceWalletId: string; lentDate?: string; dueDate?: string; note?: string;
 }
 export interface ReceivableUpdate { name: string; borrowerName: string; dueDate?: string; note?: string }
 export interface ReceivableRepaymentInput { amount: number; walletId: string; receivedDate?: string; note?: string }

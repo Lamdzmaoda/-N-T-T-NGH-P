@@ -40,7 +40,7 @@ export function AuthField({
 
   const isPassword = type === "password";
   const invalid = Boolean(error);
-  const up = focused || (value?.length ?? 0) > 0;
+  const up = type === "date" || focused || (value?.length ?? 0) > 0;
 
   return (
     <div>

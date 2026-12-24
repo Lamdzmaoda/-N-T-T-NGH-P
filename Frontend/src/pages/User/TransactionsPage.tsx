@@ -3,6 +3,14 @@ import { AppSidebar } from "@/components/app-sidebar";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { analyticsService } from "@/services/analyticsService";
@@ -68,12 +76,16 @@ const TransactionsPage = () => {
       currency: "VND",
     }).format(val);
 
-  const handleDelete = async (tx: Transaction) => {
-    const confirmed = window.confirm(
-      `Bạn muốn chuyển giao dịch "${tx.note || tx.categoryName || "này"}" vào thùng rác và hoàn lại số dư ví?`
-    );
-    if (!confirmed) return;
-    await deleteTransaction(tx.id);
+  const [confirmDeleteTx, setConfirmDeleteTx] = useState<Transaction | null>(null);
+
+  const handleDelete = (tx: Transaction) => {
+    setConfirmDeleteTx(tx);
+  };
+
+  const confirmDeleteTransaction = async () => {
+    if (!confirmDeleteTx) return;
+    await deleteTransaction(confirmDeleteTx.id);
+    setConfirmDeleteTx(null);
   };
 
   const handleViewDetail = (tx: Transaction) => {
@@ -197,6 +209,27 @@ const TransactionsPage = () => {
         open={trashOpen}
         onOpenChange={setTrashOpen}
       />
+      <Dialog
+        open={!!confirmDeleteTx}
+        onOpenChange={(open) => !open && setConfirmDeleteTx(null)}
+      >
+        <DialogContent className="border-border bg-card sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-foreground">Chuyển vào thùng rác</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Bạn muốn chuyển giao dịch &ldquo;{confirmDeleteTx?.note || confirmDeleteTx?.categoryName || "này"}&rdquo; vào thùng rác và hoàn lại số dư ví?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDeleteTx(null)}>
+              Hủy
+            </Button>
+            <Button variant="destructive" onClick={confirmDeleteTransaction}>
+              Chuyển vào thùng rác
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarProvider>
   );
 };

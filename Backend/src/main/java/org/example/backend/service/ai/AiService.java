@@ -41,11 +41,14 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -75,6 +78,11 @@ public class AiService {
     AiRateLimiter aiRateLimiter;
     AiChatSessionRepository aiChatSessionRepository;
     private final View error;
+    private final ConcurrentHashMap<String, String> sessionReceipts = new ConcurrentHashMap<>();
+
+    private String receiptContextKey(String userId, String sessionId) {
+        return userId + ":" + sessionId;
+    }
 
     private AiChatSession resolveOrCreateSession(User user, String sessionId, String firstMessage) {
         if (sessionId != null && !sessionId.isBlank()) {
@@ -158,6 +166,7 @@ public class AiService {
         }
         session.setDeleted(true);
         aiChatSessionRepository.save(session);
+        sessionReceipts.remove(receiptContextKey(user.getId(), sessionId));
         sessionService.delete(sessionId);
     }
     public List<AiMessageItem> getSessionMessages(String sessionId) {
@@ -193,9 +202,10 @@ public class AiService {
         }
 
         AtomicReference<TransactionDraftDto> draftHolder = new AtomicReference<>();
+        List<TransactionDraftDto> draftsHolder = Collections.synchronizedList(new ArrayList<>());
 
         try {
-            var response = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder)
+            var response = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder, draftsHolder)
                     .call()
                     .chatResponse();
             recordTokenUsage(user.getId(), usageDate, reportedTokens(response));
@@ -204,6 +214,7 @@ public class AiService {
                     .reply(response == null || response.getResult() == null ? null : response.getResult().getOutput().getText())
                     .truncated(isTruncated(response))
                     .draft(draftHolder.get())
+                    .drafts(draftsHolder.isEmpty() ? null : List.copyOf(draftsHolder))
                     .sessionId(session.getId())
                     .sessionTitle(session.getTitle())
                     .timestamp(LocalDateTime.now())
@@ -242,6 +253,7 @@ public class AiService {
             return emitter;
         }
         AtomicReference<TransactionDraftDto> draftHolder = new AtomicReference<>();
+        List<TransactionDraftDto> draftsHolder = Collections.synchronizedList(new ArrayList<>());
         AtomicReference<Disposable> subRef = new AtomicReference<>();
         var tokens = new java.util.concurrent.atomic.AtomicLong();
         AtomicBoolean truncated = new AtomicBoolean();
@@ -258,7 +270,7 @@ public class AiService {
         });
         emitter.onError(ex -> disposeSubscription.run());
 
-        Disposable subscription = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder)
+        Disposable subscription = buildChatRequestSpec(user, session.getId(), request.getMessage(), draftHolder, draftsHolder)
                 .stream()
                 .chatResponse()
                 .doOnNext(response -> {
@@ -303,6 +315,7 @@ public class AiService {
                                 try{
                                     AiChatResponse donePayload = AiChatResponse.builder()
                                             .draft(draftHolder.get())
+                                            .drafts(draftsHolder.isEmpty() ? null : List.copyOf(draftsHolder))
                                             .truncated(truncated.get())
                                             .timestamp(LocalDateTime.now())
                                             .sessionId(session.getId())
@@ -388,7 +401,8 @@ public class AiService {
             User user,
             String sessionId,
             String userMessage,
-            AtomicReference<TransactionDraftDto> draftHolder
+            AtomicReference<TransactionDraftDto> draftHolder,
+            List<TransactionDraftDto> draftsHolder
     ) {
         // Lớp 3: Che PII - chỉ dùng tên hiển thị, không gửi Email/SĐT/DOB/Password
         String displayName = (user.getFull_name() != null && !user.getFull_name().isBlank())
@@ -423,7 +437,14 @@ public class AiService {
                 
                 III. QUY TRÌNH GHI NHẬN GIAO DỊCH:
                 - Khi người dùng nhờ ghi thu/chi (VD: "ăn phở 45k"): gọi getAvailableCategoriesAndWallets rồi gọi prepareTransactionDraft để tạo thẻ xem trước (KHÔNG tự lưu DB) và nhắc bấm "Xác nhận lưu".
+                - Nếu người dùng có nêu ngày/giờ cụ thể (VD: "12h26 ngày 11/12", "hôm qua", "sáng nay 8h"): bắt buộc quy đổi sang định dạng 'yyyy-MM-ddTHH:mm:ss' (theo năm hiện tại nếu người dùng không nêu năm) và truyền vào tham số transactionDate. Nếu không nêu thời gian thì để trống transactionDate.
                 """, displayName, today, today.getMonthValue(), today.getYear());
+
+        String lastReceipt = sessionReceipts.get(receiptContextKey(user.getId(), sessionId));
+        if (lastReceipt != null && !lastReceipt.isBlank()) {
+            systemPrompt = systemPrompt + "\nIV. HÓA ĐƠN GẦN NHẤT ĐÃ QUÉT TRONG PHIÊN NÀY:\n" + lastReceipt
+                    + "\nNếu người dùng yêu cầu gộp, tách hoặc sửa các món từ hóa đơn này, hãy dùng đúng số tiền và danh mục ở trên để tính toán. Khi tách thành nhiều giao dịch (VD: gộp món ăn và để riêng đồ dùng cá nhân), hãy gọi prepareTransactionDraft NHIỀU LẦN (mỗi giao dịch 1 lần) để hệ thống hiển thị đầy đủ các thẻ xem trước.\n";
+        }
 
         return chatClient.prompt()
                 .system(systemPrompt)
@@ -431,7 +452,8 @@ public class AiService {
                 .tools(finFlowAiTools)
                 .toolContext(Map.of(
                         "userId", user.getId(),
-                        "draftHolder", draftHolder
+                        "draftHolder", draftHolder,
+                        "draftsHolder", draftsHolder
                 ))
                 .advisors(
                         safeGuardAdvisor,
@@ -461,7 +483,7 @@ public class AiService {
         return aiRateLimiter.getQuotaStatus(user.getId());
     }
 
-    public ReceiptScanResponse scanReceipt(MultipartFile file) throws IOException {
+    public ReceiptScanResponse scanReceipt(MultipartFile file, String sessionId) throws IOException {
         User user = authenticationService.getUserByContext();
 
         if (file == null || file.isEmpty() || file.getSize() > MAX_RECEIPT_SIZE_BYTES) {
@@ -485,9 +507,14 @@ public class AiService {
                 - amount: Tổng số tiền thanh toán cuối cùng (chỉ lấy con số, VD: 125000). Nếu không đọc được để 0.
                 - merchantName: Tên cửa hàng, quán ăn hoặc đơn vị bán.
                 - note: Tóm tắt ngắn gọn tên cửa hàng và món chính bằng tiếng Việt (tối đa 120 ký tự).
-                - suggestedCategoryId & suggestedCategoryName: Chọn 1 danh mục phù hợp nhất từ danh sách dưới đây:
+                - suggestedCategoryId & suggestedCategoryName: Chọn 1 danh mục phù hợp nhất cho cả hóa đơn từ danh sách dưới đây:
                   [%s]
                 - transactionDate: Ngày giờ in trên hóa đơn định dạng yyyy-MM-ddTHH:mm:ss (nếu mờ hoặc không có, trả về null).
+                - items: Danh sách từng sản phẩm/món hàng đọc được trên hóa đơn. Mỗi phần tử gồm:
+                  • name: tên sản phẩm/món
+                  • amount: thành tiền của dòng đó (số nguyên VNĐ)
+                  • suggestedCategoryId & suggestedCategoryName: chọn danh mục phù hợp nhất cho riêng sản phẩm đó từ danh sách trên.
+                  Nếu không đọc rõ từng món thì trả về mảng rỗng [].
                 """, categoryMapping);
 
         MimeType mimeType = MimeTypeUtils.parseMimeType(contentType);
@@ -505,11 +532,47 @@ public class AiService {
                     .call()
                     .responseEntity(ReceiptScanResponse.class);
             recordTokenUsage(user.getId(), usageDate, reportedTokens(response.getResponse()));
-            return response.getEntity();
+            ReceiptScanResponse entity = response.getEntity();
+
+            if (entity != null) {
+                AiChatSession session = resolveOrCreateSession(
+                        user,
+                        sessionId,
+                        entity.getMerchantName() != null && !entity.getMerchantName().isBlank()
+                                ? "Hóa đơn: " + entity.getMerchantName()
+                                : "Quét hóa đơn"
+                );
+                entity.setSessionId(session.getId());
+                entity.setSessionTitle(session.getTitle());
+                sessionReceipts.put(receiptContextKey(user.getId(), session.getId()), formatReceiptContext(entity));
+            }
+            return entity;
         } catch (Exception e) {
             log.error("Gemini AI receipt scan failed for user {}: {}", user.getId(), e.getMessage(), e);
             throw new AppException(ErrorCode.UNAUTHORIZED_EXCEPTION);
         }
+    }
+
+    private String formatReceiptContext(ReceiptScanResponse receipt) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("- Cửa hàng: ").append(receipt.getMerchantName() != null ? receipt.getMerchantName() : "Không rõ").append("\n");
+        sb.append("- Tổng tiền: ").append(receipt.getAmount() != null ? receipt.getAmount() : 0).append(" VNĐ\n");
+        if (receipt.getTransactionDate() != null && !receipt.getTransactionDate().isBlank()) {
+            sb.append("- Ngày giờ hóa đơn: ").append(receipt.getTransactionDate()).append("\n");
+        }
+        if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
+            sb.append("- Chi tiết từng sản phẩm:\n");
+            for (ReceiptItemDto item : receipt.getItems()) {
+                sb.append("  • ")
+                        .append(item.getName() != null ? item.getName() : "Sản phẩm")
+                        .append(" | Danh mục: ")
+                        .append(item.getSuggestedCategoryName() != null ? item.getSuggestedCategoryName() : "Khác")
+                        .append(" | ")
+                        .append(item.getAmount() != null ? item.getAmount() : 0)
+                        .append(" VNĐ\n");
+            }
+        }
+        return sb.toString();
     }
 
     private boolean containsJailbreakPattern(String input) {

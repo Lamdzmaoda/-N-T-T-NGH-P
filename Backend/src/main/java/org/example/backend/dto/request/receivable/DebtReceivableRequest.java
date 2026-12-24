@@ -29,6 +29,7 @@ public class DebtReceivableRequest {
     @NotBlank(message = "Vui lòng chọn ví nguồn để cho vay")
     String sourceWalletId;
 
+    LocalDate lentDate;
     LocalDate dueDate;
     String note;
 }

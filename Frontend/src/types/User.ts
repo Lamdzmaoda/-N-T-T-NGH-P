@@ -24,11 +24,12 @@ export interface User {
   update_at?: string;
 }
 export interface SignUpRequest {
-  username: string,
-    password: string,
-    email: string,
-    full_name: string,
-    phone: string,
+  username: string;
+  password: string;
+  email: string;
+  full_name: string;
+  dob: string;
+  phone?: string;
 }
 export interface PageResponse<T> {
   content: T[];

@@ -108,9 +108,12 @@ export const aiService = {
     return res.data.result!;
   },
 
-  scanReceipt: async (file: File): Promise<ReceiptScanResponse> => {
+  scanReceipt: async (file: File, sessionId?: string | null): Promise<ReceiptScanResponse> => {
     const formData = new FormData();
     formData.append("file", file);
+    if (sessionId) {
+      formData.append("sessionId", sessionId);
+    }
     const res = await api.post<ApiResponse<ReceiptScanResponse>>(
       "/ai/scan-receipt",
       formData,

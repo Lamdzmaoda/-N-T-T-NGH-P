@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -41,15 +41,20 @@ export const TransactionTrashDialog = ({
       currency: "VND",
     }).format(val);
 
-  const handlePermanentDelete = async (id: string) => {
-    const confirmed = window.confirm(
-      "Xóa vĩnh viễn giao dịch này? Dữ liệu sẽ không thể khôi phục lại!"
-    );
-    if (!confirmed) return;
-    await permanentDeleteTransaction(id);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const handlePermanentDelete = (id: string) => {
+    setConfirmDeleteId(id);
+  };
+
+  const confirmPermanentDelete = async () => {
+    if (!confirmDeleteId) return;
+    await permanentDeleteTransaction(confirmDeleteId);
+    setConfirmDeleteId(null);
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col border-border bg-card sm:max-w-xl">
         <DialogHeader>
@@ -148,5 +153,37 @@ export const TransactionTrashDialog = ({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <Dialog
+      open={!!confirmDeleteId}
+      onOpenChange={(isOpen) => !isOpen && setConfirmDeleteId(null)}
+    >
+      <DialogContent className="border-border bg-card sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-foreground">Xác nhận xóa vĩnh viễn</DialogTitle>
+          <DialogDescription className="text-muted-foreground">
+            Xóa vĩnh viễn giao dịch này? Dữ liệu sẽ không thể khôi phục lại.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={submitting}
+            onClick={() => setConfirmDeleteId(null)}
+          >
+            Hủy
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={submitting}
+            onClick={confirmPermanentDelete}
+          >
+            Xóa vĩnh viễn
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 };

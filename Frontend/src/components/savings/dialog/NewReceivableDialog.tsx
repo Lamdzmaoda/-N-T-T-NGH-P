@@ -5,6 +5,7 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { walletService } from "@/services/walletService";
 import { useReceivableStore } from "@/stores/useReceivableStore";
+import { localToday } from "@/lib/localToday";
 import { money, useRequest } from "../helpers";
 import { ActionDialog, Field, LoadMessage } from "../shared";
 
@@ -23,9 +24,12 @@ export default function NewReceivableDialog({ ownerId, close }: { ownerId: strin
     const wallet = wallets?.find((item) => item.id === sourceWalletId);
     if (!wallet) throw new Error("Chọn ví nguồn hợp lệ.");
     if (wallet.balance < amount) throw new Error("Số dư ví nguồn không đủ để cho vay.");
+    const lentDate = text("lentDate") || undefined;
+    const dueDate = text("dueDate") || undefined;
+    if (lentDate && dueDate && dueDate < lentDate) throw new Error("Hạn trả không được trước ngày cho vay.");
     setPending(true);
     try {
-      await createItem(ownerId, { name, borrowerName, principalAmount: amount, sourceWalletId, dueDate: text("dueDate") || undefined, note: text("note") || undefined });
+      await createItem(ownerId, { name, borrowerName, principalAmount: amount, sourceWalletId, lentDate, dueDate, note: text("note") || undefined });
       toast.success("Đã tạo khoản cho vay."); close();
     } finally { setPending(false); }
   }
@@ -34,6 +38,7 @@ export default function NewReceivableDialog({ ownerId, close }: { ownerId: strin
     <Field label="Người vay">{(props) => <Input {...props} name="borrowerName" maxLength={100} />}</Field>
     <Field label="Số tiền cho vay (₫)">{(props) => <MoneyInput {...props} value={amountValue} onValueChange={setAmountValue} />}</Field>
     {wallets ? <Field label="Ví nguồn">{(props) => <NativeSelect {...props} name="sourceWalletId" className="w-full"><NativeSelectOption value="">{wallets.length ? "Chọn ví nguồn" : "Chưa có ví phù hợp"}</NativeSelectOption>{wallets.map((wallet) => <NativeSelectOption key={wallet.id} value={wallet.id}>{wallet.name} · {money(wallet.balance)}</NativeSelectOption>)}</NativeSelect>}</Field> : <LoadMessage error={result?.error} retry={refresh} loadingText="Đang tải danh sách ví…" />}
+    <Field label="Ngày cho vay">{(props) => <Input {...props} name="lentDate" type="date" defaultValue={localToday()} />}</Field>
     <Field label="Hạn trả (tùy chọn)">{(props) => <Input {...props} name="dueDate" type="date" />}</Field>
     <Field label="Ghi chú (tùy chọn)">{(props) => <Input {...props} name="note" />}</Field>
   </ActionDialog>;

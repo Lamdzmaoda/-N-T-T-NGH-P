@@ -98,6 +98,7 @@ public enum ErrorCode {
     RECEIVABLE_NAME_EXISTED(1069, "Tên khoản cho vay đã tồn tại", HttpStatus.BAD_REQUEST),
     RECEIVABLE_EXCEEDS_REMAINING(1070, "Số tiền thu hồi vượt quá số còn phải thu", HttpStatus.BAD_REQUEST),
     RECEIVABLE_WALLET_INVALID(1071, "Chỉ cho vay từ ví tiền mặt, ngân hàng hoặc ví điện tử", HttpStatus.BAD_REQUEST),
+    RECEIVABLE_INVALID_DATE_RANGE(1072, "Hạn trả phải sau hoặc bằng ngày cho vay", HttpStatus.BAD_REQUEST),
     EXPENSE_GROUP_NOT_FOUND(1072, "Không tìm thấy nhóm chi tiêu", HttpStatus.NOT_FOUND),
     EXPENSE_GROUP_INVITE_INVALID(1073, "Lời mời không hợp lệ hoặc đã hết hạn", HttpStatus.NOT_FOUND),
     EXPENSE_GROUP_REQUEST_NOT_FOUND(1074, "Không tìm thấy yêu cầu tham gia", HttpStatus.NOT_FOUND),

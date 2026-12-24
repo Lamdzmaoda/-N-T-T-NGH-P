@@ -4,6 +4,14 @@ import DashboardHeader from "@/components/layout/DashboardHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategoryStore } from "@/stores/useCategoryStore";
@@ -95,12 +103,16 @@ const CategoriesPage = () => {
     setCurrentPage(0);
   };
 
-  const handleDelete = async (cat: Category) => {
-    const confirmed = window.confirm(
-      `Bạn có chắc muốn xóa danh mục cá nhân "${cat.name}"? Các giao dịch cũ vẫn sẽ được giữ nguyên.`
-    );
-    if (!confirmed) return;
-    await deleteCategory(cat.id);
+  const [confirmDeleteCat, setConfirmDeleteCat] = useState<Category | null>(null);
+
+  const handleDelete = (cat: Category) => {
+    setConfirmDeleteCat(cat);
+  };
+
+  const confirmDeleteCategory = async () => {
+    if (!confirmDeleteCat) return;
+    await deleteCategory(confirmDeleteCat.id);
+    setConfirmDeleteCat(null);
   };
 
   return (
@@ -290,6 +302,27 @@ const CategoriesPage = () => {
         open={!!editingCategory}
         onOpenChange={(open) => !open && setEditingCategory(null)}
       />
+      <Dialog
+        open={!!confirmDeleteCat}
+        onOpenChange={(open) => !open && setConfirmDeleteCat(null)}
+      >
+        <DialogContent className="border-border bg-card sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-foreground">Xóa danh mục cá nhân</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Bạn có chắc muốn xóa danh mục &ldquo;{confirmDeleteCat?.name}&rdquo;? Các giao dịch cũ vẫn sẽ được giữ nguyên.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDeleteCat(null)}>
+              Hủy
+            </Button>
+            <Button variant="destructive" onClick={confirmDeleteCategory}>
+              Xóa danh mục
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarProvider>
   );
 };

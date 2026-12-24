@@ -62,6 +62,13 @@ public class DebtReceivableService {
         }
 
         BigDecimal principal = request.getPrincipalAmount();
+        LocalDate lentDate = request.getLentDate() != null ? request.getLentDate() : LocalDate.now();
+        if (request.getDueDate() != null && request.getDueDate().isBefore(lentDate)) {
+            throw new AppException(ErrorCode.RECEIVABLE_INVALID_DATE_RANGE);
+        }
+        LocalDateTime transactionDate = lentDate.equals(LocalDate.now())
+                ? LocalDateTime.now()
+                : lentDate.atStartOfDay();
 
         // Cho vay = tiền ra khỏi ví (TRANSFER, không tính vào chi tiêu tháng)
         sourceWallet.debit(principal);
@@ -71,7 +78,7 @@ public class DebtReceivableService {
                 .wallet(sourceWallet)
                 .amount(principal)
                 .type(TransactionType.TRANSFER)
-                .transactionDate(LocalDateTime.now())
+                .transactionDate(transactionDate)
                 .note("Cho vay: " + trimmedName)
                 .balanceAfter(sourceWallet.getBalance())
                 .build());
@@ -83,6 +90,7 @@ public class DebtReceivableService {
                 .principalAmount(principal)
                 .remainingAmount(principal)
                 .status(ReceivableStatus.ACTIVE)
+                .lentDate(lentDate)
                 .dueDate(request.getDueDate())
                 .note(blankToNull(request.getNote()))
                 .isActive(true)
@@ -283,6 +291,7 @@ public class DebtReceivableService {
                 .principalAmount(receivable.getPrincipalAmount())
                 .remainingAmount(receivable.getRemainingAmount())
                 .status(resolveActualStatus(receivable, today))
+                .lentDate(receivable.getLentDate())
                 .dueDate(receivable.getDueDate())
                 .note(receivable.getNote())
                 .overdue(overdue)

@@ -192,7 +192,13 @@ export const useAiStore = create<AiState>((set, get) => ({
               sessions: nextSessions,
               messages: state.messages.map((m) =>
                 m.id === assistantId
-                  ? { ...m, isStreaming: false, draft: payload.draft, truncated: payload.truncated }
+                  ? {
+                      ...m,
+                      isStreaming: false,
+                      draft: payload.draft,
+                      drafts: payload.drafts,
+                      truncated: payload.truncated,
+                    }
                   : m
               ),
             };
@@ -240,13 +246,30 @@ export const useAiStore = create<AiState>((set, get) => ({
 
     set({ isScanning: true });
     try {
-      const scan = await aiService.scanReceipt(file);
+      const scan = await aiService.scanReceipt(file, get().activeSessionId);
+      const formatVnd = (n: number) =>
+        new Intl.NumberFormat("vi-VN").format(Number(n || 0)) + " đ";
+
+      let content = `Đã quét hóa đơn${
+        scan.merchantName ? ` tại **${scan.merchantName}**` : ""
+      } (Tổng: **${formatVnd(scan.amount)}**).`;
+
+      if (scan.items && scan.items.length > 0) {
+        const rows = scan.items
+          .map(
+            (item) =>
+              `- ${item.name} — *${item.suggestedCategoryName || "Khác"}*: **${formatVnd(item.amount)}**`
+          )
+          .join("\n");
+        content += `\n\n**Chi tiết từng sản phẩm:**\n${rows}\n\nBạn có thể nhắn lại trong phiên này để tách/gộp món (VD: *"Gộp các món ăn lại, để riêng đồ dùng cá nhân"*), hoặc bấm **Xác nhận lưu** bên dưới để ghi gộp cả hóa đơn:`;
+      } else {
+        content += " Kiểm tra lại thông tin bên dưới và bấm Xác nhận lưu:";
+      }
+
       const scanMsg: AiMessageItem = {
         id: `scan-${Date.now()}`,
         role: "assistant",
-        content: `Đã quét hóa đơn${
-          scan.merchantName ? ` tại ${scan.merchantName}` : ""
-        }. Kiểm tra lại thông tin bên dưới và bấm Xác nhận lưu:`,
+        content,
         draft: {
           type: "EXPENSE",
           amount: Number(scan.amount || 0),
@@ -256,7 +279,26 @@ export const useAiStore = create<AiState>((set, get) => ({
           transactionDate: scan.transactionDate,
         },
       };
-      set((state) => ({ messages: [...state.messages, scanMsg] }));
+
+      set((state) => {
+        const resolvedId = scan.sessionId || state.activeSessionId;
+        let nextSessions = state.sessions;
+        if (resolvedId && !state.sessions.some((s) => s.id === resolvedId)) {
+          nextSessions = [
+            {
+              id: resolvedId,
+              title: scan.sessionTitle || scan.merchantName || "Quét hóa đơn",
+              lastMessageAt: new Date().toISOString(),
+            },
+            ...state.sessions,
+          ];
+        }
+        return {
+          activeSessionId: resolvedId,
+          sessions: nextSessions,
+          messages: [...state.messages, scanMsg],
+        };
+      });
       return true;
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể quét ảnh hóa đơn."));
@@ -267,11 +309,20 @@ export const useAiStore = create<AiState>((set, get) => ({
     }
   },
 
-  dismissDraft: (index: number) => {
+  dismissDraft: (index: number, draftSubIndex?: number) => {
     set((state) => ({
-      messages: state.messages.map((m, idx) =>
-        idx === index ? { ...m, draft: undefined } : m
-      ),
+      messages: state.messages.map((m, idx) => {
+        if (idx !== index) return m;
+        if (draftSubIndex !== undefined && m.drafts && m.drafts.length > 0) {
+          const nextDrafts = m.drafts.filter((_, i) => i !== draftSubIndex);
+          return {
+            ...m,
+            drafts: nextDrafts.length > 0 ? nextDrafts : undefined,
+            draft: nextDrafts.length > 0 ? nextDrafts[nextDrafts.length - 1] : undefined,
+          };
+        }
+        return { ...m, draft: undefined, drafts: undefined };
+      }),
     }));
   },
 }));

@@ -22,6 +22,7 @@ public class DebtReceivableResponse {
     BigDecimal principalAmount;
     BigDecimal remainingAmount;
     ReceivableStatus status;
+    LocalDate lentDate;
     LocalDate dueDate;
     String note;
     boolean overdue;
