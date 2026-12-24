@@ -1,24 +1,9 @@
-import { Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-
 type Periods = { current: string; previous: string };
 type ComparisonValue = { label: string; current: number; previous: number };
 
-const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const amount = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const periodKeys = ["current", "previous"] as const;
 const colors = { current: "var(--primary)", previous: "var(--muted-foreground)" };
-const axisTick = { fill: "var(--muted-foreground)" };
-
-function formatAxis(value: number) {
-  const magnitude = Math.abs(value);
-  if (magnitude >= 1_000_000_000) return number.format(value / 1_000_000_000) + " tỷ";
-  if (magnitude >= 1_000_000) return number.format(value / 1_000_000) + " tr";
-  if (magnitude >= 1_000) return number.format(value / 1_000) + "k";
-  return number.format(value);
-}
 
 function PeriodLegend({ periods }: { periods: Periods }) {
   return (
@@ -30,53 +15,6 @@ function PeriodLegend({ periods }: { periods: Periods }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-export function ReportTotalsChart({ values, periods }: { values: ComparisonValue[]; periods: Periods }) {
-  const mobile = useIsMobile();
-  const reducedMotion = useReducedMotion();
-  const amounts = values.flatMap((entry) => [entry.current, entry.previous]);
-  const min = Math.min(0, ...amounts);
-  const max = Math.max(0, ...amounts);
-  const config = {
-    current: { label: periods.current, color: colors.current },
-    previous: { label: periods.previous, color: colors.previous },
-  };
-
-  if (min === 0 && max === 0) {
-    return <p className="mt-3 rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-      Hai kỳ chưa có số liệu thu chi để vẽ biểu đồ.
-    </p>;
-  }
-
-  return (
-    <figure aria-label="Biểu đồ so sánh thu chi hai kỳ" className="mt-3 min-w-0 space-y-2">
-      <PeriodLegend periods={periods} />
-      <ChartContainer config={config} className="h-48 w-full min-w-0 sm:h-64">
-        <BarChart data={values} margin={{ top: 10, right: 8, bottom: 0, left: 0 }} barGap={4} barSize={mobile ? 16 : 30}>
-          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-          <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={6} fontSize={12} interval={0} />
-          <YAxis domain={[min, max]} tickCount={5} width={mobile ? 50 : 66} tickFormatter={formatAxis}
-            tick={axisTick} tickLine={false} axisLine={false} fontSize={11}
-          />
-          <ReferenceLine y={0} stroke="var(--muted-foreground)" />
-          {!mobile && <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.35 }} content={
-            <ChartTooltipContent formatter={(value, name) => (
-              <div className="flex w-full items-baseline justify-between gap-3">
-                <span className="text-muted-foreground">{name}</span>
-                <strong className="font-semibold tabular-nums">{amount.format(Number(value))}</strong>
-              </div>
-            )} />
-          } />}
-          {periodKeys.map((key) => (
-            <Bar key={key} dataKey={key} name={periods[key]} fill={`var(--color-${key})`}
-              isAnimationActive={!mobile && !reducedMotion} animationDuration={300}
-            />
-          ))}
-        </BarChart>
-      </ChartContainer>
-    </figure>
   );
 }
 

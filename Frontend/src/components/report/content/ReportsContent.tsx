@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronDown, Download, Scale, Search } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, ChevronDown, Download, Search } from "lucide-react";
 import { toast } from "sonner";
-import { CountingNumber } from "@animate-ui/react/primitives/texts/counting-number";
+import { ReportCashFlow } from "./ReportCashFlow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -11,20 +11,21 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { cn } from "@/lib/utils";
 import type { CategoryExpenseResponse, DashboardSummaryResponse } from "@/types/analytics";
-import { ReportCategoryChart, ReportTotalsChart } from "./ReportComparisonCharts";
+import { ReportCategoryChart } from "./ReportComparisonCharts";
 import { ReportInsightsPanel } from "./ReportInsightsPanel";
 
 type Result<T> = { data?: T; error?: string; loading: boolean };
 const money = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 const signedMoney = (value: number) => value > 0 ? `+${money(value)}` : value < 0 ? `−${money(Math.abs(value))}` : money(0);
 
-function useReportData<T>(load: () => Promise<T>): Result<T> {
-  const [result, setResult] = useState<{ request: () => Promise<T>; result: Result<T> }>();
+function useReportData<T>(load: (signal: AbortSignal) => Promise<T>): Result<T> {
+  const [result, setResult] = useState<{ request: (signal: AbortSignal) => Promise<T>; result: Result<T> }>();
   useEffect(() => {
     let current = true;
-    load().then((data) => { if (current) setResult({ request: load, result: { data, loading: false } }); })
+    const controller = new AbortController();
+    load(controller.signal).then((data) => { if (current) setResult({ request: load, result: { data, loading: false } }); })
       .catch((error: unknown) => { if (current) setResult({ request: load, result: { error: getErrorMessage(error, "Không thể tải dữ liệu."), loading: false } }); });
-    return () => { current = false; };
+    return () => { current = false; controller.abort(); };
   }, [load]);
   return result?.request === load ? result.result : { loading: true };
 }
@@ -32,7 +33,7 @@ function useReportData<T>(load: () => Promise<T>): Result<T> {
 function PeriodSelect({ label, month, year, years, onMonth, onYear }: {
   label: string; month: number; year: number; years: number[]; onMonth: (value: number) => void; onYear: (value: number) => void;
 }) {
-  return <div className="flex flex-wrap items-center gap-2">
+  return <div className="flex flex-wrap items-center gap-2 [&_select]:rounded-lg">
     <span className="text-sm text-muted-foreground">{label}</span>
     <NativeSelect className="*:data-[slot=native-select]:h-11 sm:*:data-[slot=native-select]:h-8" aria-label={`Tháng ${label.toLowerCase()}`} value={month} onChange={(event) => onMonth(Number(event.target.value))}>
       {Array.from({ length: 12 }, (_, index) => <NativeSelectOption key={index + 1} value={index + 1}>Tháng {index + 1}</NativeSelectOption>)}
@@ -48,6 +49,7 @@ export default function ReportsContent() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [comparison, setComparison] = useState(() => ({ month: now.getMonth() === 0 ? 12 : now.getMonth(), year: now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear() }));
+  const [daily, setDaily] = useState(false);
   const [query, setQuery] = useState("");
   const [exporting, setExporting] = useState(false);
   const [periodOpen, setPeriodOpen] = useState(false);
@@ -80,6 +82,11 @@ export default function ReportsContent() {
   const categoryError = categories.error || previousCategories.error;
   const currentPeriod = `${year}-${String(month).padStart(2, "0")}`;
   const comparisonPeriod = `${comparison.year}-${String(comparison.month).padStart(2, "0")}`;
+  const calendar = useReportData(useCallback((signal: AbortSignal) => ownerId
+    ? transactionService.calendar(currentPeriod, signal) : Promise.reject(new Error("Chưa đăng nhập.")), [ownerId, currentPeriod]));
+  const samePeriod = currentPeriod === comparisonPeriod;
+  const otherCalendar = useReportData(useCallback((signal: AbortSignal) => ownerId && !samePeriod
+    ? transactionService.calendar(comparisonPeriod, signal) : Promise.resolve(undefined), [ownerId, samePeriod, comparisonPeriod]));
   const periods = {
     current: `Kỳ báo cáo ${month}/${year}`,
     previous: `Kỳ đối chiếu ${comparison.month}/${comparison.year}`,
@@ -95,15 +102,10 @@ export default function ReportsContent() {
     finally { setExporting(false); }
   }
 
-  const metrics = [
-    { label: "Thu nhập", current: current.data?.totalIncome, previous: previous.data?.totalIncome, icon: ArrowDownLeft, tone: "text-success bg-success/10" },
-    { label: "Chi tiêu", current: current.data?.totalExpense, previous: previous.data?.totalExpense, icon: ArrowUpRight, tone: "text-destructive bg-destructive/10" },
-    { label: "Thu − chi", current: current.data?.totalSavings, previous: previous.data?.totalSavings, icon: Scale, tone: "text-primary bg-primary/10" },
-  ];
   return <div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-3 pb-6 sm:gap-5">
     <header className="flex min-w-0 items-start justify-between gap-2">
       <div className="min-w-0"><h1 className="text-xl font-bold tracking-tight sm:text-2xl">Báo cáo & Phân tích</h1><p className="mt-1 hidden text-sm text-muted-foreground sm:block">So sánh thu chi giữa hai kỳ.</p></div>
-      <Button variant="outline" aria-label="Xuất Excel kỳ báo cáo" className="size-11 shrink-0 sm:h-9 sm:w-auto" onClick={exportExcel} disabled={exporting}><Download aria-hidden="true" /><span className="hidden sm:inline">{exporting ? "Đang xuất…" : "Xuất Excel"}</span></Button>
+      <Button variant="outline" aria-label="Xuất Excel kỳ báo cáo" className="size-11 shrink-0 rounded-lg sm:h-9 sm:w-auto" onClick={exportExcel} disabled={exporting}><Download aria-hidden="true" /><span className="hidden sm:inline">{exporting ? "Đang xuất…" : "Xuất Excel"}</span></Button>
     </header>
     <section aria-label="Chọn kỳ báo cáo" className="min-w-0 rounded-xl border border-border bg-card">
       <button type="button" aria-expanded={periodOpen} aria-controls="report-period-fields" onClick={() => setPeriodOpen(open => !open)}
@@ -114,25 +116,21 @@ export default function ReportsContent() {
       </button>
       <div id="report-period-fields" className={cn("flex-wrap items-center gap-x-6 gap-y-3 p-3 sm:flex sm:p-4", periodOpen ? "flex border-t border-border sm:border-t-0" : "hidden")}>
         <PeriodSelect label="Kỳ báo cáo" month={month} year={year} years={years} onMonth={setMonth} onYear={setYear} />
+        <Button variant="outline" className="size-9 rounded-full text-primary" aria-label="Đổi hai kỳ" title="Đổi hai kỳ" onClick={() => {
+          setComparison({ month, year });
+          setMonth(comparison.month);
+          setYear(comparison.year);
+        }}><ArrowLeftRight aria-hidden="true" /></Button>
         <PeriodSelect label="So sánh với" month={comparison.month} year={comparison.year} years={years} onMonth={(value) => setComparison((old) => ({ ...old, month: value }))} onYear={(value) => setComparison((old) => ({ ...old, year: value }))} />
       </div>
     </section>
-    <section className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5">
-      <h2 className="font-semibold">So sánh thu chi</h2>
-      {loading ? <p role="status" className="py-8 text-center text-sm text-muted-foreground">Đang tải số liệu…</p> : comparisonError ? <p role="alert" className="py-8 text-center text-sm text-destructive">Không thể tải dữ liệu so sánh: {comparisonError}</p> : <>
-        <ReportTotalsChart periods={periods} values={metrics.map(({ label, current, previous }) => ({
-          label, current: current ?? 0, previous: previous ?? 0,
-        }))} />
-        <div className="mt-3 grid divide-y divide-border md:mt-4 md:grid-cols-3 md:gap-3 md:divide-none">
-        {metrics.map(({ label, current: value, previous: old, icon: Icon, tone }) => <div key={label} className="grid min-w-0 grid-cols-2 items-start gap-x-2 gap-y-1 py-2.5 md:block md:rounded-xl md:border md:border-border md:p-4">
-          <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground"><span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md md:size-10", tone)}><Icon className="size-4 md:size-5" aria-hidden="true" /></span>{label}</div>
-          <p className="min-w-0 break-words text-right font-semibold tabular-nums md:mt-3 md:text-left md:text-xl" aria-label={money(value ?? 0)}><span aria-hidden="true"><CountingNumber number={value ?? 0} thousandSeparator="." /> ₫</span></p>
-          <p className="text-xs text-muted-foreground md:mt-2">Kỳ đối chiếu: {money(old ?? 0)}</p>
-          <p className="min-w-0 break-words text-right text-xs font-medium text-primary md:mt-1 md:text-left md:text-sm">{signedMoney((value ?? 0) - (old ?? 0))}</p>
-        </div>)}
-        </div>
-      </>}
-    </section>
+    {loading ? <p role="status" className="py-8 text-center text-sm text-muted-foreground">Đang tải số liệu…</p>
+      : comparisonError || !current.data || !previous.data
+        ? <p role="alert" className="py-8 text-center text-sm text-destructive">{comparisonError || "Không thể tải dữ liệu so sánh."}</p>
+        : <ReportCashFlow daily={daily} setDaily={setDaily} periods={[
+          { month, year, summary: current.data, calendar },
+          { ...comparison, summary: previous.data, calendar: samePeriod ? calendar : otherCalendar },
+        ]} />}
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-3">
       <section className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Chi tiêu theo danh mục</h2><p className="mt-1 text-sm text-muted-foreground">Đối chiếu số tiền và mức thay đổi giữa hai kỳ.</p></div><div className="relative w-full sm:w-56"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input aria-label="Tìm danh mục báo cáo" placeholder="Tìm danh mục…" className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>

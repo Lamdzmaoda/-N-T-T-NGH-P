@@ -1,0 +1,31 @@
+.report-cash-flow {
+  container: cash-flow / inline-size;
+  --flow-income: #008362;
+  --flow-expense: #da284c;
+}
+
+.dark .report-cash-flow {
+  --flow-income: #37d6a4;
+  --flow-expense: #ff707e;
+}
+
+.report-cash-flow .flow-totals {
+  column-gap: clamp(1rem, 4cqi, 4rem);
+}
+
+@container cash-flow (min-width: 740px) {
+  .flow-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flow-deltas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .flow-deltas > div + div {
+    display: block;
+    border-left: 1px solid var(--border);
+    padding-left: 1rem;
+  }
+}
