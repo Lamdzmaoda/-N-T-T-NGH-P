@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.example.backend.configuration.MobileCallbackPolicy;
 import org.example.backend.dto.ApiResponse;
 import org.example.backend.dto.request.auth.*;
 import org.example.backend.dto.response.auth.AuthenticationResponse;
@@ -28,9 +29,7 @@ import java.text.ParseException;
 public class AuthenticationController {
     AuthenticationService authenticationService;
 
-    @lombok.experimental.NonFinal
-    @org.springframework.beans.factory.annotation.Value("${MONIQ_EXPO_CALLBACK:}")
-    String expoCallback;
+    MobileCallbackPolicy callbackPolicy;
 
 
     @PostMapping("/token")
@@ -122,14 +121,16 @@ public class AuthenticationController {
             @RequestParam(value = "error_description", required = false) String errorDescription,
             @RequestParam(value = "state", required = false) String state,
             HttpServletResponse response) throws java.io.IOException {
-        String appUrl = (state != null && !state.isBlank()) ? state.trim() : "mobile://oauth2/callback";
-        boolean allowed = "mobile://oauth2/callback".equals(appUrl)
-                || (appUrl.equals(expoCallback) && (appUrl.startsWith("exp://") || appUrl.startsWith("exps://")));
-        if (!allowed) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid mobile callback");
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Referrer-Policy", "no-referrer");
+        if (!callbackPolicy.allows(state)) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Invalid mobile callback");
             return;
         }
 
+        String appUrl = state;
         StringBuilder target = new StringBuilder(appUrl);
         char sep = appUrl.contains("?") ? '&' : '?';
         if (error != null && !error.isBlank()) {
