@@ -5,20 +5,19 @@ import type { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { getRepaymentSchema } from "@/schemas/debt";
 import type { Debt } from "@/services/debtService";
-import { savingsService } from "@/services/savingsService";
+import { useWalletStore } from "@/stores/useWalletStore";
 import { useDebtStore } from "@/stores/useDebtStore";
 import { money, shortDate, useRequest } from "../helpers";
 import { ActionDialog, AmountField, Field, LoadMessage, WalletField } from "../shared";
 
 export default function RepaymentDialog({ ownerId, debt, close }: { ownerId: string; debt: Debt; close: () => void }) {
   const repayDebt = useDebtStore((state) => state.repayDebt);
+  const loadLinkedWalletIds = useWalletStore(state => state.loadLinkedWalletIds);
   const { result: goalsResult, refresh: refreshGoals } = useRequest(
-    savingsService.getSavings,
+    loadLinkedWalletIds,
     "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.",
   );
-  const linkedWalletIds = goalsResult?.data
-    ? new Set(goalsResult.data.map((goal) => goal.walletId))
-    : undefined;
+  const linkedWalletIds = goalsResult?.data;
   const installmentDate = debt.currentInstallmentRemaining != null ? debt.nextPaymentDate : undefined;
 
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<ReturnType<typeof getRepaymentSchema>>>({

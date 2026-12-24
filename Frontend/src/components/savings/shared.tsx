@@ -9,7 +9,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/errorHandler";
-import { walletService } from "@/services/walletService";
+import { useWalletStore } from "@/stores/useWalletStore";
 import { money, useRequest } from "./helpers";
 
 export function LoadMessage({ error, retry, loadingText = "Đang tải dữ liệu…" }: {
@@ -123,7 +123,8 @@ export function WalletField({ label, registration, error, excludedId, excludedId
   excludedId?: string;
   excludedIds?: ReadonlySet<string>;
 }) {
-  const { result, refresh } = useRequest(walletService.getMyWallet, "Không thể tải danh sách ví.");
+  const loadWalletOptions = useWalletStore(state => state.loadWalletOptions);
+  const { result, refresh } = useRequest(loadWalletOptions, "Không thể tải danh sách ví.");
   if (!result || result.error) return <LoadMessage error={result?.error} retry={refresh} />;
 
   // GET /wallets chỉ trả ví hoạt động và không gửi trường isActive.

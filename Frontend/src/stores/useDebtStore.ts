@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { create } from "zustand";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { debtService, type Debt, type DebtDetail, type DebtInput, type DebtUpdate, type RepaymentInput } from "@/services/debtService";
@@ -25,13 +26,16 @@ export const useDebtStore = create<DebtState>((set, get) => {
     async loadDebts(ownerId) {
       if (!isCurrentOwner(ownerId)) return;
       const request = ++latestList;
-      set({ ownerId, debts: undefined, error: undefined });
+      const cached = get().ownerId === ownerId ? get().debts : undefined;
+      set({ ownerId, debts: cached, error: undefined });
       try {
         const debts = await debtService.list();
         if (request === latestList && isCurrentOwner(ownerId)) set({ debts });
       } catch (error) {
         if (request === latestList && isCurrentOwner(ownerId)) {
-          set({ error: getErrorMessage(error, "Không thể tải sổ nợ.") });
+          const message = getErrorMessage(error, "Không thể tải sổ nợ.");
+          if (cached) toast.error(message);
+          else set({ error: message });
         }
       }
     },

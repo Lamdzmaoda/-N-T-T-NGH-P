@@ -1,4 +1,6 @@
 import { filterError } from "@/lib/transactionFilters";
+import { analyticsService } from "@/services/analyticsService";
+import { groupService } from "@/services/groupService";
 import { familyService } from "@/services/familyService";
 import { getErrorMessage } from "@/lib/errorHandler";
 import { transactionService } from "@/services/transactionService";
@@ -42,6 +44,44 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     submitting: false,
     exporting: false,
 
+    // Calendar queries must never replace the filtered list or its pagination.
+    fetchSummary: async (ownerId, month, year, signal) => {
+      const context = { ownerId, month, year };
+      try {
+        const data = await analyticsService.getDashboardSummary(month, year);
+        if (!signal.aborted) set({ summaryResult: { ...context, data } });
+      } catch {
+        if (!signal.aborted) set({ summaryResult: { ...context, error: true } });
+      }
+    },
+    fetchCalendar: async (month, key, revision, signal) => {
+      if (get().calendarResult?.key !== key) set({ calendarResult: undefined, dayResult: undefined });
+      try {
+        const data = await transactionService.calendar(month, signal);
+        if (!signal.aborted) set({ calendarResult: { key, revision, data } });
+      } catch (error) {
+        if (!signal.aborted) set({ calendarResult: {
+          key, revision, error: getErrorMessage(error, "Không tải được lịch tài chính."),
+        } });
+      }
+    },
+    fetchDay: async (day, page, size, retry, signal) => {
+      const context = { day, page, retry };
+      try {
+        const data = await transactionService.getTransactions({ startDate: day.date, endDate: day.date, page, size });
+        if (!signal.aborted) set({ dayResult: { ...context, data } });
+      } catch (error) {
+        if (!signal.aborted) set({ dayResult: {
+          ...context, error: getErrorMessage(error, "Không tải được giao dịch."),
+        } });
+      }
+    },
+    uploadInvoice: file => transactionService.uploadInvoice(file),
+    loadFamilies: async () => (await groupService.listMine()).filter(group => group.groupType === "FAMILY_FINANCE"),
+    sharingStatus: (groupId, tx) => familyService.status(groupId, tx),
+    shareExpense: (tx, target) => familyService.share(tx, target),
+    withdrawShare: (groupId, tx) => familyService.withdraw(groupId, tx),
+
     setFilters: (newFilters) =>{
         set((state) => ({
             filters: { ...state.filters, ...newFilters},
@@ -70,12 +110,13 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         return;
       }
       const page = pageOverride ?? filters.page ?? 0;
-      set({ loading: true });
+      const listKey = JSON.stringify({ ...filters, page });
+      set({ loading: get().listKey !== listKey });
       try {
         const transactionPage = await transactionService.getTransactions({ ...filters, page });
         if (request !== latestListRequest) return;
         // Preserve amount fields the user may still be editing.
-        set((state) => ({ transactionPage, filters: { ...state.filters, page } }));
+        set((state) => ({ transactionPage, listKey, filters: { ...state.filters, page } }));
       } catch (error) {
         if (request === latestListRequest) {
           toast.error(getErrorMessage(error, "Không thể tải danh sách giao dịch"));
@@ -91,7 +132,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
             if (sharing && data.type === "EXPENSE") {
               try {
                 if (!created?.id) throw new Error("Thiếu mã giao dịch");
-                await familyService.share(created.id, sharing);
+                await get().shareExpense(created.id, sharing);
                 toast.success("Đã lưu và chia sẻ khoản chi");
               } catch {
                 toast.warning("Đã lưu khoản chi. Mở chi tiết để kiểm tra hoặc thử lại chia sẻ. Không tạo lại giao dịch.");

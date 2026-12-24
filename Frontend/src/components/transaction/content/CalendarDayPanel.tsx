@@ -3,11 +3,9 @@ import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { transactionService } from "@/services/transactionService";
+import { useTransactionStore } from "@/stores/useTransactionStore";
 import type { CalendarDay, CalendarEvent } from "@/types/financialCalendar";
 import type { Transaction } from "@/types/transaction";
-import type { PageResponse } from "@/types/User";
 import { frequencies, kinds, labelDate, money, statusLabel } from "./calendarModel";
 
 type Actions = { onViewDetail: (tx: Transaction) => void; onAdd: (date: string) => void };
@@ -45,18 +43,17 @@ function EventRow({ event }: { event: CalendarEvent }) {
 function Bookings({ day, onViewDetail }: { day: CalendarDay; onViewDetail: Actions["onViewDetail"] }) {
   const [page, setPage] = useState(0);
   const [retry, setRetry] = useState(0);
-  const [result, setResult] = useState<{ page: number; day: CalendarDay; retry: number; data?: PageResponse<Transaction>; error?: string }>();
+  const result = useTransactionStore(state => state.dayResult);
+  const fetchDay = useTransactionStore(state => state.fetchDay);
   const size = 10;
   const last = Math.max(0, Math.ceil(day.bookings / size) - 1);
   const index = Math.min(page, last);
   useEffect(() => {
-    let active = true;
-    transactionService.getTransactions({ startDate: day.date, endDate: day.date, page: index, size })
-      .then(data => { if (active) setResult({ day, page: index, retry, data }); })
-      .catch(error => { if (active) setResult({ day, page: index, retry, error: getErrorMessage(error, "Không tải được giao dịch.") }); });
-    return () => { active = false; };
-  }, [day, index, retry]);
-  if (result?.day !== day || result.page !== index || result.retry !== retry) return <p role="status" className="py-3 text-sm">Đang tải giao dịch…</p>;
+    const controller = new AbortController();
+    void fetchDay(day, index, size, retry, controller.signal);
+    return () => controller.abort();
+  }, [day, index, retry, fetchDay]);
+  if (result?.day.date !== day.date || result.page !== index || result.retry !== retry) return <p role="status" className="py-3 text-sm">Đang tải giao dịch…</p>;
   if (!result.data) return <div role="alert" className="py-3 text-sm text-destructive">{result.error}
     <Button size="sm" variant="ghost" onClick={() => setRetry(n => n + 1)}>Thử lại</Button></div>;
   return <>

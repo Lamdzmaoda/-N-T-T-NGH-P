@@ -15,7 +15,6 @@ import { WalletCreateDialog } from "@/components/wallet/dialog/WalletCreateDialo
 import { WalletEditDialog } from "@/components/wallet/dialog/WalletEditDialog";
 import { WalletDeleteDialog } from "@/components/wallet/dialog/WalletDeleteDialog";
 import { useRequest } from "@/components/savings/helpers";
-import { savingsService } from "@/services/savingsService";
 import { useWalletStore } from "@/stores/useWalletStore";
 import type { Wallet, WalletType } from "@/types/wallet";
 import { cn } from "@/lib/utils";
@@ -40,7 +39,7 @@ function readHiddenBalances() {
 }
 
 export default function WalletsPage() {
-  const { wallets, totalBalance, loading, fetchMyWallets, fetchTotalBalance, toggleIncludeInTotal } = useWalletStore();
+  const { wallets, walletsLoaded, linkedWalletIds, totalBalance, loading, loadLinkedWalletIds, fetchMyWallets, fetchTotalBalance, toggleIncludeInTotal } = useWalletStore();
   const [activeTab, setActiveTab] = useState<FilterTab>("ALL");
   const [hidden, setHidden] = useState(readHiddenBalances);
   function toggleBalances() {
@@ -55,15 +54,15 @@ export default function WalletsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
   const [deletingWallet, setDeletingWallet] = useState<Wallet | null>(null);
-  const { result: goalsResult, refresh: refreshGoals } = useRequest(savingsService.getSavings, "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.");
+  const { result: goalsResult, refresh: refreshGoals } = useRequest(loadLinkedWalletIds, "Không thể tải thông tin ví liên kết với mục tiêu tiết kiệm.");
 
   useEffect(() => { void fetchMyWallets(); void fetchTotalBalance(); }, [fetchMyWallets, fetchTotalBalance]);
   const managedWallets = useMemo(() => {
-    if (!goalsResult?.data) return [];
-    const linkedIds = new Set(goalsResult.data.map((goal) => goal.walletId));
+    const linkedIds = linkedWalletIds;
+    if (!linkedIds) return [];
     return wallets.filter((wallet) => !linkedIds.has(wallet.id));
-  }, [goalsResult, wallets]);
-  const ready = !loading && goalsResult?.data !== undefined;
+  }, [linkedWalletIds, wallets]);
+  const ready = walletsLoaded && linkedWalletIds !== undefined;
   const hasLinkedWallets = ready && managedWallets.length < wallets.length;
   const keyword = search.trim().toLocaleLowerCase("vi");
   const filteredWallets = managedWallets.filter((wallet) => (activeTab === "ALL" || wallet.type === activeTab) && wallet.name.toLocaleLowerCase("vi").includes(keyword));

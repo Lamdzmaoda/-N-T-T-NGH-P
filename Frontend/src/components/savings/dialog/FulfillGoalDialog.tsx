@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { categoryService } from "@/services/categoryService";
+import { useCategoryStore } from "@/stores/useCategoryStore";
 import { useSavingStore } from "@/stores/useSavingsStore";
 import type { SavingGoal } from "@/types/saving";
 import { money, useRequest } from "../helpers";
@@ -13,7 +13,8 @@ export default function FulfillGoalDialog({ goal, close }: { goal: SavingGoal; c
   const [note, setNote] = useState("");
   const submitting = useSavingStore((state) => state.submitting);
   const fulfillGoal = useSavingStore((state) => state.fulfillGoal);
-  const { result, refresh } = useRequest(categoryService.getAllCategories, "Không thể tải danh mục chi tiêu.");
+  const loadCategoryOptions = useCategoryStore(state => state.loadCategoryOptions);
+  const { result, refresh } = useRequest(loadCategoryOptions, "Không thể tải danh mục chi tiêu.");
   const categories = result?.data?.filter((category) => category.type === "EXPENSE" && category.isActive !== false);
 
   async function submit() {

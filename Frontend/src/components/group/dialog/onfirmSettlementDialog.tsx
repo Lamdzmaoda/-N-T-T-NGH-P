@@ -11,12 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
-import type { ExpenseGroupInvitationPreview } from "@/types/group";
-import { groupService } from "@/services/groupService";
-import { getErrorMessage } from "@/lib/errorHandler";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 
 const confirmSettlementSchema = z.object({

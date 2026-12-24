@@ -13,8 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { analyticsService } from "@/services/analyticsService";
-import type { DashboardSummaryResponse } from "@/types/analytics";
 import { TransactionFilterBar } from "@/components/transaction/content/TransactionFilterBar";
 import { TransactionTable } from "@/components/transaction/content/TransactionTable";
 import { TransactionCalendar } from "@/components/transaction/content/TransactionCalendar";
@@ -34,6 +32,8 @@ import { TransactionTrashDialog } from "@/components/transaction/dialog/Transact
 const TransactionsPage = () => {
   const {
     transactionPage,
+    summaryResult,
+    fetchSummary,
     exporting,
     fetchTransactions,
     deleteTransaction,
@@ -50,25 +50,20 @@ const TransactionsPage = () => {
   const [openedAt] = useState(() => new Date());
   const month = openedAt.getMonth() + 1;
   const year = openedAt.getFullYear();
-  const [summaryResult, setSummaryResult] = useState<{
-    ownerId: string; page: typeof transactionPage; data?: DashboardSummaryResponse; error?: boolean;
-  }>();
-  const summaryLoading = !summaryResult || summaryResult.ownerId !== ownerId || summaryResult.page !== transactionPage;
+  const summaryLoading = !summaryResult || summaryResult.month !== month || summaryResult.year !== year || summaryResult.ownerId !== ownerId;
   const monthlySummary = summaryLoading ? undefined : summaryResult.data;
   const summaryError = !summaryLoading && summaryResult.error;
 
   useEffect(() => {
-    fetchTransactions(0);
+    void fetchTransactions();
   }, [fetchTransactions]);
 
   useEffect(() => {
-    let active = true;
     if (!ownerId) return;
-    analyticsService.getDashboardSummary(month, year)
-      .then((data) => { if (active) setSummaryResult({ ownerId, page: transactionPage, data }); })
-      .catch(() => { if (active) setSummaryResult({ ownerId, page: transactionPage, error: true }); });
-    return () => { active = false; };
-  }, [ownerId, month, year, transactionPage]);
+    const controller = new AbortController();
+    void fetchSummary(ownerId, month, year, controller.signal);
+    return () => controller.abort();
+  }, [ownerId, month, year, transactionPage, fetchSummary]);
 
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat("vi-VN", {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   DotsThreeIcon,
   DownloadSimpleIcon,
@@ -6,7 +6,6 @@ import {
   PlusIcon,
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,10 +31,8 @@ import {
 } from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import { getErrorMessage } from "@/lib/errorHandler";
 import type { GoalAction } from "@/schemas/savings";
 import type { SavingGoal } from "@/types/saving";
-import { walletService } from "@/services/walletService";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useSavingStore } from "@/stores/useSavingsStore";
 import { useWalletStore } from "@/stores/useWalletStore";
@@ -68,47 +65,10 @@ function GoalAssetSwitch({
   initialValue: boolean;
 }) {
   const id = useId();
-  const [included, setIncluded] = useState<boolean | undefined>(initialValue);
-  const [pending, setPending] = useState(false);
-  const updating = useRef(false);
-  const fetchTotalBalance = useWalletStore((state) => state.fetchTotalBalance);
-
-  async function update(toggle: boolean) {
-    if (updating.current) return;
-    updating.current = true;
-    setPending(true);
-
-    try {
-      if (toggle) {
-        try {
-          await walletService.transferState(goal.walletId);
-        } catch (error) {
-          toast.error(
-            getErrorMessage(
-              error,
-              "Không thể cập nhật cách tính tổng tài sản.",
-            ),
-          );
-        }
-        void fetchTotalBalance();
-      }
-
-      // PATCH đảo trạng thái và không trả về giá trị mới. Đọc lại thay vì gửi PATCH lần nữa khi có lỗi kết nối.
-      const wallet = await walletService.getWalletById(goal.walletId);
-      setIncluded(wallet.includeInTotal);
-    } catch (error) {
-      setIncluded(undefined);
-      toast.error(
-        getErrorMessage(
-          error,
-          "Không thể tải trạng thái tính vào tổng tài sản.",
-        ),
-      );
-    } finally {
-      updating.current = false;
-      setPending(false);
-    }
-  }
+  const status = useSavingStore(state => state.assetUpdates[goal.walletId]);
+  const updateAsset = useSavingStore(state => state.updateGoalAsset);
+  const pending = status === "updating" || status === "checking";
+  const included = status === "failed" || status === "checking" ? undefined : initialValue;
 
   return (
     <div className="flex w-full items-center justify-between gap-2">
@@ -122,7 +82,7 @@ function GoalAssetSwitch({
             variant="outline"
             size="sm"
             disabled={pending}
-            onClick={() => void update(false)}
+            onClick={() => void updateAsset(goal.walletId, false)}
           >
             Thử lại
           </Button>
@@ -138,7 +98,7 @@ function GoalAssetSwitch({
             checked={included}
             aria-busy={pending}
             disabled={pending}
-            onCheckedChange={() => void update(true)}
+            onCheckedChange={() => void updateAsset(goal.walletId, true)}
           />
         </Field>
       )}
@@ -366,17 +326,20 @@ function GoalCards({
   goals: SavingGoal[];
   onAction: (action: PageAction) => void;
 }) {
+  const loadWalletOptions = useWalletStore(state => state.loadWalletOptions);
+  const wallets = useWalletStore(state => state.wallets);
+  const walletsLoaded = useWalletStore(state => state.walletsLoaded);
   const { result, refresh } = useRequest(
-    walletService.getMyWallet,
+    loadWalletOptions,
     "Không thể tải trạng thái tính vào tổng tài sản.",
   );
   const inclusionByWallet = new Map(
-    result?.data?.map((wallet) => [wallet.id, wallet.includeInTotal]),
+    walletsLoaded ? wallets.map((wallet) => [wallet.id, wallet.includeInTotal]) : [],
   );
 
   return (
     <>
-      {(!result || result.error) && (
+      {((!walletsLoaded && !result) || result?.error) && (
         <LoadMessage
           error={result?.error}
           retry={refresh}
@@ -410,7 +373,7 @@ function AccountSavingGoals({ ownerId }: { ownerId?: string }) {
     (state) => state.ownerId === ownerId && state.loading,
   );
   const loadedGoals = useSavingStore((state) =>
-    ownerId && state.ownerId === ownerId && !state.loading && !state.error
+    ownerId && state.ownerId === ownerId && state.goalsLoaded
       ? state.savings
       : undefined,
   );

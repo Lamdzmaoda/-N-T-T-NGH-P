@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useStore } from "zustand";
+import { createDebtLedgerStore } from "@/stores/debtLedgerStore";
 import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
 import { DebtSummary, OpenDebtList } from "./DebtRows";
-import { byDeadline, groupLabels, type DebtGroup } from "./debtHelpers";
+import { byDeadline } from "./debtHelpers";
 import { PlusIcon, ReceiptIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,28 +36,12 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
   const [addingReceivable, setAddingReceivable] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
   const [selectedReceivableId, setSelectedReceivableId] = useState<string>();
-  const [receivableSearch, setReceivableSearch] = useState("");
-  const [receivableStatus, setReceivableStatus] = useState("ALL");
-  const [receivablePage, setReceivablePage] = useState(1);
-  const [activeTab, setActiveTab] = useState("payable");
-  const [completedFilter, setCompletedFilter] = useState<"all" | "debt" | "receivable">("all");
-  const [completedSearch, setCompletedSearch] = useState("");
-  const [completedPage, setCompletedPage] = useState(1);
-  const [page, setPage] = useState(1);
-  const [typeFilter, setTypeFilter] = useState<"ALL" | DebtGroup>("ALL");
-  const [search, setSearch] = useState("");
-  const [groups, setGroups] = useState<Record<string, DebtGroup>>(() => {
-    if (!ownerId) return {};
-    try {
-      const value: unknown = JSON.parse(localStorage.getItem("debt-groups:" + ownerId) || "{}");
-      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-      return Object.fromEntries(Object.entries(value).filter(([, group]) =>
-        typeof group === "string" && Object.hasOwn(groupLabels, group)
-      )) as Record<string, DebtGroup>;
-    } catch {
-      return {};
-    }
-  });
+  const [ledger] = useState(() => createDebtLedgerStore(ownerId));
+  const {
+    activeTab, typeFilter, search, order, page, groups, changeGroup, setView,
+    receivableSearch, receivableStatus, receivablePage,
+    completedFilter, completedSearch, completedPage,
+  } = useStore(ledger);
   const loadDebts = useDebtStore((state) => state.loadDebts);
   const loadReceivables = useReceivableStore((state) => state.load);
   const receivables = useReceivableStore((state) => state.ownerId === ownerId ? state.items : undefined);
@@ -72,18 +57,8 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
   }, [ownerId, activeTab, loadReceivables]);
 
   const refresh = () => { if (ownerId) void loadDebts(ownerId); };
-  const changeGroup = (id: string, group: DebtGroup) => {
-    const updated = { ...groups, [id]: group };
-    try {
-      localStorage.setItem("debt-groups:" + ownerId, JSON.stringify(updated));
-      setGroups(updated);
-    } catch {
-      toast.error("Không thể lưu nhóm khoản nợ trên thiết bị này.");
-    }
-  };
   const unpaidDebts = debts?.filter((debt) => debt.status !== "PAID");
   const paidDebts = debts?.filter((debt) => debt.status === "PAID");
-  const [order, setOrder] = useState("date");
   const keyword = search.trim().toLocaleLowerCase("vi");
   const filteredDebts = unpaidDebts?.filter((debt) =>
     (typeFilter === "ALL" || (groups[debt.id] ?? (debt.type === "CREDIT_LINE" ? "CREDIT" : "OTHER")) === typeFilter)
@@ -113,7 +88,7 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
 
   return (
     <section className="ledger min-w-0" aria-labelledby="debt-ledger-heading">
-      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="min-w-0 gap-3 md:gap-4">
+      <Tabs value={activeTab} onValueChange={(value) => { setView({ activeTab: value, page: 1 }); }} className="min-w-0 gap-3 md:gap-4">
         <header className="flex items-center justify-between gap-2">
           <div><h1 id="debt-ledger-heading" className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">{showingReceivables ? "Theo dõi các khoản cho vay và tiến độ thu hồi." : activeTab === "paid" ? "Các khoản đã trả hết hoặc thu hồi đủ." : "Theo dõi dư nợ và các khoản sắp đến hạn."}</p></div>
@@ -148,7 +123,7 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
                 { value: "OTHER", label: "Khác" },
               ] as const).map(({ value, label }) => (
                 <Button key={value} type="button" size="sm" className="h-9 min-w-0 rounded-md px-0.5 text-center leading-tight whitespace-normal lg:px-3" variant="ghost"
-                  aria-pressed={typeFilter === value} onClick={() => { setTypeFilter(value); setPage(1); }}>
+                  aria-pressed={typeFilter === value} onClick={() => { setView({ typeFilter: value, page: 1 }); }}>
                   {label}
                 </Button>
               ))}
@@ -156,10 +131,10 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
             <div className="flex min-w-0 flex-wrap items-center gap-2"><div className="relative min-w-0 flex-1">
               <MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input aria-label="Tìm khoản nợ hoặc bên cho vay" placeholder="Tìm tên, khoản nợ…" value={search}
-                onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="h-9 rounded-lg bg-muted/30 pl-9" />
+                onChange={(event) => { setView({ search: event.target.value, page: 1 }); }} className="h-9 rounded-lg bg-muted/30 pl-9" />
             </div>
             <NativeSelect aria-label="Sắp xếp khoản nợ" className="debt-group-select [&>select]:h-9" value={order}
-                onChange={event => { setOrder(event.target.value); setPage(1); }}>
+                onChange={event => { setView({ order: event.target.value, page: 1 }); }}>
                 <NativeSelectOption value="date">Hạn gần nhất</NativeSelectOption>
                 <NativeSelectOption value="amount">Dư nợ cao nhất</NativeSelectOption>
               </NativeSelect>
@@ -179,8 +154,8 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
                   <nav aria-label="Phân trang khoản nợ" className="mt-4 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-muted-foreground" aria-live="polite">Trang {currentPage} / {pageCount}</span>
                     <div className="flex gap-2">
-                      <Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Trước</Button>
-                      <Button variant="outline" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Sau</Button>
+                      <Button variant="outline" disabled={currentPage === 1} onClick={() => setView({ page: currentPage - 1 })}>Trước</Button>
+                      <Button variant="outline" disabled={currentPage === pageCount} onClick={() => setView({ page: currentPage + 1 })}>Sau</Button>
                     </div>
                   </nav>
                 )}
@@ -197,16 +172,16 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
           <div className="ledger-tools">
             <div className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1" role="group" aria-label="Lọc trạng thái khoản cho vay">
               <Highlight value={receivableStatus} controlledItems click={false} className="inset-0 rounded-md bg-primary">
-                {([{ value: "ALL", label: "Tất cả" }, { value: "ACTIVE", label: "Đang thu" }, { value: "OVERDUE", label: "Quá hạn" }] as const).map((filter) => <HighlightItem key={filter.value} value={filter.value}><Button size="sm" variant="ghost" className={cn(receivableStatus === filter.value && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground")} aria-pressed={receivableStatus === filter.value} onClick={() => { setReceivableStatus(filter.value); setReceivablePage(1); }}>{filter.label}</Button></HighlightItem>)}
+                {([{ value: "ALL", label: "Tất cả" }, { value: "ACTIVE", label: "Đang thu" }, { value: "OVERDUE", label: "Quá hạn" }] as const).map((filter) => <HighlightItem key={filter.value} value={filter.value}><Button size="sm" variant="ghost" className={cn(receivableStatus === filter.value && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground")} aria-pressed={receivableStatus === filter.value} onClick={() => { setView({ receivableStatus: filter.value, receivablePage: 1 }); }}>{filter.label}</Button></HighlightItem>)}
               </Highlight>
             </div>
-            <div className="relative w-full sm:w-72"><MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Tìm khoản cho vay hoặc người vay" placeholder="Tìm khoản cho vay, người vay…" value={receivableSearch} onChange={(event) => { setReceivableSearch(event.target.value); setReceivablePage(1); }} className="rounded-lg bg-muted/30 pl-9" /></div>
+            <div className="relative w-full sm:w-72"><MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Tìm khoản cho vay hoặc người vay" placeholder="Tìm khoản cho vay, người vay…" value={receivableSearch} onChange={(event) => { setView({ receivableSearch: event.target.value, receivablePage: 1 }); }} className="rounded-lg bg-muted/30 pl-9" /></div>
           </div>
           <div>
             <div className="sr-only"><h2 className="text-base font-bold">Khoản cho vay</h2>{filteredReceivables && <span className="text-xs text-muted-foreground">{filteredReceivables.length} khoản</span>}</div>
             {!filteredReceivables ? <div className="p-4"><LoadMessage error={receivableError} retry={() => { if (ownerId) void loadReceivables(ownerId); }} /></div> : filteredReceivables.length ? <>
               <OpenDebtList receiving items={visibleReceivables ?? []} onOpen={setSelectedReceivableId} />
-              {receivablePageCount > 1 && <nav aria-label="Phân trang khoản cho vay" className="mt-4 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Trang {currentReceivablePage} / {receivablePageCount}</span><div className="flex gap-2"><Button variant="outline" disabled={currentReceivablePage === 1} onClick={() => setReceivablePage(currentReceivablePage - 1)}>Trước</Button><Button variant="outline" disabled={currentReceivablePage === receivablePageCount} onClick={() => setReceivablePage(currentReceivablePage + 1)}>Sau</Button></div></nav>}
+              {receivablePageCount > 1 && <nav aria-label="Phân trang khoản cho vay" className="mt-4 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Trang {currentReceivablePage} / {receivablePageCount}</span><div className="flex gap-2"><Button variant="outline" disabled={currentReceivablePage === 1} onClick={() => setView({ receivablePage: currentReceivablePage - 1 })}>Trước</Button><Button variant="outline" disabled={currentReceivablePage === receivablePageCount} onClick={() => setView({ receivablePage: currentReceivablePage + 1 })}>Sau</Button></div></nav>}
             </> : <Empty><EmptyHeader><ReceiptIcon aria-hidden="true" className="mx-auto size-6 text-muted-foreground" /><EmptyTitle>{receivableSearch || receivableStatus !== "ALL" ? "Không tìm thấy khoản cho vay phù hợp." : "Chưa có khoản cho vay."}</EmptyTitle></EmptyHeader></Empty>}
           </div>
         </TabsContent>
@@ -214,10 +189,10 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-xs">
             <div className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1" role="group" aria-label="Lọc khoản đã hoàn tất">
               <Highlight value={completedFilter} controlledItems click={false} className="inset-0 rounded-lg bg-primary">
-                {([{ value: "all", label: "Tất cả" }, { value: "debt", label: "Đã trả" }, { value: "receivable", label: "Đã thu đủ" }] as const).map((filter) => <HighlightItem key={filter.value} value={filter.value}><Button size="sm" variant="ghost" className={cn("rounded-lg", completedFilter === filter.value && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground")} aria-pressed={completedFilter === filter.value} onClick={() => { setCompletedFilter(filter.value); setCompletedPage(1); }}>{filter.label}</Button></HighlightItem>)}
+                {([{ value: "all", label: "Tất cả" }, { value: "debt", label: "Đã trả" }, { value: "receivable", label: "Đã thu đủ" }] as const).map((filter) => <HighlightItem key={filter.value} value={filter.value}><Button size="sm" variant="ghost" className={cn("rounded-lg", completedFilter === filter.value && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground")} aria-pressed={completedFilter === filter.value} onClick={() => { setView({ completedFilter: filter.value, completedPage: 1 }); }}>{filter.label}</Button></HighlightItem>)}
               </Highlight>
             </div>
-            <div className="relative w-full sm:w-72"><MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Tìm khoản đã hoàn tất" placeholder="Tìm khoản nợ, người liên quan…" value={completedSearch} onChange={(event) => { setCompletedSearch(event.target.value); setCompletedPage(1); }} className="rounded-lg bg-muted/30 pl-9" /></div>
+            <div className="relative w-full sm:w-72"><MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Tìm khoản đã hoàn tất" placeholder="Tìm khoản nợ, người liên quan…" value={completedSearch} onChange={(event) => { setView({ completedSearch: event.target.value, completedPage: 1 }); }} className="rounded-lg bg-muted/30 pl-9" /></div>
           </div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-bold">Khoản đã hoàn tất</h2></div><span className="text-xs text-muted-foreground">{completedItems.length} khoản</span></div>
           {((completedFilter !== "receivable" && !debts) || (completedFilter !== "debt" && !receivables)) ? <LoadMessage error={(completedFilter !== "receivable" ? loadError : undefined) || (completedFilter !== "debt" ? receivableError : undefined)} retry={() => { if (ownerId) { if (completedFilter !== "receivable") void loadDebts(ownerId); if (completedFilter !== "debt") void loadReceivables(ownerId); } }} loadingText="Đang tải khoản đã hoàn tất…" /> : completedItems.length ? <>
@@ -228,7 +203,7 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
                 <span className="grid shrink-0 justify-items-end gap-1 text-right"><span className="text-xs text-muted-foreground">{item.kind === "debt" ? "Tiền gốc / hạn mức" : "Tổng cho vay"}</span><strong className="text-sm tabular-nums">{money(item.amount)}</strong><Badge className="rounded-full" variant="outline">{item.kind === "debt" ? "Đã trả" : "Đã thu đủ"}</Badge></span>
               </button></li>)}
             </ul>
-            {completedPageCount > 1 && <nav aria-label="Phân trang khoản đã hoàn tất" className="mt-4 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Trang {currentCompletedPage} / {completedPageCount}</span><div className="flex gap-2"><Button variant="outline" disabled={currentCompletedPage === 1} onClick={() => setCompletedPage(currentCompletedPage - 1)}>Trước</Button><Button variant="outline" disabled={currentCompletedPage === completedPageCount} onClick={() => setCompletedPage(currentCompletedPage + 1)}>Sau</Button></div></nav>}
+            {completedPageCount > 1 && <nav aria-label="Phân trang khoản đã hoàn tất" className="mt-4 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Trang {currentCompletedPage} / {completedPageCount}</span><div className="flex gap-2"><Button variant="outline" disabled={currentCompletedPage === 1} onClick={() => setView({ completedPage: currentCompletedPage - 1 })}>Trước</Button><Button variant="outline" disabled={currentCompletedPage === completedPageCount} onClick={() => setView({ completedPage: currentCompletedPage + 1 })}>Sau</Button></div></nav>}
           </> : <Empty><EmptyHeader><ReceiptIcon aria-hidden="true" className="mx-auto size-6 text-muted-foreground" /><EmptyTitle>{completedSearch ? "Không tìm thấy khoản phù hợp." : "Chưa có khoản đã hoàn tất."}</EmptyTitle></EmptyHeader></Empty>}
         </TabsContent>
       </Tabs>

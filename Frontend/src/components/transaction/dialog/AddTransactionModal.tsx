@@ -21,7 +21,6 @@ import { LoadMessage } from "@/components/savings/shared";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useCategoryStore } from "@/stores/useCategoryStore";
-import { transactionService } from "@/services/transactionService";
 import { toast } from "sonner";
 import {
   ArrowDownLeft,
@@ -101,7 +100,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
   const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(open);
   const wallets = walletResult?.data;
   const { categories, fetchAllCategories } = useCategoryStore();
-  const { createTransaction, transferMoney, submitting } = useTransactionStore();
+  const { createTransaction, transferMoney, submitting, uploadInvoice } = useTransactionStore();
   const families = useFamilies(open);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -184,7 +183,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
     if (!file) return;
     try {
       setUploadingImage(true);
-      const url = await transactionService.uploadInvoice(file);
+      const url = await uploadInvoice(file);
       setValue("imageUrl", url);
       toast.success("Đã đính kèm ảnh hóa đơn");
     } catch {

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Calculator, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { analyticsService } from "@/services/analyticsService";
-import { getErrorMessage } from "@/lib/errorHandler";
+import { useReportStore } from "@/stores/useReportStore";
 import { cn } from "@/lib/utils";
-import type { Forecast, ForecastOptions } from "@/types/forecast";
+import type { ForecastOptions } from "@/types/forecast";
 import { ForecastCalendar } from "./ForecastCalendar";
 import { ForecastDialog } from "./ForecastDialog";
 import { ForecastDayChart } from "./ForecastDayChart";
@@ -17,24 +16,13 @@ export default function ForecastReport() {
   const [dialog, setDialog] = useState<"settings" | "simulate" | null>(null);
   const [options, setOptions] = useState<ForecastOptions | null>(null);
   const [refresh, setRefresh] = useState(0);
-  const [result, setResult] = useState<{
-    days: number; options: ForecastOptions | null; refresh: number; data?: Forecast; error?: string;
-  }>();
-  const loading = !result || result.days !== days || result.options !== options || result.refresh !== refresh;
+  const result = useReportStore(state => state.forecast);
+  const loadForecast = useReportStore(state => state.loadForecast);
+  const loading = result.loading || result.days !== days || result.options !== options || result.refresh !== refresh;
   const error = loading ? undefined : result.error;
   const data = loading ? undefined : result.data;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    analyticsService.forecast(days, options, controller.signal)
-      .then(data => { if (!controller.signal.aborted) setResult({ days, options, refresh, data }); })
-      .catch(err => {
-        if (!controller.signal.aborted) setResult({
-          days, options, refresh, error: getErrorMessage(err, "Không thể tính dự báo."),
-        });
-      });
-    return () => controller.abort();
-  }, [days, options, refresh]);
+  useEffect(() => loadForecast(days, options, refresh), [loadForecast, days, options, refresh]);
 
   const expense = options?.expense;
   const totals = data?.projected;
@@ -90,7 +78,7 @@ export default function ForecastReport() {
       </div>}
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <ForecastDayChart key={data.start + data.end + (expense?.date ?? "")} data={data} simulated={Boolean(expense)} />
-        <ForecastPayments key={data.start + data.end} days={data.days} />
+        <ForecastPayments key={`payments-${data.start}-${data.end}`} days={data.days} />
       </div>
       <section className="min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 shadow-xs md:p-6">
         <AllowanceExplanation data={data} options={options} />

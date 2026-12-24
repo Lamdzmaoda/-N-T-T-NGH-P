@@ -8,7 +8,7 @@ import "@/styles/mobile-layout.css";
 
 const ProtectedRoute = () => {
 
-    const {token, loading, refresh} = useAuthStore();
+    const {token, user, loading, refresh} = useAuthStore();
     const { pathname } = useLocation();
     const [starting, setStarting] = useState(true);
     const hasCalledRef = useRef(false);
@@ -41,7 +41,7 @@ const ProtectedRoute = () => {
     if (pathname === "/admin" || pathname.startsWith("/admin/")) return <Outlet />;
     return (
       <div className="mobile-user-layout">
-        <Outlet />
+        <Outlet key={user?.id} />
         <MobileNavigation />
       </div>
     );

@@ -1,15 +1,12 @@
-import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { MoneyInput } from "@/components/ui/money-input";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { budgetService } from "@/services/budgetService";
+import { useBudgetStore } from "@/stores/useBudgetStore";
 import type { BudgetProgressResponse } from "@/types/budget";
 
 const editSchema = z.object({
@@ -34,7 +31,9 @@ interface BudgetManageDialogProps {
 }
 
 export default function BudgetManageDialog({ budget, action, onClose, onSaved }: BudgetManageDialogProps) {
-  const [deleting, setDeleting] = useState(false);
+  const submitting = useBudgetStore(state => state.submitting);
+  const updateBudget = useBudgetStore(state => state.updateBudget);
+  const deleteBudget = useBudgetStore(state => state.deleteBudget);
   const isEdit = action === "edit";
   const {
     control,
@@ -43,31 +42,15 @@ export default function BudgetManageDialog({ budget, action, onClose, onSaved }:
     resolver: zodResolver(editSchema),
     defaultValues: { amount: budget.limit },
   });
-  const pending = isSubmitting || deleting;
+  const pending = isSubmitting || submitting;
 
   const saveLimit = async ({ amount }: EditValues) => {
-    try {
-      // Backend chỉ đổi số tiền, nhưng DTO hiện tại vẫn yêu cầu categoryId.
-      await budgetService.updateBudget(budget.id, { amount, categoryId: budget.categoryId });
-      toast.success("Đã cập nhật hạn mức");
-      onSaved();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể cập nhật hạn mức"));
-    }
+    const saved = await updateBudget(budget.id, { amount, categoryId: budget.categoryId });
+    if (saved) onSaved();
   };
 
   const confirmDelete = async () => {
-    setDeleting(true);
-    try {
-      // API đánh dấu xóa mềm. Chờ backend xác nhận trước khi đóng hộp thoại.
-      await budgetService.deleteBudget(budget.id);
-      toast.success("Đã xóa ngân sách");
-      onSaved();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể xóa ngân sách"));
-    } finally {
-      setDeleting(false);
-    }
+    if (await deleteBudget(budget.id)) onSaved();
   };
 
   return (

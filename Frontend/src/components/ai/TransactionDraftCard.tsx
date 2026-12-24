@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { z } from "zod";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, CheckCircle2, Loader2, X } from "lucide-react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,10 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { transactionService } from "@/services/transactionService";
+import { useAiStore } from "@/stores/useAiStore";
 import { useCategoryStore } from "@/stores/useCategoryStore";
-import { useWalletStore } from "@/stores/useWalletStore";
 import type { TransactionDraftDto } from "@/types/ai";
 
 const draftSchema = z.object({
@@ -48,12 +45,12 @@ export default function TransactionDraftCard({
   onSaved,
   onDismiss,
 }: TransactionDraftCardProps) {
-  const [saved, setSaved] = useState(false);
+  const status = useAiStore(state => state.draftStatus.get(draft));
+  const saveDraft = useAiStore(state => state.saveDraft);
   const { result: walletResult } = useTransactionWallets(true);
   const wallets = walletResult?.data;
   const loadingWallets = walletResult === undefined;
   const { categories, fetchAllCategories } = useCategoryStore();
-  const { fetchMyWallets, fetchTotalBalance } = useWalletStore();
 
   useEffect(() => {
     fetchAllCategories();
@@ -63,9 +60,9 @@ export default function TransactionDraftCard({
     register,
     control,
     handleSubmit,
-    watch,
+    getValues,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting: formSubmitting },
   } = useForm<DraftFormValues>({
     resolver: zodResolver(draftSchema),
     defaultValues: {
@@ -78,50 +75,40 @@ export default function TransactionDraftCard({
     },
   });
 
-  const selectedType = watch("type");
+  const selectedType = useWatch({ control, name: "type" });
   const filteredCategories = useMemo(
     () => categories.filter((c) => !c.type || c.type === selectedType),
     [categories, selectedType]
   );
 
   useEffect(() => {
-    if (!watch("walletId") && wallets && wallets.length > 0) {
+    if (!getValues("walletId") && wallets && wallets.length > 0) {
       setValue("walletId", wallets[0].id);
     }
-  }, [wallets, setValue, watch]);
+  }, [wallets, setValue, getValues]);
 
   useEffect(() => {
-    if (!watch("categoryId") && filteredCategories.length > 0) {
+    if (!getValues("categoryId") && filteredCategories.length > 0) {
       setValue("categoryId", filteredCategories[0].id);
     }
-  }, [filteredCategories, setValue, watch]);
+  }, [filteredCategories, setValue, getValues]);
 
+  const isSubmitting = formSubmitting || status === "saving";
   const onSubmit = async (values: DraftFormValues) => {
-    try {
-      const normalizedDate =
-        values.transactionDate.length === 16
-          ? `${values.transactionDate}:00`
-          : values.transactionDate;
-
-      await transactionService.createTransaction({
-        type: values.type,
-        amount: values.amount,
-        walletId: values.walletId,
-        categoryId: values.categoryId,
-        transactionDate: normalizedDate,
-        note: values.note?.trim() || undefined,
-      });
-
-      await Promise.all([fetchMyWallets(), fetchTotalBalance()]);
-      setSaved(true);
-      toast.success("Đã lưu giao dịch vào sổ thu chi.");
-      onSaved?.();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể lưu giao dịch."));
-    }
+    const saved = await saveDraft(draft, {
+      type: values.type,
+      amount: values.amount,
+      walletId: values.walletId,
+      categoryId: values.categoryId,
+      transactionDate: values.transactionDate.length === 16
+        ? values.transactionDate + ":00"
+        : values.transactionDate,
+      note: values.note?.trim() || undefined,
+    });
+    if (saved) onSaved?.();
   };
 
-  if (saved) {
+  if (status === "saved") {
     return (
       <Card className="border-border bg-card">
         <CardContent className="flex items-center gap-2 py-3 text-sm text-foreground">

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import {  useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import type { ExpenseGroupInvitationPreview } from "@/types/group";
-import { groupService } from "@/services/groupService";
+import { useGroupStore } from "@/stores/useGroupStore";
 import { getErrorMessage } from "@/lib/errorHandler";
 
 
@@ -32,13 +32,14 @@ export function JoinGroupDialog({
   onOpenChange: (open: boolean) => void;
   onJoin: (token: string) => Promise<boolean>;
 }) {
+  const previewInvitation = useGroupStore(state => state.previewInvitation);
   const [preview, setPreview] = useState<ExpenseGroupInvitationPreview | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof joinGroupSchema>>({
@@ -46,13 +47,13 @@ export function JoinGroupDialog({
     defaultValues: { token: "" },
   });
 
-  const token = watch("token");
+  const token = useWatch({ control, name: "token" });
 
   const handlePreview = async () => {
     setPreviewError(null);
     setPreview(null);
     try {
-      const info = await groupService.previewInvitation(token.trim());
+      const info = await previewInvitation(token.trim());
       setPreview(info);
     } catch (error) {
       setPreviewError(getErrorMessage(error, "Mã mời không hợp lệ hoặc đã hết hạn."));

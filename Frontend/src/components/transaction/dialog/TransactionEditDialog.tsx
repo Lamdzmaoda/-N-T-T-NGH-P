@@ -18,7 +18,6 @@ import { useTransactionStore } from "@/stores/useTransactionStore";
 import { LoadMessage } from "@/components/savings/shared";
 import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useCategoryStore } from "@/stores/useCategoryStore";
-import { transactionService } from "@/services/transactionService";
 import type { Transaction } from "@/types/transaction";
 import { toast } from "sonner";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
@@ -86,7 +85,7 @@ export const TransactionEditDialog = ({
   open,
   onOpenChange,
 }: TransactionEditDialogProps) => {
-  const { updateTransaction, updateTransfer, submitting } = useTransactionStore();
+  const { updateTransaction, updateTransfer, submitting, uploadInvoice } = useTransactionStore();
   const { result: walletResult, refresh: refreshWallets } = useTransactionWallets(open && Boolean(transaction));
   const wallets = walletResult?.data;
   const { categories } = useCategoryStore();
@@ -148,7 +147,7 @@ export const TransactionEditDialog = ({
     if (!file) return;
     try {
       setUploadingImage(true);
-      const url = await transactionService.uploadInvoice(file);
+      const url = await uploadInvoice(file);
       setValue("imageUrl", url, { shouldDirty: true });
       toast.success("Đã tải ảnh hóa đơn lên thành công");
     } catch {

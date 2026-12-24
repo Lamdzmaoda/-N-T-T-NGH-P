@@ -9,17 +9,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { getErrorMessage } from "@/lib/errorHandler";
-import { familyService } from "@/services/familyService";
 import { labels, type FamilyBudget } from "@/types/family";
 
 const schema = z.object({
   amount: z.number({ message: "Nhập số tiền" }).int("Nhập số nguyên").positive("Hạn mức phải lớn hơn 0").max(999999999999999, "Hạn mức tối đa 15 chữ số"),
 });
 
-export function FamilyBudgetDialog({ id, row, close, refresh }: {
-  id: string; row: FamilyBudget; close: () => void; refresh: () => void;
+export function FamilyBudgetDialog({ changeBudget, row, close, refresh }: {
+  changeBudget: (row: FamilyBudget, amount?: number) => Promise<void>;
+  row: FamilyBudget; close: () => void; refresh: () => void;
 }) {
-  const identity = row.budgetId && row.version != null ? { budgetId: row.budgetId, version: row.version } : undefined;
+  const canRemove = row.budgetId && row.version != null;
   const [busy, setBusy] = useState(false);
   const { control, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema), defaultValues: { amount: row.amount ?? 0 },
@@ -49,7 +49,7 @@ export function FamilyBudgetDialog({ id, row, close, refresh }: {
           <DialogDescription>Hạn mức tháng {row.month.split("-").reverse().join("/")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={handleSubmit(({ amount }) =>
-          run(() => familyService.saveBudget(id, row, amount, identity))
+          run(() => changeBudget(row, amount))
         )}>
           <Label htmlFor="family-amount">Hạn mức (₫)</Label>
           <Controller name="amount" control={control} render={({ field }) => (
@@ -58,10 +58,10 @@ export function FamilyBudgetDialog({ id, row, close, refresh }: {
           )} />
           {errors.amount && <p className="text-xs text-destructive">{errors.amount.message}</p>}
           <DialogFooter>
-            {identity && <Button type="button" variant="ghost" className="text-destructive max-md:w-full max-md:justify-start" disabled={busy}
+            {canRemove && <Button type="button" variant="ghost" className="text-destructive max-md:w-full max-md:justify-start" disabled={busy}
               onClick={() => {
                 if (window.confirm("Gỡ hạn mức tháng này? Các khoản chi vẫn được giữ lại."))
-                  void run(() => familyService.removeBudget(id, row, identity));
+                  void run(() => changeBudget(row));
               }}>Gỡ hạn mức</Button>}
             <Button type="button" variant="outline" className="max-md:mr-auto" disabled={busy} onClick={close}>Hủy</Button>
             <Button disabled={busy} type="submit">Lưu</Button>

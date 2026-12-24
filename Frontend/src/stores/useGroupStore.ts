@@ -1,6 +1,9 @@
+import { clearFamilyCache } from "./familyLedgerStore";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandler";
+import type { GroupMessage } from "@/types/group";
+import { webSocketService } from "@/services/WebSocketService";
 import { groupService } from "@/services/groupService";
 import { useWalletStore } from "@/stores/useWalletStore";
 import type { GroupState } from "@/types/store";
@@ -9,6 +12,7 @@ const emptyPage = () => ({
   items: [], page: 0, size: 10, totalElements: 0,
 });
 
+let latestGroupList = 0;
 let selection = 0;
 let background = 0;
 let refreshQueued = false;
@@ -16,6 +20,7 @@ let refreshQueued = false;
 
 export const useGroupStore = create<GroupState>((set, get) => ({
   groups: [],
+  groupsLoaded: false,
   selectedGroup: null,
   balances: null,
   expenses: emptyPage(),
@@ -33,7 +38,33 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   hasMoreMessages: false,
   loadingMoreMessages: false,
 
+  previewInvitation: token => groupService.previewInvitation(token),
+  subscribeFamilyChanges: () => webSocketService.subscribeFamily(signal => {
+    const state = get();
+    if (signal.change === "CONNECTED") {
+      if (state.selectedGroup?.groupType === "FAMILY_FINANCE") void state.fetchGroups();
+      return;
+    }
+    if (signal.groupId !== state.selectedGroup?.id) return;
+    if (signal.change === "ACCESS_REMOVED") {
+      state.clearFamilyAccess(signal.groupId);
+      void state.fetchGroups();
+    } else if (signal.change === "MEMBERS") {
+      void state.refreshGroupLedgerSilently(signal.groupId);
+    }
+  }),
+  subscribeMessages: (groupId, currentUserId) =>
+    webSocketService.subscribeGroupMessages(groupId, payload => {
+      if (get().selectedGroup?.id !== groupId) return;
+      const msg = payload as GroupMessage;
+      get().appendRealtimeMessage(msg);
+      if (msg.systemMessage && msg.senderUserId !== currentUserId) {
+        void get().refreshGroupLedgerSilently(groupId);
+      }
+    }),
+
   clearFamilyAccess: (groupId) => {
+    clearFamilyCache(groupId);
     const current = get().selectedGroup;
     if (current?.id !== groupId || current.groupType !== "FAMILY_FINANCE") return;
     selection++;
@@ -47,14 +78,31 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   },
 
   fetchGroups: async () => {
+    const request = ++latestGroupList;
     try {
-      set({ loadingGroups: true });
+      set({ loadingGroups: !get().groupsLoaded });
       const groups = await groupService.listMine();
-      set({ groups });
+      if (request !== latestGroupList) return;
+      if (get().groups.some(old => old.groupType === "FAMILY_FINANCE" && !groups.some(g => g.id === old.id))) {
+        clearFamilyCache();
+      }
+      set({ groups, groupsLoaded: true });
       const current = get().selectedGroup;
       if (!current && groups.length > 0) {
         await get().selectGroup(groups[0].id);
-      } else if (current && !groups.some((g) => g.id === current.id)) {
+      } else if (current && groups.some(g => g.id === current.id)) {
+        void get().refreshGroupLedgerSilently(current.id);
+        const token = selection;
+        const messages = await groupService.listMessages(current.id);
+        if (request === latestGroupList && token === selection && get().selectedGroup?.id === current.id) {
+          set(state => {
+            const known = new Set(state.messages.map(message => message.id));
+            const incoming = messages.filter(message => !known.has(message.id));
+            if (!incoming.length) return state;
+            return { messages: [...state.messages, ...incoming].sort((a, b) => a.createdAt.localeCompare(b.createdAt)) };
+          });
+        }
+      } else if (current) {
         selection++;
         refreshQueued = false;
         set({
@@ -72,7 +120,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     } catch (error) {
       toast.error(getErrorMessage(error, "Không thể tải danh sách nhóm."));
     } finally {
-      set({ loadingGroups: false });
+      if (request === latestGroupList) set({ loadingGroups: false });
     }
   },
 

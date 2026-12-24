@@ -1,10 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getErrorMessage } from "@/lib/errorHandler";
-import { analyticsService } from "@/services/analyticsService";
-import { useAiStore } from "@/stores/useAiStore";
-import type { ReportInsightsResponse } from "@/types/analytics";
+import { useReportStore } from "@/stores/useReportStore";
 
 const displayPeriod = (period: string) => period.split("-").reverse().join("/");
 
@@ -14,27 +11,11 @@ export function ReportInsightsPanel({ current, previous, ready, children }: {
   ready: boolean;
   children: ReactNode;
 }) {
-  const [result, setResult] = useState<ReportInsightsResponse>();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string>();
-  const requesting = useRef(false);
+  const { data: result, loading: pending, error } = useReportStore(state => state.insights);
+  const analyze = useReportStore(state => state.analyze);
+  const clearInsights = useReportStore(state => state.clearInsights);
   const samePeriod = current === previous;
-
-  async function analyze() {
-    if (requesting.current) return;
-    requesting.current = true;
-    setPending(true);
-    setError(undefined);
-    try {
-      setResult(await analyticsService.analyzeReportInsights(current, previous));
-    } catch (failure) {
-      setError(getErrorMessage(failure, "Chưa thể phân tích biến động. Vui lòng thử lại."));
-    } finally {
-      requesting.current = false;
-      setPending(false);
-      void useAiStore.getState().fetchQuota();
-    }
-  }
+  useEffect(() => clearInsights, [current, previous, clearInsights]);
 
   return (
     <section aria-labelledby="report-insights-heading" className="min-w-0 self-start rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5">
@@ -60,7 +41,7 @@ export function ReportInsightsPanel({ current, previous, ready, children }: {
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       {samePeriod && <p className="mt-3 text-xs text-muted-foreground">Chọn hai kỳ khác nhau để phân tích.</p>}
       {!result && (
-        <Button type="button" className="mt-3 min-h-10 rounded-lg" disabled={!ready || pending || samePeriod} onClick={() => void analyze()}>
+        <Button type="button" className="mt-3 min-h-10 rounded-lg" disabled={!ready || pending || samePeriod} onClick={() => void analyze(current, previous)}>
           <Sparkles data-icon="inline-start" aria-hidden="true" />
           {pending ? "Đang phân tích…" : error ? "Thử phân tích lại" : "Phân tích bằng AI"}
         </Button>
