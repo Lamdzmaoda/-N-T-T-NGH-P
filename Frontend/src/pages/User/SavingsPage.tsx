@@ -11,7 +11,7 @@ export default function SavingsPage() {
       <SidebarInset className="savings-theme flex h-dvh min-w-0 flex-col overflow-hidden bg-background">
         <DashboardHeader />
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 md:p-6">
-          <div className="mx-auto max-w-7xl">
+          <div className="dash-enter mx-auto max-w-7xl">
             <SavingGoals />
           </div>
         </main>

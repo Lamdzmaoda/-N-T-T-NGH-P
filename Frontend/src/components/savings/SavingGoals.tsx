@@ -12,7 +12,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -156,6 +155,13 @@ function GoalCard({
   onAction: (type: Exclude<GoalAction["type"], "create"> | "fulfill") => void;
 }) {
   const closed = goal.status === "FULFILLED" || goal.status === "CANCELLED";
+  const completed = goal.status === "COMPLETED";
+  const todayStr = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const isOverdue = !completed && !closed && Boolean(goal.targetDate && goal.targetDate.slice(0, 10) < todayStr);
+  const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
   const percentage =
     goal.status === "FULFILLED"
       ? 100
@@ -167,26 +173,33 @@ function GoalCard({
     new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(
       percentage,
     ) + "%";
+  const statusLabel = isOverdue ? "Đã quá hạn" : goalStatus[goal.status];
+  const statusBadgeClass = completed
+    ? "bg-success/15 text-success"
+    : isOverdue
+      ? "bg-destructive/15 text-destructive"
+      : "bg-primary/15 text-primary";
+  const statusTextClass = completed
+    ? "text-success"
+    : isOverdue
+      ? "text-destructive"
+      : "text-foreground";
 
   return (
     <Card
       role="article"
       size="sm"
-      className="min-w-0 rounded-xl border border-border shadow-xs ring-0"
+      className="flex min-w-0 flex-col justify-between rounded-2xl border border-border bg-card shadow-xs ring-0 transition-colors hover:border-primary/40"
     >
-      <CardHeader className="flex items-center gap-3">
+      <CardHeader className="flex items-start gap-3">
         <GoalIcon icon={goal.icon} color={goal.color} />
         <div className="min-w-0 flex-1">
           <CardTitle>
-            <h2 className="text-sm font-bold wrap-anywhere">{goal.name}</h2>
+            <h2 className="truncate text-sm font-bold text-foreground">{goal.name}</h2>
           </CardTitle>
-          <CardDescription
-            className={
-              goal.status === "COMPLETED" ? "font-medium text-success" : undefined
-            }
-          >
-            {goalStatus[goal.status]}
-          </CardDescription>
+          <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass}`}>
+            {statusLabel}
+          </span>
         </div>
         <CardAction>
           <DropdownMenu modal={false}>
@@ -252,8 +265,10 @@ function GoalCard({
             <rect width={progress} height={3} fill={goal.color || "#10B981"} />
           </svg>
         </div>
-        <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{progressText}</span>
+        <div className="flex flex-wrap items-center justify-between gap-1 text-xs tabular-nums text-muted-foreground">
+          <span className={`font-semibold ${statusTextClass}`}>
+            {completed || remaining === 0 ? progressText : `${progressText} · Thiếu ${money(remaining)}`}
+          </span>
           <span>
             {goal.targetDate
               ? "Hạn " + shortDate(goal.targetDate)
@@ -262,30 +277,41 @@ function GoalCard({
         </div>
       </CardContent>
       {(!closed || includeInTotal !== undefined) && (
-        <CardFooter className="flex-col items-stretch gap-2 border-border">
+        <CardFooter className="flex-col items-stretch gap-2.5 border-border">
           {includeInTotal !== undefined && (
             <GoalAssetSwitch goal={goal} initialValue={includeInTotal} />
           )}
           {!closed && (
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              {completed && goal.currentAmount > 0 ? (
+                <Button
+                  type="button"
+                  size="lg"
+                  className="min-h-10 rounded-lg px-2 font-semibold"
+                  onClick={() => onAction("fulfill")}
+                >
+                  Sử dụng
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  className="min-h-10 rounded-lg px-2 text-foreground"
+                  onClick={() => onAction("deposit")}
+                >
+                  <DownloadSimpleIcon
+                    data-icon="inline-start"
+                    className="text-success"
+                  />
+                  Nạp thêm
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
-                className="min-h-10 flex-1 rounded-lg px-2 text-foreground"
-                onClick={() => onAction("deposit")}
-              >
-                <DownloadSimpleIcon
-                  data-icon="inline-start"
-                  className="text-success"
-                />
-                Nạp thêm tiền
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="min-h-10 flex-1 rounded-lg px-2 text-foreground"
+                className="min-h-10 rounded-lg px-2 text-foreground"
                 onClick={() => onAction("withdraw")}
               >
                 <UploadSimpleIcon
@@ -383,7 +409,7 @@ function GoalCards({
           loadingText="Đang tải trạng thái tính vào tổng tài sản…"
         />
       )}
-      <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+      <div className="dash-enter grid items-start gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         {goals.map((goal) => (
           <GoalCard
             key={goal.id}
@@ -432,55 +458,125 @@ function AccountSavingGoals({ ownerId }: { ownerId?: string }) {
     (goal) => goal.status !== "FULFILLED",
   );
   const usedGoals = loadedGoals?.filter((goal) => goal.status === "FULFILLED");
+  const totalSaved = activeGoals?.reduce((sum, g) => sum + g.currentAmount, 0) ?? 0;
+  const totalTarget = activeGoals?.reduce((sum, g) => sum + g.targetAmount, 0) ?? 0;
+  const totalRemaining = Math.max(0, totalTarget - totalSaved);
+  const totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 1000) / 10) : 0;
+  const completedCount = activeGoals?.filter((g) => g.status === "COMPLETED").length ?? 0;
+  const todayIso = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const overdueCount =
+    activeGoals?.filter(
+      (g) => g.status !== "COMPLETED" && g.targetDate && g.targetDate.slice(0, 10) < todayIso,
+    ).length ?? 0;
+
   return (
     <section
-      className="grid min-w-0 gap-3 md:gap-4"
+      className="grid min-w-0 gap-4 md:gap-5"
       aria-labelledby="savings-heading"
       aria-busy={loading}
     >
-      <header className="flex items-center justify-between gap-2">
-        <h1 id="savings-heading" className="text-2xl font-bold tracking-tight text-foreground">
-          Tiết kiệm
-        </h1>
-        <Button
-          type="button"
-          size="lg"
-          className="h-10 shrink-0 rounded-lg px-3"
-          disabled={!loadedGoals}
-          onClick={() => setAction({ type: "create" })}
-        >
-          <PlusIcon data-icon="inline-start" /> Tạo mục tiêu
-        </Button>
-      </header>
-      <Tabs defaultValue="active" className="min-w-0 gap-3 md:gap-4">
-        <TabsList
-          aria-label="Trạng thái mục tiêu"
-          className="w-full min-w-0 gap-1 rounded-xl border border-border bg-muted p-0.5 group-data-horizontal/tabs:h-12 md:w-fit"
-        >
-          <TabsTrigger
-            value="active"
-            className="h-10 rounded-lg px-3 data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
-          >
-            Đang theo dõi
-          </TabsTrigger>
-          <TabsTrigger
-            value="used"
-            className="h-10 rounded-lg px-3 data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
-          >
-            Đã sử dụng
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="active" className="min-w-0 gap-4 md:gap-5">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 id="savings-heading" className="text-2xl font-bold tracking-tight text-foreground">
+              Tiết kiệm
+            </h1>
+            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
+              Theo dõi tiến độ các mục tiêu tài chính và phân bổ tích lũy.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <TabsList
+              aria-label="Trạng thái mục tiêu"
+              className="gap-1 rounded-xl border border-border bg-card p-1 group-data-horizontal/tabs:h-10"
+            >
+              <TabsTrigger
+                value="active"
+                className="h-8 rounded-lg px-3 text-xs font-semibold data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+              >
+                Đang theo dõi{activeGoals ? ` (${activeGoals.length})` : ""}
+              </TabsTrigger>
+              <TabsTrigger
+                value="used"
+                className="h-8 rounded-lg px-3 text-xs font-semibold data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+              >
+                Đã sử dụng{usedGoals ? ` (${usedGoals.length})` : ""}
+              </TabsTrigger>
+            </TabsList>
+            <Button
+              type="button"
+              size="lg"
+              className="h-10 shrink-0 rounded-lg px-3.5 font-semibold"
+              disabled={!loadedGoals}
+              onClick={() => setAction({ type: "create" })}
+            >
+              <PlusIcon data-icon="inline-start" /> Tạo mục tiêu
+            </Button>
+          </div>
+        </header>
         {!loadedGoals ? (
           <LoadMessage error={loadError} retry={refresh} />
         ) : (
           <>
-            <TabsContent value="active">
+            <TabsContent value="active" className="dash-enter space-y-4">
+              {activeGoals && activeGoals.length > 0 && (
+                <section
+                  aria-label="Tổng quan mục tiêu tiết kiệm"
+                  className="rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5"
+                >
+                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-0">
+                    <div className="min-w-0 sm:pr-5">
+                      <dt className="text-xs font-medium text-muted-foreground">Tổng đã tích lũy</dt>
+                      <dd className="mt-1 break-words text-xl font-bold tabular-nums text-success sm:text-2xl">
+                        {money(totalSaved)}
+                      </dd>
+                    </div>
+                    <div className="min-w-0 sm:border-l sm:border-border sm:px-5">
+                      <dt className="text-xs font-medium text-muted-foreground">Tổng mục tiêu</dt>
+                      <dd className="mt-1 break-words text-xl font-bold tabular-nums text-foreground sm:text-2xl">
+                        {money(totalTarget)}
+                      </dd>
+                    </div>
+                    <div className="min-w-0 sm:border-l sm:border-border sm:pl-5">
+                      <dt className="text-xs font-medium text-muted-foreground">Còn cần tích lũy</dt>
+                      <dd className="mt-1 flex flex-wrap items-baseline gap-2">
+                        <span className="break-words text-xl font-bold tabular-nums text-foreground sm:text-2xl">
+                          {money(totalRemaining)}
+                        </span>
+                        <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-success">
+                          {totalPct}%
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="mt-4 space-y-2">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-success transition-all duration-300"
+                        style={{ width: `${totalPct}%` }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span>
+                        {completedCount}/{activeGoals.length} mục tiêu đã đạt
+                        {overdueCount > 0 ? ` · ${overdueCount} đã quá hạn` : ""}
+                      </span>
+                      <span className="font-medium tabular-nums">{totalPct}% tổng kế hoạch</span>
+                    </div>
+                  </div>
+                </section>
+              )}
               {activeGoals?.length ? (
-                <GoalCards
-                  key={activeGoals.map((goal) => goal.walletId).join(",")}
-                  goals={activeGoals}
-                  onAction={setAction}
-                />
+                <div className="space-y-4">
+                  <GoalCards
+                    key={activeGoals.map((goal) => goal.walletId).join(",")}
+                    goals={activeGoals}
+                    onAction={setAction}
+                  />
+                </div>
               ) : (
                 <Empty className="rounded-xl border border-border bg-card">
                   <EmptyHeader>
@@ -498,7 +594,7 @@ function AccountSavingGoals({ ownerId }: { ownerId?: string }) {
             <TabsContent value="used">
               {usedGoals?.length ? (
                 <section
-                  className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3"
+                  className="dash-enter grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3"
                   aria-label="Mục tiêu đã sử dụng"
                 >
                   {usedGoals.map((goal) => (

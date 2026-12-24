@@ -225,6 +225,32 @@ public class UserService {
 
 
 
+    @Transactional
+    public void deleteMyAccount(String confirm) {
+        User user = authenticationService.getUserByContext();
+        String expected = user.getUsername() != null ? user.getUsername().trim() : "";
+        String provided = confirm != null ? confirm.trim() : "";
+        if (!expected.isEmpty() && !expected.equals(provided)) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+
+        String shortId = user.getId().replace("-", "");
+        user.setUsername("deleted_" + shortId);
+        user.setEmail("deleted_" + shortId + "@deleted.moniq.local");
+        user.setFull_name("Tài khoản đã xóa");
+        user.setPhone(null);
+        user.setDob(null);
+        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setIsActive(false);
+        user.setIsEmailVerified(false);
+        if (user.getProfile() != null) {
+            user.getProfile().setAvatar_url(null);
+            user.getProfile().setBio(null);
+        }
+        userRepository.save(user);
+        log.info("User {} permanently anonymized and deactivated their account", user.getId());
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(String userId) {
         User user = userRepository.findById(userId)

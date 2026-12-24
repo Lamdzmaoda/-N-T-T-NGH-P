@@ -121,7 +121,7 @@ const CategoriesPage = () => {
       <SidebarInset className="flex h-screen flex-col overflow-hidden bg-background">
         <DashboardHeader />
 
-        <div className="mx-auto flex w-full max-w-6xl min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 md:gap-4 md:p-6">
+        <div className="dash-enter mx-auto flex w-full max-w-6xl min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 md:gap-4 md:p-6">
           {/* 1. Header trang (ghim cố định) */}
           <div className="flex shrink-0 items-center justify-between gap-2">
             <div className="min-w-0">

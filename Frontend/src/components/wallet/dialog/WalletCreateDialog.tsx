@@ -87,7 +87,7 @@ export const WalletCreateDialog = ({ open, onOpenChange }: WalletCreateDialogPro
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 py-2">
           {/* Tên ví */}
-          <div className="flex flex-col gap-1.5">
+          <div data-tour="wallet-field-name" className="flex flex-col gap-1.5">
             <Label htmlFor="name" className="text-xs font-semibold text-foreground">
               Tên ví <span className="text-destructive">*</span>
             </Label>
@@ -110,7 +110,7 @@ export const WalletCreateDialog = ({ open, onOpenChange }: WalletCreateDialogPro
           />
 
           {/* Số dư ban đầu */}
-          <div className="flex flex-col gap-1.5">
+          <div data-tour="wallet-field-balance" className="flex flex-col gap-1.5">
             <Label htmlFor="initialBalance" className="text-xs font-semibold text-foreground">
               Số dư ban đầu (VNĐ)
             </Label>
@@ -154,6 +154,7 @@ export const WalletCreateDialog = ({ open, onOpenChange }: WalletCreateDialogPro
             </Button>
             <Button
               type="submit"
+              data-tour="wallet-field-submit"
               disabled={submitting}
               className="rounded-lg px-4"
             >

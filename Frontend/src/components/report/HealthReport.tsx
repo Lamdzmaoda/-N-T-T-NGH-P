@@ -30,7 +30,7 @@ export default function HealthReport() {
   const navigate = useNavigate();
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header data-tour="health-header" className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
             Sức khỏe tài chính
@@ -40,7 +40,7 @@ export default function HealthReport() {
             trong tháng.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div data-tour="health-actions" className="flex items-center gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -160,7 +160,7 @@ function Result({
             {score ?? "—"}
             <span className="text-xl text-muted-foreground"> / 100</span>
           </p>
-          <div className="flex items-center gap-2">
+          <div data-tour="health-actions" className="flex items-center gap-2">
             <Badge
               variant={
                 score != null && score < 50 ? "destructive" : "secondary"

@@ -22,6 +22,8 @@ import { useTransactionWallets } from "@/hooks/useTransactionWallets";
 import { useTransactionStore } from "@/stores/useTransactionStore";
 import { useCategoryStore } from "@/stores/useCategoryStore";
 import { transactionService } from "@/services/transactionService";
+import { aiService } from "@/services/aiService";
+import { getErrorMessage } from "@/lib/errorHandler";
 import { toast } from "sonner";
 import {
   ArrowDownLeft,
@@ -29,6 +31,8 @@ import {
   ArrowUpRight,
   ImagePlus,
   Loader2,
+  ScanLine,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -105,8 +109,11 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
   const families = useFamilies(open);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const aiReceiptInputRef = useRef<HTMLInputElement>(null);
   const savingRef = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
 
   const {
     control,
@@ -163,8 +170,84 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
 
   const filteredCategories = categories.filter((c) => c.type === activeTab);
 
+  const handleAiFillFromText = async () => {
+    const text = aiPrompt.trim();
+    if (!text || aiBusy) return;
+    setAiBusy(true);
+    try {
+      const res = await aiService.chat(text);
+      const draft = res.draft ?? res.drafts?.[0];
+      if (!draft) {
+        toast.info(res.reply || "AI chưa tách được thông tin giao dịch. Bạn thử nói rõ số tiền hơn nhé!");
+        return;
+      }
+      setValue("tabType", draft.type === "INCOME" ? "INCOME" : "EXPENSE", { shouldValidate: true });
+      if (draft.amount > 0) {
+        setValue("amount", Number(draft.amount), { shouldValidate: true });
+      }
+      if (draft.walletId && wallets?.some((w) => w.id === draft.walletId)) {
+        setValue("walletId", draft.walletId, { shouldValidate: true });
+      }
+      if (draft.categoryId) {
+        setValue("categoryId", draft.categoryId, { shouldValidate: true });
+      }
+      if (draft.transactionDate) {
+        setValue("transactionDate", draft.transactionDate.slice(0, 16), { shouldValidate: true });
+      }
+      if (draft.note) {
+        setValue("note", draft.note, { shouldValidate: true });
+      }
+      if (draft.warningMessage) {
+        toast.warning(draft.warningMessage);
+      } else {
+        toast.success("AI đã tự điền sẵn thông tin — bạn kiểm tra rồi bấm Lưu nhé!");
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể phân tích câu nói bằng AI."));
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleAiScanReceipt = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Ảnh hóa đơn tối đa 5MB.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const scan = await aiService.scanReceipt(file);
+      setValue("tabType", "EXPENSE", { shouldValidate: true });
+      if (scan.amount > 0) {
+        setValue("amount", Number(scan.amount), { shouldValidate: true });
+      }
+      if (scan.suggestedCategoryId) {
+        setValue("categoryId", scan.suggestedCategoryId, { shouldValidate: true });
+      }
+      if (scan.transactionDate) {
+        setValue("transactionDate", scan.transactionDate.slice(0, 16), { shouldValidate: true });
+      }
+      if (scan.note || scan.merchantName) {
+        setValue("note", scan.note || scan.merchantName || "", { shouldValidate: true });
+      }
+      toast.success(
+        scan.merchantName
+          ? `Đã đọc hóa đơn ${scan.merchantName} — bạn kiểm tra rồi bấm Lưu nhé!`
+          : "Đã đọc hóa đơn — bạn kiểm tra rồi bấm Lưu nhé!"
+      );
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể quét ảnh hóa đơn."));
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   const handleClose = () => {
     if (savingRef.current) return;
+    setAiPrompt("");
     reset({
       tabType: "EXPENSE",
       amount: 0,
@@ -240,11 +323,72 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
             Thêm giao dịch mới
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Ghi chép thu chi hàng ngày hoặc chuyển tiền nội bộ giữa các ví.
+            Ghi chép thu chi hàng ngày, chuyển tiền hoặc nhờ MoniQ AI điền sẵn.
           </DialogDescription>
         </DialogHeader>
 
+        {/* Thanh nhập nhanh bằng MoniQ AI */}
+        <div
+          data-tour="tx-ai-quickfill"
+          className="flex flex-col gap-2 rounded-xl border border-primary/20 bg-primary/5 p-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Điền nhanh bằng MoniQ AI
+            </span>
+            <input
+              ref={aiReceiptInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handleAiScanReceipt}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={aiBusy || submitting}
+              onClick={() => aiReceiptInputRef.current?.click()}
+              className="h-7 gap-1 px-2 text-xs text-primary hover:bg-primary/10 hover:text-primary"
+            >
+              <ScanLine className="size-3.5" aria-hidden="true" />
+              Quét hóa đơn
+            </Button>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Input
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleAiFillFromText();
+                }
+              }}
+              disabled={aiBusy || submitting}
+              placeholder="VD: ăn phở bò 55k hôm qua bằng tiền mặt..."
+              className="h-8 flex-1 border-border bg-card text-xs"
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={aiBusy || submitting || !aiPrompt.trim()}
+              onClick={() => void handleAiFillFromText()}
+              className="h-8 shrink-0 gap-1 px-3 text-xs font-semibold"
+            >
+              {aiBusy ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="size-3.5" aria-hidden="true" />
+              )}
+              Tự điền
+            </Button>
+          </div>
+        </div>
+
         <Tabs
+          data-tour="tx-field-tabs"
           value={activeTab}
           onValueChange={(val) => {
             setValue("tabType", val as TabType);
@@ -273,7 +417,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
         >
           {!wallets && <LoadMessage error={walletResult?.error} retry={refreshWallets} loadingText="Đang tải danh sách ví…" />}
           {/* Số tiền */}
-          <div className="flex flex-col gap-1.5">
+          <div data-tour="tx-field-amount" className="flex flex-col gap-1.5">
             <Label htmlFor="add-amount" className="text-xs font-semibold text-foreground">
               Số tiền (VNĐ) <span className="text-destructive">*</span>
             </Label>
@@ -301,7 +445,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
           </div>
 
           {/* Ví & Danh mục / Ví nhận */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div data-tour="tx-field-wallet-cat" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="add-wallet" className="text-xs font-semibold text-foreground">
                 {activeTab === "TRANSFER" ? "Từ ví" : "Ví thanh toán"}{" "}
@@ -377,7 +521,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
 
           {/* Thời gian & Ghi chú */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
+            <div data-tour="tx-field-date" className="flex flex-col gap-1.5">
               <Label htmlFor="add-date" className="text-xs font-semibold text-foreground">
                 Thời gian <span className="text-destructive">*</span>
               </Label>
@@ -502,6 +646,7 @@ const AddTransactionModal = ({ open, onOpenChange, initialDate }: AddTransaction
             </Button>
             <Button
               type="submit"
+              data-tour="tx-field-submit"
               disabled={!wallets || submitting || uploadingImage}
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
             >

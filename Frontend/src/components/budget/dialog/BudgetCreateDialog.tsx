@@ -99,7 +99,7 @@ export default function BudgetCreateDialog({
         </DialogHeader>
 
         <form className="space-y-4" noValidate onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid gap-1.5">
+          <div data-tour="budget-field-category" className="grid gap-1.5">
             <label htmlFor="budget-category" className="text-sm font-medium">Danh mục</label>
             <select
               id="budget-category"
@@ -121,7 +121,7 @@ export default function BudgetCreateDialog({
             </p>
           </div>
 
-          <div className="grid gap-1.5">
+          <div data-tour="budget-field-amount" className="grid gap-1.5">
             <label htmlFor="budget-amount" className="text-sm font-medium">Hạn mức (₫)</label>
             <Controller
               control={control}
@@ -144,7 +144,7 @@ export default function BudgetCreateDialog({
             <p id="budget-amount-message" className="text-destructive">{errors.amount?.message}</p>
           </div>
 
-          <div className="grid gap-1.5">
+          <div data-tour="budget-field-period" className="grid gap-1.5">
             <label htmlFor="budget-period" className="text-sm font-medium">Tháng áp dụng</label>
             <Input
               id="budget-period"
@@ -158,7 +158,7 @@ export default function BudgetCreateDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" disabled={isSubmitting} onClick={onClose}>Hủy bỏ</Button>
-            <Button type="submit" disabled={isSubmitting || loading || expenseCategories.length === 0}>
+            <Button type="submit" data-tour="budget-field-submit" disabled={isSubmitting || loading || expenseCategories.length === 0}>
               {isSubmitting ? "Đang lưu…" : "Hoàn tất"}
             </Button>
           </DialogFooter>

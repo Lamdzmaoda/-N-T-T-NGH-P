@@ -46,7 +46,7 @@ export default function ForecastReport() {
         <p className="mt-1 text-sm text-muted-foreground">Ước tính số dư cuối mỗi ngày từ các ví khả dụng.</p>
       </div>
     </header>
-    {active && <section className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" aria-label="Tổng quan dự báo">
+    {active && <section data-tour="forecast-summary" className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" aria-label="Tổng quan dự báo">
       <p className="text-sm text-muted-foreground">Số dư dự kiến cuối ngày {dateLabel(data.end)}</p>
       <p className={cn("break-words text-3xl font-bold tabular-nums", totals.closing < 0 && "text-destructive")}>{money(totals.closing)}</p>
       {expense && <p className="text-sm text-muted-foreground">Trước mô phỏng · {money(data.baseline.closing)}</p>}
@@ -58,13 +58,13 @@ export default function ForecastReport() {
       {!totals.firstShortfall && options && options.reserve > 0 && data.days.some(day => day.balance < options.reserve) &&
         <p className="text-sm text-destructive">Số dư dự kiến có thể xuống dưới mức dự phòng {money(options.reserve)}.</p>}
     </section>}
-    <div className="flex flex-wrap gap-2">
+    <div data-tour="forecast-actions" className="flex flex-wrap gap-2">
       <Button className="h-11 sm:h-9" disabled={!active} onClick={() => setDialog("simulate")}><Calculator />{expense ? "Sửa mô phỏng" : "Mô phỏng khoản chi"}</Button>
       <Button className="h-11 sm:h-9" variant="outline" disabled={!active} onClick={() => setDialog("settings")}><SlidersHorizontal />Tùy chỉnh</Button>
       <Button className="size-11 sm:size-9" variant="outline" size="icon" aria-label="Tải lại dự báo" disabled={loading} onClick={() => setRefresh(n => n + 1)}><RefreshCw /></Button>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Kỳ dự báo">
+      <div data-tour="forecast-days" className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Kỳ dự báo">
         {[7,30,90].map(n => <Button key={n} size="sm" className="h-11 sm:h-8" variant={days === n ? "default" : "ghost"} aria-pressed={days === n}
           onClick={() => {
             if (days === n) return;

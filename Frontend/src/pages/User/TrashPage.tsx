@@ -129,7 +129,7 @@ export default function TrashPage() {
       <SidebarInset className="flex h-screen min-w-0 flex-col overflow-hidden bg-background">
         <DashboardHeader />
 
-        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
+        <div className="dash-enter mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-foreground">Thùng rác</h1>
@@ -137,7 +137,7 @@ export default function TrashPage() {
                 Khôi phục hoặc xóa vĩnh viễn dữ liệu đã xóa mềm. Danh mục đang gắn giao dịch chỉ hỗ trợ khôi phục.
               </p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => loadAll(false)} disabled={loading}>
+            <Button data-tour="trash-refresh" type="button" variant="outline" size="sm" onClick={() => loadAll(false)} disabled={loading}>
               {loading ? (
                 <Loader2 className="mr-1.5 size-3.5 animate-spin" />
               ) : (
@@ -152,7 +152,7 @@ export default function TrashPage() {
             onValueChange={(v) => setTab(v as TrashTab)}
             className="flex min-h-0 flex-1 flex-col gap-3"
           >
-            <TabsList className="shrink-0 flex-wrap justify-start">
+            <TabsList data-tour="trash-tabs" className="shrink-0 flex-wrap justify-start">
               <TabsTrigger value="transactions" className="gap-1.5">
                 <ArrowLeftRight className="size-3.5" /> Giao dịch ({transactions.length})
               </TabsTrigger>

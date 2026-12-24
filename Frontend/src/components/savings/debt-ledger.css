@@ -1,5 +1,5 @@
 .debt-color-preview {
-  background-color: color-mix(in srgb, var(--primary) 4%, var(--background));
+  background-color: transparent;
 }
 .ledger { container-type: inline-size; }
 .ledger-summary {

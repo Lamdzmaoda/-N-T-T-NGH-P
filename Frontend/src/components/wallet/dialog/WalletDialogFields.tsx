@@ -21,7 +21,7 @@ export function WalletTypePicker({ value, onChange, error }: {
   const errorId = useId();
 
   return (
-    <fieldset className="min-w-0 space-y-2" aria-describedby={error ? errorId : undefined}>
+    <fieldset data-tour="wallet-field-type" className="min-w-0 space-y-2" aria-describedby={error ? errorId : undefined}>
       <legend className="mb-2 text-xs font-semibold text-foreground">
         Loại ví <span className="text-destructive">*</span>
       </legend>
@@ -69,7 +69,7 @@ export function WalletIncludeInTotalField({ checked, onChange }: {
   const descriptionId = useId();
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3">
+    <div data-tour="wallet-field-include" className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3">
       <div className="space-y-1">
         <Label htmlFor={id} className="cursor-pointer font-semibold text-foreground">Tính vào tổng tài sản</Label>
         <p id={descriptionId} className="text-xs text-muted-foreground">

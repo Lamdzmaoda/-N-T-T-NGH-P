@@ -18,10 +18,10 @@ export default function ReportsPage() {
   const view = views.find(([id]) => params.get("view") === id)?.[0] ?? "overview";
   return <SidebarProvider><AppSidebar /><SidebarInset className="savings-theme flex h-screen min-w-0 flex-col overflow-hidden bg-background">
     <DashboardHeader />
-    <nav aria-label="Chế độ báo cáo" className="shrink-0 border-b border-border bg-card px-2 py-1 md:px-6 md:py-2">
+    <nav data-tour="report-nav" aria-label="Chế độ báo cáo" className="shrink-0 border-b border-border bg-card px-2 py-1 md:px-6 md:py-2">
       <div className="mx-auto grid max-w-7xl grid-cols-4 gap-1 md:flex md:flex-wrap">
         {views.map(([id, label]) => (
-          <Button key={id} size="sm" className="h-11 min-w-0 whitespace-normal px-1 md:h-8 md:px-2.5" variant={view === id ? "secondary" : "ghost"} aria-label={label} aria-pressed={view === id}
+          <Button key={id} data-tour={`report-tab-${id}`} size="sm" className="h-11 min-w-0 whitespace-normal px-1 md:h-8 md:px-2.5" variant={view === id ? "secondary" : "ghost"} aria-label={label} aria-pressed={view === id}
             onClick={() => setParams(previous => {
               previous.set("view", id);
               return previous;
@@ -29,7 +29,7 @@ export default function ReportsPage() {
         ))}
       </div>
     </nav>
-    <main key={view} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 md:p-6">
+    <main key={view} className="dash-enter min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 md:p-6">
       <Suspense fallback={<p role="status">Đang mở báo cáo…</p>}>
         {view === "monthly" ? <MonthlyReport /> : view === "health" ? <HealthReport /> : view === "forecast" ? <ForecastReport /> : <ReportsContent />}
       </Suspense>

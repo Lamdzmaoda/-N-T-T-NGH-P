@@ -113,22 +113,22 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
 
   return (
     <section className="ledger min-w-0" aria-labelledby="debt-ledger-heading">
-      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="min-w-0 gap-3 md:gap-4">
+      <Tabs value={activeTab} onValueChange={(value) => { setActiveTab(value); setPage(1); }} className="dash-enter min-w-0 gap-3 md:gap-4">
         <header className="flex items-center justify-between gap-2">
           <div><h1 id="debt-ledger-heading" className="text-2xl font-bold tracking-tight text-foreground">Sổ nợ</h1>
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">{showingReceivables ? "Theo dõi các khoản cho vay và tiến độ thu hồi." : activeTab === "paid" ? "Các khoản đã trả hết hoặc thu hồi đủ." : "Theo dõi dư nợ và các khoản sắp đến hạn."}</p></div>
           {activeTab === "payable" && (
-            <Button type="button" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAdding(true)}>
+            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAdding(true)}>
               <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản nợ
             </Button>
           )}
           {activeTab === "receivable" && (
-            <Button type="button" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAddingReceivable(true)}>
+            <Button type="button" data-tour="debt-add" className="h-10 shrink-0 rounded-lg px-3" onClick={() => setAddingReceivable(true)}>
               <PlusIcon data-icon="inline-start" aria-hidden="true" /> Thêm khoản cho vay
             </Button>
           )}
         </header>
-        <TabsList aria-label="Loại khoản nợ" className="w-full min-w-0 gap-1 rounded-xl border border-border bg-muted p-0.5 group-data-horizontal/tabs:h-12 md:w-fit">
+        <TabsList data-tour="debt-tabs" aria-label="Loại khoản nợ" className="w-full min-w-0 gap-1 rounded-xl border border-border bg-muted p-0.5 group-data-horizontal/tabs:h-12 md:w-fit">
           <TabsTrigger value="payable" className={tabTriggerClass}>Bạn cần trả</TabsTrigger>
           <TabsTrigger value="paid" className={tabTriggerClass}>Đã tất toán</TabsTrigger>
           <TabsTrigger value="receivable" className={tabTriggerClass}>Người khác cần trả</TabsTrigger>
@@ -137,8 +137,8 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
           <DebtSummary receiving={showingReceivables} error={summaryError}
             items={showingReceivables ? receivables?.filter(item => item.status !== "PAID") : unpaidDebts} />
         )}
-        <TabsContent value="payable" className="ledger-panel">
-          <div className="ledger-tools">
+        <TabsContent value="payable" className="ledger-panel dash-enter">
+          <div data-tour="debt-filters" className="ledger-tools">
             <div className="ledger-chips" role="group" aria-label="Lọc theo loại khoản nợ">
               {([
                 { value: "ALL", label: "Tất cả" },
@@ -194,7 +194,7 @@ function AccountDebtLedger({ ownerId }: { ownerId?: string }) {
         </TabsContent>
         <TabsContent value="receivable" className="ledger-panel">
           {receivableError && receivables && <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"><span>{receivableError} Dữ liệu đang hiển thị có thể chưa được cập nhật.</span><Button variant="outline" size="sm" onClick={() => { if (ownerId) void loadReceivables(ownerId); }}>Thử lại</Button></div>}
-          <div className="ledger-tools">
+          <div data-tour="debt-filters" className="ledger-tools">
             <div className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1" role="group" aria-label="Lọc trạng thái khoản cho vay">
               <Highlight value={receivableStatus} controlledItems click={false} className="inset-0 rounded-md bg-primary">
                 {([{ value: "ALL", label: "Tất cả" }, { value: "ACTIVE", label: "Đang thu" }, { value: "OVERDUE", label: "Quá hạn" }] as const).map((filter) => <HighlightItem key={filter.value} value={filter.value}><Button size="sm" variant="ghost" className={cn(receivableStatus === filter.value && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground")} aria-pressed={receivableStatus === filter.value} onClick={() => { setReceivableStatus(filter.value); setReceivablePage(1); }}>{filter.label}</Button></HighlightItem>)}

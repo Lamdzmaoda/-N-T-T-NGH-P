@@ -3,53 +3,101 @@
  * Mọi hiệu ứng tắt khi prefers-reduced-motion: reduce.
  */
 
-/* ---------- Vào trang: nâng + thu nhẹ, so le ---------- */
-.dash-enter>* {
-  animation: dash-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ---------- Vào trang: fade + trượt nhẹ tinh tế (chuẩn Linear / Stripe) ---------- */
+.dash-enter > * {
+  animation: dash-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.dash-enter>*:nth-child(2) {
-  animation-delay: 80ms;
-}
-
-.dash-enter>*:nth-child(3) {
-  animation-delay: 150ms;
-}
-
-.dash-enter>*:nth-child(4) {
-  animation-delay: 220ms;
-}
-
-.dash-enter>*:nth-child(5) {
-  animation-delay: 290ms;
-}
+.dash-enter > *:nth-child(2) { animation-delay: 45ms; }
+.dash-enter > *:nth-child(3) { animation-delay: 90ms; }
+.dash-enter > *:nth-child(4) { animation-delay: 135ms; }
+.dash-enter > *:nth-child(5) { animation-delay: 180ms; }
+.dash-enter > *:nth-child(6) { animation-delay: 225ms; }
+.dash-enter > *:nth-child(7) { animation-delay: 270ms; }
+.dash-enter > *:nth-child(8) { animation-delay: 315ms; }
+.dash-enter > *:nth-child(9) { animation-delay: 360ms; }
+.dash-enter > *:nth-child(10) { animation-delay: 405ms; }
 
 @keyframes dash-rise {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(12px);
   }
-
   to {
     opacity: 1;
     transform: none;
   }
 }
 
-/* ---------- Thanh ngân sách: quét bằng clip-path ---------- */
+/* ---------- Thanh tiến độ: quét mượt từ trái sang phải ---------- */
+.budget-bar,
+.dash-enter [role="progressbar"] > div,
+.dash-enter [role="progressbar"] > svg > rect {
+  transform-origin: left center;
+  animation: progress-sweep 750ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
 
-  .budget-bar {
-    animation: budget-reveal 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-
-@keyframes budget-reveal {
+@keyframes progress-sweep {
   from {
-    clip-path: inset(0 100% 0 0);
+    transform: scaleX(0);
+    opacity: 0.7;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Hover nhẹ nhàng, tinh tế & phản hồi khi bấm ---------- */
+@media (hover: hover) {
+  .dash-enter article,
+  .dash-enter [role="article"],
+  .dash-enter dl > div {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease;
   }
 
+  .dash-enter article:hover,
+  .dash-enter [role="article"]:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+    box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+
+  .dash-enter dl > div:hover {
+    transform: translateY(-1px);
+  }
+
+  [data-slot="sidebar-menu-button"] {
+    transition: transform 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  [data-slot="sidebar-menu-button"]:hover {
+    transform: translateX(2px);
+  }
+
+  .dash-enter button:active:not(:disabled) {
+    transform: scale(0.98);
+    transition: transform 90ms ease;
+  }
+}
+
+/* ---------- Modal/Dialog mở êm ---------- */
+[data-slot="dialog-content"] {
+  animation: dialog-spring 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dialog-spring {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 

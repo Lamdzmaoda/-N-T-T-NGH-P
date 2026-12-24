@@ -105,9 +105,9 @@ export default function ReportsContent() {
   return <div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-3 pb-6 sm:gap-5">
     <header className="flex min-w-0 items-start justify-between gap-2">
       <div className="min-w-0"><h1 className="text-xl font-bold tracking-tight sm:text-2xl">Báo cáo & Phân tích</h1><p className="mt-1 hidden text-sm text-muted-foreground sm:block">So sánh thu chi giữa hai kỳ.</p></div>
-      <Button variant="outline" aria-label="Xuất Excel kỳ báo cáo" className="size-11 shrink-0 rounded-lg sm:h-9 sm:w-auto" onClick={exportExcel} disabled={exporting}><Download aria-hidden="true" /><span className="hidden sm:inline">{exporting ? "Đang xuất…" : "Xuất Excel"}</span></Button>
+      <Button variant="outline" data-tour="report-export" aria-label="Xuất Excel kỳ báo cáo" className="size-11 shrink-0 rounded-lg sm:h-9 sm:w-auto" onClick={exportExcel} disabled={exporting}><Download aria-hidden="true" /><span className="hidden sm:inline">{exporting ? "Đang xuất…" : "Xuất Excel"}</span></Button>
     </header>
-    <section aria-label="Chọn kỳ báo cáo" className="min-w-0 rounded-xl border border-border bg-card">
+    <section data-tour="report-period" aria-label="Chọn kỳ báo cáo" className="min-w-0 rounded-xl border border-border bg-card">
       <button type="button" aria-expanded={periodOpen} aria-controls="report-period-fields" onClick={() => setPeriodOpen(open => !open)}
         className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm sm:hidden">
         <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function ReportsContent() {
           { ...comparison, summary: previous.data, calendar: samePeriod ? calendar : otherCalendar },
         ]} />}
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-3">
-      <section className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5 lg:col-span-2">
+      <section data-tour="report-categories" className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-5 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Chi tiêu theo danh mục</h2><p className="mt-1 text-sm text-muted-foreground">Đối chiếu số tiền và mức thay đổi giữa hai kỳ.</p></div><div className="relative w-full sm:w-56"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input aria-label="Tìm danh mục báo cáo" placeholder="Tìm danh mục…" className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
         {categories.loading || previousCategories.loading ? <p role="status" className="py-10 text-center text-sm text-muted-foreground">Đang tải danh mục…</p> : categoryError ? <p role="alert" className="py-10 text-center text-sm text-destructive">Không thể tải danh mục: {categoryError}</p> : visibleRows.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">{query ? "Không tìm thấy danh mục phù hợp." : "Chưa có chi tiêu theo danh mục trong hai kỳ."}</p> : <>
           <ReportCategoryChart periods={periods} values={visibleRows.map(({ id, name, current, previous }) => ({

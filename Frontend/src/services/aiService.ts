@@ -108,6 +108,14 @@ export const aiService = {
     return res.data.result!;
   },
 
+  chat: async (message: string, sessionId?: string | null): Promise<AiChatResponse> => {
+    const res = await api.post<ApiResponse<AiChatResponse>>("/ai/chat", {
+      message,
+      sessionId: sessionId || undefined,
+    });
+    return res.data.result!;
+  },
+
   scanReceipt: async (file: File, sessionId?: string | null): Promise<ReceiptScanResponse> => {
     const formData = new FormData();
     formData.append("file", file);

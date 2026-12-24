@@ -31,6 +31,7 @@ export default function SidebarProjectMenu() {
         {items.map(({ title, url, icon: Icon, badge }) => (
           <SidebarMenuItem key={url}>
             <SidebarMenuButton
+              data-tour={`nav-${url.replace("/", "") || "home"}`}
               render={<Link to={url} aria-label={title} />}
               tooltip={title}
               isActive={pathname === url}

@@ -103,7 +103,7 @@ const TransactionsPage = () => {
         <DashboardHeader />
 
         {/* Container cố định chiều cao màn hình, chỉ Table rows cuộn bên trong */}
-        <div className={cn("flex-1 min-h-0 flex flex-col p-3 md:px-6 md:py-4 gap-3 max-w-7xl w-full mx-auto",
+        <div className={cn("dash-enter flex-1 min-h-0 flex flex-col p-3 md:px-6 md:py-4 gap-3 max-w-7xl w-full mx-auto",
           view === "calendar" ? "overflow-hidden" : "overflow-y-auto lg:overflow-y-hidden")}>
           {/* 1. Header trang (ghim cố định) */}
           <div className="shrink-0 flex flex-col gap-4 lg:flex-row lg:items-center">
@@ -114,14 +114,14 @@ const TransactionsPage = () => {
               {view === "list" && <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                 Theo dõi, lọc đa tiêu chí, đối soát số dư và xuất sao kê Excel mọi khoản thu chi.
               </p>}
-              <div className={cn("inline-flex gap-1 rounded-lg bg-muted p-1", view === "list" && "mt-3")} aria-label="Chế độ xem giao dịch">
+              <div data-tour="tx-view" className={cn("inline-flex gap-1 rounded-lg bg-muted p-1", view === "list" && "mt-3")} aria-label="Chế độ xem giao dịch">
                 <Button size="sm" variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => setView("list")}>Danh sách</Button>
                 <Button size="sm" variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Lịch tài chính</Button>
               </div>
             </div>
 
             {view === "list" && <>
-            <dl className="grid min-w-0 flex-1 grid-cols-3 gap-2 rounded-xl bg-muted p-3 sm:gap-0 sm:px-5 sm:py-4">
+            <dl data-tour="tx-summary" className="grid min-w-0 flex-1 grid-cols-3 gap-2 rounded-xl bg-muted p-3 sm:gap-0 sm:px-5 sm:py-4">
               <div className="min-w-0 sm:pr-4">
                 <dt className="text-xs font-medium text-muted-foreground">Tổng thu tháng {month}/{year}</dt>
                 <dd className="mt-1 break-all text-sm font-bold tabular-nums text-success sm:text-xl">{summaryLoading ? "Đang tải…" : summaryError || !monthlySummary ? "Không tải được" : `+${formatCurrency(monthlySummary.totalIncome)}`}</dd>
@@ -138,7 +138,7 @@ const TransactionsPage = () => {
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-1 lg:w-36 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-center">
+            <div data-tour="tx-export" className="flex flex-wrap items-center gap-1 lg:w-36 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-center">
               <Button
                 type="button"
                 variant="outline"
@@ -169,6 +169,7 @@ const TransactionsPage = () => {
               <Button
                 type="button"
                 size="sm"
+                data-tour="tx-add"
                 onClick={() => { setCalendarDate(undefined); setAddOpen(true); }}
                 className="hidden h-8 gap-1.5 bg-primary text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90 md:inline-flex lg:order-1"
               >

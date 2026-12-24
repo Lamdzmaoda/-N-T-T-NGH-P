@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import DashboardHeader from "@/components/layout/DashboardHeader";
@@ -10,10 +11,19 @@ import ExpenseStructureChart from "@/components/dashboard/ExpenseStructureChart"
 import RecentTransactions from "@/components/dashboard/RecentTransactions";
 import BudgetProgress from "@/components/dashboard/BudgetProgress";
 import { Button } from "@/components/ui/button";
+import { startMoniqTour, hasSeenPageTour } from "@/lib/onboardingTour";
 import "@/styles/dashboard/dashboard-motion.css";
 
 const HomePage = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (hasSeenPageTour("/")) return;
+    const timer = window.setTimeout(() => {
+      startMoniqTour("/", true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <SidebarProvider>
@@ -24,9 +34,11 @@ const HomePage = () => {
         <DashboardHeader />
         <main className="dash-enter relative z-10 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6 lg:p-8">
           <DashboardGreeting />
-          <StatCards />
+          <div data-tour="dash-stats">
+            <StatCards />
+          </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div data-tour="dash-ai-health" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <Link
               to="/reports?view=health"
               className="glass-panel flex items-center justify-between gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-accent lg:col-span-5"
@@ -79,11 +91,11 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div data-tour="dash-charts" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <CashFlowChart />
             <ExpenseStructureChart />
           </div>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div data-tour="dash-recent" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <RecentTransactions />
             <BudgetProgress />
           </div>

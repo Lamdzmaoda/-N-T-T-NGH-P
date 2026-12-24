@@ -52,31 +52,39 @@ export default function NewDebtDialog({ ownerId, close }: { ownerId: string; clo
   return (
     <ActionDialog title="Thêm khoản nợ" description="Ghi lại khoản bạn đi vay hoặc hạn mức tín dụng đang dùng."
       onSubmit={submit} pending={isSubmitting} onClose={close} action="Thêm khoản nợ">
-      <Field label="Loại khoản nợ" error={errors.type?.message}>
-        {(props) => (
-          <NativeSelect {...props} {...register("type")} className="w-full">
-            <NativeSelectOption value="TERM_LOAN">Khoản vay cố định</NativeSelectOption>
-            <NativeSelectOption value="CREDIT_LINE">Hạn mức tín dụng</NativeSelectOption>
-          </NativeSelect>
-        )}
-      </Field>
-      <Field label="Tên khoản nợ" error={errors.name?.message}>
-        {(props) => <Input {...props} {...register("name")} maxLength={120} />}
-      </Field>
-      <Field label="Bên cho vay" error={errors.lenderName?.message}>
-        {(props) => <Input {...props} {...register("lenderName")} maxLength={100} />}
-      </Field>
-      <FieldGroup className="grid gap-4 sm:grid-cols-2">
-        <AmountField label={credit ? "Hạn mức (₫)" : "Tiền gốc (₫)"} name="principal" control={control} />
-        <AmountField label="Dư nợ ban đầu (tùy chọn)" name="initial" control={control} />
-        <Field label="Lãi suất (%/năm)" error={errors.interestRate?.message}>
-          {(props) => <Input {...props} {...register("interestRate")} type="number" min="0" max="500" step="any" />}
+      <div data-tour="debt-field-type">
+        <Field label="Loại khoản nợ" error={errors.type?.message}>
+          {(props) => (
+            <NativeSelect {...props} {...register("type")} className="w-full">
+              <NativeSelectOption value="TERM_LOAN">Khoản vay cố định</NativeSelectOption>
+              <NativeSelectOption value="CREDIT_LINE">Hạn mức tín dụng</NativeSelectOption>
+            </NativeSelect>
+          )}
         </Field>
-        <Field label="Hạn tất toán (tùy chọn)" error={errors.dueDate?.message}>
-          {(props) => <Input {...props} {...register("dueDate")} type="date" />}
+      </div>
+      <div data-tour="debt-field-name" className="grid gap-4">
+        <Field label="Tên khoản nợ" error={errors.name?.message}>
+          {(props) => <Input {...props} {...register("name")} maxLength={120} />}
         </Field>
-      </FieldGroup>
-      <AmountField label="Phải trả mỗi tháng (gốc và lãi, tùy chọn)" name="monthlyPayment" control={control} />
+        <Field label="Bên cho vay" error={errors.lenderName?.message}>
+          {(props) => <Input {...props} {...register("lenderName")} maxLength={100} />}
+        </Field>
+      </div>
+      <div data-tour="debt-field-amounts">
+        <FieldGroup className="grid gap-4 sm:grid-cols-2">
+          <AmountField label={credit ? "Hạn mức (₫)" : "Tiền gốc (₫)"} name="principal" control={control} />
+          <AmountField label="Dư nợ ban đầu (tùy chọn)" name="initial" control={control} />
+          <Field label="Lãi suất (%/năm)" error={errors.interestRate?.message}>
+            {(props) => <Input {...props} {...register("interestRate")} type="number" min="0" max="500" step="any" />}
+          </Field>
+          <Field label="Hạn tất toán (tùy chọn)" error={errors.dueDate?.message}>
+            {(props) => <Input {...props} {...register("dueDate")} type="date" />}
+          </Field>
+        </FieldGroup>
+      </div>
+      <div data-tour="debt-field-monthly">
+        <AmountField label="Phải trả mỗi tháng (gốc và lãi, tùy chọn)" name="monthlyPayment" control={control} />
+      </div>
       <Field label="Ngày trả kỳ tiếp theo (tùy chọn)" error={errors.nextPaymentDate?.message}>
         {(props) => <Input {...props} {...register("nextPaymentDate")} type="date" />}
       </Field>

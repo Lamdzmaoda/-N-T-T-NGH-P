@@ -71,12 +71,12 @@ export default function WalletsPage() {
   const formatter = useMemo(() => new Intl.NumberFormat("vi-VN", { style: "currency", currency }), [currency]);
 
   return <SidebarProvider><AppSidebar /><SidebarInset className="savings-theme flex h-dvh min-w-0 flex-col overflow-hidden bg-background"><DashboardHeader />
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3 md:p-6 lg:p-8"><div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-3 md:gap-6">
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3 md:p-6 lg:p-8"><div className="dash-enter mx-auto flex min-w-0 max-w-7xl flex-col gap-3 md:gap-6">
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0"><h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">Ví của tôi</h1><p className="mt-1 hidden text-sm text-muted-foreground md:block">Quản lý tài khoản ngân hàng, ví điện tử và tiền mặt.</p></div>
-        <Button className="h-11 shrink-0 md:h-9" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví</Button>
+        <Button data-tour="wallet-add" className="h-11 shrink-0 md:h-9" onClick={() => setCreateOpen(true)}><Plus data-icon="inline-start" /> Thêm ví</Button>
       </header>
-      <section className="wallet-summary relative min-w-0 overflow-hidden rounded-xl border border-primary bg-primary p-3 text-primary-foreground md:p-6" aria-label="Tổng số dư ví">
+      <section data-tour="wallet-total" className="wallet-summary relative min-w-0 overflow-hidden rounded-xl border border-primary bg-primary p-3 text-primary-foreground md:p-6" aria-label="Tổng số dư ví">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-1">
             <p className="text-sm font-medium">Tổng số dư ví</p>
@@ -105,7 +105,7 @@ export default function WalletsPage() {
         <p className="mt-1 text-xs">Gồm số dư các ví bật “Tính vào tổng”.</p>
         {hasLinkedWallets && <Link to="/savings" className="mt-1 inline-flex min-h-9 items-center text-xs font-medium text-primary-foreground underline underline-offset-4">Xem ví liên kết mục tiêu tiết kiệm</Link>}
       </section>
-      <div className="wallet-toolbar grid min-w-0 grid-cols-5 items-center gap-2 md:flex md:flex-wrap md:justify-between md:gap-3">
+      <div data-tour="wallet-toolbar" className="wallet-toolbar grid min-w-0 grid-cols-5 items-center gap-2 md:flex md:flex-wrap md:justify-between md:gap-3">
         <div className="col-span-2 min-w-0 md:hidden">
           <NativeSelect aria-label="Loại ví" value={activeTab}
             className="w-full min-w-0 *:data-[slot=native-select]:h-11"

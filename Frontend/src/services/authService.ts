@@ -21,6 +21,12 @@ export const authService = {
   signOut: async () => {
     return api.post("/auth/logout", {}, { withCredentials: true });
   },
+  deleteMyAccount: async (confirm: string) => {
+    return api.delete("/users/me", {
+      params: { confirm },
+      withCredentials: true,
+    });
+  },
   fetchMe: async () => {
     const res = await api.get("/users/myInfo", { withCredentials: true });
     return res.data.result!;

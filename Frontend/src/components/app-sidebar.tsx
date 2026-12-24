@@ -25,7 +25,6 @@ import {
   BarChart3, // Báo cáo
   Sparkles,
   ArrowRight, // Trợ lý PFT AI
-  MessageSquare,
 } from "lucide-react";
 import SidebarBrand from "./sidebar/sidebarBrand";
 import SidebarMainMenu from "./sidebar/sidebarMainMenu";
@@ -50,26 +49,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* Nhóm 2: KẾ HOẠCH & PHÂN TÍCH */}
         <SidebarProjectMenu/>
       </SidebarContent>
-      {/* 3. Footer: Liên hệ & góp ý */}
-      <SidebarFooter className="border-t border-border p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<Link to="/contact" aria-label="Liên hệ & góp ý" />}
-              tooltip="Liên hệ & góp ý"
-              isActive={location.pathname === "/contact"}
-              className={
-                location.pathname === "/contact"
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }
-            >
-              <MessageSquare className="h-4 w-4" aria-hidden="true" />
-              <span>Liên hệ &amp; góp ý</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+      {/* 3. Footer */}
+      <SidebarFooter className="border-t border-border p-2" />
       <SidebarRail />
     </Sidebar>
   );

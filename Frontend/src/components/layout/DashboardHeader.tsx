@@ -6,21 +6,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ChevronDown, LayoutDashboard, LogOut, Search, Settings, UserRound } from "lucide-react"
+import { ChevronDown, HelpCircle, LayoutDashboard, LogOut, Search, Settings, UserRound } from "lucide-react"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { NotificationDropdown } from "./NotificationDropdown"
-import { useNavigate } from "react-router"
-import { useState, type ReactNode } from "react"
+import { useLocation, useNavigate } from "react-router"
+import { useEffect, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import { Button } from "../ui/button"
 import { LogoutDialog } from "@/components/auth/logout-dialog"
+import { hasDedicatedTour, hasSeenPageTour, startMoniqTour } from "@/lib/onboardingTour"
 const DashboardHeader = ({ compactTitle, compactActions }: {
   compactTitle?: ReactNode
   compactActions?: ReactNode
 }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { user } = useAuthStore();
   const [logoutOpen, setLogoutOpen] = useState(false)
+
+  useEffect(() => {
+    if (pathname === "/" || !hasDedicatedTour(pathname) || hasSeenPageTour(pathname)) return;
+    const timer = window.setTimeout(() => {
+      startMoniqTour(pathname, true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
   const displayName = user?.full_name || user?.username || "Người dùng";
   const isAdmin =
     user?.roles?.some(
@@ -50,7 +61,19 @@ const DashboardHeader = ({ compactTitle, compactActions }: {
       </div>
       {/* 2. Bên phải: Chuông thông báo & User Profile Badge */}
       {compactActions && <div className="flex shrink-0 items-center gap-1 lg:hidden">{compactActions}</div>}
-      <div className={cn("flex shrink-0 items-center gap-2 md:gap-4", compactActions && "hidden lg:flex")}>
+      <div className={cn("flex shrink-0 items-center gap-1.5 md:gap-3", compactActions && "hidden lg:flex")}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          data-tour="help-button"
+          aria-label="Hướng dẫn sử dụng"
+          title="Hướng dẫn sử dụng"
+          onClick={() => startMoniqTour(pathname)}
+          className="size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <HelpCircle className="size-5" aria-hidden="true" />
+        </Button>
         <NotificationDropdown />
         <DropdownMenu>
           <DropdownMenuTrigger

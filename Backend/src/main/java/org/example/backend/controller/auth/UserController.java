@@ -1,5 +1,6 @@
 package org.example.backend.controller.auth;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -110,6 +111,15 @@ public class UserController {
     public ApiResponse<UserResponse> getMyInfo() {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.getMyInfo())
+                .build();
+    }
+
+    @DeleteMapping("/me")
+    @Operation(summary = "Người dùng tự xóa vĩnh viễn tài khoản (ẩn danh hóa & vô hiệu hóa)")
+    public ApiResponse<Void> deleteMyAccount(@RequestParam("confirm") String confirm) {
+        userService.deleteMyAccount(confirm);
+        return ApiResponse.<Void>builder()
+                .message("Tài khoản đã được xóa vĩnh viễn")
                 .build();
     }
 

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './styles/dashboard/dashboard-motion.css'
 import App from './App.tsx'
 import { initPreferences } from './stores/usePreferencesStore.ts';
 import { useAuthStore } from './stores/useAuthStore.ts';

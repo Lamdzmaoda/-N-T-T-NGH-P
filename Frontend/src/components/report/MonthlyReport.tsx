@@ -37,7 +37,7 @@ function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMon
   const report = data?.report;
   return (
     <section className="mx-auto max-w-5xl space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header data-tour="monthly-header" className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Tổng kết tháng</h1>
           <p className="text-sm text-muted-foreground">Số liệu được lưu khi MoniQ chốt kỳ báo cáo.</p>
@@ -62,7 +62,7 @@ function MonthlyReportPeriod({ month, selectMonth }: { month?: string; selectMon
           {month ? "Chưa có bản tổng kết đã lưu cho tháng này." : "Chưa có bản tổng kết đã lưu. MoniQ tự tổng kết sau khi tháng kết thúc."}
         </p> : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div data-tour="monthly-kpi" className="grid gap-3 sm:grid-cols-3">
             {[
               { label: "Tổng thu", amount: report.income, previous: report.previousIncome },
               { label: "Tổng chi", amount: report.expense, previous: report.previousExpense },

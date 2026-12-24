@@ -1,0 +1,92 @@
+.driver-popover.moniq-tour-popover {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 24px 55px -15px color-mix(in srgb, var(--foreground) 28%, transparent);
+  padding: 1.25rem 1.375rem;
+  max-width: 440px;
+  min-width: min(360px, 90vw);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-title {
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  padding-right: 1.5rem;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-description {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  margin-top: 0.5rem;
+  white-space: pre-line;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-progress-text {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-footer {
+  margin-top: 1.125rem;
+  gap: 0.625rem;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-navigation-btns button {
+  background-color: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 0.95rem;
+  text-shadow: none;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-navigation-btns button:hover {
+  background-color: var(--accent);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+  opacity: 0.92;
+  background-color: var(--primary);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-close-btn {
+  color: var(--muted-foreground);
+  font-size: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-close-btn:hover {
+  color: var(--foreground);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--card);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--card);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--card);
+}
+
+.driver-popover.moniq-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--card);
+}
