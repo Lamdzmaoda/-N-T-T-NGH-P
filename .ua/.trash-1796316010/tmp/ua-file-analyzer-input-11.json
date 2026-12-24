@@ -1,9 +1,0 @@
-{
-  "projectRoot": "F:/DOANTOTNGHIEP",
-  "batchFiles": [
-    {"path": "Backend/Dockerfile", "language": "dockerfile", "sizeLines": 22, "fileCategory": "infra"}
-  ],
-  "batchImportData": {
-    "Backend/Dockerfile": []
-  }
-}
